@@ -415,7 +415,8 @@ def _quality(r, stale: bool, shown: list) -> str:
     if r.verification is Verification.UNVERIFIED or r.spatial_match is SpatialMatch.UNCERTAIN:
         return "INSUFFICIENT"
     other = {RecordKind.OPEN: RecordKind.CLOSED, RecordKind.CLOSED: RecordKind.OPEN}.get(r.kind)
-    if other and any(_overlap(r, o) for o in shown if o.kind is other):
+    linked = lambda o: o.record_id in r.superseded_by or r.record_id in o.superseded_by
+    if other and any(_overlap(r, o) for o in shown if o.kind is other and not linked(o)):
         return "CONTESTED"
     return "STALE" if stale else "FRESH"
 

@@ -126,7 +126,7 @@ def record(kind=RecordKind.CLOSED, segments="AB", start="00:00", end=None, **ove
         ingested=at("07:00"),
         time_interpretation="Synthetic times, used as written.",
         spatial_match=SpatialMatch.CERTAIN,
-        verification=Verification.UNVERIFIED,
+        verification=Verification.VERIFIED,
     )
     if overrides.get("vehicle_effects") and "vehicle_groups" not in overrides:
         # Test notices name one group per supported class, so the effect has a source.

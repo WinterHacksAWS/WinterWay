@@ -9,8 +9,8 @@ Started 18 December 2026. Instructions: `docs/evidence/M3_AUTONOMOUS_EXECUTION.m
 
 ## Current checkpoint
 
-- Last verified commit: the stage 6 commit (`git log --grep "M3 stage 6"`).
-- Next: stage 7, complete official access.
+- Last verified commit: the stage 7 commit (`git log --grep "M3 stage 7"`).
+- Next: stage 8, real context, coverage and outlook.
 
 ## Stage mapping, reconciled
 
@@ -30,7 +30,7 @@ not dropped: it keeps its number and is the next stage. No stage is renamed.
 | 4 | Terrain asset | COMPLETE (policies D4, D5 pending) | `m3 stage 4` commit |
 | 5 | Sun and shade | COMPLETE | `m3 stage 5` commit |
 | 6 | Rule evaluator, without real thresholds | COMPLETE | `m3 stage 6` commit |
-| 7 | Complete official access | NOT STARTED | — |
+| 7 | Complete official access | COMPLETE | `m3 stage 7` commit |
 | 8 | Real context, coverage and outlook | NOT STARTED | — |
 | 9 | Approved rules | BLOCKED: D1 | — |
 | 10 | First genuine trip | BLOCKED: D1, D7, D8 | — |
@@ -130,6 +130,21 @@ not dropped: it keeps its number and is the next stage. No stage is renamed.
   and `npm test` passed.
 - Fault injection: 15 planted, 15 caught.
 - No real threshold exists, so no real segment can be classified.
+
+### Stage 7: complete official access — COMPLETE
+
+- Requirements: R10, R11; audit findings L2, L4.
+- Changes: replacement and doubtful notices in `backend/domain/access.py` (unused
+  `basis` removed); record loader `backend/io/records.py`;
+  `scripts/publish_records.py`; the published record set in `data/evidence/`
+  is empty. The test fixture's notices are now verified by default, so existing
+  opening tests still test what they did.
+- Tests: new `tests/test_official_access.py`. 1,769 passed, 1 skipped (3.14) on
+  the clean copy; package check and `npm test` passed.
+- Fault injection: 18 planted; 16 caught at first, 2 led to stronger tests, then
+  18 caught.
+- Defect found and fixed while writing tests: a replacement taking effect later
+  would have lifted a closure already in force.
 
 ## Owner decisions still open
 

@@ -118,8 +118,8 @@ def test_segments_follow_the_road_and_replacements_are_sorted():
 @pytest.mark.parametrize(
     "changes, quality",
     [
-        ({}, "INSUFFICIENT"),  # The fixture's notices are unverified.
-        ({"verification": Verification.VERIFIED}, "FRESH"),
+        ({"verification": Verification.UNVERIFIED}, "INSUFFICIENT"),
+        ({}, "FRESH"),  # The fixture's notices are verified.
         ({"verification": Verification.VERIFIED, "spatial_match": SpatialMatch.UNCERTAIN}, "INSUFFICIENT"),
         ({"verification": Verification.VERIFIED, "confirmed": at("07:00") - timedelta(hours=12)}, "STALE"),
     ],

@@ -13,8 +13,8 @@ test or a rerun check. **Everything marked open is unresolved.**
 | F12 | MEDIUM | **Both tunnels are recorded**, including the untagged parts. Still open: whether their road is left out of shade or the segment is unknown (D5). Until then it is unknown. | D5 |
 | F16 | MEDIUM | Since M3 stage 1 the contract has these fields (D11), but nothing fills them yet: they are null and explained by `NOT_IMPLEMENTED`. Formerly: the contract had no place for the weather point, thresholds, shade or terrain quality. A notice's `stale` flag describes the moment of asking, so it can be false while a segment entered later is labelled `STALE`. | M3 |
 | F17 | MEDIUM | A LIVE departure in the past is accepted. Dates without data are refused. | M3 |
-| L2 | LOW | A verified opening can be labelled STALE when an older notice also applies. | M3 |
-| L4 | LOW | `Access.basis` is never used. | Any time |
+| L2 | LOW | A verified opening can be labelled STALE when an older notice also applies. | Fixed in M3 stage 7 |
+| L4 | LOW | `Access.basis` is never used. | Fixed in M3 stage 7 (removed) |
 | L10 | LOW | The raw answer behind the recorded live probe was not kept. The probe now stores it; no new probe has run, so there is none yet. | M3 stage 11 |
 | L12 | LOW | Indirect Python packages and runtime versions are not pinned. pytest 9.0.2 has a known vulnerability, fixed in 9.0.3. | Before deployment |
 | L13 | LOW | The map download depends on one public server. | Any time |

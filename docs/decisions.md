@@ -100,6 +100,15 @@ The owner defined M3 stage 1 as the contract and the evidence order. The input c
 | At night, shade conditions do not fire and are not treated as missing data. | §7.1: night is a valid astronomical state. |
 | A missing required input, an empty rules file, or rules that could none be evaluated give `UNKNOWN`. | §7.1: never fall through to LOW. |
 
+### Readings made while building M3 stage 7, to be confirmed by the owner
+
+| Reading | Why |
+|---|---|
+| A notice is replaced only by one that is issued, verified, certainly located, covers the same segment and direction, and is in effect when the segment is entered. | R10. Anything less keeps the old restriction. |
+| A replaced closure whose replacement has ended gives `UNKNOWN`, not `CLOSED` or `OPEN`. | The authority withdrew the closure; expiry never implies open. |
+| An unverified or uncertainly located closure still closes; the same doubt means an opening proves nothing. | Caution (PRD §10). |
+| The evidence label of an `OPEN` segment comes from the notice that verified it. | Audit finding L2. |
+
 ## Ownership
 
 Decided by the Project Owner on 17 December 2026.
