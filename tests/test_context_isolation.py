@@ -353,9 +353,23 @@ def test_a_trip_that_enters_every_segment_in_time_is_verified():
     assert drive("17:50")[:2] == (VERIFIED, [OPEN] * 4)
 
 
-@pytest.mark.parametrize("entry, second", [("17:56:59", OPEN), ("17:57:00", STALE)])
-def test_freshness_can_end_between_two_segments(entry, second):
-    assert drive(entry)[1][:2] == [OPEN, second]
+def test_freshness_can_end_between_two_segments():
+    """Segment A is entered at 17:57 and segment B at 18:00, exactly at the limit."""
+    status, _, result = drive("17:57:00")
+    first, second = result["outbound"]["traversals"]
+    assert (first["segment_id"], first["accessibility"], first["evidence_quality"]) == ("A", *OPEN)
+    assert (second["segment_id"], second["accessibility"], second["evidence_quality"]) == ("B", *STALE)
+    assert (status, result["access_summary"]) == (UNVERIFIED, "UNKNOWN")
+
+    # The explanation: only B is unverified on the way out, and its trace names the notice.
+    warning = {"code": "ACCESS_UNVERIFIED", "leg": "OUTBOUND", "distance_m": second["length_m"]}
+    assert [w for w in result["warnings"] if w["leg"] == "OUTBOUND"] == [warning]
+    trace = next(t for t in result["traces"] if t["trace_id"] == second["trace_id"])
+    assert (trace["segment_id"], trace["evidence_record_ids"]) == ("B", ["fixture-record"])
+
+
+def test_freshness_one_second_earlier_still_covers_the_second_segment():
+    assert drive("17:56:59")[1][:2] == [OPEN, OPEN]
 
 
 def test_a_fresh_way_out_does_not_verify_a_stale_way_back():
