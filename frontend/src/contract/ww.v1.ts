@@ -206,6 +206,145 @@ export type NullableId = Id | null;
  * via the `definition` "NullableCriticalSegment".
  */
 export type NullableCriticalSegment = CriticalSegment | null;
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "AbsenceReason".
+ */
+export type AbsenceReason =
+  | "PROVIDER_VALUE_MISSING"
+  | "NOT_PROVIDED_BY_MODEL"
+  | "MISSING_HOUR"
+  | "OUTSIDE_DATA_COVERAGE"
+  | "TERRAIN_SAMPLES_INVALID"
+  | "SOLAR_CALCULATION_UNAVAILABLE"
+  | "SOURCE_UNAVAILABLE"
+  | "NO_DAYLIGHT"
+  | "NO_SAMPLE_IN_DAYLIGHT"
+  | "NOT_IMPLEMENTED";
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "SourcePoint".
+ */
+export type SourcePoint = {
+  weather_point_id: NullableId;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  grid_lon_lat: [number, number] | null;
+  provider_height_m: number | null;
+  road_height_m: number | null;
+  absent_values: AbsentValue[];
+  /**
+   * Diagnostic. Road height minus provider height. Left out unless both heights are known. Never used to correct a temperature.
+   */
+  height_difference_m?: number;
+};
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "ThresholdTest".
+ */
+export type ThresholdTest = {
+  rule_id: Id;
+  input: string;
+  value: number | null;
+  operator: "<" | "<=" | ">" | ">=";
+  threshold: number;
+  unit: string;
+  met: boolean | null;
+  absence_reason: AbsenceReason | null;
+};
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "SolarTerrain".
+ */
+export type SolarTerrain = {
+  /**
+   * For the segment's stored road points, both ends included, at one instant, its passage time. Decided by maximum_sun_altitude_deg alone. NIGHT: the sun is at or below the horizon at every stored road point. DAYLIGHT: it is above the horizon at one or more. UNKNOWN: the maximum is not known. Says nothing about places between stored points.
+   */
+  light: "NIGHT" | "DAYLIGHT" | "UNKNOWN";
+  /**
+   * Diagnostic measurement. Sun altitude at the segment's midpoint at its passage time. Never decides light.
+   */
+  sun_altitude_deg: number | null;
+  /**
+   * Diagnostic measurement. Sun azimuth at the segment's midpoint at its passage time. Never decides light.
+   */
+  sun_azimuth_deg: number | null;
+  /**
+   * Highest sun altitude across every stored road point of the segment, both ends included, at its passage time. Not limited to the shade samples.
+   */
+  maximum_sun_altitude_deg: number | null;
+  shade_fraction: number | null;
+  recent_shade_fraction: number | null;
+  daylight_length_m: Metres | null;
+  samples_total: number | null;
+  samples_valid: number | null;
+  /**
+   * Share of the usable samples' road length that rests on patched terrain. 0 means measured and none found.
+   */
+  weak_terrain_fraction: number | null;
+  terrain_version: string | null;
+  shade_config_version: string | null;
+  absent_values: AbsentValue[];
+  /**
+   * Diagnostic. Road left out of the shade calculation because it is in a tunnel. Left out unless tunnels were checked; 0 means checked and none found.
+   */
+  excluded_tunnel_length_m?: number;
+};
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "OfficialRecord".
+ */
+export type OfficialRecord = {
+  record_id: Id;
+  kind: RecordKind;
+  authority: string;
+  reference: string;
+  text: string;
+  published_utc: UtcInstant;
+  confirmed_utc: UtcInstant;
+  start_utc: UtcInstant;
+  end_utc: NullableUtc;
+  provenance: Provenance;
+  stale: boolean;
+  ingested_utc: UtcInstant;
+  /**
+   * @minItems 1
+   */
+  segment_ids: [Id, ...Id[]];
+  /**
+   * @minItems 1
+   */
+  directions: [Direction, ...Direction[]];
+  /**
+   * True if the source states the direction. False if it does not, and the notice is treated as covering both.
+   */
+  directions_stated: boolean;
+  /**
+   * Every vehicle group the source names, in its own words. Empty means it names none.
+   */
+  vehicle_applicability: VehicleApplicability[];
+  /**
+   * Effect on the requested vehicle class. NOT_APPLICABLE unless kind is RESTRICTED.
+   */
+  vehicle_effect: "BLOCKS" | "PERMITS" | "UNRESOLVED" | "NOT_APPLICABLE";
+  /**
+   * Empty means no replacement is recorded.
+   */
+  superseded_by: Id[];
+  spatial_match: "CERTAIN" | "UNCERTAIN";
+  verification: "VERIFIED" | "UNVERIFIED";
+  /**
+   * Display only. Quality of this one notice when the question was asked. Never decides access, exposure or blocking.
+   */
+  quality: "FRESH" | "STALE" | "CONTESTED" | "INSUFFICIENT";
+  time_interpretation: string;
+  /**
+   * Diagnostic. Last confirmation plus 12 hours.
+   */
+  stale_from_utc?: string;
+};
 
 /**
  * Single source of truth for the WinterWay wire contract. Python validates against this file; TypeScript types are generated from it. Wire distances are metres, instants are ISO 8601 with an offset.
@@ -520,21 +659,38 @@ export interface MissingInput {
   reasons: [string, ...string[]];
 }
 /**
+ * Why one value in the same object is null.
+ *
  * This interface was referenced by `WinterWayContract`'s JSON-Schema
- * via the `definition` "OfficialRecord".
+ * via the `definition` "AbsentValue".
  */
-export interface OfficialRecord {
+export interface AbsentValue {
+  field: string;
+  reason: AbsenceReason;
+  detail: string;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "EvidenceFreshness".
+ */
+export interface EvidenceFreshness {
   record_id: Id;
-  kind: RecordKind;
-  authority: string;
-  reference: string;
-  text: string;
-  published_utc: UtcInstant;
-  confirmed_utc: UtcInstant;
-  start_utc: UtcInstant;
-  end_utc: NullableUtc;
-  provenance: Provenance;
-  stale: boolean;
+  /**
+   * 12 hours old or more when the question was asked.
+   */
+  stale_at_request: boolean;
+  /**
+   * 12 hours old or more when asked, or on entry to this segment. A stale closure or restriction still applies.
+   */
+  stale_at_entry: boolean;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "VehicleApplicability".
+ */
+export interface VehicleApplicability {
+  vehicle_class: string;
+  effect: "BLOCKS" | "PERMITS" | "UNRESOLVED";
 }
 /**
  * This interface was referenced by `WinterWayContract`'s JSON-Schema
@@ -567,6 +723,13 @@ export interface Trace {
   missing: string[];
   evidence_record_ids: Id[];
   effect: ExposureTier;
+  source_point: SourcePoint;
+  threshold_tests: ThresholdTest[];
+  solar_terrain: SolarTerrain;
+  /**
+   * One entry per notice in evidence_record_ids, sorted by record_id. Empty means no notice applies here.
+   */
+  evidence_freshness: EvidenceFreshness[];
 }
 /**
  * Journey Resilience Margin: extra INITIAL-departure delay only. Not tolerance for overstaying.
@@ -743,8 +906,17 @@ export interface AssessResponse {
  * via the `definition` "ErrorResponse".
  */
 export interface ErrorResponse {
-  code: "VALIDATION_ERROR" | "SIMULATION_NOT_ALLOWED" | "CONTEXT_CHANGED" | "RULES_NOT_PUBLISHABLE";
+  code:
+    | "VALIDATION_ERROR"
+    | "SIMULATION_NOT_ALLOWED"
+    | "CONTEXT_CHANGED"
+    | "RULES_NOT_PUBLISHABLE"
+    | "ROUTE_UNAVAILABLE"
+    | "TERRAIN_UNAVAILABLE"
+    | "WEATHER_UNAVAILABLE"
+    | "REPLAY_UNAVAILABLE";
   message: string;
   field: string | null;
   allowed_values: unknown[] | null;
+  correlation_id: Id;
 }

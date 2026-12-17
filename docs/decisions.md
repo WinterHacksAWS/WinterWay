@@ -59,6 +59,20 @@ it checked age only when the question was asked.
 
 Where: `backend/domain/access.py`. Each segment's `evidence_quality` shows the result. A notice's own `stale` flag describes only the moment the question was asked.
 
+### M3 contract and order of work, 18 December 2026
+
+| Decision | Effect |
+|---|---|
+| **D11.** Add the contract fields in section 4.2 of `docs/evidence/m3-readiness-assessment.md`, keeping the name `ww.v1`. | Done in M3 stage 1. `contracts/ww.v1.schema.json` holds exactly those definitions. Values that later stages produce are null, explained by `NOT_IMPLEMENTED`. |
+| D11 conditions: the notice quality label is for display only, an expired opening keeps its record and provenance, `stale` keeps its meaning, every null is explained. | The label is computed in `backend/domain/assess.py` and nothing reads it. Keeping expired notices is tested in stage 7. |
+| `SolarTerrain.light` describes the stored road points only and is decided by `maximum_sun_altitude_deg`. The midpoint values are diagnostic only. | Contract wording. Calculated in stage 5. |
+| **D14.** M3 stages 1 to 8 may proceed while M2 is incomplete, one stage at a time, each stopping for review. | The PRD and the M2 exit criteria are unchanged. M2 stays incomplete. |
+| **N1 to N3.** `ThresholdTest.input` names: `dew_point_depression`, `temperature_change_3h`, `shade_fraction`, `recent_shade_fraction`, beside the four provider names. | In the contract's reason rules. |
+| **N4.** "Recent daylight support" gets no name until D1. Until then it is a gate, with only the generic reasons. | In the contract's reason rules. |
+| Evidence lists follow record ID order, and record IDs are unique. | Done in M3 stage 1. Trace IDs no longer depend on the order in which notices were loaded. |
+
+The owner defined M3 stage 1 as the contract and the evidence order. The input checks the assessment had planned for stage 1 (F13, F14, F15, L3, L8) are not done yet.
+
 ## Ownership
 
 Decided by the Project Owner on 17 December 2026.

@@ -531,7 +531,108 @@
       "omitted_rules": [],
       "missing": [],
       "evidence_record_ids": [],
-      "effect": "LOW"
+      "effect": "LOW",
+      "source_point": {
+        "weather_point_id": null,
+        "grid_lon_lat": null,
+        "provider_height_m": null,
+        "road_height_m": null,
+        "absent_values": [
+          {
+            "field": "weather_point_id",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "grid_lon_lat",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "provider_height_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "road_height_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          }
+        ]
+      },
+      "threshold_tests": [],
+      "solar_terrain": {
+        "light": "UNKNOWN",
+        "sun_altitude_deg": null,
+        "sun_azimuth_deg": null,
+        "maximum_sun_altitude_deg": null,
+        "shade_fraction": null,
+        "recent_shade_fraction": null,
+        "daylight_length_m": null,
+        "samples_total": null,
+        "samples_valid": null,
+        "weak_terrain_fraction": null,
+        "terrain_version": null,
+        "shade_config_version": null,
+        "absent_values": [
+          {
+            "field": "sun_altitude_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "sun_azimuth_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "maximum_sun_altitude_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "shade_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "recent_shade_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "daylight_length_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "samples_total",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "samples_valid",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "weak_terrain_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "terrain_version",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "shade_config_version",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          }
+        ]
+      },
+      "evidence_freshness": []
     },
     {
       "trace_id": "trace_209e3920ad73c7e0227097841c6c3a67",
@@ -558,7 +659,108 @@
       "omitted_rules": [],
       "missing": [],
       "evidence_record_ids": [],
-      "effect": "LOW"
+      "effect": "LOW",
+      "source_point": {
+        "weather_point_id": null,
+        "grid_lon_lat": null,
+        "provider_height_m": null,
+        "road_height_m": null,
+        "absent_values": [
+          {
+            "field": "weather_point_id",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "grid_lon_lat",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "provider_height_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "road_height_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          }
+        ]
+      },
+      "threshold_tests": [],
+      "solar_terrain": {
+        "light": "UNKNOWN",
+        "sun_altitude_deg": null,
+        "sun_azimuth_deg": null,
+        "maximum_sun_altitude_deg": null,
+        "shade_fraction": null,
+        "recent_shade_fraction": null,
+        "daylight_length_m": null,
+        "samples_total": null,
+        "samples_valid": null,
+        "weak_terrain_fraction": null,
+        "terrain_version": null,
+        "shade_config_version": null,
+        "absent_values": [
+          {
+            "field": "sun_altitude_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "sun_azimuth_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "maximum_sun_altitude_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "shade_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "recent_shade_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "daylight_length_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "samples_total",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "samples_valid",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "weak_terrain_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "terrain_version",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "shade_config_version",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          }
+        ]
+      },
+      "evidence_freshness": []
     },
     {
       "trace_id": "trace_ff7406866d8b2715a71ead61e845f805",
@@ -585,7 +787,108 @@
       "omitted_rules": [],
       "missing": [],
       "evidence_record_ids": [],
-      "effect": "HIGH"
+      "effect": "HIGH",
+      "source_point": {
+        "weather_point_id": null,
+        "grid_lon_lat": null,
+        "provider_height_m": null,
+        "road_height_m": null,
+        "absent_values": [
+          {
+            "field": "weather_point_id",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "grid_lon_lat",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "provider_height_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "road_height_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          }
+        ]
+      },
+      "threshold_tests": [],
+      "solar_terrain": {
+        "light": "UNKNOWN",
+        "sun_altitude_deg": null,
+        "sun_azimuth_deg": null,
+        "maximum_sun_altitude_deg": null,
+        "shade_fraction": null,
+        "recent_shade_fraction": null,
+        "daylight_length_m": null,
+        "samples_total": null,
+        "samples_valid": null,
+        "weak_terrain_fraction": null,
+        "terrain_version": null,
+        "shade_config_version": null,
+        "absent_values": [
+          {
+            "field": "sun_altitude_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "sun_azimuth_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "maximum_sun_altitude_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "shade_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "recent_shade_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "daylight_length_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "samples_total",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "samples_valid",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "weak_terrain_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "terrain_version",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "shade_config_version",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          }
+        ]
+      },
+      "evidence_freshness": []
     },
     {
       "trace_id": "trace_83a861ec9c898ed078a5cb1feac10452",
@@ -612,7 +915,108 @@
       "omitted_rules": [],
       "missing": [],
       "evidence_record_ids": [],
-      "effect": "LOW"
+      "effect": "LOW",
+      "source_point": {
+        "weather_point_id": null,
+        "grid_lon_lat": null,
+        "provider_height_m": null,
+        "road_height_m": null,
+        "absent_values": [
+          {
+            "field": "weather_point_id",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "grid_lon_lat",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "provider_height_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "road_height_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          }
+        ]
+      },
+      "threshold_tests": [],
+      "solar_terrain": {
+        "light": "UNKNOWN",
+        "sun_altitude_deg": null,
+        "sun_azimuth_deg": null,
+        "maximum_sun_altitude_deg": null,
+        "shade_fraction": null,
+        "recent_shade_fraction": null,
+        "daylight_length_m": null,
+        "samples_total": null,
+        "samples_valid": null,
+        "weak_terrain_fraction": null,
+        "terrain_version": null,
+        "shade_config_version": null,
+        "absent_values": [
+          {
+            "field": "sun_altitude_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "sun_azimuth_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "maximum_sun_altitude_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "shade_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "recent_shade_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "daylight_length_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "samples_total",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "samples_valid",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "weak_terrain_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "terrain_version",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "shade_config_version",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          }
+        ]
+      },
+      "evidence_freshness": []
     }
   ],
   "source_limitations": [

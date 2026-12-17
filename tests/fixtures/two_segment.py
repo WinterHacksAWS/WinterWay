@@ -18,6 +18,8 @@ from backend.domain.models import (
     Provenance,
     RecordKind,
     Route,
+    SpatialMatch,
+    Verification,
     Segment,
     Tier,
     TraceInput,
@@ -121,7 +123,16 @@ def record(kind=RecordKind.CLOSED, segments="AB", start="00:00", end=None, **ove
         reference="fixture://record",
         text="Synthetic record for tests",
         provenance=Provenance.SIMULATED,
+        ingested=at("07:00"),
+        time_interpretation="Synthetic times, used as written.",
+        spatial_match=SpatialMatch.CERTAIN,
+        verification=Verification.UNVERIFIED,
     )
+    if overrides.get("vehicle_effects") and "vehicle_groups" not in overrides:
+        # Test notices name one group per supported class, so the effect has a source.
+        overrides["vehicle_groups"] = tuple(
+            (f"fixture group for {cls}", effect) for cls, effect in overrides["vehicle_effects"].items()
+        )
     return replace(base, **overrides)
 
 

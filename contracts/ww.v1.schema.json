@@ -286,9 +286,656 @@
       "required": ["segment_id", "leg", "reasons"],
       "properties": {"segment_id": {"$ref": "#/$defs/Id"}, "leg": {"$ref": "#/$defs/LegName"}, "reasons": {"type": "array", "minItems": 1, "items": {"type": "string"}}}
     },
+    "AbsenceReason": {
+      "enum": [
+        "PROVIDER_VALUE_MISSING",
+        "NOT_PROVIDED_BY_MODEL",
+        "MISSING_HOUR",
+        "OUTSIDE_DATA_COVERAGE",
+        "TERRAIN_SAMPLES_INVALID",
+        "SOLAR_CALCULATION_UNAVAILABLE",
+        "SOURCE_UNAVAILABLE",
+        "NO_DAYLIGHT",
+        "NO_SAMPLE_IN_DAYLIGHT",
+        "NOT_IMPLEMENTED"
+      ]
+    },
+    "AbsentValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "reason", "detail"],
+      "properties": {"field": {"type": "string", "minLength": 1}, "reason": {"$ref": "#/$defs/AbsenceReason"}, "detail": {"type": "string", "minLength": 1}},
+      "description": "Why one value in the same object is null."
+    },
+    "SourcePoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["weather_point_id", "grid_lon_lat", "provider_height_m", "road_height_m", "absent_values"],
+      "properties": {
+        "weather_point_id": {"$ref": "#/$defs/NullableId"},
+        "grid_lon_lat": {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+        "provider_height_m": {"type": ["number", "null"]},
+        "road_height_m": {"type": ["number", "null"]},
+        "absent_values": {"type": "array", "items": {"$ref": "#/$defs/AbsentValue"}},
+        "height_difference_m": {
+          "type": "number",
+          "description": "Diagnostic. Road height minus provider height. Left out unless both heights are known. Never used to correct a temperature."
+        }
+      },
+      "allOf": [
+        {
+          "if": {"required": ["weather_point_id"], "properties": {"weather_point_id": {"type": "null"}}},
+          "then": {
+            "properties": {"absent_values": {"contains": {"required": ["field"], "properties": {"field": {"const": "weather_point_id"}}}, "maxContains": 1}}
+          },
+          "else": {"properties": {"absent_values": {"not": {"contains": {"required": ["field"], "properties": {"field": {"const": "weather_point_id"}}}}}}}
+        },
+        {
+          "if": {"required": ["grid_lon_lat"], "properties": {"grid_lon_lat": {"type": "null"}}},
+          "then": {
+            "properties": {"absent_values": {"contains": {"required": ["field"], "properties": {"field": {"const": "grid_lon_lat"}}}, "maxContains": 1}}
+          },
+          "else": {"properties": {"absent_values": {"not": {"contains": {"required": ["field"], "properties": {"field": {"const": "grid_lon_lat"}}}}}}}
+        },
+        {
+          "if": {"required": ["provider_height_m"], "properties": {"provider_height_m": {"type": "null"}}},
+          "then": {
+            "properties": {"absent_values": {"contains": {"required": ["field"], "properties": {"field": {"const": "provider_height_m"}}}, "maxContains": 1}}
+          },
+          "else": {"properties": {"absent_values": {"not": {"contains": {"required": ["field"], "properties": {"field": {"const": "provider_height_m"}}}}}}}
+        },
+        {
+          "if": {"required": ["road_height_m"], "properties": {"road_height_m": {"type": "null"}}},
+          "then": {
+            "properties": {"absent_values": {"contains": {"required": ["field"], "properties": {"field": {"const": "road_height_m"}}}, "maxContains": 1}}
+          },
+          "else": {"properties": {"absent_values": {"not": {"contains": {"required": ["field"], "properties": {"field": {"const": "road_height_m"}}}}}}}
+        },
+        {
+          "if": {"required": ["absent_values"]},
+          "then": {
+            "properties": {
+              "absent_values": {"items": {"properties": {"field": {"enum": ["weather_point_id", "grid_lon_lat", "provider_height_m", "road_height_m"]}}}}
+            }
+          }
+        },
+        {
+          "if": {"required": ["absent_values"]},
+          "then": {
+            "properties": {
+              "absent_values": {
+                "not": {
+                  "contains": {
+                    "required": ["field", "reason"],
+                    "properties": {"field": {"const": "weather_point_id"}, "reason": {"not": {"enum": ["SOURCE_UNAVAILABLE", "NOT_IMPLEMENTED"]}}}
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"required": ["absent_values"]},
+          "then": {
+            "properties": {
+              "absent_values": {
+                "not": {
+                  "contains": {
+                    "required": ["field", "reason"],
+                    "properties": {
+                      "field": {"const": "grid_lon_lat"},
+                      "reason": {"not": {"enum": ["PROVIDER_VALUE_MISSING", "SOURCE_UNAVAILABLE", "NOT_IMPLEMENTED"]}}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"required": ["absent_values"]},
+          "then": {
+            "properties": {
+              "absent_values": {
+                "not": {
+                  "contains": {
+                    "required": ["field", "reason"],
+                    "properties": {
+                      "field": {"const": "provider_height_m"},
+                      "reason": {"not": {"enum": ["PROVIDER_VALUE_MISSING", "SOURCE_UNAVAILABLE", "NOT_IMPLEMENTED"]}}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"required": ["absent_values"]},
+          "then": {
+            "properties": {
+              "absent_values": {
+                "not": {
+                  "contains": {
+                    "required": ["field", "reason"],
+                    "properties": {
+                      "field": {"const": "road_height_m"},
+                      "reason": {"not": {"enum": ["TERRAIN_SAMPLES_INVALID", "SOURCE_UNAVAILABLE", "NOT_IMPLEMENTED"]}}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"required": ["height_difference_m"]},
+          "then": {"properties": {"provider_height_m": {"type": "number"}, "road_height_m": {"type": "number"}}}
+        }
+      ]
+    },
+    "ThresholdTest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule_id", "input", "value", "operator", "threshold", "unit", "met", "absence_reason"],
+      "properties": {
+        "rule_id": {"$ref": "#/$defs/Id"},
+        "input": {"type": "string", "minLength": 1},
+        "value": {"type": ["number", "null"]},
+        "operator": {"enum": ["<", "<=", ">", ">="]},
+        "threshold": {"type": "number"},
+        "unit": {"type": "string", "minLength": 1},
+        "met": {"type": ["boolean", "null"]},
+        "absence_reason": {"anyOf": [{"$ref": "#/$defs/AbsenceReason"}, {"type": "null"}]}
+      },
+      "if": {"required": ["value"], "properties": {"value": {"type": "null"}}},
+      "then": {"properties": {"met": {"type": "null"}, "absence_reason": {"type": "string"}}},
+      "else": {"properties": {"met": {"type": "boolean"}, "absence_reason": {"type": "null"}}},
+      "allOf": [
+        {
+          "if": {
+            "required": ["input"],
+            "properties": {"input": {"enum": ["temperature_2m", "dew_point_2m", "precipitation", "snowfall", "dew_point_depression", "temperature_change_3h"]}}
+          },
+          "then": {
+            "properties": {
+              "absence_reason": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "PROVIDER_VALUE_MISSING",
+                      "NOT_PROVIDED_BY_MODEL",
+                      "MISSING_HOUR",
+                      "OUTSIDE_DATA_COVERAGE",
+                      "SOURCE_UNAVAILABLE",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  {"type": "null"}
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {"required": ["input"], "properties": {"input": {"enum": ["shade_fraction", "recent_shade_fraction"]}}},
+          "then": {
+            "properties": {
+              "absence_reason": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "TERRAIN_SAMPLES_INVALID",
+                      "SOLAR_CALCULATION_UNAVAILABLE",
+                      "NO_DAYLIGHT",
+                      "NO_SAMPLE_IN_DAYLIGHT",
+                      "SOURCE_UNAVAILABLE",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  {"type": "null"}
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["input"],
+            "properties": {
+              "input": {
+                "not": {
+                  "enum": [
+                    "temperature_2m",
+                    "dew_point_2m",
+                    "precipitation",
+                    "snowfall",
+                    "dew_point_depression",
+                    "temperature_change_3h",
+                    "shade_fraction",
+                    "recent_shade_fraction"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {"properties": {"absence_reason": {"anyOf": [{"enum": ["SOURCE_UNAVAILABLE", "NOT_IMPLEMENTED"]}, {"type": "null"}]}}}
+        }
+      ]
+    },
+    "SolarTerrain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "light",
+        "sun_altitude_deg",
+        "sun_azimuth_deg",
+        "maximum_sun_altitude_deg",
+        "shade_fraction",
+        "recent_shade_fraction",
+        "daylight_length_m",
+        "samples_total",
+        "samples_valid",
+        "weak_terrain_fraction",
+        "terrain_version",
+        "shade_config_version",
+        "absent_values"
+      ],
+      "properties": {
+        "light": {
+          "enum": ["NIGHT", "DAYLIGHT", "UNKNOWN"],
+          "description": "For the segment's stored road points, both ends included, at one instant, its passage time. Decided by maximum_sun_altitude_deg alone. NIGHT: the sun is at or below the horizon at every stored road point. DAYLIGHT: it is above the horizon at one or more. UNKNOWN: the maximum is not known. Says nothing about places between stored points."
+        },
+        "sun_altitude_deg": {
+          "type": ["number", "null"],
+          "minimum": -90,
+          "maximum": 90,
+          "description": "Diagnostic measurement. Sun altitude at the segment's midpoint at its passage time. Never decides light."
+        },
+        "sun_azimuth_deg": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "exclusiveMaximum": 360,
+          "description": "Diagnostic measurement. Sun azimuth at the segment's midpoint at its passage time. Never decides light."
+        },
+        "maximum_sun_altitude_deg": {
+          "type": ["number", "null"],
+          "minimum": -90,
+          "maximum": 90,
+          "description": "Highest sun altitude across every stored road point of the segment, both ends included, at its passage time. Not limited to the shade samples."
+        },
+        "shade_fraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "recent_shade_fraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "daylight_length_m": {"anyOf": [{"$ref": "#/$defs/Metres"}, {"type": "null"}]},
+        "samples_total": {"type": ["integer", "null"], "minimum": 1},
+        "samples_valid": {"type": ["integer", "null"], "minimum": 0},
+        "weak_terrain_fraction": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Share of the usable samples' road length that rests on patched terrain. 0 means measured and none found."
+        },
+        "terrain_version": {"type": ["string", "null"], "minLength": 1},
+        "shade_config_version": {"type": ["string", "null"], "minLength": 1},
+        "absent_values": {"type": "array", "items": {"$ref": "#/$defs/AbsentValue"}},
+        "excluded_tunnel_length_m": {
+          "$ref": "#/$defs/Metres",
+          "description": "Diagnostic. Road left out of the shade calculation because it is in a tunnel. Left out unless tunnels were checked; 0 means checked and none found."
+        }
+      },
+      "allOf": [
+        {
+          "if": {"required": ["sun_altitude_deg"], "properties": {"sun_altitude_deg": {"type": "null"}}},
+          "then": {
+            "properties": {"absent_values": {"contains": {"required": ["field"], "properties": {"field": {"const": "sun_altitude_deg"}}}, "maxContains": 1}}
+          },
+          "else": {"properties": {"absent_values": {"not": {"contains": {"required": ["field"], "properties": {"field": {"const": "sun_altitude_deg"}}}}}}}
+        },
+        {
+          "if": {"required": ["sun_azimuth_deg"], "properties": {"sun_azimuth_deg": {"type": "null"}}},
+          "then": {
+            "properties": {"absent_values": {"contains": {"required": ["field"], "properties": {"field": {"const": "sun_azimuth_deg"}}}, "maxContains": 1}}
+          },
+          "else": {"properties": {"absent_values": {"not": {"contains": {"required": ["field"], "properties": {"field": {"const": "sun_azimuth_deg"}}}}}}}
+        },
+        {
+          "if": {"required": ["maximum_sun_altitude_deg"], "properties": {"maximum_sun_altitude_deg": {"type": "null"}}},
+          "then": {
+            "properties": {"absent_values": {"contains": {"required": ["field"], "properties": {"field": {"const": "maximum_sun_altitude_deg"}}}, "maxContains": 1}}
+          },
+          "else": {
+            "properties": {"absent_values": {"not": {"contains": {"required": ["field"], "properties": {"field": {"const": "maximum_sun_altitude_deg"}}}}}}
+          }
+        },
+        {
+          "if": {"required": ["shade_fraction"], "properties": {"shade_fraction": {"type": "null"}}},
+          "then": {
+            "properties": {"absent_values": {"contains": {"required": ["field"], "properties": {"field": {"const": "shade_fraction"}}}, "maxContains": 1}}
+          },
+          "else": {"properties": {"absent_values": {"not": {"contains": {"required": ["field"], "properties": {"field": {"const": "shade_fraction"}}}}}}}
+        },
+        {
+          "if": {"required": ["recent_shade_fraction"], "properties": {"recent_shade_fraction": {"type": "null"}}},
+          "then": {
+            "properties": {"absent_values": {"contains": {"required": ["field"], "properties": {"field": {"const": "recent_shade_fraction"}}}, "maxContains": 1}}
+          },
+          "else": {
+            "properties": {"absent_values": {"not": {"contains": {"required": ["field"], "properties": {"field": {"const": "recent_shade_fraction"}}}}}}
+          }
+        },
+        {
+          "if": {"required": ["daylight_length_m"], "properties": {"daylight_length_m": {"type": "null"}}},
+          "then": {
+            "properties": {"absent_values": {"contains": {"required": ["field"], "properties": {"field": {"const": "daylight_length_m"}}}, "maxContains": 1}}
+          },
+          "else": {"properties": {"absent_values": {"not": {"contains": {"required": ["field"], "properties": {"field": {"const": "daylight_length_m"}}}}}}}
+        },
+        {
+          "if": {"required": ["samples_total"], "properties": {"samples_total": {"type": "null"}}},
+          "then": {
+            "properties": {"absent_values": {"contains": {"required": ["field"], "properties": {"field": {"const": "samples_total"}}}, "maxContains": 1}}
+          },
+          "else": {"properties": {"absent_values": {"not": {"contains": {"required": ["field"], "properties": {"field": {"const": "samples_total"}}}}}}}
+        },
+        {
+          "if": {"required": ["samples_valid"], "properties": {"samples_valid": {"type": "null"}}},
+          "then": {
+            "properties": {"absent_values": {"contains": {"required": ["field"], "properties": {"field": {"const": "samples_valid"}}}, "maxContains": 1}}
+          },
+          "else": {"properties": {"absent_values": {"not": {"contains": {"required": ["field"], "properties": {"field": {"const": "samples_valid"}}}}}}}
+        },
+        {
+          "if": {"required": ["weak_terrain_fraction"], "properties": {"weak_terrain_fraction": {"type": "null"}}},
+          "then": {
+            "properties": {"absent_values": {"contains": {"required": ["field"], "properties": {"field": {"const": "weak_terrain_fraction"}}}, "maxContains": 1}}
+          },
+          "else": {
+            "properties": {"absent_values": {"not": {"contains": {"required": ["field"], "properties": {"field": {"const": "weak_terrain_fraction"}}}}}}
+          }
+        },
+        {
+          "if": {"required": ["terrain_version"], "properties": {"terrain_version": {"type": "null"}}},
+          "then": {
+            "properties": {"absent_values": {"contains": {"required": ["field"], "properties": {"field": {"const": "terrain_version"}}}, "maxContains": 1}}
+          },
+          "else": {"properties": {"absent_values": {"not": {"contains": {"required": ["field"], "properties": {"field": {"const": "terrain_version"}}}}}}}
+        },
+        {
+          "if": {"required": ["shade_config_version"], "properties": {"shade_config_version": {"type": "null"}}},
+          "then": {
+            "properties": {"absent_values": {"contains": {"required": ["field"], "properties": {"field": {"const": "shade_config_version"}}}, "maxContains": 1}}
+          },
+          "else": {
+            "properties": {"absent_values": {"not": {"contains": {"required": ["field"], "properties": {"field": {"const": "shade_config_version"}}}}}}
+          }
+        },
+        {
+          "if": {"required": ["absent_values"]},
+          "then": {
+            "properties": {
+              "absent_values": {
+                "items": {
+                  "properties": {
+                    "field": {
+                      "enum": [
+                        "sun_altitude_deg",
+                        "sun_azimuth_deg",
+                        "maximum_sun_altitude_deg",
+                        "shade_fraction",
+                        "recent_shade_fraction",
+                        "daylight_length_m",
+                        "samples_total",
+                        "samples_valid",
+                        "weak_terrain_fraction",
+                        "terrain_version",
+                        "shade_config_version"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"required": ["light"], "properties": {"light": {"const": "NIGHT"}}},
+          "then": {
+            "properties": {
+              "maximum_sun_altitude_deg": {"type": "number", "maximum": 0},
+              "daylight_length_m": {"const": 0},
+              "shade_fraction": {"type": "null"},
+              "absent_values": {
+                "contains": {"required": ["field", "reason"], "properties": {"field": {"const": "shade_fraction"}, "reason": {"const": "NO_DAYLIGHT"}}}
+              }
+            }
+          }
+        },
+        {
+          "if": {"required": ["light"], "properties": {"light": {"const": "DAYLIGHT"}}},
+          "then": {"properties": {"maximum_sun_altitude_deg": {"type": "number", "exclusiveMinimum": 0}, "daylight_length_m": {"not": {"const": 0}}}}
+        },
+        {
+          "if": {"required": ["light"], "properties": {"light": {"const": "UNKNOWN"}}},
+          "then": {
+            "properties": {
+              "maximum_sun_altitude_deg": {"type": "null"},
+              "daylight_length_m": {"type": "null"},
+              "shade_fraction": {"type": "null"},
+              "recent_shade_fraction": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {"required": ["samples_valid"], "properties": {"samples_valid": {"const": 0}}},
+          "then": {
+            "properties": {
+              "shade_fraction": {"type": "null"},
+              "recent_shade_fraction": {"type": "null"},
+              "weak_terrain_fraction": {"type": "null"},
+              "absent_values": {
+                "contains": {
+                  "required": ["field", "reason"],
+                  "properties": {"field": {"const": "weak_terrain_fraction"}, "reason": {"const": "TERRAIN_SAMPLES_INVALID"}}
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"required": ["samples_valid"], "properties": {"samples_valid": {"type": "null"}}},
+          "then": {"properties": {"shade_fraction": {"type": "null"}, "recent_shade_fraction": {"type": "null"}, "weak_terrain_fraction": {"type": "null"}}}
+        },
+        {
+          "if": {"required": ["light", "samples_valid"], "properties": {"light": {"const": "DAYLIGHT"}, "samples_valid": {"enum": [0, null]}}},
+          "then": {"properties": {"daylight_length_m": {"type": "null"}}}
+        },
+        {
+          "if": {"required": ["samples_total"], "properties": {"samples_total": {"type": "null"}}},
+          "then": {"properties": {"samples_valid": {"type": "null"}}}
+        },
+        {
+          "if": {"required": ["terrain_version"], "properties": {"terrain_version": {"type": "null"}}},
+          "then": {
+            "properties": {
+              "samples_valid": {"type": "null"},
+              "shade_fraction": {"type": "null"},
+              "recent_shade_fraction": {"type": "null"},
+              "weak_terrain_fraction": {"type": "null"}
+            },
+            "not": {"required": ["excluded_tunnel_length_m"]}
+          }
+        },
+        {
+          "if": {"required": ["shade_config_version"], "properties": {"shade_config_version": {"type": "null"}}},
+          "then": {"properties": {"shade_fraction": {"type": "null"}, "recent_shade_fraction": {"type": "null"}}}
+        },
+        {
+          "if": {"required": ["daylight_length_m"], "properties": {"daylight_length_m": {"type": "null"}}},
+          "then": {"properties": {"shade_fraction": {"type": "null"}}}
+        },
+        {
+          "if": {"required": ["light", "shade_fraction"], "properties": {"light": {"const": "DAYLIGHT"}, "shade_fraction": {"type": "null"}}},
+          "then": {"properties": {"recent_shade_fraction": {"type": "null"}}}
+        },
+        {
+          "if": {"required": ["light"], "properties": {"light": {"enum": ["NIGHT", "UNKNOWN"]}}},
+          "then": {
+            "properties": {"absent_values": {"not": {"contains": {"required": ["reason"], "properties": {"reason": {"const": "NO_SAMPLE_IN_DAYLIGHT"}}}}}}
+          }
+        },
+        {
+          "if": {"required": ["absent_values"]},
+          "then": {
+            "properties": {
+              "absent_values": {
+                "not": {
+                  "contains": {
+                    "required": ["field", "reason"],
+                    "properties": {
+                      "field": {"not": {"enum": ["shade_fraction", "recent_shade_fraction", "daylight_length_m"]}},
+                      "reason": {"const": "NO_SAMPLE_IN_DAYLIGHT"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["absent_values"],
+            "properties": {
+              "absent_values": {
+                "contains": {"required": ["field", "reason"], "properties": {"field": {"const": "shade_fraction"}, "reason": {"const": "NO_SAMPLE_IN_DAYLIGHT"}}}
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "absent_values": {
+                "contains": {
+                  "required": ["field", "reason"],
+                  "properties": {"field": {"const": "daylight_length_m"}, "reason": {"const": "NO_SAMPLE_IN_DAYLIGHT"}}
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["absent_values"],
+            "properties": {
+              "absent_values": {
+                "contains": {
+                  "required": ["field", "reason"],
+                  "properties": {"field": {"const": "daylight_length_m"}, "reason": {"const": "NO_SAMPLE_IN_DAYLIGHT"}}
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "absent_values": {
+                "contains": {"required": ["field", "reason"], "properties": {"field": {"const": "shade_fraction"}, "reason": {"const": "NO_SAMPLE_IN_DAYLIGHT"}}}
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["absent_values"],
+            "properties": {
+              "absent_values": {
+                "contains": {
+                  "required": ["field", "reason"],
+                  "properties": {"field": {"const": "recent_shade_fraction"}, "reason": {"const": "NO_SAMPLE_IN_DAYLIGHT"}}
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "absent_values": {
+                "contains": {"required": ["field", "reason"], "properties": {"field": {"const": "shade_fraction"}, "reason": {"const": "NO_SAMPLE_IN_DAYLIGHT"}}}
+              }
+            }
+          }
+        },
+        {
+          "if": {"required": ["samples_total"], "properties": {"samples_total": {"type": "null"}}},
+          "then": {
+            "properties": {"absent_values": {"not": {"contains": {"required": ["reason"], "properties": {"reason": {"const": "NO_SAMPLE_IN_DAYLIGHT"}}}}}}
+          }
+        },
+        {
+          "if": {"required": ["light"], "properties": {"light": {"enum": ["DAYLIGHT", "UNKNOWN"]}}},
+          "then": {"properties": {"absent_values": {"not": {"contains": {"required": ["reason"], "properties": {"reason": {"const": "NO_DAYLIGHT"}}}}}}}
+        },
+        {
+          "if": {"required": ["absent_values"]},
+          "then": {
+            "properties": {
+              "absent_values": {
+                "not": {
+                  "contains": {
+                    "required": ["field", "reason"],
+                    "properties": {"field": {"not": {"enum": ["shade_fraction", "recent_shade_fraction"]}}, "reason": {"const": "NO_DAYLIGHT"}}
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EvidenceFreshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["record_id", "stale_at_request", "stale_at_entry"],
+      "properties": {
+        "record_id": {"$ref": "#/$defs/Id"},
+        "stale_at_request": {"type": "boolean", "description": "12 hours old or more when the question was asked."},
+        "stale_at_entry": {
+          "type": "boolean",
+          "description": "12 hours old or more when asked, or on entry to this segment. A stale closure or restriction still applies."
+        }
+      },
+      "if": {"required": ["stale_at_request"], "properties": {"stale_at_request": {"const": true}}},
+      "then": {"properties": {"stale_at_entry": {"const": true}}}
+    },
+    "VehicleApplicability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vehicle_class", "effect"],
+      "properties": {"vehicle_class": {"type": "string", "minLength": 1}, "effect": {"enum": ["BLOCKS", "PERMITS", "UNRESOLVED"]}}
+    },
     "OfficialRecord": {
-      "type": "object", "additionalProperties": false,
-      "required": ["record_id", "kind", "authority", "reference", "text", "published_utc", "confirmed_utc", "start_utc", "end_utc", "provenance", "stale"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "kind",
+        "authority",
+        "reference",
+        "text",
+        "published_utc",
+        "confirmed_utc",
+        "start_utc",
+        "end_utc",
+        "provenance",
+        "stale",
+        "ingested_utc",
+        "segment_ids",
+        "directions",
+        "directions_stated",
+        "vehicle_applicability",
+        "vehicle_effect",
+        "superseded_by",
+        "spatial_match",
+        "verification",
+        "quality",
+        "time_interpretation"
+      ],
       "properties": {
         "record_id": {"$ref": "#/$defs/Id"},
         "kind": {"$ref": "#/$defs/RecordKind"},
@@ -300,8 +947,60 @@
         "start_utc": {"$ref": "#/$defs/UtcInstant"},
         "end_utc": {"$ref": "#/$defs/NullableUtc"},
         "provenance": {"$ref": "#/$defs/Provenance"},
-        "stale": {"type": "boolean"}
-      }
+        "stale": {"type": "boolean"},
+        "ingested_utc": {"$ref": "#/$defs/UtcInstant"},
+        "segment_ids": {"type": "array", "items": {"$ref": "#/$defs/Id"}, "minItems": 1, "uniqueItems": true},
+        "directions": {"type": "array", "items": {"$ref": "#/$defs/Direction"}, "minItems": 1, "uniqueItems": true},
+        "directions_stated": {
+          "type": "boolean",
+          "description": "True if the source states the direction. False if it does not, and the notice is treated as covering both."
+        },
+        "vehicle_applicability": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/VehicleApplicability"},
+          "description": "Every vehicle group the source names, in its own words. Empty means it names none."
+        },
+        "vehicle_effect": {
+          "enum": ["BLOCKS", "PERMITS", "UNRESOLVED", "NOT_APPLICABLE"],
+          "description": "Effect on the requested vehicle class. NOT_APPLICABLE unless kind is RESTRICTED."
+        },
+        "superseded_by": {"type": "array", "items": {"$ref": "#/$defs/Id"}, "uniqueItems": true, "description": "Empty means no replacement is recorded."},
+        "spatial_match": {"enum": ["CERTAIN", "UNCERTAIN"]},
+        "verification": {"enum": ["VERIFIED", "UNVERIFIED"]},
+        "quality": {
+          "enum": ["FRESH", "STALE", "CONTESTED", "INSUFFICIENT"],
+          "description": "Display only. Quality of this one notice when the question was asked. Never decides access, exposure or blocking."
+        },
+        "time_interpretation": {"type": "string", "minLength": 1},
+        "stale_from_utc": {"$ref": "#/$defs/UtcInstant", "description": "Diagnostic. Last confirmation plus 12 hours."}
+      },
+      "allOf": [
+        {
+          "if": {"required": ["kind"], "properties": {"kind": {"const": "RESTRICTED"}}},
+          "then": {"properties": {"vehicle_effect": {"enum": ["BLOCKS", "PERMITS", "UNRESOLVED"]}}},
+          "else": {"properties": {"vehicle_effect": {"const": "NOT_APPLICABLE"}}}
+        },
+        {
+          "if": {"required": ["kind", "vehicle_applicability"], "properties": {"kind": {"const": "RESTRICTED"}, "vehicle_applicability": {"maxItems": 0}}},
+          "then": {"properties": {"vehicle_effect": {"const": "UNRESOLVED"}}}
+        },
+        {
+          "if": {"required": ["directions_stated"], "properties": {"directions_stated": {"const": false}}},
+          "then": {"properties": {"directions": {"minItems": 2}}}
+        },
+        {
+          "if": {
+            "anyOf": [
+              {"required": ["verification"], "properties": {"verification": {"const": "UNVERIFIED"}}},
+              {"required": ["spatial_match"], "properties": {"spatial_match": {"const": "UNCERTAIN"}}}
+            ]
+          },
+          "then": {"properties": {"quality": {"const": "INSUFFICIENT"}}},
+          "else": {"properties": {"quality": {"enum": ["FRESH", "STALE", "CONTESTED"]}}}
+        },
+        {"if": {"required": ["quality"], "properties": {"quality": {"const": "FRESH"}}}, "then": {"properties": {"stale": {"const": false}}}},
+        {"if": {"required": ["quality"], "properties": {"quality": {"const": "STALE"}}}, "then": {"properties": {"stale": {"const": true}}}}
+      ]
     },
     "TraceInput": {
       "type": "object", "additionalProperties": false,
@@ -318,8 +1017,28 @@
       "then": {"properties": {"absence_reason": {"type": "string", "minLength": 1}}}
     },
     "Trace": {
-      "type": "object", "additionalProperties": false,
-      "required": ["trace_id", "context_id", "leg", "segment_id", "direction", "entry_utc", "passage_utc", "exit_utc", "inputs", "triggered_rule_ids", "omitted_rules", "missing", "evidence_record_ids", "effect"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trace_id",
+        "context_id",
+        "leg",
+        "segment_id",
+        "direction",
+        "entry_utc",
+        "passage_utc",
+        "exit_utc",
+        "inputs",
+        "triggered_rule_ids",
+        "omitted_rules",
+        "missing",
+        "evidence_record_ids",
+        "effect",
+        "source_point",
+        "threshold_tests",
+        "solar_terrain",
+        "evidence_freshness"
+      ],
       "properties": {
         "trace_id": {"$ref": "#/$defs/Id"},
         "context_id": {"$ref": "#/$defs/Id"},
@@ -334,7 +1053,16 @@
         "omitted_rules": {"type": "array", "items": {"type": "string"}},
         "missing": {"type": "array", "items": {"type": "string"}},
         "evidence_record_ids": {"type": "array", "items": {"$ref": "#/$defs/Id"}},
-        "effect": {"$ref": "#/$defs/ExposureTier"}
+        "effect": {"$ref": "#/$defs/ExposureTier"},
+        "source_point": {"$ref": "#/$defs/SourcePoint"},
+        "threshold_tests": {"type": "array", "items": {"$ref": "#/$defs/ThresholdTest"}},
+        "solar_terrain": {"$ref": "#/$defs/SolarTerrain"},
+        "evidence_freshness": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/EvidenceFreshness"},
+          "uniqueItems": true,
+          "description": "One entry per notice in evidence_record_ids, sorted by record_id. Empty means no notice applies here."
+        }
       }
     },
 
@@ -485,13 +1213,26 @@
       }
     },
     "ErrorResponse": {
-      "type": "object", "additionalProperties": false,
-      "required": ["code", "message", "field", "allowed_values"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "field", "allowed_values", "correlation_id"],
       "properties": {
-        "code": {"enum": ["VALIDATION_ERROR", "SIMULATION_NOT_ALLOWED", "CONTEXT_CHANGED", "RULES_NOT_PUBLISHABLE"]},
+        "code": {
+          "enum": [
+            "VALIDATION_ERROR",
+            "SIMULATION_NOT_ALLOWED",
+            "CONTEXT_CHANGED",
+            "RULES_NOT_PUBLISHABLE",
+            "ROUTE_UNAVAILABLE",
+            "TERRAIN_UNAVAILABLE",
+            "WEATHER_UNAVAILABLE",
+            "REPLAY_UNAVAILABLE"
+          ]
+        },
         "message": {"type": "string"},
         "field": {"type": ["string", "null"]},
-        "allowed_values": {"type": ["array", "null"], "items": {}}
+        "allowed_values": {"type": ["array", "null"], "items": {}},
+        "correlation_id": {"$ref": "#/$defs/Id"}
       }
     }
   }

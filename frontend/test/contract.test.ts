@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import type { AssessRequest, AssessResponse } from "../src/contract/ww.v1.ts";
+import "./solar-proposal.test.ts"; // Runs with npm test.
 
 type Fixture<T> = Omit<T, "mode"> & { mode: "TEST_FIXTURE" };
 

@@ -82,7 +82,7 @@ def resolve_access(
     )
     if not applicable:
         basis = SourceBasis.OFFICIAL if ended else SourceBasis.MODEL
-        return Access(Accessibility.UNKNOWN, EvidenceQuality.INSUFFICIENT, basis, ended)
+        return Access(Accessibility.UNKNOWN, EvidenceQuality.INSUFFICIENT, basis, _in_order(ended))
 
     closures = [r for r in applicable if r.kind is RecordKind.CLOSED]
     restricted = [r for r in applicable if r.kind is RecordKind.RESTRICTED]
@@ -130,8 +130,13 @@ def resolve_access(
         accessibility,
         quality,
         SourceBasis.OFFICIAL,
-        applicable + ended,
-        tuple(blocking),
-        tuple(unresolved),
-        tuple(closures + restricted),
+        _in_order(applicable + ended),
+        _in_order(blocking),
+        _in_order(unresolved),
+        _in_order(closures + restricted),
     )
+
+
+def _in_order(records) -> tuple[OfficialRecord, ...]:
+    """By record ID, so the order in which notices were loaded never matters."""
+    return tuple(sorted(records, key=lambda r: r.record_id))

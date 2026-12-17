@@ -107,6 +107,31 @@ class VehicleEffect(StrEnum):
     UNRESOLVED = "UNRESOLVED"
 
 
+class SpatialMatch(StrEnum):
+    CERTAIN = "CERTAIN"
+    UNCERTAIN = "UNCERTAIN"
+
+
+class Verification(StrEnum):
+    VERIFIED = "VERIFIED"
+    UNVERIFIED = "UNVERIFIED"
+
+
+class AbsenceReason(StrEnum):
+    """Why a value is missing (D11). Which reasons fit which value is set in the contract."""
+
+    PROVIDER_VALUE_MISSING = "PROVIDER_VALUE_MISSING"
+    NOT_PROVIDED_BY_MODEL = "NOT_PROVIDED_BY_MODEL"
+    MISSING_HOUR = "MISSING_HOUR"
+    OUTSIDE_DATA_COVERAGE = "OUTSIDE_DATA_COVERAGE"
+    TERRAIN_SAMPLES_INVALID = "TERRAIN_SAMPLES_INVALID"
+    SOLAR_CALCULATION_UNAVAILABLE = "SOLAR_CALCULATION_UNAVAILABLE"
+    SOURCE_UNAVAILABLE = "SOURCE_UNAVAILABLE"
+    NO_DAYLIGHT = "NO_DAYLIGHT"
+    NO_SAMPLE_IN_DAYLIGHT = "NO_SAMPLE_IN_DAYLIGHT"
+    NOT_IMPLEMENTED = "NOT_IMPLEMENTED"
+
+
 class RouteError(ValueError):
     """The route asset is inconsistent, or a requested span is not supported."""
 
@@ -195,6 +220,12 @@ class OfficialRecord:
     `end` is when the notice stops applying. A closure without one stays in
     force; it is never dropped because it is old. A closure that has ended is
     no longer a restriction, but its ending is not evidence that the road is open.
+
+    The fields from `ingested` on are what PRD 9.1 asks every record to carry
+    (D11). `vehicle_groups` keeps each group the source names, in its own words;
+    `vehicle_effects` is what those mean for the classes this app supports.
+    `direction_stated` is None unless set: then a given direction counts as
+    stated, and a missing one as unstated and covering both.
     """
 
     record_id: str
@@ -208,8 +239,29 @@ class OfficialRecord:
     reference: str
     text: str
     provenance: Provenance
+    ingested: datetime
+    time_interpretation: str
+    spatial_match: SpatialMatch
+    verification: Verification
     direction: Direction | None = None  # None applies to both directions.
     vehicle_effects: dict[str, VehicleEffect] = field(default_factory=dict)
+    vehicle_groups: tuple[tuple[str, VehicleEffect], ...] = ()
+    direction_stated: bool | None = None
+    superseded_by: tuple[str, ...] = ()
+
+    def __post_init__(self):
+        if self.direction_stated is not None and self.direction_stated != (self.direction is not None):
+            raise ValueError("only a single given direction can be stated, and only a stated one given")
+        if not self.time_interpretation.strip():
+            raise ValueError("say how the notice's times were read")
+        if self.vehicle_effects and not self.vehicle_groups:
+            raise ValueError("a vehicle effect needs the vehicle groups the source names")
+        if self.record_id in self.superseded_by:
+            raise ValueError("a notice cannot replace itself")
+
+    @property
+    def directions_stated(self) -> bool:
+        return self.direction is not None if self.direction_stated is None else self.direction_stated
 
 
 ExposureRule = Callable[[Segment, datetime], Exposure]
@@ -246,6 +298,9 @@ class Context:
         if self.coverage_start > self.coverage_end:
             raise ValueError("weather coverage ends before it starts")
 
+        ids = [r.record_id for r in self.records]
+        if len(ids) != len(set(ids)):
+            raise ValueError("official record IDs must be unique")
         sources = {r.provenance for r in self.records}
         if self.mode == "LIVE":
             if self.provenance is not Provenance.REAL or self.replay_preset_id:

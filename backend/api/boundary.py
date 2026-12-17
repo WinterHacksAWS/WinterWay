@@ -3,6 +3,7 @@
 This is plain Python so the local API and the Lambda handler can both use it.
 """
 
+import uuid
 from dataclasses import replace
 from datetime import UTC, date, datetime, time, timedelta
 
@@ -31,6 +32,8 @@ class ApiError(Exception):
             "message": message,
             "field": field,
             "allowed_values": list(allowed) if allowed is not None else None,
+            # Lets a logged failure be matched to what the client saw. Carries no request data.
+            "correlation_id": f"err-{uuid.uuid4().hex}",
         }
 
 

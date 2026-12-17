@@ -9,7 +9,7 @@ import json
 from datetime import timedelta
 from itertools import groupby
 
-from .access import is_stale
+from .access import STALE_AFTER, is_stale
 from .comparisons import (
     DELAY_CASES_MIN,
     STEP_MIN,
@@ -24,8 +24,14 @@ from .comparisons import (
 from .models import (
     ENGINE_VERSION,
     SCHEMA_VERSION,
+    AbsenceReason,
     Accessibility,
     Context,
+    Direction,
+    RecordKind,
+    SpatialMatch,
+    Verification,
+    VehicleEffect,
     Provenance,
     SourceBasis,
     Tier,
@@ -116,7 +122,7 @@ def assess(context: Context, inputs: TripInputs, evaluator: Evaluator | None = N
         "blocking_record_ids": sorted(
             {r.record_id for t in selected.traversals for r in t.access.blocking}
         ),
-        "official_records": [_record(r, context) for r in records],
+        "official_records": [_record(r, context, inputs.vehicle_class, records) for r in records],
         "delay_cases": [
             {
                 "delay_min": delay,
@@ -340,7 +346,13 @@ def _unique_records(trip: Trip) -> list:
     return [found[key] for key in sorted(found)]
 
 
-def _record(r, context: Context) -> dict:
+def _record(r, context: Context, vehicle_class: str, shown: list) -> dict:
+    stale = is_stale(r, context)
+    if r.kind is RecordKind.RESTRICTED:
+        effect = r.vehicle_effects.get(vehicle_class, VehicleEffect.UNRESOLVED).value
+    else:
+        effect = "NOT_APPLICABLE"
+    order = {s.segment_id: i for i, s in enumerate(context.route.segments)}
     return {
         "record_id": r.record_id,
         "kind": r.kind.value,
@@ -352,8 +364,56 @@ def _record(r, context: Context) -> dict:
         "start_utc": iso_utc(r.start),
         "end_utc": _utc_or_none(r.end),
         "provenance": r.provenance.value,
-        "stale": is_stale(r, context),
+        "stale": stale,
+        "ingested_utc": iso_utc(r.ingested),
+        "segment_ids": sorted(r.segment_ids, key=lambda s: (order.get(s, len(order)), s)),
+        "directions": [r.direction.value] if r.direction else [d.value for d in Direction],
+        "directions_stated": r.directions_stated,
+        "vehicle_applicability": [
+            {"vehicle_class": group, "effect": e.value} for group, e in sorted(r.vehicle_groups)
+        ],
+        "vehicle_effect": effect,
+        "superseded_by": sorted(r.superseded_by),
+        "spatial_match": r.spatial_match.value,
+        "verification": r.verification.value,
+        "quality": _quality(r, stale, shown),
+        "time_interpretation": r.time_interpretation,
+        "stale_from_utc": iso_utc(r.confirmed + STALE_AFTER),
     }
+
+
+def _quality(r, stale: bool, shown: list) -> str:
+    """A display label for one notice (D11). Nothing reads it to decide access, exposure or blocking."""
+    if r.verification is Verification.UNVERIFIED or r.spatial_match is SpatialMatch.UNCERTAIN:
+        return "INSUFFICIENT"
+    other = {RecordKind.OPEN: RecordKind.CLOSED, RecordKind.CLOSED: RecordKind.OPEN}.get(r.kind)
+    if other and any(_overlap(r, o) for o in shown if o.kind is other):
+        return "CONTESTED"
+    return "STALE" if stale else "FRESH"
+
+
+def _overlap(a, b) -> bool:
+    """Same segment, a shared direction and overlapping time."""
+    ends = [x.end for x in (a, b) if x.end is not None]
+    return (
+        bool(a.segment_ids & b.segment_ids)
+        and (a.direction is None or b.direction is None or a.direction is b.direction)
+        and all(max(a.start, b.start) < end for end in ends)
+    )
+
+
+def _not_yet(*fields) -> list[dict]:
+    """Explains values that later M3 stages will fill (D11)."""
+    reason = AbsenceReason.NOT_IMPLEMENTED.value
+    return [{"field": f, "reason": reason, "detail": "Not produced until a later M3 stage."} for f in fields]
+
+
+_POINT = ("weather_point_id", "grid_lon_lat", "provider_height_m", "road_height_m")
+_SOLAR = (
+    "sun_altitude_deg", "sun_azimuth_deg", "maximum_sun_altitude_deg", "shade_fraction",
+    "recent_shade_fraction", "daylight_length_m", "samples_total", "samples_valid",
+    "weak_terrain_fraction", "terrain_version", "shade_config_version",
+)
 
 
 def _jrm(jrm: Jrm) -> dict:
@@ -450,4 +510,15 @@ def _trace(t: Traversal, context: Context, ids: _Ids) -> dict:
         "missing": list(t.exposure.missing),
         "evidence_record_ids": [r.record_id for r in t.access.records],
         "effect": t.exposure.tier.value,
+        "source_point": {**dict.fromkeys(_POINT), "absent_values": _not_yet(*_POINT)},
+        "threshold_tests": [],
+        "solar_terrain": {"light": "UNKNOWN", **dict.fromkeys(_SOLAR), "absent_values": _not_yet(*_SOLAR)},
+        "evidence_freshness": [
+            {
+                "record_id": r.record_id,
+                "stale_at_request": is_stale(r, context),
+                "stale_at_entry": is_stale(r, context, t.entry),
+            }
+            for r in t.access.records
+        ],
     }
