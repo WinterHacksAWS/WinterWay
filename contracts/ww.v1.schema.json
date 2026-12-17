@@ -1,0 +1,496 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ww.v1",
+  "title": "WinterWayContract",
+  "description": "Single source of truth for the WinterWay wire contract. Python validates against this file; TypeScript types are generated from it. Wire distances are metres, instants are ISO 8601 with an offset.",
+  "type": "object",
+  "$defs": {
+    "SchemaVersion": {"const": "ww.v1"},
+    "PublicMode": {"description": "The only modes the public API accepts.", "enum": ["LIVE", "HISTORICAL_REPLAY"]},
+    "ExposureTier": {"enum": ["LOW", "MODERATE", "ELEVATED", "HIGH", "UNKNOWN"]},
+    "Accessibility": {"enum": ["OPEN", "RESTRICTED", "CLOSED", "UNKNOWN"]},
+    "EvidenceQuality": {"enum": ["FRESH", "STALE", "CONTESTED", "INSUFFICIENT"]},
+    "SourceBasis": {"enum": ["OFFICIAL", "COMMUNITY", "MODEL", "MIXED"]},
+    "Provenance": {"enum": ["REAL", "HISTORICAL", "SIMULATED"]},
+    "WeatherFreshness": {"enum": ["FRESH", "STALE", "INSUFFICIENT", "HISTORICAL"]},
+    "TripStatus": {
+      "description": "Leading status, in order of precedence.",
+      "enum": ["NOT_ADVISABLE_OFFICIAL", "HIGH_EXPOSURE", "INSUFFICIENT_DATA", "MODEL_CHECKS_PASS_ACCESS_VERIFIED", "MODEL_CHECKS_PASS_ACCESS_UNVERIFIED"]
+    },
+    "JrmState": {"enum": ["INFEASIBLE_AT_BASELINE", "INSUFFICIENT_DATA", "ZERO_SLACK", "LIMITED", "CAPPED"]},
+    "AdjustmentState": {"enum": ["KEEP_PLAN", "CHANGE_FOUND", "OUTBOUND_UNRESOLVED", "OFFICIAL_BLOCK", "MINIMUM_REQUIRED", "NO_GRID_POINT", "NO_PASSING_TIME_FOUND", "INSUFFICIENT_DATA"]},
+    "LegName": {"enum": ["OUTBOUND", "RETURN"]},
+    "Direction": {"description": "Direction relative to chainage measured from Shimla.", "enum": ["INCREASING_CHAINAGE", "DECREASING_CHAINAGE"]},
+    "VehicleClass": {"description": "No verified restriction taxonomy exists yet (PRD 4.1), so only UNSPECIFIED is supported.", "enum": ["UNSPECIFIED"]},
+    "RecordKind": {"enum": ["CLOSED", "RESTRICTED", "OPEN"]},
+    "SegmentIssue": {"enum": ["OFFICIAL_BLOCK", "HIGH_EXPOSURE", "DATA_MISSING", "RESTRICTION_UNRESOLVED", "ELEVATED_EXPOSURE", "MODERATE_EXPOSURE"]},
+    "WarningCode": {"enum": ["OFFICIAL_BLOCK", "HIGH_EXPOSURE", "DATA_MISSING", "RESTRICTION_UNRESOLVED", "ELEVATED_EXPOSURE", "MODERATE_EXPOSURE", "RESTRICTION_APPLIES", "ACCESS_UNVERIFIED"]},
+    "PairChange": {"enum": ["SAME", "WORSE_ON_RETURN", "BETTER_ON_RETURN", "UNKNOWN_PAIR"]},
+    "AdjustmentReason": {"enum": ["OFFICIAL_BLOCK", "OUTBOUND_HIGH", "OUTBOUND_INCOMPLETE", "RETURN_HIGH", "RETURN_INCOMPLETE", "RESTRICTION_UNRESOLVED"]},
+    "AdjustmentLimitation": {"enum": ["OVERRUN_REINTRODUCES_HIGH", "OVERRUN_HITS_OFFICIAL_BLOCK", "NO_EARLIER_OPTION_WITHIN_MINIMUM", "EARLIER_OPTION_DOES_NOT_PASS", "BOUND_BY_MINIMUM_STAY", "WARNINGS_REMAIN", "WARNING_TIER_INCREASED", "ACCESS_UNVERIFIED"]},
+    "UtcInstant": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$"},
+    "IstInstant": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?\\+05:30$"},
+    "LocalDate": {"type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "LocalTime": {"type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"},
+    "Id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"},
+    "Metres": {"type": "number", "minimum": 0},
+    "StayMinutes": {"type": "integer", "minimum": 0, "maximum": 240},
+    "NullableUtc": {"anyOf": [{"$ref": "#/$defs/UtcInstant"}, {"type": "null"}]},
+    "NullableId": {"anyOf": [{"$ref": "#/$defs/Id"}, {"type": "null"}]},
+
+    "AssessRequest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "context_id", "mode", "origin_waypoint_id", "destination_waypoint_id", "travel_date_local", "departure_time_local", "timezone", "stay_minutes", "vehicle_class", "selected_delay_min"],
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/SchemaVersion"},
+        "context_id": {"$ref": "#/$defs/Id"},
+        "mode": {"$ref": "#/$defs/PublicMode"},
+        "replay_preset_id": {"description": "Allowlisted replay preset. Rejected in LIVE.", "$ref": "#/$defs/NullableId"},
+        "origin_waypoint_id": {"$ref": "#/$defs/Id"},
+        "destination_waypoint_id": {"$ref": "#/$defs/Id"},
+        "travel_date_local": {"$ref": "#/$defs/LocalDate"},
+        "departure_time_local": {"description": "Original departure, before any selected delay.", "$ref": "#/$defs/LocalTime"},
+        "timezone": {"const": "Asia/Kolkata"},
+        "stay_minutes": {"$ref": "#/$defs/StayMinutes"},
+        "minimum_stay_minutes": {"description": "Shortest acceptable stay. Needed before a shorter stay can be suggested; never above stay_minutes.", "anyOf": [{"$ref": "#/$defs/StayMinutes"}, {"type": "null"}]},
+        "vehicle_class": {"$ref": "#/$defs/VehicleClass"},
+        "selected_delay_min": {"description": "Which departure-delay case is expanded. Applied exactly once.", "enum": [0, 30, 60]}
+      }
+    },
+    "OutlookRequest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "context_id", "mode", "date_local"],
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/SchemaVersion"},
+        "context_id": {"$ref": "#/$defs/Id"},
+        "mode": {"$ref": "#/$defs/PublicMode"},
+        "replay_preset_id": {"$ref": "#/$defs/NullableId"},
+        "date_local": {"$ref": "#/$defs/LocalDate"},
+        "focus_segment_id": {"$ref": "#/$defs/NullableId"},
+        "focus_timestamp_utc": {"$ref": "#/$defs/NullableUtc"}
+      }
+    },
+    "MatrixRequest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "context_id", "mode", "date_local", "origin_waypoint_id", "destination_waypoint_id", "vehicle_class"],
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/SchemaVersion"},
+        "context_id": {"$ref": "#/$defs/Id"},
+        "mode": {"$ref": "#/$defs/PublicMode"},
+        "replay_preset_id": {"$ref": "#/$defs/NullableId"},
+        "date_local": {"$ref": "#/$defs/LocalDate"},
+        "origin_waypoint_id": {"$ref": "#/$defs/Id"},
+        "destination_waypoint_id": {"$ref": "#/$defs/Id"},
+        "vehicle_class": {"$ref": "#/$defs/VehicleClass"}
+      }
+    },
+
+    "Segment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["segment_id", "geometry_coordinates_lon_lat", "start_chainage_m", "end_chainage_m", "length_m", "waypoint_boundaries", "terrain_ref", "weather_point_id"],
+      "properties": {
+        "segment_id": {"$ref": "#/$defs/Id"},
+        "geometry_coordinates_lon_lat": {"type": "array", "minItems": 2, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}},
+        "start_chainage_m": {"$ref": "#/$defs/Metres"},
+        "end_chainage_m": {"$ref": "#/$defs/Metres"},
+        "length_m": {"$ref": "#/$defs/Metres"},
+        "waypoint_boundaries": {"type": "array", "items": {"$ref": "#/$defs/Id"}},
+        "terrain_ref": {"type": ["string", "null"]},
+        "weather_point_id": {"$ref": "#/$defs/Id"}
+      }
+    },
+    "Waypoint": {
+      "type": "object", "additionalProperties": false,
+      "required": ["waypoint_id", "name", "chainage_m"],
+      "properties": {"waypoint_id": {"$ref": "#/$defs/Id"}, "name": {"type": "string"}, "chainage_m": {"$ref": "#/$defs/Metres"}}
+    },
+    "WeatherPoint": {
+      "type": "object", "additionalProperties": false,
+      "required": ["weather_point_id", "requested_lon_lat", "returned_lon_lat", "returned_elevation_m", "available"],
+      "properties": {
+        "weather_point_id": {"$ref": "#/$defs/Id"},
+        "requested_lon_lat": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+        "returned_lon_lat": {"type": ["array", "null"], "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+        "returned_elevation_m": {"type": ["number", "null"]},
+        "available": {"type": "boolean"}
+      }
+    },
+    "LivePipelineHealth": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "last_attempt_utc", "last_attempt_status", "last_successful_ingestion_utc", "source_issue_utc", "model_id", "coverage_start_utc", "coverage_end_utc", "snapshot_id", "updated_at", "correlation_id"],
+      "properties": {
+        "status": {"enum": ["OK", "DEGRADED", "STALE", "UNAVAILABLE"]},
+        "last_attempt_utc": {"$ref": "#/$defs/NullableUtc"},
+        "last_attempt_status": {"enum": ["SUCCEEDED", "FAILED", "IN_PROGRESS", null]},
+        "last_successful_ingestion_utc": {"$ref": "#/$defs/NullableUtc"},
+        "source_issue_utc": {"$ref": "#/$defs/NullableUtc"},
+        "model_id": {"type": ["string", "null"]},
+        "coverage_start_utc": {"$ref": "#/$defs/NullableUtc"},
+        "coverage_end_utc": {"$ref": "#/$defs/NullableUtc"},
+        "snapshot_id": {"type": ["string", "null"]},
+        "updated_at": {"$ref": "#/$defs/NullableUtc"},
+        "correlation_id": {"type": ["string", "null"]}
+      }
+    },
+    "HistoricalManifestSummary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manifest_id", "model_id", "period_start_utc", "period_end_utc", "retrieved_utc", "checksum_sha256"],
+      "properties": {
+        "manifest_id": {"$ref": "#/$defs/Id"},
+        "model_id": {"type": "string"},
+        "period_start_utc": {"$ref": "#/$defs/UtcInstant"},
+        "period_end_utc": {"$ref": "#/$defs/UtcInstant"},
+        "retrieved_utc": {"$ref": "#/$defs/UtcInstant"},
+        "checksum_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "ContextResponse": {
+      "type": "object", "additionalProperties": false,
+      "required": ["context_id", "schema_version", "engine_version", "mode", "reference_time_utc", "route_version", "terrain_version", "mapping_version", "ruleset_version", "evidence_version", "snapshot_id", "provider", "model_id", "data_start_utc", "data_end_utc", "local_dates", "gap_flags", "waypoints", "route_length_m", "segments", "weather_points", "live_pipeline_health", "historical_manifest", "simulation_preset_id", "capabilities"],
+      "properties": {
+        "context_id": {"$ref": "#/$defs/Id"},
+        "schema_version": {"$ref": "#/$defs/SchemaVersion"},
+        "engine_version": {"type": "string"},
+        "mode": {"$ref": "#/$defs/PublicMode"},
+        "reference_time_utc": {"$ref": "#/$defs/UtcInstant"},
+        "route_version": {"type": "string"},
+        "terrain_version": {"type": "string"},
+        "mapping_version": {"type": "string"},
+        "ruleset_version": {"type": "string"},
+        "evidence_version": {"type": "string"},
+        "snapshot_id": {"type": "string"},
+        "provider": {"type": "string"},
+        "model_id": {"type": "string"},
+        "data_start_utc": {"$ref": "#/$defs/UtcInstant"},
+        "data_end_utc": {"$ref": "#/$defs/UtcInstant"},
+        "local_dates": {"type": "array", "items": {"$ref": "#/$defs/LocalDate"}},
+        "gap_flags": {"type": "array", "items": {"type": "string"}},
+        "waypoints": {"type": "array", "items": {"$ref": "#/$defs/Waypoint"}},
+        "route_length_m": {"$ref": "#/$defs/Metres"},
+        "segments": {"type": "array", "items": {"$ref": "#/$defs/Segment"}},
+        "weather_points": {"type": "array", "items": {"$ref": "#/$defs/WeatherPoint"}},
+        "live_pipeline_health": {"$ref": "#/$defs/LivePipelineHealth"},
+        "historical_manifest": {"anyOf": [{"$ref": "#/$defs/HistoricalManifestSummary"}, {"type": "null"}]},
+        "simulation_preset_id": {"$ref": "#/$defs/NullableId"},
+        "capabilities": {
+          "type": "object", "additionalProperties": false, "required": ["matrix", "outlook"],
+          "properties": {"matrix": {"type": "boolean"}, "outlook": {"type": "boolean"}}
+        }
+      }
+    },
+
+    "TierDistances": {
+      "type": "object", "additionalProperties": false,
+      "required": ["LOW", "MODERATE", "ELEVATED", "HIGH", "UNKNOWN"],
+      "properties": {"LOW": {"$ref": "#/$defs/Metres"}, "MODERATE": {"$ref": "#/$defs/Metres"}, "ELEVATED": {"$ref": "#/$defs/Metres"}, "HIGH": {"$ref": "#/$defs/Metres"}, "UNKNOWN": {"$ref": "#/$defs/Metres"}}
+    },
+    "TierDeltas": {
+      "type": "object", "additionalProperties": false,
+      "required": ["LOW", "MODERATE", "ELEVATED", "HIGH", "UNKNOWN"],
+      "properties": {"LOW": {"type": "number"}, "MODERATE": {"type": "number"}, "ELEVATED": {"type": "number"}, "HIGH": {"type": "number"}, "UNKNOWN": {"type": "number"}}
+    },
+    "LegDistances": {
+      "type": "object", "additionalProperties": false, "required": ["outbound", "return"],
+      "properties": {"outbound": {"$ref": "#/$defs/TierDistances"}, "return": {"$ref": "#/$defs/TierDistances"}}
+    },
+    "Traversal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["segment_id", "leg", "direction", "start_chainage_m", "end_chainage_m", "length_m", "entry_utc", "passage_utc", "exit_utc", "estimated_arrival_ist", "exposure_tier", "contributing_factors", "data_timestamp", "freshness", "accessibility", "evidence_quality", "source_basis", "provenance", "restrictions", "trace_id"],
+      "properties": {
+        "segment_id": {"$ref": "#/$defs/Id"},
+        "leg": {"$ref": "#/$defs/LegName"},
+        "direction": {"$ref": "#/$defs/Direction"},
+        "start_chainage_m": {"$ref": "#/$defs/Metres"},
+        "end_chainage_m": {"$ref": "#/$defs/Metres"},
+        "length_m": {"$ref": "#/$defs/Metres"},
+        "entry_utc": {"$ref": "#/$defs/UtcInstant"},
+        "passage_utc": {"description": "Estimated instant at the segment midpoint. Environmental inputs are read here.", "$ref": "#/$defs/UtcInstant"},
+        "exit_utc": {"$ref": "#/$defs/UtcInstant"},
+        "estimated_arrival_ist": {"description": "passage_utc in IST. Label it 'estimated passage', not arrival.", "$ref": "#/$defs/IstInstant"},
+        "exposure_tier": {"$ref": "#/$defs/ExposureTier"},
+        "contributing_factors": {"type": "array", "items": {"type": "string"}},
+        "data_timestamp": {"$ref": "#/$defs/NullableUtc"},
+        "freshness": {"$ref": "#/$defs/WeatherFreshness"},
+        "accessibility": {"$ref": "#/$defs/Accessibility"},
+        "evidence_quality": {"$ref": "#/$defs/EvidenceQuality"},
+        "source_basis": {"$ref": "#/$defs/SourceBasis"},
+        "provenance": {"$ref": "#/$defs/Provenance"},
+        "restrictions": {"description": "Record IDs of applicable official restrictions.", "type": "array", "items": {"$ref": "#/$defs/Id"}},
+        "trace_id": {"$ref": "#/$defs/Id"}
+      }
+    },
+    "Leg": {
+      "type": "object", "additionalProperties": false,
+      "required": ["leg", "direction", "departure_utc", "arrival_utc", "length_m", "traversals"],
+      "properties": {
+        "leg": {"$ref": "#/$defs/LegName"},
+        "direction": {"$ref": "#/$defs/Direction"},
+        "departure_utc": {"$ref": "#/$defs/UtcInstant"},
+        "arrival_utc": {"$ref": "#/$defs/UtcInstant"},
+        "length_m": {"$ref": "#/$defs/Metres"},
+        "traversals": {"type": "array", "items": {"$ref": "#/$defs/Traversal"}}
+      }
+    },
+    "TierRange": {
+      "type": "object", "additionalProperties": false,
+      "required": ["leg", "tier", "start_chainage_m", "end_chainage_m", "length_m", "segment_ids", "first_passage_utc", "last_passage_utc"],
+      "properties": {
+        "leg": {"$ref": "#/$defs/LegName"},
+        "tier": {"$ref": "#/$defs/ExposureTier"},
+        "start_chainage_m": {"$ref": "#/$defs/Metres"},
+        "end_chainage_m": {"$ref": "#/$defs/Metres"},
+        "length_m": {"$ref": "#/$defs/Metres"},
+        "segment_ids": {"type": "array", "items": {"$ref": "#/$defs/Id"}},
+        "first_passage_utc": {"$ref": "#/$defs/UtcInstant"},
+        "last_passage_utc": {"$ref": "#/$defs/UtcInstant"}
+      }
+    },
+    "SegmentPair": {
+      "description": "The same physical stretch on both legs.",
+      "type": "object", "additionalProperties": false,
+      "required": ["segment_id", "length_m", "outbound_tier", "return_tier", "outbound_passage_utc", "return_passage_utc", "change", "new_high_on_return", "rules_added", "rules_removed", "access_changed"],
+      "properties": {
+        "segment_id": {"$ref": "#/$defs/Id"},
+        "length_m": {"$ref": "#/$defs/Metres"},
+        "outbound_tier": {"$ref": "#/$defs/ExposureTier"},
+        "return_tier": {"$ref": "#/$defs/ExposureTier"},
+        "outbound_passage_utc": {"$ref": "#/$defs/UtcInstant"},
+        "return_passage_utc": {"$ref": "#/$defs/UtcInstant"},
+        "change": {"$ref": "#/$defs/PairChange"},
+        "new_high_on_return": {"type": "boolean"},
+        "rules_added": {"type": "array", "items": {"type": "string"}},
+        "rules_removed": {"type": "array", "items": {"type": "string"}},
+        "access_changed": {"type": "boolean"}
+      }
+    },
+    "CriticalSegment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["segment_id", "leg", "issue", "passage_utc"],
+      "properties": {
+        "segment_id": {"$ref": "#/$defs/Id"},
+        "leg": {"$ref": "#/$defs/LegName"},
+        "issue": {"$ref": "#/$defs/SegmentIssue"},
+        "passage_utc": {"$ref": "#/$defs/UtcInstant"}
+      }
+    },
+    "NullableCriticalSegment": {"anyOf": [{"$ref": "#/$defs/CriticalSegment"}, {"type": "null"}]},
+    "Warning": {
+      "type": "object", "additionalProperties": false,
+      "required": ["code", "leg", "distance_m"],
+      "properties": {"code": {"$ref": "#/$defs/WarningCode"}, "leg": {"$ref": "#/$defs/LegName"}, "distance_m": {"$ref": "#/$defs/Metres"}}
+    },
+    "MissingInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["segment_id", "leg", "reasons"],
+      "properties": {"segment_id": {"$ref": "#/$defs/Id"}, "leg": {"$ref": "#/$defs/LegName"}, "reasons": {"type": "array", "minItems": 1, "items": {"type": "string"}}}
+    },
+    "OfficialRecord": {
+      "type": "object", "additionalProperties": false,
+      "required": ["record_id", "kind", "authority", "reference", "text", "published_utc", "confirmed_utc", "start_utc", "end_utc", "provenance", "stale"],
+      "properties": {
+        "record_id": {"$ref": "#/$defs/Id"},
+        "kind": {"$ref": "#/$defs/RecordKind"},
+        "authority": {"type": "string"},
+        "reference": {"type": "string"},
+        "text": {"type": "string"},
+        "published_utc": {"$ref": "#/$defs/UtcInstant"},
+        "confirmed_utc": {"$ref": "#/$defs/UtcInstant"},
+        "start_utc": {"$ref": "#/$defs/UtcInstant"},
+        "end_utc": {"$ref": "#/$defs/NullableUtc"},
+        "provenance": {"$ref": "#/$defs/Provenance"},
+        "stale": {"type": "boolean"}
+      }
+    },
+    "TraceInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "value", "unit", "interval_start_utc", "interval_end_utc", "absence_reason"],
+      "properties": {
+        "name": {"type": "string"},
+        "value": {"type": ["number", "string", "null"]},
+        "unit": {"type": ["string", "null"]},
+        "interval_start_utc": {"$ref": "#/$defs/NullableUtc"},
+        "interval_end_utc": {"$ref": "#/$defs/NullableUtc"},
+        "absence_reason": {"type": ["string", "null"]}
+      },
+      "if": {"properties": {"value": {"type": "null"}}},
+      "then": {"properties": {"absence_reason": {"type": "string", "minLength": 1}}}
+    },
+    "Trace": {
+      "type": "object", "additionalProperties": false,
+      "required": ["trace_id", "context_id", "leg", "segment_id", "direction", "entry_utc", "passage_utc", "exit_utc", "inputs", "triggered_rule_ids", "omitted_rules", "missing", "evidence_record_ids", "effect"],
+      "properties": {
+        "trace_id": {"$ref": "#/$defs/Id"},
+        "context_id": {"$ref": "#/$defs/Id"},
+        "leg": {"$ref": "#/$defs/LegName"},
+        "segment_id": {"$ref": "#/$defs/Id"},
+        "direction": {"$ref": "#/$defs/Direction"},
+        "entry_utc": {"$ref": "#/$defs/UtcInstant"},
+        "passage_utc": {"$ref": "#/$defs/UtcInstant"},
+        "exit_utc": {"$ref": "#/$defs/UtcInstant"},
+        "inputs": {"type": "array", "items": {"$ref": "#/$defs/TraceInput"}},
+        "triggered_rule_ids": {"type": "array", "items": {"type": "string"}},
+        "omitted_rules": {"type": "array", "items": {"type": "string"}},
+        "missing": {"type": "array", "items": {"type": "string"}},
+        "evidence_record_ids": {"type": "array", "items": {"$ref": "#/$defs/Id"}},
+        "effect": {"$ref": "#/$defs/ExposureTier"}
+      }
+    },
+
+    "Jrm": {
+      "description": "Journey Resilience Margin: extra INITIAL-departure delay only. Not tolerance for overstaying.",
+      "type": "object", "additionalProperties": false,
+      "required": ["margin_min", "state", "tested_offsets_min", "observed_lower_bound_min", "limiting_offset_min", "limiting_status", "limiting_segment"],
+      "properties": {
+        "margin_min": {"type": ["integer", "null"], "minimum": 0, "maximum": 120},
+        "state": {"$ref": "#/$defs/JrmState"},
+        "tested_offsets_min": {"type": "array", "items": {"type": "integer"}},
+        "observed_lower_bound_min": {"description": "Largest offset seen passing before missing data stopped the sweep. Not a margin.", "type": ["integer", "null"]},
+        "limiting_offset_min": {"type": ["integer", "null"]},
+        "limiting_status": {"anyOf": [{"$ref": "#/$defs/TripStatus"}, {"type": "null"}]},
+        "limiting_segment": {"$ref": "#/$defs/NullableCriticalSegment"}
+      }
+    },
+    "DelayCase": {
+      "type": "object", "additionalProperties": false,
+      "required": ["delay_min", "plan_id", "effective_departure_utc", "home_arrival_utc", "status", "model_pass", "complete", "access_summary", "distance_by_tier_m", "jrm"],
+      "properties": {
+        "delay_min": {"enum": [0, 30, 60]},
+        "plan_id": {"$ref": "#/$defs/Id"},
+        "effective_departure_utc": {"$ref": "#/$defs/UtcInstant"},
+        "home_arrival_utc": {"$ref": "#/$defs/UtcInstant"},
+        "status": {"$ref": "#/$defs/TripStatus"},
+        "model_pass": {"type": "boolean"},
+        "complete": {"type": "boolean"},
+        "access_summary": {"$ref": "#/$defs/Accessibility"},
+        "distance_by_tier_m": {"$ref": "#/$defs/LegDistances"},
+        "jrm": {"$ref": "#/$defs/Jrm"}
+      }
+    },
+    "OverrunResult": {
+      "description": "Leaving the destination later than planned. The outbound leg does not move.",
+      "type": "object", "additionalProperties": false,
+      "required": ["extra_stay_min", "status", "model_pass", "complete", "return_departure_utc", "home_arrival_utc", "return_distance_by_tier_m", "critical_segment"],
+      "properties": {
+        "extra_stay_min": {"const": 15},
+        "status": {"$ref": "#/$defs/TripStatus"},
+        "model_pass": {"type": "boolean"},
+        "complete": {"type": "boolean"},
+        "return_departure_utc": {"$ref": "#/$defs/UtcInstant"},
+        "home_arrival_utc": {"$ref": "#/$defs/UtcInstant"},
+        "return_distance_by_tier_m": {"$ref": "#/$defs/TierDistances"},
+        "critical_segment": {"$ref": "#/$defs/NullableCriticalSegment"}
+      }
+    },
+    "StayOption": {
+      "type": "object", "additionalProperties": false,
+      "required": ["plan_id", "stay_minutes", "stay_reduction_min", "status", "model_pass", "complete", "access_summary", "return_departure_utc", "home_arrival_utc", "distance_by_tier_m", "overrun_model_pass"],
+      "properties": {
+        "plan_id": {"$ref": "#/$defs/Id"},
+        "stay_minutes": {"$ref": "#/$defs/StayMinutes"},
+        "stay_reduction_min": {"type": "integer", "minimum": 15},
+        "status": {"$ref": "#/$defs/TripStatus"},
+        "model_pass": {"type": "boolean"},
+        "complete": {"type": "boolean"},
+        "access_summary": {"$ref": "#/$defs/Accessibility"},
+        "return_departure_utc": {"$ref": "#/$defs/UtcInstant"},
+        "home_arrival_utc": {"$ref": "#/$defs/UtcInstant"},
+        "distance_by_tier_m": {"$ref": "#/$defs/LegDistances"},
+        "overrun_model_pass": {"type": "boolean"}
+      }
+    },
+    "TestedStay": {
+      "type": "object", "additionalProperties": false, "required": ["stay_minutes", "status"],
+      "properties": {"stay_minutes": {"$ref": "#/$defs/StayMinutes"}, "status": {"$ref": "#/$defs/TripStatus"}}
+    },
+    "Adjustment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "original_plan_id", "minimum_stay_min", "step_min", "tested_count", "tested_stays", "exclusions", "reasons", "limitations", "candidate", "overrun_result", "earlier_option", "changed_segment_ids", "tier_delta_m", "stay_reduction_min", "return_departure_utc", "home_arrival_utc"],
+      "properties": {
+        "state": {"$ref": "#/$defs/AdjustmentState"},
+        "original_plan_id": {"$ref": "#/$defs/Id"},
+        "minimum_stay_min": {"anyOf": [{"$ref": "#/$defs/StayMinutes"}, {"type": "null"}]},
+        "step_min": {"const": 15},
+        "tested_count": {"type": "integer", "minimum": 0, "maximum": 16},
+        "tested_stays": {"description": "Reductions tested in order, up to the one that decided the state.", "type": "array", "items": {"$ref": "#/$defs/TestedStay"}},
+        "exclusions": {"description": "Stays ruled out by an official block rather than by the model.", "type": "array", "items": {"$ref": "#/$defs/TestedStay"}},
+        "reasons": {"type": "array", "items": {"$ref": "#/$defs/AdjustmentReason"}},
+        "limitations": {"type": "array", "items": {"$ref": "#/$defs/AdjustmentLimitation"}},
+        "candidate": {"anyOf": [{"$ref": "#/$defs/StayOption"}, {"type": "null"}]},
+        "overrun_result": {"anyOf": [{"$ref": "#/$defs/OverrunResult"}, {"type": "null"}]},
+        "earlier_option": {"anyOf": [{"$ref": "#/$defs/StayOption"}, {"type": "null"}]},
+        "changed_segment_ids": {"type": "array", "items": {"$ref": "#/$defs/Id"}},
+        "tier_delta_m": {"anyOf": [{"$ref": "#/$defs/TierDeltas"}, {"type": "null"}]},
+        "stay_reduction_min": {"type": ["integer", "null"]},
+        "return_departure_utc": {"$ref": "#/$defs/NullableUtc"},
+        "home_arrival_utc": {"$ref": "#/$defs/NullableUtc"}
+      }
+    },
+    "NormalizedInputs": {
+      "type": "object", "additionalProperties": false,
+      "required": ["origin_waypoint_id", "destination_waypoint_id", "original_departure_utc", "selected_delay_min", "effective_departure_utc", "effective_departure_ist", "stay_minutes", "minimum_stay_minutes", "vehicle_class"],
+      "properties": {
+        "origin_waypoint_id": {"$ref": "#/$defs/Id"},
+        "destination_waypoint_id": {"$ref": "#/$defs/Id"},
+        "original_departure_utc": {"$ref": "#/$defs/UtcInstant"},
+        "selected_delay_min": {"enum": [0, 30, 60]},
+        "effective_departure_utc": {"$ref": "#/$defs/UtcInstant"},
+        "effective_departure_ist": {"$ref": "#/$defs/IstInstant"},
+        "stay_minutes": {"$ref": "#/$defs/StayMinutes"},
+        "minimum_stay_minutes": {"anyOf": [{"$ref": "#/$defs/StayMinutes"}, {"type": "null"}]},
+        "vehicle_class": {"$ref": "#/$defs/VehicleClass"}
+      }
+    },
+    "AssessResponse": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "engine_version", "context_id", "mode", "plan_id", "comparison_id", "normalized_inputs", "pace_kmh", "status", "model_pass", "complete", "simulated_evidence", "access_summary", "outbound", "return", "stay_minutes", "destination_arrival_utc", "return_departure_utc", "home_arrival_utc", "distance_by_tier_m", "contiguous_ranges", "segment_pairs", "new_high_on_return_m", "unknown_pair_m", "comparison_segment_id", "critical_segment", "warnings", "missing", "blocking_record_ids", "official_records", "delay_cases", "jrm", "overrun_result", "adjustment", "traces", "source_limitations"],
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/SchemaVersion"},
+        "engine_version": {"type": "string"},
+        "context_id": {"$ref": "#/$defs/Id"},
+        "mode": {"$ref": "#/$defs/PublicMode"},
+        "plan_id": {"description": "Identifies one physical itinerary under one context, however it was requested.", "$ref": "#/$defs/Id"},
+        "comparison_id": {"description": "plan_id plus the minimum-stay constraint and delay anchor.", "$ref": "#/$defs/Id"},
+        "normalized_inputs": {"$ref": "#/$defs/NormalizedInputs"},
+        "pace_kmh": {"const": 28},
+        "status": {"$ref": "#/$defs/TripStatus"},
+        "model_pass": {"type": "boolean"},
+        "complete": {"type": "boolean"},
+        "simulated_evidence": {"type": "boolean"},
+        "access_summary": {"$ref": "#/$defs/Accessibility"},
+        "outbound": {"$ref": "#/$defs/Leg"},
+        "return": {"$ref": "#/$defs/Leg"},
+        "stay_minutes": {"$ref": "#/$defs/StayMinutes"},
+        "destination_arrival_utc": {"$ref": "#/$defs/UtcInstant"},
+        "return_departure_utc": {"$ref": "#/$defs/UtcInstant"},
+        "home_arrival_utc": {"$ref": "#/$defs/UtcInstant"},
+        "distance_by_tier_m": {"$ref": "#/$defs/LegDistances"},
+        "contiguous_ranges": {"type": "array", "items": {"$ref": "#/$defs/TierRange"}},
+        "segment_pairs": {"type": "array", "items": {"$ref": "#/$defs/SegmentPair"}},
+        "new_high_on_return_m": {"$ref": "#/$defs/Metres"},
+        "unknown_pair_m": {"$ref": "#/$defs/Metres"},
+        "comparison_segment_id": {"description": "First stretch that becomes HIGH only on the return, if any.", "$ref": "#/$defs/NullableId"},
+        "critical_segment": {"$ref": "#/$defs/NullableCriticalSegment"},
+        "warnings": {"type": "array", "items": {"$ref": "#/$defs/Warning"}},
+        "missing": {"type": "array", "items": {"$ref": "#/$defs/MissingInput"}},
+        "blocking_record_ids": {"type": "array", "items": {"$ref": "#/$defs/Id"}},
+        "official_records": {"type": "array", "items": {"$ref": "#/$defs/OfficialRecord"}},
+        "delay_cases": {"type": "array", "items": {"$ref": "#/$defs/DelayCase"}},
+        "jrm": {"$ref": "#/$defs/Jrm"},
+        "overrun_result": {"$ref": "#/$defs/OverrunResult"},
+        "adjustment": {"$ref": "#/$defs/Adjustment"},
+        "traces": {"type": "array", "items": {"$ref": "#/$defs/Trace"}},
+        "source_limitations": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "ErrorResponse": {
+      "type": "object", "additionalProperties": false,
+      "required": ["code", "message", "field", "allowed_values"],
+      "properties": {
+        "code": {"enum": ["VALIDATION_ERROR", "SIMULATION_NOT_ALLOWED", "CONTEXT_CHANGED", "RULES_NOT_PUBLISHABLE"]},
+        "message": {"type": "string"},
+        "field": {"type": ["string", "null"]},
+        "allowed_values": {"type": ["array", "null"], "items": {}}
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.hypothesis/
+node_modules/
+dist/
+build/
+.aws-sam/
+samconfig.toml
+.env
+.env.*
+!.env.example
+# Raw GIS and weather downloads. Commit manifests, not rasters.
+/data/raw/

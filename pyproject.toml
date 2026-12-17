@@ -1,0 +1,21 @@
+[project]
+name = "winterway"
+version = "0.1.0"
+description = "Round-trip winter exposure planning for the Shimla-Narkanda road"
+requires-python = ">=3.13"
+dependencies = ["jsonschema==4.26.0"]
+
+[project.optional-dependencies]
+dev = ["pytest==9.0.2", "hypothesis==6.151.9"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+# Only backend ships. tests/ and its fixtures are never packaged.
+[tool.setuptools.packages.find]
+include = ["backend*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

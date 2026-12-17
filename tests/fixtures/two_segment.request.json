@@ -1,0 +1,14 @@
+{
+  "schema_version": "ww.v1",
+  "context_id": "fixture-round-trip-01",
+  "mode": "TEST_FIXTURE",
+  "origin_waypoint_id": "START",
+  "destination_waypoint_id": "END",
+  "travel_date_local": "2026-01-01",
+  "departure_time_local": "09:30",
+  "timezone": "Asia/Kolkata",
+  "stay_minutes": 120,
+  "minimum_stay_minutes": 90,
+  "vehicle_class": "UNSPECIFIED",
+  "selected_delay_min": 0
+}

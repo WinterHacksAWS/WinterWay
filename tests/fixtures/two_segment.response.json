@@ -1,0 +1,621 @@
+{
+  "schema_version": "ww.v1",
+  "engine_version": "0.1.0",
+  "context_id": "fixture-round-trip-01",
+  "mode": "TEST_FIXTURE",
+  "plan_id": "plan_c8b5517b86d883f2962415858fef03ec",
+  "comparison_id": "cmp_a9365fcc7d32b0b043dee571f9b3fcb1",
+  "normalized_inputs": {
+    "origin_waypoint_id": "START",
+    "destination_waypoint_id": "END",
+    "original_departure_utc": "2026-01-01T04:00:00Z",
+    "selected_delay_min": 0,
+    "effective_departure_utc": "2026-01-01T04:00:00Z",
+    "effective_departure_ist": "2026-01-01T09:30:00+05:30",
+    "stay_minutes": 120,
+    "minimum_stay_minutes": 90,
+    "vehicle_class": "UNSPECIFIED"
+  },
+  "pace_kmh": 28,
+  "status": "HIGH_EXPOSURE",
+  "model_pass": false,
+  "complete": true,
+  "simulated_evidence": false,
+  "access_summary": "UNKNOWN",
+  "outbound": {
+    "leg": "OUTBOUND",
+    "direction": "INCREASING_CHAINAGE",
+    "departure_utc": "2026-01-01T04:00:00Z",
+    "arrival_utc": "2026-01-01T04:06:00Z",
+    "length_m": 2800.0,
+    "traversals": [
+      {
+        "segment_id": "A",
+        "leg": "OUTBOUND",
+        "direction": "INCREASING_CHAINAGE",
+        "start_chainage_m": 0.0,
+        "end_chainage_m": 1400.0,
+        "length_m": 1400.0,
+        "entry_utc": "2026-01-01T04:00:00Z",
+        "passage_utc": "2026-01-01T04:01:30Z",
+        "exit_utc": "2026-01-01T04:03:00Z",
+        "estimated_arrival_ist": "2026-01-01T09:31:30+05:30",
+        "exposure_tier": "LOW",
+        "contributing_factors": [],
+        "data_timestamp": null,
+        "freshness": "FRESH",
+        "accessibility": "UNKNOWN",
+        "evidence_quality": "INSUFFICIENT",
+        "source_basis": "MODEL",
+        "provenance": "SIMULATED",
+        "restrictions": [],
+        "trace_id": "trace_4ab3d320beac77d6b18f17b796fc6bbb"
+      },
+      {
+        "segment_id": "B",
+        "leg": "OUTBOUND",
+        "direction": "INCREASING_CHAINAGE",
+        "start_chainage_m": 1400.0,
+        "end_chainage_m": 2800.0,
+        "length_m": 1400.0,
+        "entry_utc": "2026-01-01T04:03:00Z",
+        "passage_utc": "2026-01-01T04:04:30Z",
+        "exit_utc": "2026-01-01T04:06:00Z",
+        "estimated_arrival_ist": "2026-01-01T09:34:30+05:30",
+        "exposure_tier": "LOW",
+        "contributing_factors": [],
+        "data_timestamp": null,
+        "freshness": "FRESH",
+        "accessibility": "UNKNOWN",
+        "evidence_quality": "INSUFFICIENT",
+        "source_basis": "MODEL",
+        "provenance": "SIMULATED",
+        "restrictions": [],
+        "trace_id": "trace_209e3920ad73c7e0227097841c6c3a67"
+      }
+    ]
+  },
+  "return": {
+    "leg": "RETURN",
+    "direction": "DECREASING_CHAINAGE",
+    "departure_utc": "2026-01-01T06:06:00Z",
+    "arrival_utc": "2026-01-01T06:12:00Z",
+    "length_m": 2800.0,
+    "traversals": [
+      {
+        "segment_id": "B",
+        "leg": "RETURN",
+        "direction": "DECREASING_CHAINAGE",
+        "start_chainage_m": 1400.0,
+        "end_chainage_m": 2800.0,
+        "length_m": 1400.0,
+        "entry_utc": "2026-01-01T06:06:00Z",
+        "passage_utc": "2026-01-01T06:07:30Z",
+        "exit_utc": "2026-01-01T06:09:00Z",
+        "estimated_arrival_ist": "2026-01-01T11:37:30+05:30",
+        "exposure_tier": "HIGH",
+        "contributing_factors": [
+          "SYNTHETIC_WINDOW"
+        ],
+        "data_timestamp": null,
+        "freshness": "FRESH",
+        "accessibility": "UNKNOWN",
+        "evidence_quality": "INSUFFICIENT",
+        "source_basis": "MODEL",
+        "provenance": "SIMULATED",
+        "restrictions": [],
+        "trace_id": "trace_ff7406866d8b2715a71ead61e845f805"
+      },
+      {
+        "segment_id": "A",
+        "leg": "RETURN",
+        "direction": "DECREASING_CHAINAGE",
+        "start_chainage_m": 0.0,
+        "end_chainage_m": 1400.0,
+        "length_m": 1400.0,
+        "entry_utc": "2026-01-01T06:09:00Z",
+        "passage_utc": "2026-01-01T06:10:30Z",
+        "exit_utc": "2026-01-01T06:12:00Z",
+        "estimated_arrival_ist": "2026-01-01T11:40:30+05:30",
+        "exposure_tier": "LOW",
+        "contributing_factors": [],
+        "data_timestamp": null,
+        "freshness": "FRESH",
+        "accessibility": "UNKNOWN",
+        "evidence_quality": "INSUFFICIENT",
+        "source_basis": "MODEL",
+        "provenance": "SIMULATED",
+        "restrictions": [],
+        "trace_id": "trace_83a861ec9c898ed078a5cb1feac10452"
+      }
+    ]
+  },
+  "stay_minutes": 120,
+  "destination_arrival_utc": "2026-01-01T04:06:00Z",
+  "return_departure_utc": "2026-01-01T06:06:00Z",
+  "home_arrival_utc": "2026-01-01T06:12:00Z",
+  "distance_by_tier_m": {
+    "outbound": {
+      "LOW": 2800.0,
+      "MODERATE": 0.0,
+      "ELEVATED": 0.0,
+      "HIGH": 0.0,
+      "UNKNOWN": 0.0
+    },
+    "return": {
+      "LOW": 1400.0,
+      "MODERATE": 0.0,
+      "ELEVATED": 0.0,
+      "HIGH": 1400.0,
+      "UNKNOWN": 0.0
+    }
+  },
+  "contiguous_ranges": [
+    {
+      "leg": "RETURN",
+      "tier": "HIGH",
+      "start_chainage_m": 1400.0,
+      "end_chainage_m": 2800.0,
+      "length_m": 1400.0,
+      "segment_ids": [
+        "B"
+      ],
+      "first_passage_utc": "2026-01-01T06:07:30Z",
+      "last_passage_utc": "2026-01-01T06:07:30Z"
+    }
+  ],
+  "segment_pairs": [
+    {
+      "segment_id": "A",
+      "length_m": 1400.0,
+      "outbound_tier": "LOW",
+      "return_tier": "LOW",
+      "outbound_passage_utc": "2026-01-01T04:01:30Z",
+      "return_passage_utc": "2026-01-01T06:10:30Z",
+      "change": "SAME",
+      "new_high_on_return": false,
+      "rules_added": [],
+      "rules_removed": [],
+      "access_changed": false
+    },
+    {
+      "segment_id": "B",
+      "length_m": 1400.0,
+      "outbound_tier": "LOW",
+      "return_tier": "HIGH",
+      "outbound_passage_utc": "2026-01-01T04:04:30Z",
+      "return_passage_utc": "2026-01-01T06:07:30Z",
+      "change": "WORSE_ON_RETURN",
+      "new_high_on_return": true,
+      "rules_added": [
+        "fixture-high"
+      ],
+      "rules_removed": [
+        "fixture-low"
+      ],
+      "access_changed": false
+    }
+  ],
+  "new_high_on_return_m": 1400.0,
+  "unknown_pair_m": 0.0,
+  "comparison_segment_id": "B",
+  "critical_segment": {
+    "segment_id": "B",
+    "leg": "RETURN",
+    "issue": "HIGH_EXPOSURE",
+    "passage_utc": "2026-01-01T06:07:30Z"
+  },
+  "warnings": [
+    {
+      "code": "ACCESS_UNVERIFIED",
+      "leg": "OUTBOUND",
+      "distance_m": 2800.0
+    },
+    {
+      "code": "HIGH_EXPOSURE",
+      "leg": "RETURN",
+      "distance_m": 1400.0
+    },
+    {
+      "code": "ACCESS_UNVERIFIED",
+      "leg": "RETURN",
+      "distance_m": 2800.0
+    }
+  ],
+  "missing": [],
+  "blocking_record_ids": [],
+  "official_records": [],
+  "delay_cases": [
+    {
+      "delay_min": 0,
+      "plan_id": "plan_c8b5517b86d883f2962415858fef03ec",
+      "effective_departure_utc": "2026-01-01T04:00:00Z",
+      "home_arrival_utc": "2026-01-01T06:12:00Z",
+      "status": "HIGH_EXPOSURE",
+      "model_pass": false,
+      "complete": true,
+      "access_summary": "UNKNOWN",
+      "distance_by_tier_m": {
+        "outbound": {
+          "LOW": 2800.0,
+          "MODERATE": 0.0,
+          "ELEVATED": 0.0,
+          "HIGH": 0.0,
+          "UNKNOWN": 0.0
+        },
+        "return": {
+          "LOW": 1400.0,
+          "MODERATE": 0.0,
+          "ELEVATED": 0.0,
+          "HIGH": 1400.0,
+          "UNKNOWN": 0.0
+        }
+      },
+      "jrm": {
+        "margin_min": null,
+        "state": "INFEASIBLE_AT_BASELINE",
+        "tested_offsets_min": [
+          0
+        ],
+        "observed_lower_bound_min": null,
+        "limiting_offset_min": 0,
+        "limiting_status": "HIGH_EXPOSURE",
+        "limiting_segment": {
+          "segment_id": "B",
+          "leg": "RETURN",
+          "issue": "HIGH_EXPOSURE",
+          "passage_utc": "2026-01-01T06:07:30Z"
+        }
+      }
+    },
+    {
+      "delay_min": 30,
+      "plan_id": "plan_486deb8aca84d71848c1c2eac161683a",
+      "effective_departure_utc": "2026-01-01T04:30:00Z",
+      "home_arrival_utc": "2026-01-01T06:42:00Z",
+      "status": "HIGH_EXPOSURE",
+      "model_pass": false,
+      "complete": true,
+      "access_summary": "UNKNOWN",
+      "distance_by_tier_m": {
+        "outbound": {
+          "LOW": 2800.0,
+          "MODERATE": 0.0,
+          "ELEVATED": 0.0,
+          "HIGH": 0.0,
+          "UNKNOWN": 0.0
+        },
+        "return": {
+          "LOW": 1400.0,
+          "MODERATE": 0.0,
+          "ELEVATED": 0.0,
+          "HIGH": 1400.0,
+          "UNKNOWN": 0.0
+        }
+      },
+      "jrm": {
+        "margin_min": null,
+        "state": "INFEASIBLE_AT_BASELINE",
+        "tested_offsets_min": [
+          0
+        ],
+        "observed_lower_bound_min": null,
+        "limiting_offset_min": 0,
+        "limiting_status": "HIGH_EXPOSURE",
+        "limiting_segment": {
+          "segment_id": "B",
+          "leg": "RETURN",
+          "issue": "HIGH_EXPOSURE",
+          "passage_utc": "2026-01-01T06:37:30Z"
+        }
+      }
+    },
+    {
+      "delay_min": 60,
+      "plan_id": "plan_cf1cf06eebf075608ce66ec59ef5ffc3",
+      "effective_departure_utc": "2026-01-01T05:00:00Z",
+      "home_arrival_utc": "2026-01-01T07:12:00Z",
+      "status": "MODEL_CHECKS_PASS_ACCESS_UNVERIFIED",
+      "model_pass": true,
+      "complete": true,
+      "access_summary": "UNKNOWN",
+      "distance_by_tier_m": {
+        "outbound": {
+          "LOW": 2800.0,
+          "MODERATE": 0.0,
+          "ELEVATED": 0.0,
+          "HIGH": 0.0,
+          "UNKNOWN": 0.0
+        },
+        "return": {
+          "LOW": 2800.0,
+          "MODERATE": 0.0,
+          "ELEVATED": 0.0,
+          "HIGH": 0.0,
+          "UNKNOWN": 0.0
+        }
+      },
+      "jrm": {
+        "margin_min": 45,
+        "state": "LIMITED",
+        "tested_offsets_min": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "observed_lower_bound_min": null,
+        "limiting_offset_min": 60,
+        "limiting_status": "HIGH_EXPOSURE",
+        "limiting_segment": {
+          "segment_id": "B",
+          "leg": "OUTBOUND",
+          "issue": "HIGH_EXPOSURE",
+          "passage_utc": "2026-01-01T06:04:30Z"
+        }
+      }
+    }
+  ],
+  "jrm": {
+    "margin_min": null,
+    "state": "INFEASIBLE_AT_BASELINE",
+    "tested_offsets_min": [
+      0
+    ],
+    "observed_lower_bound_min": null,
+    "limiting_offset_min": 0,
+    "limiting_status": "HIGH_EXPOSURE",
+    "limiting_segment": {
+      "segment_id": "B",
+      "leg": "RETURN",
+      "issue": "HIGH_EXPOSURE",
+      "passage_utc": "2026-01-01T06:07:30Z"
+    }
+  },
+  "overrun_result": {
+    "extra_stay_min": 15,
+    "status": "HIGH_EXPOSURE",
+    "model_pass": false,
+    "complete": true,
+    "return_departure_utc": "2026-01-01T06:21:00Z",
+    "home_arrival_utc": "2026-01-01T06:27:00Z",
+    "return_distance_by_tier_m": {
+      "LOW": 1400.0,
+      "MODERATE": 0.0,
+      "ELEVATED": 0.0,
+      "HIGH": 1400.0,
+      "UNKNOWN": 0.0
+    },
+    "critical_segment": {
+      "segment_id": "B",
+      "leg": "RETURN",
+      "issue": "HIGH_EXPOSURE",
+      "passage_utc": "2026-01-01T06:22:30Z"
+    }
+  },
+  "adjustment": {
+    "state": "CHANGE_FOUND",
+    "original_plan_id": "plan_c8b5517b86d883f2962415858fef03ec",
+    "minimum_stay_min": 90,
+    "step_min": 15,
+    "tested_count": 1,
+    "tested_stays": [
+      {
+        "stay_minutes": 105,
+        "status": "MODEL_CHECKS_PASS_ACCESS_UNVERIFIED"
+      }
+    ],
+    "exclusions": [],
+    "reasons": [
+      "RETURN_HIGH"
+    ],
+    "limitations": [
+      "OVERRUN_REINTRODUCES_HIGH",
+      "ACCESS_UNVERIFIED"
+    ],
+    "candidate": {
+      "plan_id": "plan_0693b4a8ce2c2cfe1b9526fc25d8b510",
+      "stay_minutes": 105,
+      "stay_reduction_min": 15,
+      "status": "MODEL_CHECKS_PASS_ACCESS_UNVERIFIED",
+      "model_pass": true,
+      "complete": true,
+      "access_summary": "UNKNOWN",
+      "return_departure_utc": "2026-01-01T05:51:00Z",
+      "home_arrival_utc": "2026-01-01T05:57:00Z",
+      "distance_by_tier_m": {
+        "outbound": {
+          "LOW": 2800.0,
+          "MODERATE": 0.0,
+          "ELEVATED": 0.0,
+          "HIGH": 0.0,
+          "UNKNOWN": 0.0
+        },
+        "return": {
+          "LOW": 2800.0,
+          "MODERATE": 0.0,
+          "ELEVATED": 0.0,
+          "HIGH": 0.0,
+          "UNKNOWN": 0.0
+        }
+      },
+      "overrun_model_pass": false
+    },
+    "overrun_result": {
+      "extra_stay_min": 15,
+      "status": "HIGH_EXPOSURE",
+      "model_pass": false,
+      "complete": true,
+      "return_departure_utc": "2026-01-01T06:06:00Z",
+      "home_arrival_utc": "2026-01-01T06:12:00Z",
+      "return_distance_by_tier_m": {
+        "LOW": 1400.0,
+        "MODERATE": 0.0,
+        "ELEVATED": 0.0,
+        "HIGH": 1400.0,
+        "UNKNOWN": 0.0
+      },
+      "critical_segment": {
+        "segment_id": "B",
+        "leg": "RETURN",
+        "issue": "HIGH_EXPOSURE",
+        "passage_utc": "2026-01-01T06:07:30Z"
+      }
+    },
+    "earlier_option": {
+      "plan_id": "plan_c6806885c764e0124824a5dcd8e9e3e8",
+      "stay_minutes": 90,
+      "stay_reduction_min": 30,
+      "status": "MODEL_CHECKS_PASS_ACCESS_UNVERIFIED",
+      "model_pass": true,
+      "complete": true,
+      "access_summary": "UNKNOWN",
+      "return_departure_utc": "2026-01-01T05:36:00Z",
+      "home_arrival_utc": "2026-01-01T05:42:00Z",
+      "distance_by_tier_m": {
+        "outbound": {
+          "LOW": 2800.0,
+          "MODERATE": 0.0,
+          "ELEVATED": 0.0,
+          "HIGH": 0.0,
+          "UNKNOWN": 0.0
+        },
+        "return": {
+          "LOW": 2800.0,
+          "MODERATE": 0.0,
+          "ELEVATED": 0.0,
+          "HIGH": 0.0,
+          "UNKNOWN": 0.0
+        }
+      },
+      "overrun_model_pass": true
+    },
+    "changed_segment_ids": [
+      "B"
+    ],
+    "tier_delta_m": {
+      "LOW": 1400.0,
+      "MODERATE": 0.0,
+      "ELEVATED": 0.0,
+      "HIGH": -1400.0,
+      "UNKNOWN": 0.0
+    },
+    "stay_reduction_min": 15,
+    "return_departure_utc": "2026-01-01T05:51:00Z",
+    "home_arrival_utc": "2026-01-01T05:57:00Z"
+  },
+  "traces": [
+    {
+      "trace_id": "trace_4ab3d320beac77d6b18f17b796fc6bbb",
+      "context_id": "fixture-round-trip-01",
+      "leg": "OUTBOUND",
+      "segment_id": "A",
+      "direction": "INCREASING_CHAINAGE",
+      "entry_utc": "2026-01-01T04:00:00Z",
+      "passage_utc": "2026-01-01T04:01:30Z",
+      "exit_utc": "2026-01-01T04:03:00Z",
+      "inputs": [
+        {
+          "name": "synthetic_window",
+          "value": 0,
+          "unit": "flag",
+          "interval_start_utc": null,
+          "interval_end_utc": null,
+          "absence_reason": null
+        }
+      ],
+      "triggered_rule_ids": [
+        "fixture-low"
+      ],
+      "omitted_rules": [],
+      "missing": [],
+      "evidence_record_ids": [],
+      "effect": "LOW"
+    },
+    {
+      "trace_id": "trace_209e3920ad73c7e0227097841c6c3a67",
+      "context_id": "fixture-round-trip-01",
+      "leg": "OUTBOUND",
+      "segment_id": "B",
+      "direction": "INCREASING_CHAINAGE",
+      "entry_utc": "2026-01-01T04:03:00Z",
+      "passage_utc": "2026-01-01T04:04:30Z",
+      "exit_utc": "2026-01-01T04:06:00Z",
+      "inputs": [
+        {
+          "name": "synthetic_window",
+          "value": 0,
+          "unit": "flag",
+          "interval_start_utc": null,
+          "interval_end_utc": null,
+          "absence_reason": null
+        }
+      ],
+      "triggered_rule_ids": [
+        "fixture-low"
+      ],
+      "omitted_rules": [],
+      "missing": [],
+      "evidence_record_ids": [],
+      "effect": "LOW"
+    },
+    {
+      "trace_id": "trace_ff7406866d8b2715a71ead61e845f805",
+      "context_id": "fixture-round-trip-01",
+      "leg": "RETURN",
+      "segment_id": "B",
+      "direction": "DECREASING_CHAINAGE",
+      "entry_utc": "2026-01-01T06:06:00Z",
+      "passage_utc": "2026-01-01T06:07:30Z",
+      "exit_utc": "2026-01-01T06:09:00Z",
+      "inputs": [
+        {
+          "name": "synthetic_window",
+          "value": 1,
+          "unit": "flag",
+          "interval_start_utc": null,
+          "interval_end_utc": null,
+          "absence_reason": null
+        }
+      ],
+      "triggered_rule_ids": [
+        "fixture-high"
+      ],
+      "omitted_rules": [],
+      "missing": [],
+      "evidence_record_ids": [],
+      "effect": "HIGH"
+    },
+    {
+      "trace_id": "trace_83a861ec9c898ed078a5cb1feac10452",
+      "context_id": "fixture-round-trip-01",
+      "leg": "RETURN",
+      "segment_id": "A",
+      "direction": "DECREASING_CHAINAGE",
+      "entry_utc": "2026-01-01T06:09:00Z",
+      "passage_utc": "2026-01-01T06:10:30Z",
+      "exit_utc": "2026-01-01T06:12:00Z",
+      "inputs": [
+        {
+          "name": "synthetic_window",
+          "value": 0,
+          "unit": "flag",
+          "interval_start_utc": null,
+          "interval_end_utc": null,
+          "absence_reason": null
+        }
+      ],
+      "triggered_rule_ids": [
+        "fixture-low"
+      ],
+      "omitted_rules": [],
+      "missing": [],
+      "evidence_record_ids": [],
+      "effect": "LOW"
+    }
+  ],
+  "source_limitations": [
+    "SYNTHETIC_TEST_DATA"
+  ]
+}

@@ -1,0 +1,103 @@
+"""C3: official road access for one traversal (PRD 8.1, 9.1).
+
+Independent of weather. Records apply to the whole half-open traversal
+interval [entry, exit), not only the midpoint.
+
+Not handled yet (R10, milestone M3): superseding records, uncertain spatial
+matching and real source adapters.
+"""
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+from .models import (
+    Accessibility,
+    Context,
+    Direction,
+    EvidenceQuality,
+    OfficialRecord,
+    RecordKind,
+    Segment,
+    SourceBasis,
+    VehicleEffect,
+)
+
+STALE_AFTER = timedelta(hours=12)
+
+
+@dataclass(frozen=True)
+class Access:
+    accessibility: Accessibility
+    quality: EvidenceQuality
+    basis: SourceBasis
+    records: tuple[OfficialRecord, ...] = ()
+    blocking: tuple[OfficialRecord, ...] = ()
+    unresolved: tuple[OfficialRecord, ...] = ()
+    restrictions: tuple[OfficialRecord, ...] = ()
+
+
+def is_stale(record: OfficialRecord, context: Context) -> bool:
+    return context.reference_time - record.confirmed >= STALE_AFTER
+
+
+def resolve_access(
+    context: Context,
+    segment: Segment,
+    direction: Direction,
+    entry: datetime,
+    exit_: datetime,
+    vehicle_class: str,
+) -> Access:
+    applicable = tuple(
+        r
+        for r in context.records
+        if segment.segment_id in r.segment_ids
+        and r.direction in (None, direction)
+        and r.start < exit_
+        and (r.end is None or r.end > entry)
+    )
+    if not applicable:
+        return Access(Accessibility.UNKNOWN, EvidenceQuality.INSUFFICIENT, SourceBasis.MODEL)
+
+    closures = [r for r in applicable if r.kind is RecordKind.CLOSED]
+    restricted = [r for r in applicable if r.kind is RecordKind.RESTRICTED]
+    openings = [r for r in applicable if r.kind is RecordKind.OPEN]
+
+    def effect(record: OfficialRecord) -> VehicleEffect:
+        return record.vehicle_effects.get(vehicle_class, VehicleEffect.UNRESOLVED)
+
+    blocking = closures + [r for r in restricted if effect(r) is VehicleEffect.BLOCKS]
+    unresolved = [r for r in restricted if effect(r) is VehicleEffect.UNRESOLVED]
+    # An opening counts only while timely and only if it covers the whole traversal.
+    verified_open = any(
+        not is_stale(r, context) and r.start <= entry and r.end is not None and r.end >= exit_
+        for r in openings
+    )
+
+    if closures:
+        accessibility = Accessibility.CLOSED
+    elif restricted:
+        accessibility = Accessibility.RESTRICTED
+    elif verified_open:
+        accessibility = Accessibility.OPEN
+    else:
+        accessibility = Accessibility.UNKNOWN
+
+    if closures and openings:
+        quality = EvidenceQuality.CONTESTED
+    elif any(is_stale(r, context) for r in applicable):
+        quality = EvidenceQuality.STALE
+    elif accessibility is Accessibility.UNKNOWN:
+        quality = EvidenceQuality.INSUFFICIENT
+    else:
+        quality = EvidenceQuality.FRESH
+
+    return Access(
+        accessibility,
+        quality,
+        SourceBasis.OFFICIAL,
+        applicable,
+        tuple(blocking),
+        tuple(unresolved),
+        tuple(closures + restricted),
+    )

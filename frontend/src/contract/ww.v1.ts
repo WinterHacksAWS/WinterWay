@@ -1,0 +1,742 @@
+/* Generated from contracts/ww.v1.schema.json. Do not edit; run `npm run generate`. */
+
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "SchemaVersion".
+ */
+export type SchemaVersion = "ww.v1";
+/**
+ * The only modes the public API accepts.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "PublicMode".
+ */
+export type PublicMode = "LIVE" | "HISTORICAL_REPLAY";
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "ExposureTier".
+ */
+export type ExposureTier = "LOW" | "MODERATE" | "ELEVATED" | "HIGH" | "UNKNOWN";
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "Accessibility".
+ */
+export type Accessibility = "OPEN" | "RESTRICTED" | "CLOSED" | "UNKNOWN";
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "EvidenceQuality".
+ */
+export type EvidenceQuality = "FRESH" | "STALE" | "CONTESTED" | "INSUFFICIENT";
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "SourceBasis".
+ */
+export type SourceBasis = "OFFICIAL" | "COMMUNITY" | "MODEL" | "MIXED";
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "Provenance".
+ */
+export type Provenance = "REAL" | "HISTORICAL" | "SIMULATED";
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "WeatherFreshness".
+ */
+export type WeatherFreshness = "FRESH" | "STALE" | "INSUFFICIENT" | "HISTORICAL";
+/**
+ * Leading status, in order of precedence.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "TripStatus".
+ */
+export type TripStatus =
+  | "NOT_ADVISABLE_OFFICIAL"
+  | "HIGH_EXPOSURE"
+  | "INSUFFICIENT_DATA"
+  | "MODEL_CHECKS_PASS_ACCESS_VERIFIED"
+  | "MODEL_CHECKS_PASS_ACCESS_UNVERIFIED";
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "JrmState".
+ */
+export type JrmState = "INFEASIBLE_AT_BASELINE" | "INSUFFICIENT_DATA" | "ZERO_SLACK" | "LIMITED" | "CAPPED";
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "AdjustmentState".
+ */
+export type AdjustmentState =
+  | "KEEP_PLAN"
+  | "CHANGE_FOUND"
+  | "OUTBOUND_UNRESOLVED"
+  | "OFFICIAL_BLOCK"
+  | "MINIMUM_REQUIRED"
+  | "NO_GRID_POINT"
+  | "NO_PASSING_TIME_FOUND"
+  | "INSUFFICIENT_DATA";
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "LegName".
+ */
+export type LegName = "OUTBOUND" | "RETURN";
+/**
+ * Direction relative to chainage measured from Shimla.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "Direction".
+ */
+export type Direction = "INCREASING_CHAINAGE" | "DECREASING_CHAINAGE";
+/**
+ * No verified restriction taxonomy exists yet (PRD 4.1), so only UNSPECIFIED is supported.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "VehicleClass".
+ */
+export type VehicleClass = "UNSPECIFIED";
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "RecordKind".
+ */
+export type RecordKind = "CLOSED" | "RESTRICTED" | "OPEN";
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "SegmentIssue".
+ */
+export type SegmentIssue =
+  | "OFFICIAL_BLOCK"
+  | "HIGH_EXPOSURE"
+  | "DATA_MISSING"
+  | "RESTRICTION_UNRESOLVED"
+  | "ELEVATED_EXPOSURE"
+  | "MODERATE_EXPOSURE";
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "WarningCode".
+ */
+export type WarningCode =
+  | "OFFICIAL_BLOCK"
+  | "HIGH_EXPOSURE"
+  | "DATA_MISSING"
+  | "RESTRICTION_UNRESOLVED"
+  | "ELEVATED_EXPOSURE"
+  | "MODERATE_EXPOSURE"
+  | "RESTRICTION_APPLIES"
+  | "ACCESS_UNVERIFIED";
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "PairChange".
+ */
+export type PairChange = "SAME" | "WORSE_ON_RETURN" | "BETTER_ON_RETURN" | "UNKNOWN_PAIR";
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "AdjustmentReason".
+ */
+export type AdjustmentReason =
+  | "OFFICIAL_BLOCK"
+  | "OUTBOUND_HIGH"
+  | "OUTBOUND_INCOMPLETE"
+  | "RETURN_HIGH"
+  | "RETURN_INCOMPLETE"
+  | "RESTRICTION_UNRESOLVED";
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "AdjustmentLimitation".
+ */
+export type AdjustmentLimitation =
+  | "OVERRUN_REINTRODUCES_HIGH"
+  | "OVERRUN_HITS_OFFICIAL_BLOCK"
+  | "NO_EARLIER_OPTION_WITHIN_MINIMUM"
+  | "EARLIER_OPTION_DOES_NOT_PASS"
+  | "BOUND_BY_MINIMUM_STAY"
+  | "WARNINGS_REMAIN"
+  | "WARNING_TIER_INCREASED"
+  | "ACCESS_UNVERIFIED";
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "UtcInstant".
+ */
+export type UtcInstant = string;
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "IstInstant".
+ */
+export type IstInstant = string;
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "LocalDate".
+ */
+export type LocalDate = string;
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "LocalTime".
+ */
+export type LocalTime = string;
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "Id".
+ */
+export type Id = string;
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "Metres".
+ */
+export type Metres = number;
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "StayMinutes".
+ */
+export type StayMinutes = number;
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "NullableUtc".
+ */
+export type NullableUtc = UtcInstant | null;
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "NullableId".
+ */
+export type NullableId = Id | null;
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "NullableCriticalSegment".
+ */
+export type NullableCriticalSegment = CriticalSegment | null;
+
+/**
+ * Single source of truth for the WinterWay wire contract. Python validates against this file; TypeScript types are generated from it. Wire distances are metres, instants are ISO 8601 with an offset.
+ */
+export interface WinterWayContract {}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "AssessRequest".
+ */
+export interface AssessRequest {
+  schema_version: SchemaVersion;
+  context_id: Id;
+  mode: PublicMode;
+  /**
+   * Allowlisted replay preset. Rejected in LIVE.
+   */
+  replay_preset_id?: Id | null;
+  origin_waypoint_id: Id;
+  destination_waypoint_id: Id;
+  travel_date_local: LocalDate;
+  /**
+   * Original departure, before any selected delay.
+   */
+  departure_time_local: string;
+  timezone: "Asia/Kolkata";
+  stay_minutes: StayMinutes;
+  /**
+   * Shortest acceptable stay. Needed before a shorter stay can be suggested; never above stay_minutes.
+   */
+  minimum_stay_minutes?: StayMinutes | null;
+  vehicle_class: VehicleClass;
+  /**
+   * Which departure-delay case is expanded. Applied exactly once.
+   */
+  selected_delay_min: 0 | 30 | 60;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "OutlookRequest".
+ */
+export interface OutlookRequest {
+  schema_version: SchemaVersion;
+  context_id: Id;
+  mode: PublicMode;
+  replay_preset_id?: NullableId;
+  date_local: LocalDate;
+  focus_segment_id?: NullableId;
+  focus_timestamp_utc?: NullableUtc;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "MatrixRequest".
+ */
+export interface MatrixRequest {
+  schema_version: SchemaVersion;
+  context_id: Id;
+  mode: PublicMode;
+  replay_preset_id?: NullableId;
+  date_local: LocalDate;
+  origin_waypoint_id: Id;
+  destination_waypoint_id: Id;
+  vehicle_class: VehicleClass;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "Segment".
+ */
+export interface Segment {
+  segment_id: Id;
+  /**
+   * @minItems 2
+   */
+  geometry_coordinates_lon_lat: [[number, number], [number, number], ...[number, number][]];
+  start_chainage_m: Metres;
+  end_chainage_m: Metres;
+  length_m: Metres;
+  waypoint_boundaries: Id[];
+  terrain_ref: string | null;
+  weather_point_id: Id;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "Waypoint".
+ */
+export interface Waypoint {
+  waypoint_id: Id;
+  name: string;
+  chainage_m: Metres;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "WeatherPoint".
+ */
+export interface WeatherPoint {
+  weather_point_id: Id;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  requested_lon_lat: [number, number];
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  returned_lon_lat: [number, number] | null;
+  returned_elevation_m: number | null;
+  available: boolean;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "LivePipelineHealth".
+ */
+export interface LivePipelineHealth {
+  status: "OK" | "DEGRADED" | "STALE" | "UNAVAILABLE";
+  last_attempt_utc: NullableUtc;
+  last_attempt_status: "SUCCEEDED" | "FAILED" | "IN_PROGRESS" | null;
+  last_successful_ingestion_utc: NullableUtc;
+  source_issue_utc: NullableUtc;
+  model_id: string | null;
+  coverage_start_utc: NullableUtc;
+  coverage_end_utc: NullableUtc;
+  snapshot_id: string | null;
+  updated_at: NullableUtc;
+  correlation_id: string | null;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "HistoricalManifestSummary".
+ */
+export interface HistoricalManifestSummary {
+  manifest_id: Id;
+  model_id: string;
+  period_start_utc: UtcInstant;
+  period_end_utc: UtcInstant;
+  retrieved_utc: UtcInstant;
+  checksum_sha256: string;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "ContextResponse".
+ */
+export interface ContextResponse {
+  context_id: Id;
+  schema_version: SchemaVersion;
+  engine_version: string;
+  mode: PublicMode;
+  reference_time_utc: UtcInstant;
+  route_version: string;
+  terrain_version: string;
+  mapping_version: string;
+  ruleset_version: string;
+  evidence_version: string;
+  snapshot_id: string;
+  provider: string;
+  model_id: string;
+  data_start_utc: UtcInstant;
+  data_end_utc: UtcInstant;
+  local_dates: LocalDate[];
+  gap_flags: string[];
+  waypoints: Waypoint[];
+  route_length_m: Metres;
+  segments: Segment[];
+  weather_points: WeatherPoint[];
+  live_pipeline_health: LivePipelineHealth;
+  historical_manifest: HistoricalManifestSummary | null;
+  simulation_preset_id: NullableId;
+  capabilities: {
+    matrix: boolean;
+    outlook: boolean;
+  };
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "TierDistances".
+ */
+export interface TierDistances {
+  LOW: Metres;
+  MODERATE: Metres;
+  ELEVATED: Metres;
+  HIGH: Metres;
+  UNKNOWN: Metres;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "TierDeltas".
+ */
+export interface TierDeltas {
+  LOW: number;
+  MODERATE: number;
+  ELEVATED: number;
+  HIGH: number;
+  UNKNOWN: number;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "LegDistances".
+ */
+export interface LegDistances {
+  outbound: TierDistances;
+  return: TierDistances;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "Traversal".
+ */
+export interface Traversal {
+  segment_id: Id;
+  leg: LegName;
+  direction: Direction;
+  start_chainage_m: Metres;
+  end_chainage_m: Metres;
+  length_m: Metres;
+  entry_utc: UtcInstant;
+  /**
+   * Estimated instant at the segment midpoint. Environmental inputs are read here.
+   */
+  passage_utc: string;
+  exit_utc: UtcInstant;
+  /**
+   * passage_utc in IST. Label it 'estimated passage', not arrival.
+   */
+  estimated_arrival_ist: string;
+  exposure_tier: ExposureTier;
+  contributing_factors: string[];
+  data_timestamp: NullableUtc;
+  freshness: WeatherFreshness;
+  accessibility: Accessibility;
+  evidence_quality: EvidenceQuality;
+  source_basis: SourceBasis;
+  provenance: Provenance;
+  /**
+   * Record IDs of applicable official restrictions.
+   */
+  restrictions: Id[];
+  trace_id: Id;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "Leg".
+ */
+export interface Leg {
+  leg: LegName;
+  direction: Direction;
+  departure_utc: UtcInstant;
+  arrival_utc: UtcInstant;
+  length_m: Metres;
+  traversals: Traversal[];
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "TierRange".
+ */
+export interface TierRange {
+  leg: LegName;
+  tier: ExposureTier;
+  start_chainage_m: Metres;
+  end_chainage_m: Metres;
+  length_m: Metres;
+  segment_ids: Id[];
+  first_passage_utc: UtcInstant;
+  last_passage_utc: UtcInstant;
+}
+/**
+ * The same physical stretch on both legs.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "SegmentPair".
+ */
+export interface SegmentPair {
+  segment_id: Id;
+  length_m: Metres;
+  outbound_tier: ExposureTier;
+  return_tier: ExposureTier;
+  outbound_passage_utc: UtcInstant;
+  return_passage_utc: UtcInstant;
+  change: PairChange;
+  new_high_on_return: boolean;
+  rules_added: string[];
+  rules_removed: string[];
+  access_changed: boolean;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "CriticalSegment".
+ */
+export interface CriticalSegment {
+  segment_id: Id;
+  leg: LegName;
+  issue: SegmentIssue;
+  passage_utc: UtcInstant;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "Warning".
+ */
+export interface Warning {
+  code: WarningCode;
+  leg: LegName;
+  distance_m: Metres;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "MissingInput".
+ */
+export interface MissingInput {
+  segment_id: Id;
+  leg: LegName;
+  /**
+   * @minItems 1
+   */
+  reasons: [string, ...string[]];
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "OfficialRecord".
+ */
+export interface OfficialRecord {
+  record_id: Id;
+  kind: RecordKind;
+  authority: string;
+  reference: string;
+  text: string;
+  published_utc: UtcInstant;
+  confirmed_utc: UtcInstant;
+  start_utc: UtcInstant;
+  end_utc: NullableUtc;
+  provenance: Provenance;
+  stale: boolean;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "TraceInput".
+ */
+export interface TraceInput {
+  name: string;
+  value: number | string | null;
+  unit: string | null;
+  interval_start_utc: NullableUtc;
+  interval_end_utc: NullableUtc;
+  absence_reason: string | null;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "Trace".
+ */
+export interface Trace {
+  trace_id: Id;
+  context_id: Id;
+  leg: LegName;
+  segment_id: Id;
+  direction: Direction;
+  entry_utc: UtcInstant;
+  passage_utc: UtcInstant;
+  exit_utc: UtcInstant;
+  inputs: TraceInput[];
+  triggered_rule_ids: string[];
+  omitted_rules: string[];
+  missing: string[];
+  evidence_record_ids: Id[];
+  effect: ExposureTier;
+}
+/**
+ * Journey Resilience Margin: extra INITIAL-departure delay only. Not tolerance for overstaying.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "Jrm".
+ */
+export interface Jrm {
+  margin_min: number | null;
+  state: JrmState;
+  tested_offsets_min: number[];
+  /**
+   * Largest offset seen passing before missing data stopped the sweep. Not a margin.
+   */
+  observed_lower_bound_min: number | null;
+  limiting_offset_min: number | null;
+  limiting_status: TripStatus | null;
+  limiting_segment: NullableCriticalSegment;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "DelayCase".
+ */
+export interface DelayCase {
+  delay_min: 0 | 30 | 60;
+  plan_id: Id;
+  effective_departure_utc: UtcInstant;
+  home_arrival_utc: UtcInstant;
+  status: TripStatus;
+  model_pass: boolean;
+  complete: boolean;
+  access_summary: Accessibility;
+  distance_by_tier_m: LegDistances;
+  jrm: Jrm;
+}
+/**
+ * Leaving the destination later than planned. The outbound leg does not move.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "OverrunResult".
+ */
+export interface OverrunResult {
+  extra_stay_min: 15;
+  status: TripStatus;
+  model_pass: boolean;
+  complete: boolean;
+  return_departure_utc: UtcInstant;
+  home_arrival_utc: UtcInstant;
+  return_distance_by_tier_m: TierDistances;
+  critical_segment: NullableCriticalSegment;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "StayOption".
+ */
+export interface StayOption {
+  plan_id: Id;
+  stay_minutes: StayMinutes;
+  stay_reduction_min: number;
+  status: TripStatus;
+  model_pass: boolean;
+  complete: boolean;
+  access_summary: Accessibility;
+  return_departure_utc: UtcInstant;
+  home_arrival_utc: UtcInstant;
+  distance_by_tier_m: LegDistances;
+  overrun_model_pass: boolean;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "TestedStay".
+ */
+export interface TestedStay {
+  stay_minutes: StayMinutes;
+  status: TripStatus;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "Adjustment".
+ */
+export interface Adjustment {
+  state: AdjustmentState;
+  original_plan_id: Id;
+  minimum_stay_min: StayMinutes | null;
+  step_min: 15;
+  tested_count: number;
+  /**
+   * Reductions tested in order, up to the one that decided the state.
+   */
+  tested_stays: TestedStay[];
+  /**
+   * Stays ruled out by an official block rather than by the model.
+   */
+  exclusions: TestedStay[];
+  reasons: AdjustmentReason[];
+  limitations: AdjustmentLimitation[];
+  candidate: StayOption | null;
+  overrun_result: OverrunResult | null;
+  earlier_option: StayOption | null;
+  changed_segment_ids: Id[];
+  tier_delta_m: TierDeltas | null;
+  stay_reduction_min: number | null;
+  return_departure_utc: NullableUtc;
+  home_arrival_utc: NullableUtc;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "NormalizedInputs".
+ */
+export interface NormalizedInputs {
+  origin_waypoint_id: Id;
+  destination_waypoint_id: Id;
+  original_departure_utc: UtcInstant;
+  selected_delay_min: 0 | 30 | 60;
+  effective_departure_utc: UtcInstant;
+  effective_departure_ist: IstInstant;
+  stay_minutes: StayMinutes;
+  minimum_stay_minutes: StayMinutes | null;
+  vehicle_class: VehicleClass;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "AssessResponse".
+ */
+export interface AssessResponse {
+  schema_version: SchemaVersion;
+  engine_version: string;
+  context_id: Id;
+  mode: PublicMode;
+  /**
+   * Identifies one physical itinerary under one context, however it was requested.
+   */
+  plan_id: string;
+  /**
+   * plan_id plus the minimum-stay constraint and delay anchor.
+   */
+  comparison_id: string;
+  normalized_inputs: NormalizedInputs;
+  pace_kmh: 28;
+  status: TripStatus;
+  model_pass: boolean;
+  complete: boolean;
+  simulated_evidence: boolean;
+  access_summary: Accessibility;
+  outbound: Leg;
+  return: Leg;
+  stay_minutes: StayMinutes;
+  destination_arrival_utc: UtcInstant;
+  return_departure_utc: UtcInstant;
+  home_arrival_utc: UtcInstant;
+  distance_by_tier_m: LegDistances;
+  contiguous_ranges: TierRange[];
+  segment_pairs: SegmentPair[];
+  new_high_on_return_m: Metres;
+  unknown_pair_m: Metres;
+  /**
+   * First stretch that becomes HIGH only on the return, if any.
+   */
+  comparison_segment_id: Id | null;
+  critical_segment: NullableCriticalSegment;
+  warnings: Warning[];
+  missing: MissingInput[];
+  blocking_record_ids: Id[];
+  official_records: OfficialRecord[];
+  delay_cases: DelayCase[];
+  jrm: Jrm;
+  overrun_result: OverrunResult;
+  adjustment: Adjustment;
+  traces: Trace[];
+  source_limitations: string[];
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "ErrorResponse".
+ */
+export interface ErrorResponse {
+  code: "VALIDATION_ERROR" | "SIMULATION_NOT_ALLOWED" | "CONTEXT_CHANGED" | "RULES_NOT_PUBLISHABLE";
+  message: string;
+  field: string | null;
+  allowed_values: unknown[] | null;
+}
