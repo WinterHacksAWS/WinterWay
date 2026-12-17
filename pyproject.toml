@@ -14,7 +14,7 @@ gis = ["numpy==2.5.5", "pandas==3.1.2", "pvlib==0.16.1", "pyproj==3.8.0", "raste
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
-# Only backend ships, with the contract and weather settings it reads at start-up.
+# Only backend ships, with the contract, weather settings and rules it reads at start-up.
 # tests/ and its fixtures are never packaged. Check with: python -m scripts.check_package
 [tool.setuptools]
 packages = ["backend", "backend.api", "backend.domain", "backend.io", "backend.jobs", "backend.contracts", "backend.config"]
@@ -26,7 +26,7 @@ include-package-data = false
 
 [tool.setuptools.package-data]
 "backend.contracts" = ["ww.v1.schema.json"]
-"backend.config" = ["weather.json"]
+"backend.config" = ["weather.json", "c1_ruleset.json", "approved_rulesets.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

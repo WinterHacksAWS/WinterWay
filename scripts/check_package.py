@@ -62,7 +62,10 @@ def main() -> None:
         run(sys.executable, "-m", "pip", "wheel", "-q", "--no-deps", "-w", work / "dist", work / "src", cwd=work)
         wheel = next((work / "dist").glob("*.whl"))
         files = zipfile.ZipFile(wheel).namelist()
-        for needed in ("backend/contracts/ww.v1.schema.json", "backend/config/weather.json"):
+        for needed in (
+            "backend/contracts/ww.v1.schema.json", "backend/config/weather.json",
+            "backend/config/c1_ruleset.json", "backend/config/approved_rulesets.json",
+        ):
             if needed not in files:
                 raise SystemExit(f"{needed} is not in the package")
         stray = [f for f in files if "test" in f or "fixture" in f or f.endswith((".yaml", ".mjs"))]

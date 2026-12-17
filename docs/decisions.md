@@ -90,6 +90,16 @@ The owner defined M3 stage 1 as the contract and the evidence order. The input c
 | While D5 is undecided, a segment with a road sample inside a listed tunnel has no shade value. | Missing is never favourable. On the current road this is one segment, `r1.s005`. |
 | Shade needs every daylight sample's horizon; if one is missing the value is withheld. | §5.2: missing required daylight observations prevent using the feature. |
 
+### Readings made while building M3 stage 6, to be confirmed by the owner
+
+| Reading | Why |
+|---|---|
+| The rules file is JSON, with a list of approved file hashes beside it. The YAML draft is replaced. | The package already reads JSON. Listing hashes means a file cannot approve itself. |
+| All conditions in a rule must hold; alternatives are separate rules; the strongest tier wins. | PRD §7.1: no additive points. |
+| A rule using shade must also test temperature and a moisture or precipitation input. | §7.1: shade or night alone cannot establish a hazard. |
+| At night, shade conditions do not fire and are not treated as missing data. | §7.1: night is a valid astronomical state. |
+| A missing required input, an empty rules file, or rules that could none be evaluated give `UNKNOWN`. | §7.1: never fall through to LOW. |
+
 ## Ownership
 
 Decided by the Project Owner on 17 December 2026.
@@ -103,6 +113,6 @@ Owning the approval does not approve any value. No C1 threshold is approved yet.
 
 ## Open
 
-- Numeric C1 thresholds, with rationale and boundary tests, for approval (§7.1).
+- Numeric C1 thresholds, with rationale and boundary tests, for approval (§7.1). The rules file is `config/c1_ruleset.json`; it becomes usable only when its SHA-256 is added to `config/approved_rulesets.json`.
 - Map tile provider (§4.1).
 - Audit findings that are not fixed: see `docs/evidence/audit-findings.md`.

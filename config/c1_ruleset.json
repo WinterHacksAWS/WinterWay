@@ -1,0 +1,11 @@
+{
+  "format": "ww.rules.v1",
+  "ruleset_id": "winterway-c1-draft",
+  "publishable": false,
+  "approval": null,
+  "notes": "DRAFT: no numeric cutoff has been approved (owner decision D1). Every threshold needs a named owner, a rationale and boundary tests before publishable may become true (PRD 7.1).",
+  "required_inputs": ["temperature_2m", "dew_point_2m", "precipitation"],
+  "optional_inputs": ["snowfall"],
+  "rules": [],
+  "default": {"rule_id": "default-low", "explanation": "All required inputs were assessed and no configured warning fired."}
+}

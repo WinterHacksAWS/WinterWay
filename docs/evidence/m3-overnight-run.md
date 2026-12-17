@@ -9,8 +9,8 @@ Started 18 December 2026. Instructions: `docs/evidence/M3_AUTONOMOUS_EXECUTION.m
 
 ## Current checkpoint
 
-- Last verified commit: the stage 5 commit (`git log --grep "M3 stage 5"`).
-- Next: stage 6, rule evaluator without real thresholds.
+- Last verified commit: the stage 6 commit (`git log --grep "M3 stage 6"`).
+- Next: stage 7, complete official access.
 
 ## Stage mapping, reconciled
 
@@ -29,7 +29,7 @@ not dropped: it keeps its number and is the next stage. No stage is renamed.
 | 3 | Forecast times and freshness | COMPLETE | `m3 stage 3` commit |
 | 4 | Terrain asset | COMPLETE (policies D4, D5 pending) | `m3 stage 4` commit |
 | 5 | Sun and shade | COMPLETE | `m3 stage 5` commit |
-| 6 | Rule evaluator, without real thresholds | NOT STARTED | — |
+| 6 | Rule evaluator, without real thresholds | COMPLETE | `m3 stage 6` commit |
 | 7 | Complete official access | NOT STARTED | — |
 | 8 | Real context, coverage and outlook | NOT STARTED | — |
 | 9 | Approved rules | BLOCKED: D1 | — |
@@ -117,6 +117,19 @@ not dropped: it keeps its number and is the next stage. No stage is renamed.
   accuracy limit was looser than the error (tightened) and one was an
   equivalent change (replaced with a real wrap-around fault). Second run: 17/17.
 - Not yet wired into assessments: stages 6 and 8 do that.
+
+### Stage 6: rule evaluator, without real thresholds — COMPLETE
+
+- Requirements: R06, R11, T06.
+- Changes: `backend/domain/c1.py`; `config/c1_ruleset.json` (draft, replaces the
+  YAML draft) and `config/approved_rulesets.json` (empty), both packaged;
+  `Exposure` carries threshold tests, source point and sun/terrain into the trace
+  and trace identity.
+- Tests: new `tests/test_c1_rules.py` (53), all thresholds labelled test values.
+  1,720 passed, 1 skipped (3.14); 1,677 passed, 18 skipped (3.13). Package check
+  and `npm test` passed.
+- Fault injection: 15 planted, 15 caught.
+- No real threshold exists, so no real segment can be classified.
 
 ## Owner decisions still open
 

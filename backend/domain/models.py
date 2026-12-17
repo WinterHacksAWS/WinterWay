@@ -205,6 +205,10 @@ class Exposure:
     omitted_rules: tuple[str, ...] = ()
     missing: tuple[str, ...] = ()
     data_timestamp: datetime | None = None
+    # Contract objects for the trace (D11). None until the step that produces them runs.
+    threshold_tests: tuple[dict, ...] = ()
+    source_point: dict | None = None
+    solar_terrain: dict | None = None
 
     def __post_init__(self):
         if self.tier is Tier.UNKNOWN and not self.missing:

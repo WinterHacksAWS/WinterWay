@@ -197,9 +197,11 @@ class _Ids:
         )
 
     def trace(self, t: Traversal) -> str:
+        made = t.exposure.source_point, t.exposure.threshold_tests, t.exposure.solar_terrain
         return self._digest(
             "trace",
             {
+                **({"exposure_evidence": made} if any(made) else {}),
                 "context": self._context,
                 "vehicle": self._inputs.vehicle_class,
                 "leg": t.leg.value,
@@ -536,9 +538,10 @@ def _trace(t: Traversal, context: Context, ids: _Ids) -> dict:
         "missing": list(t.exposure.missing),
         "evidence_record_ids": [r.record_id for r in t.access.records],
         "effect": t.exposure.tier.value,
-        "source_point": {**dict.fromkeys(_POINT), "absent_values": _not_yet(*_POINT)},
-        "threshold_tests": [],
-        "solar_terrain": {"light": "UNKNOWN", **dict.fromkeys(_SOLAR), "absent_values": _not_yet(*_SOLAR)},
+        "source_point": t.exposure.source_point or {**dict.fromkeys(_POINT), "absent_values": _not_yet(*_POINT)},
+        "threshold_tests": [dict(test) for test in t.exposure.threshold_tests],
+        "solar_terrain": t.exposure.solar_terrain
+        or {"light": "UNKNOWN", **dict.fromkeys(_SOLAR), "absent_values": _not_yet(*_SOLAR)},
         "evidence_freshness": [
             {
                 "record_id": r.record_id,
