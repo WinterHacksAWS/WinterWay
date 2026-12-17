@@ -10,7 +10,7 @@ Started 18 December 2026. Instructions: `docs/evidence/M3_AUTONOMOUS_EXECUTION.m
 ## Current checkpoint
 
 - Last verified commit: the stage 8 commit (`git log --grep "M3 stage 8"`).
-- Next: final audit and handoff. Stages 9 to 11 are blocked by owner decisions.
+- Next: nothing eligible. See `m3-final-handoff.md`; the rest needs owner decisions.
 
 ## Stage mapping, reconciled
 
@@ -162,6 +162,14 @@ not dropped: it keeps its number and is the next stage. No stage is renamed.
   test, then 18 caught.
 - Not done: the public outlook response, which needs your approval
   (`m3-outlook-response-proposal.md`).
+
+### Final audit
+
+- Rules disabled by missing data are now named in `source_limitations`; each
+  response gets its own copy of sun and source-point evidence; the package check
+  loads the packaged rules. Commit `2795b10`.
+- Faults: 2 planted in those fixes and 7 in journey comparisons, all caught.
+- M3 status: PARTIAL. Handoff: `m3-final-handoff.md`.
 
 ## Owner decisions still open
 
