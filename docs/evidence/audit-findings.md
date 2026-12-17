@@ -7,21 +7,16 @@ test or a rerun check. **Everything marked open is unresolved.**
 
 | ID | Severity | Finding | When |
 |---|---|---|---|
-| F7 | MEDIUM | Different data can share one result ID, because IDs rely on version names given by the caller. Trace IDs now react to a notice going stale, and nothing more. Since M3 stage 1 they no longer depend on the order in which notices are loaded. For example, they do not change when a notice dated after one request becomes usable in a later one. | M3 |
+| F7 | MEDIUM | Different data can share one result ID, because IDs rely on version names given by the caller. **Fixed for trace IDs** (M3 stages 1 and 2): they reflect each notice's content and standing, not the load order. Still open: plan and context IDs trust the caller's version names. | M3 stage 8 |
 | F8 | MEDIUM | The freshness rule exists, but snapshots record no fetch or model-run time, so it is not connected. | M3 |
 | F9 | MEDIUM | Air temperature is off where the road is higher or lower than its weather point. Described, not calculated. | M3, before thresholds are approved |
 | F10 | MEDIUM | No stored quality flag for weak terrain. | M3 |
 | F12 | MEDIUM | No tunnel handling, because terrain shading does not exist. The written record is corrected. | M3 |
-| F13 | MEDIUM | A replay's status, dates and limitations can be edited without an error. Its origin note and overwriting are fixed. | M3 |
-| F14 | MEDIUM | Some malformed weather answers crash without a label, a position of NaN passes the grid check, and the returned dates are not compared with the requested ones. | M3 |
-| F15 | MEDIUM | The road manifest has no checksum, and the weather mapping is built from it. | M3 |
 | F16 | MEDIUM | Since M3 stage 1 the contract has these fields (D11), but nothing fills them yet: they are null and explained by `NOT_IMPLEMENTED`. Formerly: the contract had no place for the weather point, thresholds, shade or terrain quality. A notice's `stale` flag describes the moment of asking, so it can be false while a segment entered later is labelled `STALE`. | M3 |
 | F17 | MEDIUM | A LIVE departure in the past is accepted. Dates without data are refused. | M3 |
 | L2 | LOW | A verified opening can be labelled STALE when an older notice also applies. | M3 |
-| L3 | LOW | The displayed pace and the pace used in the arithmetic are separate numbers. | Any time |
 | L4 | LOW | `Access.basis` is never used. | Any time |
 | L7 | LOW | The road builder ignores `vehicle=no` and `motorcar=no`. No current road has them. | Any time |
-| L8 | LOW | The road manifest does not record its build settings. | Any time |
 | L10 | LOW | The raw answer behind the recorded live probe was not kept. | M3 |
 | L12 | LOW | Indirect Python packages and runtime versions are not pinned. pytest 9.0.2 has a known vulnerability, fixed in 9.0.3. | Before deployment |
 | L13 | LOW | The map download depends on one public server. | Any time |
@@ -42,6 +37,11 @@ The informational notes I1 to I5 were not acted on.
 | F5 | MEDIUM | Tests failed on correct code when the machine was busy. |
 | F6 | MEDIUM | Nothing tested the real coordinates or the terrain reader. |
 | F11 | MEDIUM | A gap in the terrain, or a swapped file, went unnoticed. |
+| F13 | MEDIUM | A replay manifest could be edited. `current.json` pins it, and it must agree with its own data. Publishing an unaccepted replay is refused in stage 8. |
+| F14 | MEDIUM | Malformed weather answers crashed or passed. Every refusal is now labelled, and the hours must be the ones requested. |
+| F15 | MEDIUM | The road manifest was unprotected. It is pinned, checked against `route.json`, and no longer feeds the weather mapping. |
+| L3 | LOW | The displayed pace now drives the arithmetic. |
+| L8 | LOW | The road manifest records a hash of its build settings. |
 | L1 | LOW | What a closure's end means. Decided by the owner, and extended to vehicle restrictions. |
 | L5, L6, L9, L11 | LOW | Long error messages, the bypass comparison, unlabelled errors for damaged road and replay files, and the terrain height reference. |
 

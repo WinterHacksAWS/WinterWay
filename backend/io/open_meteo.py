@@ -8,7 +8,7 @@ single missing value is kept as a gap, never filled in.
 import hashlib
 import json
 import math
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, time
 from urllib.parse import urlencode
 
 from backend.domain.weather import HOUR, PointWeather
@@ -50,19 +50,45 @@ def request_url(source: dict, points: list[dict], **period) -> str:
     return f"{source['endpoint']}?{urlencode(query, safe=',')}"
 
 
-def normalise(payload: object, points: list[dict], source: dict) -> dict:
+def date_period(start: str, end: str) -> tuple[datetime, datetime]:
+    """The first and last hour a request for these UTC dates must return."""
+    first = datetime.combine(date.fromisoformat(start), time(0), UTC)
+    return first, datetime.combine(date.fromisoformat(end), time(23), UTC)
+
+
+def normalise(
+    payload: object,
+    points: list[dict],
+    source: dict,
+    period: tuple[datetime, datetime] | None = None,
+) -> dict:
     """Check a batch against the request and return the snapshot content.
 
     The provider does not echo the model name, so the snapshot records the
-    requested one and the returned grid position is checked instead.
+    requested one and the returned grid position is checked instead. With
+    `period`, the hours must start and end exactly there. Every refusal is a
+    WeatherError, whatever is wrong with the answer.
     """
+    try:
+        return _normalise(payload, points, source, period)
+    except WeatherError:
+        raise
+    except (AttributeError, IndexError, KeyError, OverflowError, TypeError, ValueError) as error:
+        raise WeatherError("MALFORMED", f"the answer cannot be read ({type(error).__name__})") from error
+
+
+def _normalise(payload, points, source, period) -> dict:
     if isinstance(payload, dict) and payload.get("error"):
         raise WeatherError("PROVIDER_ERROR", str(payload.get("reason")))
     if not isinstance(payload, list) or len(payload) != len(points):
         raise WeatherError("WRONG_LOCATION_COUNT", f"expected {len(points)} locations")
+    for index, location in enumerate(payload):
+        _check_location(location, index)
 
-    times = payload[0].get("hourly", {}).get("time")
+    times = payload[0]["hourly"].get("time")
     _check_times(times)
+    if period and (times[0], times[-1]) != tuple(int(t.timestamp()) for t in period):
+        raise WeatherError("WRONG_PERIOD", "the hours returned are not the hours requested")
     absent = [v for v in CONFIG["optional"] if all(_is_absent(p, v) for p in payload)]
     units = {name: unit for name, unit in UNITS.items() if name not in absent}
 
@@ -74,6 +100,8 @@ def normalise(payload: object, points: list[dict], source: dict) -> dict:
         if location.get("utc_offset_seconds") != 0:
             raise WeatherError("WRONG_TIMEZONE", f"{name} is not in UTC")
         hourly, returned_units = location["hourly"], location["hourly_units"]
+        if any(v in hourly and not isinstance(hourly[v], list) for v in UNITS):
+            raise WeatherError("MALFORMED", f"a column at {name} is not a list")
         if hourly["time"] != times:
             raise WeatherError("BAD_TIMES", f"{name} has different hours")
         if returned_units.get("time") != "unixtime":
@@ -158,6 +186,19 @@ def distance_km(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
         + math.cos(a) * math.cos(b) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
     )
     return 2 * 6371.0088 * math.asin(math.sqrt(h))
+
+
+def _check_location(location: object, index: int) -> None:
+    where = f"location {index}"
+    if not isinstance(location, dict):
+        raise WeatherError("MALFORMED", f"{where} is not an object")
+    for key in ("hourly", "hourly_units"):
+        if not isinstance(location.get(key), dict):
+            raise WeatherError("MALFORMED", f"{where} has no {key}")
+    for key, limit in (("latitude", 90), ("longitude", 180), ("elevation", 9000)):
+        value = location.get(key)
+        if type(value) not in (int, float) or not -limit <= value <= limit:  # Also refuses NaN.
+            raise WeatherError("BAD_VALUE", f"{where} has {key} {value!r}")
 
 
 def _is_absent(location: dict, variable: str) -> bool:

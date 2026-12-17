@@ -6,10 +6,11 @@ plan can never trigger another round of them.
 
 import hashlib
 import json
-from datetime import timedelta
+from dataclasses import fields
+from datetime import datetime, timedelta
 from itertools import groupby
 
-from .access import STALE_AFTER, is_stale
+from .access import STALE_AFTER, is_issued, is_stale
 from .comparisons import (
     DELAY_CASES_MIN,
     STEP_MIN,
@@ -149,7 +150,13 @@ class _Ids:
 
     def __init__(self, context: Context, inputs: TripInputs):
         self._inputs = inputs
-        self._stale = lambda record: is_stale(record, context)
+        # What a notice says, and how it counted, decide a result; its ID alone does not.
+        self._evidence = lambda record, entry: [
+            record_digest(record),
+            is_issued(record, context),
+            is_stale(record, context),
+            is_stale(record, context, entry),
+        ]
         self._context = {
             "context_id": context.context_id,
             "mode": context.mode,
@@ -205,11 +212,29 @@ class _Ids:
                 "omitted": t.exposure.omitted_rules,
                 "missing": t.exposure.missing,
                 "inputs": [_trace_input(i) for i in t.exposure.inputs],
-                # Whether a notice has gone stale can change the result, so it is
-                # part of the identity. The clock itself is not.
-                "evidence": [[r.record_id, self._stale(r)] for r in t.access.records],
+                # Content and standing of each notice. The clock itself is not included.
+                "evidence": [self._evidence(r, t.entry) for r in t.access.records],
             },
         )
+
+
+def record_digest(record) -> str:
+    """A content hash of one notice, the same whatever order its sets were built in."""
+
+    def plain(value):
+        if isinstance(value, datetime):
+            return iso_utc(value)
+        if isinstance(value, (frozenset, set)):
+            return sorted(plain(v) for v in value)
+        if isinstance(value, (tuple, list)):
+            return [plain(v) for v in value]
+        if isinstance(value, dict):
+            return {str(k): plain(v) for k, v in value.items()}
+        return value
+
+    content = {f.name: plain(getattr(record, f.name)) for f in fields(record)}
+    canonical = json.dumps(content, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(canonical.encode()).hexdigest()
 
 
 def _m(mm: int) -> float:

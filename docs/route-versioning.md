@@ -20,10 +20,10 @@ name. Any file-hash tool can check it. In PowerShell:
 | File | Contents | Versioned by |
 |---|---|---|
 | `data/route/<version>/route.json` | The geometry below, integers only | its own digest |
-| `data/route/<version>/manifest.json` | Sources, measurements, checks, roads used, limitations | names the version |
+| `data/route/<version>/manifest.json` | Sources, build settings hash, measurements, checks, roads used, limitations | names the version, checksum pinned in `current.json` |
 | `data/route/<version>/weather-mapping.json` | Which weather point each segment uses | its own `wm-` digest |
 | `data/route/source/` | The OpenStreetMap ways the route was built from | checksum in the manifest |
-| `data/route/current.json` | The version in use | |
+| `data/route/current.json` | The version in use and the checksum of its manifest | |
 
 `route.json`, format `ww.route.v1`:
 
@@ -40,8 +40,11 @@ back. Segment IDs such as `r1.s001` only have meaning within their revision.
 ## What the loader refuses
 
 A wrong name or checksum, chainage that does not increase, segments that leave a
-gap, a town away from a segment boundary, sample lengths that do not add up, or
-an unknown section label.
+gap, a town away from a segment boundary, sample lengths that do not add up, an
+unknown section label, a failed build check, or measurements that do not match
+the road. Loading through `current.json` also refuses any other manifest.
+
+`data/replay/current.json` pins the replay manifest in the same way.
 
 ## Making a new revision
 

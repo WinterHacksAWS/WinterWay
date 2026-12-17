@@ -9,7 +9,7 @@ import json
 from datetime import UTC, datetime, timedelta
 
 from backend.io.open_meteo import CONFIG, request_url
-from backend.io.replay import load_replay
+from backend.io.replay import current_replay
 from scripts.common import EVIDENCE, ROOT, fetch, now_utc, write_json
 
 REPLAYS = ROOT / "data" / "replay"
@@ -26,8 +26,7 @@ def daily(times: list[int], totals: list[float]) -> dict[str, float]:
 
 
 def main() -> None:
-    pointer = json.loads((REPLAYS / "current.json").read_text(encoding="utf-8"))
-    manifest, snapshot = load_replay(REPLAYS / pointer["replay_id"])
+    manifest, snapshot = current_replay(REPLAYS)
     first, last = CONFIG["replay"]["fetch_utc_dates"]
     period = {"start_date": first, "end_date": last, "elevation": ",".join(["nan"] * len(snapshot["points"]))}
     raw = json.loads(fetch(request_url(CONFIG["replay"], manifest["points"], **period)))

@@ -47,7 +47,7 @@ def is_stale(
     return when - record.confirmed >= STALE_AFTER
 
 
-def _is_issued(record: OfficialRecord, context: Context) -> bool:
+def is_issued(record: OfficialRecord, context: Context) -> bool:
     """A notice dated after the question is asked cannot be relied on yet."""
     return max(record.published, record.confirmed) <= context.clock
 
@@ -97,7 +97,7 @@ def resolve_access(
     # segment (owner decision), if it covers the whole traversal, and if it was
     # confirmed after any closure or restriction that has since ended.
     verified_open = any(
-        _is_issued(r, context)
+        is_issued(r, context)
         and not is_stale(r, context, entry)
         and r.start <= entry
         and r.end is not None

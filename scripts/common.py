@@ -43,6 +43,11 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def settings_digest(settings: dict) -> str:
+    """Names build settings by content, whatever the file's layout or line endings."""
+    return sha256(json.dumps(settings, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode())
+
+
 def write_json(path: Path, content: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(content, indent=2, ensure_ascii=False, allow_nan=False) + "\n"

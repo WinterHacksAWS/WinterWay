@@ -2,7 +2,8 @@
   "format": "ww.route-manifest.v1",
   "route_version": "shimla-narkanda-r1-3c42339fa46f",
   "content_sha256": "3c42339fa46fafd294d3f63aa01597e4096114e0d0d55e128a3c13ad20fed5ef",
-  "built_utc": "2026-12-17T19:04:30Z",
+  "build_settings_sha256": "c9a3321e76d913a6a54affe34fbe2bcc0b8151b6f4d3c9be958b32339d3f5307",
+  "built_utc": "2026-12-17T22:59:53Z",
   "source": {
     "name": "OpenStreetMap",
     "licence": "Open Database License (ODbL) 1.0",

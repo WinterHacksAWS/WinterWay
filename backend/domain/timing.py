@@ -14,10 +14,10 @@ IST = timezone(timedelta(hours=5, minutes=30), "IST")  # India has no DST.
 def elapsed(half_mm: int) -> timedelta:
     """Time to cover a distance given in half-millimetres.
 
-    Half-millimetres keep segment midpoints exact integers. At 28 km/h one
-    half-millimetre takes 450/7 microseconds.
+    Half-millimetres keep segment midpoints exact integers. One half-millimetre
+    takes 1800 / PACE_KMH microseconds (450/7 at 28 km/h), rounded half up.
     """
-    return timedelta(microseconds=(half_mm * 900 + 7) // 14)
+    return timedelta(microseconds=(half_mm * 3600 + PACE_KMH) // (2 * PACE_KMH))
 
 
 def local_to_utc(day: date, clock: time) -> datetime:

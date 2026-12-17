@@ -42,6 +42,7 @@ class RouteAsset:
     geometry: dict[str, tuple[tuple[float, float], ...]]  # segment ID -> (lon, lat) line
     samples: tuple[Sample, ...]
     manifest: dict
+    places: dict[str, tuple[float, float]]  # waypoint ID -> (lon, lat) on the road
 
 
 @dataclass(frozen=True)
@@ -93,13 +94,41 @@ def _load(folder: Path) -> RouteAsset:
         raise RouteError(f"manifest does not describe {version}")
     if manifest["content_sha256"] != hashlib.sha256(data).hexdigest():
         raise RouteError("route.json does not match its recorded checksum")
-    return _parse(json.loads(data), version, manifest)
+    checks = manifest["checks"]
+    if not checks or any(check["passed"] is not True for check in checks):
+        raise RouteError(f"{version} has a failed or missing build check")
+    content = json.loads(data)
+    asset = _parse(content, version, manifest)
+    _check_measurements(content, manifest["measurements"])
+    return asset
+
+
+def _check_measurements(content: dict, stated: dict) -> None:
+    """The manifest describes the road; refuse one that describes another."""
+    vertices = content["vertices"]
+    towns = {
+        w["waypoint_id"]: (vertices[w["vertex"]][2] / 1000, [c / _E7 for c in vertices[w["vertex"]][:2]], vertices[w["vertex"]][3])
+        for w in content["waypoints"]
+    }
+    listed = {w["waypoint_id"]: (w["chainage_m"], w["road_lon_lat"], w["road_osm_node"]) for w in stated["waypoints"]}
+    counts = (len(vertices), len(content["segments"]), len(content["samples"]), vertices[-1][2] / 1000)
+    if listed != towns or counts != (
+        stated["vertices"], stated["segments"], stated["samples"], stated["route_length_m"],
+    ):
+        raise RouteError("the manifest measurements do not match route.json")
 
 
 def current_route(folder: Path) -> RouteAsset:
-    """Load the version that current.json points at."""
-    pointer = json.loads((folder / "current.json").read_text(encoding="utf-8"))
-    return load_route(folder / pointer["route_version"])
+    """Load the version that current.json points at, with the manifest it pins."""
+    try:
+        pointer = json.loads((folder / "current.json").read_text(encoding="utf-8"))
+        version, pin = pointer["route_version"], pointer["manifest_sha256"]
+        manifest = (folder / version / "manifest.json").read_bytes()
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise RouteError(f"no pinned route can be read ({type(error).__name__})") from error
+    if hashlib.sha256(manifest).hexdigest() != pin:
+        raise RouteError(f"the {version} manifest is not the pinned one")
+    return load_route(folder / version)
 
 
 def load_mapping(folder: Path, asset: RouteAsset) -> WeatherMapping:
@@ -176,4 +205,8 @@ def _parse(content: dict, version: str, manifest: dict) -> RouteAsset:
         geometry=geometry,
         samples=samples,
         manifest=manifest,
+        places={
+            w["waypoint_id"]: tuple(c / _E7 for c in vertices[w["vertex"]][:2])
+            for w in content["waypoints"]
+        },
     )

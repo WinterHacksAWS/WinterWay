@@ -29,8 +29,8 @@ def midpoint(line) -> tuple[float, float]:
 
 def main() -> None:
     asset = current_route(ROUTES)
-    road = {w["waypoint_id"]: w["road_lon_lat"] for w in asset.manifest["measurements"]["waypoints"]}
-    points = {name: road[name] for name in CORRIDOR["weather_points"]}
+    # From route.json, which is checksummed, never from the manifest's description of it.
+    points = {name: asset.places[name] for name in CORRIDOR["weather_points"]}
     nearest = {}
     for segment in asset.route.segments:
         middle = midpoint(asset.geometry[segment.segment_id])

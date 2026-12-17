@@ -6,12 +6,9 @@ and a real run of the trip engine (PRD 6.4).
 """
 
 import json
-from datetime import date, datetime
 
-from backend.domain.timing import iso_utc, local_to_utc
-from backend.domain.weather import HOUR, hours_in_local_day
-from backend.io.open_meteo import CONFIG, WeatherError, coverage, normalise, request_url, series, snapshot_id
-from backend.io.replay import FORMAT, load_replay
+from backend.io.open_meteo import CONFIG, WeatherError, date_period, normalise, request_url, snapshot_id
+from backend.io.replay import FORMAT, current_replay, describe, load_replay
 from backend.io.route_asset import current_route, load_mapping
 from scripts.common import ROOT, ROUTES, fetch, now_utc, sha256, write_json
 
@@ -30,17 +27,9 @@ def main() -> None:
     first, last = REPLAY["fetch_utc_dates"]
     url = request_url(REPLAY, points, start_date=first, end_date=last)
     body = fetch(url)
-    snapshot = normalise(json.loads(body), points, REPLAY)
-    bounds, readings = coverage(snapshot), series(snapshot)
-
-    days = [date.fromisoformat(d) for d in REPLAY["local_dates"]]
-    start = local_to_utc(days[0], datetime.min.time())
-    end = local_to_utc(days[-1], datetime.min.time()) + 24 * HOUR
-    hours = {d.isoformat(): len(hours_in_local_day(next(iter(readings.values())).times, d)) for d in days}
-
-    cells = {}
-    for row in snapshot["points"]:
-        cells.setdefault(str(row["returned_lon_lat"]), []).append(row["weather_point_id"])
+    snapshot = normalise(json.loads(body), points, REPLAY, date_period(first, last))
+    described = describe(snapshot, REPLAY["local_dates"])
+    hours = described["hours_per_local_date"]
 
     replay_id = snapshot_id(snapshot)
     folder = ROOT / "data" / "replay" / replay_id
@@ -70,21 +59,11 @@ def main() -> None:
             "retrieved_utc": now_utc(),
             "payload_sha256": sha256(body),
             "timezone": "Asia/Kolkata",
-            "local_dates": REPLAY["local_dates"],
-            "analysis_start_utc": iso_utc(start),
-            "analysis_end_utc": iso_utc(end),
-            "coverage_start_utc": iso_utc(bounds["start"]),
-            "coverage_end_utc": iso_utc(bounds["end"]),
-            "holes": [iso_utc(h) for h in bounds["holes"]],
-            "hours_per_local_date": hours,
-            "units": snapshot["units"],
-            "absent_optional": snapshot["absent_optional"],
+            **described,
             "route_version_used_for_points": asset.version,
             "points": points,
-            "grid": [{k: v for k, v in row.items() if k != "values"} for row in snapshot["points"]],
-            "distinct_grid_cells": len(cells),
             "limitations": [
-                f"The five points fall in only {len(cells)} ERA5 grid cells. Points in one cell share the same precipitation.",
+                f"The five points fall in only {described['distinct_grid_cells']} ERA5 grid cells. Points in one cell share the same precipitation.",
                 *LIMITATIONS,
             ],
         },
@@ -92,7 +71,9 @@ def main() -> None:
     manifest, again = load_replay(folder)
     if again != snapshot:
         raise SystemExit("stored replay does not load back identically")
-    write_json(ROOT / "data" / "replay" / "current.json", {"replay_id": manifest["replay_id"]})
+    pin = sha256((folder / "manifest.json").read_bytes())
+    write_json(ROOT / "data" / "replay" / "current.json", {"replay_id": manifest["replay_id"], "manifest_sha256": pin})
+    current_replay(ROOT / "data" / "replay")
     print(replay_id, "stored and verified;", hours)
 
 

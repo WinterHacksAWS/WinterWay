@@ -1,0 +1,85 @@
+# M3 autonomous run log
+
+Started 18 December 2026. Instructions: `docs/evidence/M3_AUTONOMOUS_EXECUTION.md`
+(owner's file, left untracked). Stage definitions: section 6 of
+`docs/evidence/m3-readiness-assessment.md`. The PRD itself has one M3 row
+(§16.2); it does not number the stages.
+
+**Resume here:** read "Current checkpoint", then the stage table.
+
+## Current checkpoint
+
+- Last verified commit: the stage 1 commit (`git log --grep "M3 stage 1"`).
+- Next: stage 3, forecast times and freshness.
+
+## Stage mapping, reconciled
+
+The owner's instruction "M3 Stage 1" meant the D11 contract and the evidence
+order. In the assessment's numbering that is **stage 2** plus the ordering part
+of F7. The assessment's stage 1 (F13, F14, F15, L3, L8, trace part of F7) was
+not dropped: it keeps its number and is the next stage. No stage is renamed.
+
+## Stage status
+
+| Stage | Title (assessment §6) | Status | Commit |
+|---|---|---|---|
+| 0 | Decisions | PARTIAL: D11, D14, N1–N3 decided; N4 deferred to D1 | — |
+| 1 | Protect inputs and identities | COMPLETE | `m3 stage 1` commit |
+| 2 | Contract additions | COMPLETE | `f420efc` |
+| 3 | Forecast times and freshness | NOT STARTED | — |
+| 4 | Terrain asset | NOT STARTED | — |
+| 5 | Sun and shade | NOT STARTED | — |
+| 6 | Rule evaluator, without real thresholds | NOT STARTED | — |
+| 7 | Complete official access | NOT STARTED | — |
+| 8 | Real context, coverage and outlook | NOT STARTED | — |
+| 9 | Approved rules | BLOCKED: D1 | — |
+| 10 | First genuine trip | BLOCKED: D1, D7, D8 | — |
+| 11 | Internal LIVE check and M3 exit | BLOCKED: D1, D13 | — |
+
+## Stage records
+
+### Stage 2: contract additions — COMPLETE
+
+- Commits: `f9fe6d5` (assessment and solar specification tests), `f420efc`.
+- Requirements: R10, R11, T21 (contract part). D11.
+- Re-verified before committing, from a clean copy: 1,477 passed (Python 3.14);
+  1,443 passed, 8 skipped (3.13 without the `gis` extra); package check passed
+  on both; `npm test` 6 passed; typecheck and generated-type check passed.
+- Fault injection: 14 planted, 14 caught.
+- Left for later stages: trace source point, sun and terrain (null,
+  `NOT_IMPLEMENTED`), threshold tests (empty).
+
+### Stage 1: protect inputs and identities — COMPLETE
+
+- Requirements: R01, R03, R11, R14. Findings F13, F14, F15, L3, L8, trace part of F7.
+- Changes: `backend/io/replay.py`, `open_meteo.py`, `route_asset.py`;
+  `backend/domain/assess.py`, `timing.py`, `access.py`; `scripts/`
+  (`import_replay`, `build_route`, `build_mapping`, `crosscheck_replay`,
+  `common`); both `current.json` files now pin a manifest checksum; road manifest
+  rebuilt offline from the stored extract (only `built_utc` and the new
+  `build_settings_sha256` differ; road version, weather mapping and replay data
+  are byte-identical).
+- Tests: new `tests/test_input_integrity.py` (75). `python -m pytest`: 1,552
+  passed (3.14); 1,518 passed, 8 skipped (3.13, no `gis`). Package check passed
+  on both; `npm test` 6 passed.
+- Fault injection: 14 planted, 14 caught on the second run.
+- Defects found and corrected during the stage: one new test could not fail (it
+  also changed the reference time), so a planted fault survived; fixed. The
+  display-only label test varied verification fields, which now also change the
+  notice's content identity; it now forces the label itself.
+- Note: `load_replay` without a pin accepts a consistent `ACCEPTED` manifest.
+  Only `current_replay` refuses edits; the context builder (stage 8) must use it.
+
+## Owner decisions still open
+
+| ID | Question | What the run does meanwhile |
+|---|---|---|
+| D1 | Numeric C1 thresholds | Nothing real is classified. Test-only rules stay in `tests/`. |
+| D2 | Which inputs are required | The rule format declares it. PRD §7.1 names temperature, dew point and precipitation as required and snowfall as optional. |
+| D4 | Policy for weak terrain | Flags are stored and reported. No policy is applied. |
+| D5 | Tunnel treatment | Tunnels are recorded. Affected shade is unavailable until decided. |
+| D7, D8 | Replay acceptance, January uncertainty | The replay stays CANDIDATE. |
+| D13 | Live fetch from this PC | No network call. |
+
+D3, D6, D10 and D12 are settled by the PRD itself (§6.1 no correction, §4 rays
+from 30 m, §3.1 past departures disabled, §4.1 no feed is supported).

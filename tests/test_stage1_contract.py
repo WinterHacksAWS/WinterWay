@@ -10,8 +10,19 @@ import pytest
 from backend.api.boundary import ApiError, assess_public
 from backend.api.contract import SCHEMA, validator
 from backend.domain import models
+from backend.domain import assess as assess_module
 from backend.domain.access import is_stale
-from backend.domain.models import Direction, Provenance, RecordKind, SpatialMatch, Tier, Verification, VehicleEffect
+from backend.domain.assess import assess
+from backend.domain.models import (
+    Direction,
+    Provenance,
+    RecordKind,
+    SpatialMatch,
+    Tier,
+    TripInputs,
+    VehicleEffect,
+    Verification,
+)
 from tests.fixtures.two_segment import REQUEST, at, context, record, run
 
 DEFS = SCHEMA["$defs"]
@@ -125,16 +136,16 @@ def test_an_opening_and_a_closure_together_are_contested():
 
 
 @pytest.mark.parametrize("kind", [RecordKind.CLOSED, RecordKind.OPEN, RecordKind.RESTRICTED])
-def test_the_quality_label_decides_nothing(kind):
-    """Changing only what feeds the label leaves every other part of the answer unchanged."""
+def test_the_quality_label_decides_nothing(kind, monkeypatch):
+    """Forcing every possible label changes nothing but the label, trace IDs included."""
     effects = {"UNSPECIFIED": VehicleEffect.BLOCKS} if kind is RecordKind.RESTRICTED else {}
-    base = record(kind, end="23:00", vehicle_effects=effects)
+    notice_ = record(kind, end="23:00", vehicle_effects=effects)
     answers = []
-    for verification, place in itertools.product(Verification, SpatialMatch):
-        result = run(context(CALM, records=(replace(base, verification=verification, spatial_match=place),)))
-        for r in result["official_records"]:
-            for field in ("quality", "verification", "spatial_match"):
-                r.pop(field)
+    for label in DEFS["EvidenceQuality"]["enum"]:
+        monkeypatch.setattr(assess_module, "_quality", lambda *_, label=label: label)
+        # The contract ties a label to verification, so ask the engine directly.
+        result = assess(context(CALM, records=(notice_,)), TripInputs("START", "END", at("09:30"), 120, 90, "UNSPECIFIED"))
+        assert {r.pop("quality") for r in result["official_records"]} == {label}
         answers.append(result)
     assert all(a == answers[0] for a in answers)
 

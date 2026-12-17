@@ -17,7 +17,7 @@ from pathlib import Path
 from pyproj import Geod, __version__ as pyproj_version
 
 from backend.io.route_asset import FORMAT, MANIFEST_FORMAT, encode, load_route, version_of
-from scripts.common import CORRIDOR, RAW, ROUTES, now_utc, sha256, write_json
+from scripts.common import CORRIDOR, RAW, ROUTES, now_utc, settings_digest, sha256, write_json
 
 WGS84 = Geod(ellps="WGS84")
 WAY_TAGS = ("highway", "name", "ref", "oneway", "access", "motor_vehicle", "tunnel", "bridge", "lanes")
@@ -363,6 +363,7 @@ def main() -> None:
             "format": MANIFEST_FORMAT,
             "route_version": version,
             "content_sha256": sha256(data),
+            "build_settings_sha256": settings_digest(CORRIDOR),
             "built_utc": now_utc(),
             "source": {
                 "name": "OpenStreetMap",
@@ -375,7 +376,8 @@ def main() -> None:
             **body,
         },
     )
-    write_json(ROUTES / "current.json", {"route_version": version})
+    pin = sha256((folder / "manifest.json").read_bytes())
+    write_json(ROUTES / "current.json", {"route_version": version, "manifest_sha256": pin})
     load_route(folder)
     print(version)
 
