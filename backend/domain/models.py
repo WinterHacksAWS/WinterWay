@@ -299,6 +299,8 @@ class Context:
     # behind it started. Freshness is worked out from these at each request.
     forecast_fetched: datetime | None = None
     model_run_started: datetime | None = None
+    # Where and in what light a segment is passed, for traces the rules never reach.
+    place_evidence: Callable[["Segment", datetime], dict] | None = None
 
     def __post_init__(self):
         # A private read-only copy, so no caller can change a pinned context later.

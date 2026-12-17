@@ -243,20 +243,29 @@ def live_opening(**changes):
 
 
 @pytest.mark.parametrize(
-    "asked, status",
-    [("18:59:59", VERIFIED), ("19:00", UNVERIFIED), ("19:00:01", UNVERIFIED)],
+    "asked, departure, status, stale",
+    [
+        ("16:00", "16:00", VERIFIED, False),  # home before the notice is 12 hours old
+        ("18:59:59", "19:30", UNVERIFIED, False),  # not old yet, but will be on entry
+        ("19:00", "19:30", UNVERIFIED, True),
+        ("19:00:01", "19:30", UNVERIFIED, True),
+    ],
 )
-def test_a_notice_expires_by_the_request_clock_not_the_snapshot(asked, status):
+def test_a_notice_expires_by_the_request_clock_not_the_snapshot(asked, departure, status, stale):
     """Confirmed at 07:00, so 12 hours old at 19:00 although the snapshot is from 08:00."""
-    result = ask(live_opening(), now=at(asked))
+    result = ask(live_opening(), now=at(asked), departure_time_local=departure)
     assert result["status"] == status
-    assert result["official_records"][0]["stale"] is (status == UNVERIFIED)
+    assert result["official_records"][0]["stale"] is stale
 
 
 def test_a_context_kept_between_requests_still_ages_its_notices():
     kept = live_opening()
-    first, second = ask(kept, now=at("09:00")), ask(kept, now=at("20:00"))
-    assert (first["status"], second["status"]) == (VERIFIED, UNVERIFIED)
+    morning = ask(kept, now=at("09:00"))
+    evening = ask(kept, now=at("20:00"), departure_time_local="20:00")
+    assert (morning["status"], evening["status"]) == (VERIFIED, UNVERIFIED)
+    # The same journey, asked about twice.
+    first, second = (ask(kept, now=at(c), departure_time_local="20:30") for c in ("09:00", "20:00"))
+    assert [r["official_records"][0]["stale"] for r in (first, second)] == [False, True]
     assert first["plan_id"] == second["plan_id"]
     assert not {t["trace_id"] for t in first["traces"]} & {t["trace_id"] for t in second["traces"]}
 
@@ -292,7 +301,8 @@ def test_an_opening_without_an_end_verifies_nothing():
 
 def test_age_never_weakens_a_closure():
     closure = record(provenance=Provenance.REAL)
-    result = ask(context(CALM, **LIVE, records=(closure,)), now=at("07:00") + timedelta(days=9))
+    nine_days_on = at("07:00") + timedelta(days=9)
+    result = ask(context(CALM, **LIVE, records=(closure,)), now=nine_days_on, travel_date_local="2026-01-10")
     assert result["status"] == "NOT_ADVISABLE_OFFICIAL"
 
 
@@ -440,3 +450,28 @@ def test_model_run_age_limit(hours, minutes, seconds, expected):
 )
 def test_missing_or_future_times_are_never_fresh(fetched, run_started):
     assert live_freshness(NOW, fetched, run_started) is WeatherFreshness.INSUFFICIENT
+
+
+# --- Past departures (audit finding F17, owner decision D10) -------------------
+
+
+@pytest.mark.parametrize("asked", ["09:30:01", "09:31", "23:00"])
+def test_a_live_departure_in_the_past_is_refused(asked):
+    with pytest.raises(ApiError) as caught:
+        ask(context(CALM, **LIVE), now=at(asked))
+    assert (caught.value.status, caught.value.body["code"], caught.value.body["field"]) == (
+        400, "VALIDATION_ERROR", "departure_time_local",
+    )
+
+
+def test_a_departure_at_the_moment_of_asking_is_accepted():
+    assert ask(context(CALM, **LIVE), now=at("09:30"))["mode"] == "LIVE"
+
+
+def test_a_delay_does_not_rescue_a_past_departure():
+    with pytest.raises(ApiError):
+        ask(context(CALM, **LIVE), now=at("09:45"), selected_delay_min=60)
+
+
+def test_a_replay_may_leave_at_any_covered_time():
+    assert ask(context(CALM, **REPLAY), now=at("23:00"))["mode"] == "HISTORICAL_REPLAY"

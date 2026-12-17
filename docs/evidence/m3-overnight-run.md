@@ -9,8 +9,8 @@ Started 18 December 2026. Instructions: `docs/evidence/M3_AUTONOMOUS_EXECUTION.m
 
 ## Current checkpoint
 
-- Last verified commit: the stage 7 commit (`git log --grep "M3 stage 7"`).
-- Next: stage 8, real context, coverage and outlook.
+- Last verified commit: the stage 8 commit (`git log --grep "M3 stage 8"`).
+- Next: final audit and handoff. Stages 9 to 11 are blocked by owner decisions.
 
 ## Stage mapping, reconciled
 
@@ -31,7 +31,7 @@ not dropped: it keeps its number and is the next stage. No stage is renamed.
 | 5 | Sun and shade | COMPLETE | `m3 stage 5` commit |
 | 6 | Rule evaluator, without real thresholds | COMPLETE | `m3 stage 6` commit |
 | 7 | Complete official access | COMPLETE | `m3 stage 7` commit |
-| 8 | Real context, coverage and outlook | NOT STARTED | — |
+| 8 | Real context, coverage and outlook | PARTIAL | `m3 stage 8` commit |
 | 9 | Approved rules | BLOCKED: D1 | — |
 | 10 | First genuine trip | BLOCKED: D1, D7, D8 | — |
 | 11 | Internal LIVE check and M3 exit | BLOCKED: D1, D13 | — |
@@ -145,6 +145,23 @@ not dropped: it keeps its number and is the next stage. No stage is renamed.
   18 caught.
 - Defect found and fixed while writing tests: a replacement taking effect later
   would have lifted a closure already in force.
+
+### Stage 8: real context, coverage and outlook — PARTIAL
+
+- Requirements: R04, R05, R13, T04, T05; audit findings F7, F16, F17.
+- Changes: `backend/api/context.py` (context from stored data, one gate for
+  public requests), `backend/domain/outlook.py`, past LIVE departures refused,
+  place and sun kept in traces when a tier is withheld.
+- Tests: new `tests/test_context_build.py` on the real road and terrain with
+  made-up weather and test thresholds; the stored replay only with the empty
+  draft rules (every segment `UNKNOWN`). Six older tests asked about departures
+  already past; their departures moved later and they check the same notice
+  rules. 1,803 passed, 1 skipped (3.14) on the clean copy before the last two
+  additions; package check and `npm test` passed.
+- Fault injection: 18 planted; 17 caught at first, the other led to a stronger
+  test, then 18 caught.
+- Not done: the public outlook response, which needs your approval
+  (`m3-outlook-response-proposal.md`).
 
 ## Owner decisions still open
 

@@ -7,12 +7,12 @@ test or a rerun check. **Everything marked open is unresolved.**
 
 | ID | Severity | Finding | When |
 |---|---|---|---|
-| F7 | MEDIUM | Different data can share one result ID, because IDs rely on version names given by the caller. **Fixed for trace IDs** (M3 stages 1 and 2): they reflect each notice's content and standing, not the load order. Still open: plan and context IDs trust the caller's version names. | M3 stage 8 |
+| F7 | MEDIUM | Different data can share one result ID, because IDs rely on version names given by the caller. Fixed: trace IDs reflect each notice's content and standing, and a context built from stored data takes its ID from content hashes (M3 stages 1, 2 and 8). | Fixed in M3 |
 | F9 | MEDIUM | Air temperature is off where the road is higher or lower than its weather point. Described, not calculated. | M3, before thresholds are approved |
 | F10 | MEDIUM | **Flags are stored** (M3 stage 4): per sample and per horizon direction, and missing error estimates stay empty. Still open: what the rules do with weak terrain (D4). | D4 |
 | F12 | MEDIUM | **Both tunnels are recorded**, including the untagged parts. Still open: whether their road is left out of shade or the segment is unknown (D5). Until then it is unknown. | D5 |
-| F16 | MEDIUM | Since M3 stage 1 the contract has these fields (D11), but nothing fills them yet: they are null and explained by `NOT_IMPLEMENTED`. Formerly: the contract had no place for the weather point, thresholds, shade or terrain quality. A notice's `stale` flag describes the moment of asking, so it can be false while a segment entered later is labelled `STALE`. | M3 |
-| F17 | MEDIUM | A LIVE departure in the past is accepted. Dates without data are refused. | M3 |
+| F16 | MEDIUM | The contract had no place for the weather point, thresholds, shade or terrain quality. Fixed: the fields exist (D11) and contexts built from stored data fill them (M3 stage 8). A notice's `stale` flag still describes the moment of asking; each trace also states its age on entry. | Fixed in M3 |
+| F17 | MEDIUM | A LIVE departure in the past was accepted. It is now refused, with no allowance (D10). Dates without data are refused. | Fixed in M3 stage 8 |
 | L2 | LOW | A verified opening can be labelled STALE when an older notice also applies. | Fixed in M3 stage 7 |
 | L4 | LOW | `Access.basis` is never used. | Fixed in M3 stage 7 (removed) |
 | L10 | LOW | The raw answer behind the recorded live probe was not kept. The probe now stores it; no new probe has run, so there is none yet. | M3 stage 11 |

@@ -43,13 +43,13 @@ def assess_public(request: object, context: Context, now: datetime | None = None
     `now` is the server clock, read here on every LIVE request so that a context
     kept between requests cannot keep old notices fresh. Tests may supply it.
     """
+    if context.mode == "LIVE":
+        context = replace(context, evaluated_at=now or datetime.now(UTC))
     inputs = parse_request(request, context, _REQUEST)
     # Guards the server's own wiring: a private or draft context stops here
     # even if its mode has been mislabelled.
     if context.mode not in PUBLIC_MODES or not context.ruleset_publishable:
         raise ApiError(503, "RULES_NOT_PUBLISHABLE", "No approved exposure rules are available.")
-    if context.mode == "LIVE":
-        context = replace(context, evaluated_at=now or datetime.now(UTC))
     return assess(context, inputs)
 
 
@@ -120,6 +120,10 @@ def parse_request(
         raise ApiError(
             400, "VALIDATION_ERROR", "There is no weather data for this departure.",
             "travel_date_local",
+        )
+    if context.mode == "LIVE" and context.evaluated_at and departure < context.evaluated_at:
+        raise ApiError(  # D10: no allowance, for the planned departure and so for every delay.
+            400, "VALIDATION_ERROR", "This departure is already in the past.", "departure_time_local",
         )
 
     return TripInputs(

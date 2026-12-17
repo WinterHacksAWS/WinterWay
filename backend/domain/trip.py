@@ -243,7 +243,7 @@ class Evaluator:
                     entry,
                     passage,
                     exit_,
-                    self._exposure(segment, entry, passage, exit_),
+                    exposure_at(self.context, self.freshness, segment, entry, passage, exit_),
                     resolve_access(
                         self.context, segment, direction, entry, exit_, self.vehicle_class
                     ),
@@ -251,12 +251,22 @@ class Evaluator:
             )
         return Leg(name, direction, start, start + elapsed(2 * travelled_mm), tuple(traversals))
 
-    def _exposure(
-        self, segment: Segment, entry: datetime, passage: datetime, exit_: datetime
-    ) -> Exposure:
-        context = self.context
-        if entry < context.coverage_start or exit_ > context.coverage_end:
-            return Exposure(Tier.UNKNOWN, missing=("OUTSIDE_DATA_COVERAGE",))
-        if self.freshness in (WeatherFreshness.STALE, WeatherFreshness.INSUFFICIENT):
-            return Exposure(Tier.UNKNOWN, missing=("WEATHER_NOT_FRESH",))
+
+def exposure_at(
+    context: Context,
+    freshness: WeatherFreshness,
+    segment: Segment,
+    entry: datetime,
+    passage: datetime,
+    exit_: datetime,
+) -> Exposure:
+    """C1 for one passage, withheld when the weather does not cover it or is not fresh."""
+    reason = None
+    if entry < context.coverage_start or exit_ > context.coverage_end:
+        reason = "OUTSIDE_DATA_COVERAGE"
+    elif freshness in (WeatherFreshness.STALE, WeatherFreshness.INSUFFICIENT):
+        reason = "WEATHER_NOT_FRESH"
+    if reason is None:
         return context.exposure(segment, passage)
+    place = context.place_evidence(segment, passage) if context.place_evidence else {}
+    return Exposure(Tier.UNKNOWN, missing=(reason,), **place)
