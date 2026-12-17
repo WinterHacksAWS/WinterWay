@@ -3,7 +3,8 @@
 This is plain Python so the local API and the Lambda handler can both use it.
 """
 
-from datetime import date, time, timedelta
+from dataclasses import replace
+from datetime import UTC, date, datetime, time, timedelta
 
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import best_match
@@ -33,13 +34,19 @@ class ApiError(Exception):
         }
 
 
-def assess_public(request: object, context: Context) -> dict:
-    """Serve POST /v1/assess for a context the server resolved itself."""
+def assess_public(request: object, context: Context, now: datetime | None = None) -> dict:
+    """Serve POST /v1/assess for a context the server resolved itself.
+
+    `now` is the server clock, read here on every LIVE request so that a context
+    kept between requests cannot keep old notices fresh. Tests may supply it.
+    """
     inputs = parse_request(request, context, _REQUEST)
     # Guards the server's own wiring: a private or draft context stops here
     # even if its mode has been mislabelled.
     if context.mode not in PUBLIC_MODES or not context.ruleset_publishable:
         raise ApiError(503, "RULES_NOT_PUBLISHABLE", "No approved exposure rules are available.")
+    if context.mode == "LIVE":
+        context = replace(context, evaluated_at=now or datetime.now(UTC))
     return assess(context, inputs)
 
 

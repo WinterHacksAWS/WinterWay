@@ -217,7 +217,12 @@ ExposureRule = Callable[[Segment, datetime], Exposure]
 
 @dataclass(frozen=True)
 class Context:
-    """Everything a comparison is pinned to. Replace it whole, never in part."""
+    """Everything a comparison is pinned to. Replace it whole, never in part.
+
+    `reference_time` names the data and goes into IDs. `evaluated_at` is the
+    server clock of one LIVE request, and official notices are aged against it.
+    Nothing else has it: a replay runs on its own fixed reference time.
+    """
 
     context_id: str
     mode: str
@@ -233,6 +238,7 @@ class Context:
     records: tuple[OfficialRecord, ...] = ()
     replay_preset_id: str | None = None
     source_limitations: tuple[str, ...] = ()
+    evaluated_at: datetime | None = None
 
     def __post_init__(self):
         # A private read-only copy, so no caller can change a pinned context later.
@@ -255,8 +261,20 @@ class Context:
                 raise ValueError("replay weather must be labelled historical")
             if not sources <= {Provenance.HISTORICAL, Provenance.SIMULATED}:
                 raise ValueError("a replay cannot use current official records")
+            if self.evaluated_at is not None:
+                raise ValueError("a replay runs on its own fixed clock")
         elif self.ruleset_publishable:
             raise ValueError(f"{self.mode!r} is not a public mode")
+
+
+    @property
+    def clock(self) -> datetime:
+        """The time that notices are aged against."""
+        if self.mode != "LIVE":
+            return self.reference_time
+        if self.evaluated_at is None:
+            raise ValueError("a LIVE context needs the time of the request")
+        return self.evaluated_at
 
 
 @dataclass(frozen=True)

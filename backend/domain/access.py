@@ -37,7 +37,13 @@ class Access:
 
 
 def is_stale(record: OfficialRecord, context: Context) -> bool:
-    return context.reference_time - record.confirmed >= STALE_AFTER
+    """Whether the last confirmation is 12 hours old or more when the question is asked."""
+    return context.clock - record.confirmed >= STALE_AFTER
+
+
+def _is_issued(record: OfficialRecord, context: Context) -> bool:
+    """A notice dated after the question is asked cannot be relied on yet."""
+    return max(record.published, record.confirmed) <= context.clock
 
 
 def resolve_access(
@@ -56,12 +62,13 @@ def resolve_access(
         and r.start < exit_
         and (r.end is None or r.end > entry)
     )
-    # Closures that ended before this passage. They no longer restrict it, but
-    # their ending does not show that the road reopened (owner decision).
+    # Closures and vehicle restrictions that ended before this passage. They no
+    # longer restrict it, but their ending does not show that the road reopened
+    # (owner decision).
     ended = tuple(
         r
         for r in context.records
-        if r.kind is RecordKind.CLOSED
+        if r.kind is not RecordKind.OPEN
         and segment.segment_id in r.segment_ids
         and r.direction in (None, direction)
         and r.end is not None
@@ -80,14 +87,16 @@ def resolve_access(
 
     blocking = closures + [r for r in restricted if effect(r) is VehicleEffect.BLOCKS]
     unresolved = [r for r in restricted if effect(r) is VehicleEffect.UNRESOLVED]
-    # An opening counts only while timely, only if it covers the whole traversal,
-    # and only if it was confirmed after any closure that has since ended.
+    # An opening counts only once issued, while timely, if it covers the whole
+    # traversal, and if it was confirmed after any closure or restriction that
+    # has since ended.
     verified_open = any(
-        not is_stale(r, context)
+        _is_issued(r, context)
+        and not is_stale(r, context)
         and r.start <= entry
         and r.end is not None
         and r.end >= exit_
-        and all(r.confirmed > closure.confirmed for closure in ended)
+        and all(r.confirmed > earlier.confirmed for earlier in ended)
         for r in openings
     )
 

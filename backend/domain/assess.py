@@ -143,6 +143,7 @@ class _Ids:
 
     def __init__(self, context: Context, inputs: TripInputs):
         self._inputs = inputs
+        self._stale = lambda record: is_stale(record, context)
         self._context = {
             "context_id": context.context_id,
             "mode": context.mode,
@@ -198,7 +199,9 @@ class _Ids:
                 "omitted": t.exposure.omitted_rules,
                 "missing": t.exposure.missing,
                 "inputs": [_trace_input(i) for i in t.exposure.inputs],
-                "evidence": [r.record_id for r in t.access.records],
+                # Whether a notice has gone stale can change the result, so it is
+                # part of the identity. The clock itself is not.
+                "evidence": [[r.record_id, self._stale(r)] for r in t.access.records],
             },
         )
 

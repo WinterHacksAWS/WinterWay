@@ -193,6 +193,7 @@ class Evaluator:
     """
 
     def __init__(self, context: Context, origin: str, destination: str, vehicle_class: str):
+        _ = context.clock  # Refuses a LIVE context without the time of the request.
         self.context = context
         self.vehicle_class = vehicle_class
         self._spans = {

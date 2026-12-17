@@ -6,8 +6,16 @@ from datetime import timedelta
 import pytest
 
 from backend.api.boundary import ApiError, assess_public
+from backend.domain.assess import assess
 from backend.domain.freshness import live_freshness
-from backend.domain.models import Provenance, RecordKind, Tier, WeatherFreshness
+from backend.domain.models import (
+    Provenance,
+    RecordKind,
+    Tier,
+    TripInputs,
+    VehicleEffect,
+    WeatherFreshness,
+)
 from tests.fixtures.two_segment import REQUEST, at, context, record, run
 
 LIVE = {"mode": "LIVE", "provenance": Provenance.REAL, "ruleset_publishable": True}
@@ -20,8 +28,8 @@ REPLAY = {
 CALM = ("B", "20:00", "20:01", Tier.HIGH)
 
 
-def ask(ctx, **changes):
-    return assess_public({**REQUEST, "mode": ctx.mode, "context_id": ctx.context_id, **changes}, ctx)
+def ask(ctx, now=None, **changes):
+    return assess_public({**REQUEST, "mode": ctx.mode, "context_id": ctx.context_id, **changes}, ctx, now)
 
 
 # --- What each mode may contain ---------------------------------------------
@@ -177,6 +185,125 @@ def test_an_ended_closure_elsewhere_or_the_other_way_is_not_shown_here():
     _, result = access(record(segments="B", end="09:00"))
     assert result["outbound"]["traversals"][0]["source_basis"] == "MODEL"
     assert result["outbound"]["traversals"][1]["source_basis"] == "MIXED"
+
+
+# --- The same caution for vehicle restrictions (owner decision, choice 3) ----
+
+
+def limit(effect=VehicleEffect.BLOCKS, **changes):
+    effects = {} if effect is None else {"UNSPECIFIED": effect}
+    return record(RecordKind.RESTRICTED, record_id="limit", vehicle_effects=effects, **changes)
+
+
+@pytest.mark.parametrize("effect", [VehicleEffect.BLOCKS, VehicleEffect.PERMITS, None])
+@pytest.mark.parametrize(
+    "ends, accessibility",
+    [("09:29", "UNKNOWN"), ("09:30", "UNKNOWN"), ("09:30:01", "RESTRICTED")],
+)
+def test_an_older_opening_does_not_return_when_a_restriction_ends(effect, ends, accessibility):
+    traversal, result = access(limit(effect, segments="A", end=ends), opening("06:59"))
+    assert traversal["accessibility"] == accessibility
+    assert result["status"] != "MODEL_CHECKS_PASS_ACCESS_VERIFIED"
+    assert "limit" in {r["record_id"] for r in result["official_records"]}
+
+
+@pytest.mark.parametrize("confirmed, accessibility", [("07:00", "UNKNOWN"), ("07:00:01", "OPEN")])
+def test_only_evidence_newer_than_the_restriction_reopens_the_road(confirmed, accessibility):
+    traversal, _ = access(limit(end="09:00"), opening(confirmed))
+    assert traversal["accessibility"] == accessibility
+
+
+def test_an_opening_must_be_newer_than_every_ended_notice():
+    closure = record(end="08:30", confirmed=at("07:10"))
+    assert access(limit(end="09:00"), closure, opening("07:05"))[0]["accessibility"] == "UNKNOWN"
+    assert access(limit(end="09:00"), closure, opening("07:11"))[0]["accessibility"] == "OPEN"
+
+
+def test_an_ended_restriction_no_longer_blocks():
+    traversal, result = access(limit(end="09:00"))
+    assert (traversal["accessibility"], traversal["restrictions"]) == ("UNKNOWN", [])
+    assert result["status"] == "MODEL_CHECKS_PASS_ACCESS_UNVERIFIED"
+
+
+# --- Notice age is judged when the question is asked (audit finding F2) ------
+
+VERIFIED, UNVERIFIED = "MODEL_CHECKS_PASS_ACCESS_VERIFIED", "MODEL_CHECKS_PASS_ACCESS_UNVERIFIED"
+
+
+def live_opening(**changes):
+    """A LIVE context whose snapshot is from 08:00, with one real open notice."""
+    notice = record(RecordKind.OPEN, **{"end": "23:00", "provenance": Provenance.REAL, **changes})
+    return context(CALM, **LIVE, records=(notice,))
+
+
+@pytest.mark.parametrize(
+    "asked, status",
+    [("18:59:59", VERIFIED), ("19:00", UNVERIFIED), ("19:00:01", UNVERIFIED)],
+)
+def test_a_notice_expires_by_the_request_clock_not_the_snapshot(asked, status):
+    """Confirmed at 07:00, so 12 hours old at 19:00 although the snapshot is from 08:00."""
+    result = ask(live_opening(), now=at(asked))
+    assert result["status"] == status
+    assert result["official_records"][0]["stale"] is (status == UNVERIFIED)
+
+
+def test_a_context_kept_between_requests_still_ages_its_notices():
+    kept = live_opening()
+    first, second = ask(kept, now=at("09:00")), ask(kept, now=at("20:00"))
+    assert (first["status"], second["status"]) == (VERIFIED, UNVERIFIED)
+    assert first["plan_id"] == second["plan_id"]
+    assert not {t["trace_id"] for t in first["traces"]} & {t["trace_id"] for t in second["traces"]}
+
+
+def test_trace_ids_do_not_contain_the_clock():
+    kept = live_opening()
+    assert ask(kept, now=at("09:00")) == ask(kept, now=at("09:07"))
+
+
+@pytest.mark.parametrize("field", ["published", "confirmed"])
+@pytest.mark.parametrize("issued, status", [("09:00", VERIFIED), ("09:00:01", UNVERIFIED)])
+def test_a_notice_dated_after_the_request_is_not_relied_on(field, issued, status):
+    assert ask(live_opening(**{field: at(issued)}), now=at("09:00"))["status"] == status
+
+
+# Outbound A is entered at 09:30 and the whole trip ends at 11:42.
+@pytest.mark.parametrize(
+    "start, end, status",
+    [
+        ("09:30", "11:42", VERIFIED),  # exactly the journey
+        ("09:30:01", "11:42", UNVERIFIED),  # begins just after entry
+        ("09:30", "11:41:59", UNVERIFIED),  # ends just before arriving home
+        ("06:00", "09:30", UNVERIFIED),  # expired on entry
+    ],
+)
+def test_an_opening_must_cover_every_entry_and_exit(start, end, status):
+    assert ask(live_opening(start=start, end=end), now=at("09:00"))["status"] == status
+
+
+def test_an_opening_without_an_end_verifies_nothing():
+    assert ask(live_opening(end=None), now=at("09:00"))["status"] == UNVERIFIED
+
+
+def test_age_never_weakens_a_closure():
+    closure = record(provenance=Provenance.REAL)
+    result = ask(context(CALM, **LIVE, records=(closure,)), now=at("07:00") + timedelta(days=9))
+    assert result["status"] == "NOT_ADVISABLE_OFFICIAL"
+
+
+@pytest.mark.parametrize("ctx", [live_opening(), context(CALM, **LIVE)], ids=["one notice", "no notices"])
+def test_live_cannot_be_assessed_without_the_request_time(ctx):
+    trip = TripInputs("START", "END", at("09:30"), 120, None, "UNSPECIFIED")
+    with pytest.raises(ValueError, match="time of the request"):
+        assess(ctx, trip)
+
+
+def test_a_replay_keeps_its_own_clock():
+    notice = record(RecordKind.OPEN, end="23:00")
+    past = context(CALM, **REPLAY, records=(notice,))
+    assert ask(past, now=at("09:00") + timedelta(days=300)) == ask(past)
+    assert ask(past)["status"] == VERIFIED
+    with pytest.raises(ValueError, match="fixed clock"):
+        context(**REPLAY, evaluated_at=at("09:00"))
 
 
 # --- Forecast freshness limits (owner decision, 18 December 2026) -----------

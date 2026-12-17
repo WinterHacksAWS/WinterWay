@@ -93,13 +93,15 @@ Avoid unnecessary AWS services and infrastructure costs.
 
 We are starting implementation fresh with Claude Code. Antigravity-generated implementation is not to be preserved or integrated.
 
-The immediate task is M0 and M1:
-- Establish the repository and shared API contract.
-- Implement the synthetic two-segment journey.
-- Test outbound and return calculations.
-- Test 120-, 105- and 90-minute stays.
-- Test JRM and the separate 15-minute destination overrun.
-- Keep all fixture data isolated from public modes.
+Status on 18 December 2026:
+- M1 (engine) and the pre-M3 remediation are done and tested on Windows.
+- M0 is complete except for proof that AWS resources can be created.
+- M2 source data is checked. Its first scheduled AWS run and live health data are deferred by the owner, so M2 is not complete.
+- Terrain shading, exposure rules, ingestion, the user interface and the deployment do not exist yet.
+
+M3 has not started. Do not start it until the project owner approves.
+
+Before working on M3, read `docs/evidence/audit-findings.md` for the unresolved findings and `docs/decisions.md` for the owner's decisions. No real segment may be classified until the owner approves the numeric exposure thresholds.
 
 The user wants practical, step-by-step execution guidance and simple explanations of what has been built.
 
