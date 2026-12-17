@@ -11,6 +11,8 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from backend.domain.shade import SegmentGeometry
+
 from .route_asset import RouteAsset
 
 FORMAT = "ww.terrain.v1"
@@ -62,6 +64,19 @@ class TerrainAsset:
 
     def of(self, segment_id: str) -> tuple[TerrainSample, ...]:
         return tuple(s for s in self.samples if s.segment_id == segment_id)
+
+
+def segment_geometry(route: RouteAsset, terrain: TerrainAsset | None, segment_id: str) -> SegmentGeometry:
+    """What the sun and shade calculation needs for one segment. Terrain may be unavailable."""
+    road = [s for s in route.samples if s.segment_id == segment_id]
+    return SegmentGeometry(
+        points=route.geometry[segment_id],
+        midpoint=route.midpoints[segment_id],
+        samples=terrain.of(segment_id) if terrain else (),
+        sample_count=len(road),
+        tunnels=tuple((t.from_mm, t.to_mm) for t in terrain.tunnels) if terrain else (),
+        terrain_version=terrain.version if terrain else None,
+    )
 
 
 def version_of(data: bytes) -> str:

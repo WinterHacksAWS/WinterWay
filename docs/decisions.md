@@ -81,6 +81,15 @@ The owner defined M3 stage 1 as the contract and the evidence order. The input c
 | A run whose data became available after the forecast was fetched cannot describe it. The forecast is then `INSUFFICIENT`. | Run times are published apart from the forecast. |
 | A live forecast must hold exactly the requested hours, with one hour of slack at the turn of an hour. | PRD §6.1 rejects a wrong shape. |
 
+### Readings made while building M3 stage 5, to be confirmed by the owner
+
+| Reading | Why |
+|---|---|
+| "Astronomical horizon" means true altitude 0, without the bending of light. | It is the literal reading of §5.2, and the terrain horizons are geometric too. With bending, night would start about 0.57° later. |
+| The sun is calculated by the Meeus method in the app, without a library. Measured against NREL's SPA over one winter: 0.0042° altitude, 0.0055° azimuth. | No new runtime dependency. |
+| While D5 is undecided, a segment with a road sample inside a listed tunnel has no shade value. | Missing is never favourable. On the current road this is one segment, `r1.s005`. |
+| Shade needs every daylight sample's horizon; if one is missing the value is withheld. | §5.2: missing required daylight observations prevent using the feature. |
+
 ## Ownership
 
 Decided by the Project Owner on 17 December 2026.

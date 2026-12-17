@@ -43,6 +43,7 @@ class RouteAsset:
     samples: tuple[Sample, ...]
     manifest: dict
     places: dict[str, tuple[float, float]]  # waypoint ID -> (lon, lat) on the road
+    midpoints: dict[str, tuple[float, float]]  # segment ID -> (lon, lat) halfway by road distance
 
 
 @dataclass(frozen=True)
@@ -209,4 +210,18 @@ def _parse(content: dict, version: str, manifest: dict) -> RouteAsset:
             w["waypoint_id"]: tuple(c / _E7 for c in vertices[w["vertex"]][:2])
             for w in content["waypoints"]
         },
+        midpoints={
+            s["segment_id"]: _halfway(vertices[s["first_vertex"] : s["last_vertex"] + 1])
+            for s in content["segments"]
+        },
     )
+
+
+def _halfway(line: list) -> tuple[float, float]:
+    """The point at half the road distance, on the stored line between its two points."""
+    middle = (line[0][2] + line[-1][2]) / 2
+    for a, b in zip(line, line[1:]):
+        if middle <= b[2]:
+            share = (middle - a[2]) / (b[2] - a[2])
+            return (a[0] + (b[0] - a[0]) * share) / _E7, (a[1] + (b[1] - a[1]) * share) / _E7
+    return line[-1][0] / _E7, line[-1][1] / _E7

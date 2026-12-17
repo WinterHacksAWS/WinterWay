@@ -9,8 +9,8 @@ Started 18 December 2026. Instructions: `docs/evidence/M3_AUTONOMOUS_EXECUTION.m
 
 ## Current checkpoint
 
-- Last verified commit: the stage 4 commit (`git log --grep "M3 stage 4"`).
-- Next: stage 5, sun and shade.
+- Last verified commit: the stage 5 commit (`git log --grep "M3 stage 5"`).
+- Next: stage 6, rule evaluator without real thresholds.
 
 ## Stage mapping, reconciled
 
@@ -28,7 +28,7 @@ not dropped: it keeps its number and is the next stage. No stage is renamed.
 | 2 | Contract additions | COMPLETE | `f420efc` |
 | 3 | Forecast times and freshness | COMPLETE | `m3 stage 3` commit |
 | 4 | Terrain asset | COMPLETE (policies D4, D5 pending) | `m3 stage 4` commit |
-| 5 | Sun and shade | NOT STARTED | — |
+| 5 | Sun and shade | COMPLETE | `m3 stage 5` commit |
 | 6 | Rule evaluator, without real thresholds | NOT STARTED | — |
 | 7 | Complete official access | NOT STARTED | — |
 | 8 | Real context, coverage and outlook | NOT STARTED | — |
@@ -101,6 +101,23 @@ not dropped: it keeps its number and is the next stage. No stage is renamed.
 - Not applied: no policy for patched ground (D4) or tunnels (D5).
 - Not tested: whether a rebuild on Linux gives the same bytes.
 
+### Stage 5: sun and shade — COMPLETE
+
+- Requirements: R02, T02, contract `SolarTerrain`.
+- Changes: `backend/domain/solar.py` (Meeus, no library), `backend/domain/shade.py`
+  (light state, shade and recent shade, every null explained, `ShadeConfig`);
+  `RouteAsset.midpoints`; `terrain_asset.segment_geometry`.
+- Tests: new `tests/test_sun_and_shade.py` (36), including NREL's example, a
+  winter comparison with `pvlib` (max 0.0042° altitude, 0.0055° azimuth; limits
+  0.006° and 0.008°), the bend-between-samples case, and contract checks on
+  every real segment. 1,667 passed, 1 skipped (3.14); 1,624 passed, 18 skipped
+  (3.13). Package check and `npm test` passed.
+- Time: 0.2 ms per segment passage, about 16 ms for a full round trip on this PC.
+- Fault injection: 17 planted. First run: 15 caught; one survivor showed the
+  accuracy limit was looser than the error (tightened) and one was an
+  equivalent change (replaced with a real wrap-around fault). Second run: 17/17.
+- Not yet wired into assessments: stages 6 and 8 do that.
+
 ## Owner decisions still open
 
 | ID | Question | What the run does meanwhile |
@@ -108,7 +125,7 @@ not dropped: it keeps its number and is the next stage. No stage is renamed.
 | D1 | Numeric C1 thresholds | Nothing real is classified. Test-only rules stay in `tests/`. |
 | D2 | Which inputs are required | The rule format declares it. PRD §7.1 names temperature, dew point and precipitation as required and snowfall as optional. |
 | D4 | Policy for weak terrain | Flags are stored and reported. No policy is applied. |
-| D5 | Tunnel treatment | Tunnels are recorded. Affected shade is unavailable until decided. |
+| D5 | Tunnel treatment | Tunnels are recorded. Affected shade is unavailable until decided (segment `r1.s005`). |
 | D7, D8 | Replay acceptance, January uncertainty | The replay stays CANDIDATE. |
 | D13 | Live fetch from this PC | No network call. |
 
