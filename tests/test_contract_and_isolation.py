@@ -10,6 +10,7 @@ from backend.api.boundary import ApiError, assess_public
 from backend.api.contract import SCHEMA, validator
 from backend.domain import models, trip
 from backend.domain.models import Provenance
+from backend.io.route_asset import SECTIONS
 from tests.fixtures.two_segment import REQUEST, context, record
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,6 +47,7 @@ def test_schema_is_valid():
         ("Direction", models.Direction),
         ("RecordKind", models.RecordKind),
         ("SegmentIssue", trip.ISSUE_ORDER),
+        ("RoadSection", SECTIONS),
     ],
 )
 def test_python_enums_match_the_schema(definition, enum):

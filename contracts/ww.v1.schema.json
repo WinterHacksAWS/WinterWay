@@ -21,6 +21,7 @@
     "AdjustmentState": {"enum": ["KEEP_PLAN", "CHANGE_FOUND", "OUTBOUND_UNRESOLVED", "OFFICIAL_BLOCK", "MINIMUM_REQUIRED", "NO_GRID_POINT", "NO_PASSING_TIME_FOUND", "INSUFFICIENT_DATA"]},
     "LegName": {"enum": ["OUTBOUND", "RETURN"]},
     "Direction": {"description": "Direction relative to chainage measured from Shimla.", "enum": ["INCREASING_CHAINAGE", "DECREASING_CHAINAGE"]},
+    "RoadSection": {"description": "CITY_APPROACH is the Shimla city road to Dhalli. It is shown apart from NH-5.", "enum": ["CITY_APPROACH", "NH5"]},
     "VehicleClass": {"description": "No verified restriction taxonomy exists yet (PRD 4.1), so only UNSPECIFIED is supported.", "enum": ["UNSPECIFIED"]},
     "RecordKind": {"enum": ["CLOSED", "RESTRICTED", "OPEN"]},
     "SegmentIssue": {"enum": ["OFFICIAL_BLOCK", "HIGH_EXPOSURE", "DATA_MISSING", "RESTRICTION_UNRESOLVED", "ELEVATED_EXPOSURE", "MODERATE_EXPOSURE"]},
@@ -87,9 +88,10 @@
 
     "Segment": {
       "type": "object", "additionalProperties": false,
-      "required": ["segment_id", "geometry_coordinates_lon_lat", "start_chainage_m", "end_chainage_m", "length_m", "waypoint_boundaries", "terrain_ref", "weather_point_id"],
+      "required": ["segment_id", "section", "geometry_coordinates_lon_lat", "start_chainage_m", "end_chainage_m", "length_m", "waypoint_boundaries", "terrain_ref", "weather_point_id"],
       "properties": {
         "segment_id": {"$ref": "#/$defs/Id"},
+        "section": {"$ref": "#/$defs/RoadSection"},
         "geometry_coordinates_lon_lat": {"type": "array", "minItems": 2, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}},
         "start_chainage_m": {"$ref": "#/$defs/Metres"},
         "end_chainage_m": {"$ref": "#/$defs/Metres"},

@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# Checksummed files. Git must never touch their bytes.
+data/** -text

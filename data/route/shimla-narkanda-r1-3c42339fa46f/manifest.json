@@ -1,0 +1,611 @@
+{
+  "format": "ww.route-manifest.v1",
+  "route_version": "shimla-narkanda-r1-3c42339fa46f",
+  "content_sha256": "3c42339fa46fafd294d3f63aa01597e4096114e0d0d55e128a3c13ad20fed5ef",
+  "built_utc": "2026-12-17T16:37:45Z",
+  "source": {
+    "name": "OpenStreetMap",
+    "licence": "Open Database License (ODbL) 1.0",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "osm_data_as_of_utc": "2026-12-17T16:35:28Z",
+    "extract": "data/route/source/osm-shimla-narkanda-r1.json",
+    "extract_sha256": "e0655025b6d05a47410aeb5c0fe460c028414edf2eb10110aebfd041d83a80d1"
+  },
+  "method": {
+    "path": "shortest connected path over OSM main roads between consecutive waypoints; NH5-tagged ways only after Dhalli",
+    "length": "WGS84 geodesic between neighbouring OSM nodes, measured horizontally",
+    "waypoints": "OSM place node snapped to the nearest OSM node on the road",
+    "tool": "pyproj 3.8.0"
+  },
+  "measurements": {
+    "route_length_m": 60639.623,
+    "legs": [
+      {
+        "from": "SHIMLA",
+        "to": "DHALLI",
+        "section": "CITY_APPROACH",
+        "length_m": 7293.859
+      },
+      {
+        "from": "DHALLI",
+        "to": "KUFRI",
+        "section": "NH5",
+        "length_m": 7237.106
+      },
+      {
+        "from": "KUFRI",
+        "to": "FAGU",
+        "section": "NH5",
+        "length_m": 5027.845
+      },
+      {
+        "from": "FAGU",
+        "to": "THEOG",
+        "section": "NH5",
+        "length_m": 9303.025
+      },
+      {
+        "from": "THEOG",
+        "to": "MATIANA",
+        "section": "NH5",
+        "length_m": 15528.974
+      },
+      {
+        "from": "MATIANA",
+        "to": "NARKANDA",
+        "section": "NH5",
+        "length_m": 16248.814
+      }
+    ],
+    "waypoints": [
+      {
+        "waypoint_id": "SHIMLA",
+        "chainage_m": 0.0,
+        "road_lon_lat": [
+          77.1702173,
+          31.1037091
+        ],
+        "road_osm_node": 1010656278,
+        "place_osm_node": 316417040,
+        "snap_distance_m": 65.9
+      },
+      {
+        "waypoint_id": "DHALLI",
+        "chainage_m": 7293.859,
+        "road_lon_lat": [
+          77.2127451,
+          31.1078222
+        ],
+        "road_osm_node": 3278227092,
+        "place_osm_node": 245771267,
+        "snap_distance_m": 31.3
+      },
+      {
+        "waypoint_id": "KUFRI",
+        "chainage_m": 14530.965,
+        "road_lon_lat": [
+          77.2635837,
+          31.1012238
+        ],
+        "road_osm_node": 523037153,
+        "place_osm_node": 956636270,
+        "snap_distance_m": 65.1
+      },
+      {
+        "waypoint_id": "FAGU",
+        "chainage_m": 19558.81,
+        "road_lon_lat": [
+          77.3032488,
+          31.0872616
+        ],
+        "road_osm_node": 5025033351,
+        "place_osm_node": 956634983,
+        "snap_distance_m": 32.3
+      },
+      {
+        "waypoint_id": "THEOG",
+        "chainage_m": 28861.835,
+        "road_lon_lat": [
+          77.3588512,
+          31.119582
+        ],
+        "road_osm_node": 523036894,
+        "place_osm_node": 245771265,
+        "snap_distance_m": 36.6
+      },
+      {
+        "waypoint_id": "MATIANA",
+        "chainage_m": 44390.809,
+        "road_lon_lat": [
+          77.3994562,
+          31.2078537
+        ],
+        "road_osm_node": 523035144,
+        "place_osm_node": 1427336854,
+        "snap_distance_m": 23.5
+      },
+      {
+        "waypoint_id": "NARKANDA",
+        "chainage_m": 60639.623,
+        "road_lon_lat": [
+          77.4608391,
+          31.2550019
+        ],
+        "road_osm_node": 4776150987,
+        "place_osm_node": 582671315,
+        "snap_distance_m": 49.5
+      }
+    ],
+    "vertices": 2309,
+    "segments": 40,
+    "samples": 242
+  },
+  "checks": [
+    {
+      "check": "every_step_is_an_osm_road",
+      "passed": true,
+      "detail": "2308 steps, longest 125.7 m"
+    },
+    {
+      "check": "no_node_visited_twice",
+      "passed": true,
+      "detail": "2309 nodes"
+    },
+    {
+      "check": "waypoints_in_order",
+      "passed": true,
+      "detail": "SHIMLA > DHALLI > KUFRI > FAGU > THEOG > MATIANA > NARKANDA"
+    },
+    {
+      "check": "waypoints_near_the_road",
+      "passed": true,
+      "detail": "farthest 66 m, limit 100 m"
+    },
+    {
+      "check": "section_roads_have_required_ref",
+      "passed": true,
+      "detail": "every step of the NH5 section is tagged NH5"
+    },
+    {
+      "check": "usable_in_both_directions",
+      "passed": true,
+      "detail": "32 ways, none tagged one-way"
+    },
+    {
+      "check": "segment_lengths_in_range",
+      "passed": true,
+      "detail": "40 segments, 1439 to 1722 m"
+    },
+    {
+      "check": "lengths_conserved",
+      "passed": true,
+      "detail": "segments and samples both add up to the route length"
+    }
+  ],
+  "bypass_comparison": {
+    "what": "NH-5 only, from its nearest point to the Shimla place node, to Dhalli",
+    "starts_from_shimla_place_node_m": 433,
+    "bypass_to_dhalli_m": 19726.7,
+    "city_road_to_dhalli_m": 7293.9,
+    "bypass_is_longer_by_m": 12432.8
+  },
+  "roads": [
+    {
+      "osm_way_id": 38447792,
+      "version": 27,
+      "edited": "2026-05-04T03:53:21Z",
+      "section": "CITY_APPROACH",
+      "from_m": 0.0,
+      "to_m": 670.933,
+      "tags": {
+        "highway": "secondary",
+        "name": "Cart Road"
+      }
+    },
+    {
+      "osm_way_id": 35318327,
+      "version": 11,
+      "edited": "2022-10-19T07:49:21Z",
+      "section": "CITY_APPROACH",
+      "from_m": 670.933,
+      "to_m": 688.784,
+      "tags": {
+        "highway": "primary",
+        "name": "Victory Tunnel"
+      }
+    },
+    {
+      "osm_way_id": 321104666,
+      "version": 2,
+      "edited": "2016-03-30T15:09:46Z",
+      "section": "CITY_APPROACH",
+      "from_m": 688.784,
+      "to_m": 743.979,
+      "tags": {
+        "highway": "primary",
+        "name": "Victory Tunnel",
+        "tunnel": "yes"
+      }
+    },
+    {
+      "osm_way_id": 87058798,
+      "version": 14,
+      "edited": "2023-06-02T14:24:31Z",
+      "section": "CITY_APPROACH",
+      "from_m": 743.979,
+      "to_m": 2936.128,
+      "tags": {
+        "highway": "primary",
+        "name": "Circular Road"
+      }
+    },
+    {
+      "osm_way_id": 321104668,
+      "version": 1,
+      "edited": "2015-01-09T11:47:16Z",
+      "section": "CITY_APPROACH",
+      "from_m": 2936.128,
+      "to_m": 2947.494,
+      "tags": {
+        "highway": "primary"
+      }
+    },
+    {
+      "osm_way_id": 321104667,
+      "version": 3,
+      "edited": "2024-10-28T07:52:49Z",
+      "section": "CITY_APPROACH",
+      "from_m": 2947.494,
+      "to_m": 3025.449,
+      "tags": {
+        "highway": "primary"
+      }
+    },
+    {
+      "osm_way_id": 172653269,
+      "version": 3,
+      "edited": "2015-01-09T11:47:21Z",
+      "section": "CITY_APPROACH",
+      "from_m": 3025.449,
+      "to_m": 3061.097,
+      "tags": {
+        "highway": "primary"
+      }
+    },
+    {
+      "osm_way_id": 321104662,
+      "version": 5,
+      "edited": "2022-10-20T08:41:20Z",
+      "section": "CITY_APPROACH",
+      "from_m": 3061.097,
+      "to_m": 3099.193,
+      "tags": {
+        "highway": "primary",
+        "name": "Circular Road"
+      }
+    },
+    {
+      "osm_way_id": 484817292,
+      "version": 1,
+      "edited": "2017-04-04T20:45:16Z",
+      "section": "CITY_APPROACH",
+      "from_m": 3099.193,
+      "to_m": 3171.643,
+      "tags": {
+        "highway": "primary",
+        "name": "Circular Road",
+        "bridge": "yes"
+      }
+    },
+    {
+      "osm_way_id": 484817291,
+      "version": 6,
+      "edited": "2022-10-25T09:42:46Z",
+      "section": "CITY_APPROACH",
+      "from_m": 3171.643,
+      "to_m": 4527.537,
+      "tags": {
+        "highway": "primary",
+        "name": "Circular Road"
+      }
+    },
+    {
+      "osm_way_id": 321104660,
+      "version": 3,
+      "edited": "2022-10-25T04:39:52Z",
+      "section": "CITY_APPROACH",
+      "from_m": 4527.537,
+      "to_m": 5076.734,
+      "tags": {
+        "highway": "secondary",
+        "name": "Circular Road"
+      }
+    },
+    {
+      "osm_way_id": 484802465,
+      "version": 7,
+      "edited": "2024-06-27T07:03:07Z",
+      "section": "CITY_APPROACH",
+      "from_m": 5076.734,
+      "to_m": 5897.665,
+      "tags": {
+        "highway": "secondary",
+        "name": "Sanjauli Bazar"
+      }
+    },
+    {
+      "osm_way_id": 87058800,
+      "version": 7,
+      "edited": "2022-10-25T09:16:40Z",
+      "section": "CITY_APPROACH",
+      "from_m": 5897.665,
+      "to_m": 6003.659,
+      "tags": {
+        "highway": "secondary",
+        "name": "Dhalli Tunnel"
+      }
+    },
+    {
+      "osm_way_id": 1106751134,
+      "version": 1,
+      "edited": "2022-10-25T05:31:12Z",
+      "section": "CITY_APPROACH",
+      "from_m": 6003.659,
+      "to_m": 6064.31,
+      "tags": {
+        "highway": "secondary",
+        "name": "Dhalli Tunnel",
+        "tunnel": "yes"
+      }
+    },
+    {
+      "osm_way_id": 237296256,
+      "version": 2,
+      "edited": "2022-10-25T05:06:00Z",
+      "section": "CITY_APPROACH",
+      "from_m": 6064.31,
+      "to_m": 6091.805,
+      "tags": {
+        "highway": "secondary",
+        "name": "National Highway 22",
+        "ref": "NH22"
+      }
+    },
+    {
+      "osm_way_id": 321104665,
+      "version": 5,
+      "edited": "2022-10-25T05:56:20Z",
+      "section": "CITY_APPROACH",
+      "from_m": 6091.805,
+      "to_m": 7293.859,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5"
+      }
+    },
+    {
+      "osm_way_id": 321104665,
+      "version": 5,
+      "edited": "2022-10-25T05:56:20Z",
+      "section": "NH5",
+      "from_m": 7293.859,
+      "to_m": 7378.825,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5"
+      }
+    },
+    {
+      "osm_way_id": 129366443,
+      "version": 8,
+      "edited": "2022-10-17T07:57:10Z",
+      "section": "NH5",
+      "from_m": 7378.825,
+      "to_m": 7753.435,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5"
+      }
+    },
+    {
+      "osm_way_id": 42096025,
+      "version": 18,
+      "edited": "2022-10-18T06:57:26Z",
+      "section": "NH5",
+      "from_m": 7753.435,
+      "to_m": 14494.391,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5"
+      }
+    },
+    {
+      "osm_way_id": 42095347,
+      "version": 19,
+      "edited": "2022-10-19T05:54:43Z",
+      "section": "NH5",
+      "from_m": 14494.391,
+      "to_m": 18011.599,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5",
+        "lanes": "2"
+      }
+    },
+    {
+      "osm_way_id": 55447567,
+      "version": 11,
+      "edited": "2022-10-18T09:10:43Z",
+      "section": "NH5",
+      "from_m": 18011.599,
+      "to_m": 21242.992,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5",
+        "lanes": "2"
+      }
+    },
+    {
+      "osm_way_id": 55447568,
+      "version": 7,
+      "edited": "2019-10-23T13:33:46Z",
+      "section": "NH5",
+      "from_m": 21242.992,
+      "to_m": 25129.893,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5",
+        "lanes": "2"
+      }
+    },
+    {
+      "osm_way_id": 55447566,
+      "version": 9,
+      "edited": "2024-02-02T20:27:11Z",
+      "section": "NH5",
+      "from_m": 25129.893,
+      "to_m": 27363.011,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5",
+        "lanes": "2"
+      }
+    },
+    {
+      "osm_way_id": 55447571,
+      "version": 9,
+      "edited": "2017-08-09T19:46:07Z",
+      "section": "NH5",
+      "from_m": 27363.011,
+      "to_m": 30466.397,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5",
+        "lanes": "2"
+      }
+    },
+    {
+      "osm_way_id": 55447572,
+      "version": 8,
+      "edited": "2017-04-05T05:49:16Z",
+      "section": "NH5",
+      "from_m": 30466.397,
+      "to_m": 34014.799,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5",
+        "lanes": "2"
+      }
+    },
+    {
+      "osm_way_id": 55447574,
+      "version": 7,
+      "edited": "2014-06-14T13:58:24Z",
+      "section": "NH5",
+      "from_m": 34014.799,
+      "to_m": 37276.277,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5",
+        "lanes": "2"
+      }
+    },
+    {
+      "osm_way_id": 55447575,
+      "version": 8,
+      "edited": "2019-04-30T14:11:59Z",
+      "section": "NH5",
+      "from_m": 37276.277,
+      "to_m": 41300.811,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5",
+        "lanes": "2"
+      }
+    },
+    {
+      "osm_way_id": 55447570,
+      "version": 8,
+      "edited": "2017-08-09T20:04:23Z",
+      "section": "NH5",
+      "from_m": 41300.811,
+      "to_m": 46314.555,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5",
+        "lanes": "2"
+      }
+    },
+    {
+      "osm_way_id": 55447582,
+      "version": 8,
+      "edited": "2017-12-16T18:06:08Z",
+      "section": "NH5",
+      "from_m": 46314.555,
+      "to_m": 48778.607,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5",
+        "lanes": "2"
+      }
+    },
+    {
+      "osm_way_id": 55447583,
+      "version": 9,
+      "edited": "2022-08-06T08:10:01Z",
+      "section": "NH5",
+      "from_m": 48778.607,
+      "to_m": 51913.051,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5",
+        "lanes": "2"
+      }
+    },
+    {
+      "osm_way_id": 55447584,
+      "version": 8,
+      "edited": "2014-06-14T13:58:21Z",
+      "section": "NH5",
+      "from_m": 51913.051,
+      "to_m": 54588.167,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5",
+        "lanes": "2"
+      }
+    },
+    {
+      "osm_way_id": 55447585,
+      "version": 10,
+      "edited": "2018-08-05T23:08:55Z",
+      "section": "NH5",
+      "from_m": 54588.167,
+      "to_m": 60633.877,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5",
+        "lanes": "2"
+      }
+    },
+    {
+      "osm_way_id": 45748761,
+      "version": 11,
+      "edited": "2017-12-16T18:06:07Z",
+      "section": "NH5",
+      "from_m": 60633.877,
+      "to_m": 60639.623,
+      "tags": {
+        "highway": "trunk",
+        "ref": "NH5",
+        "lanes": "2"
+      }
+    }
+  ],
+  "limitations": [
+    "Distances are horizontal. Slopes make the driven distance slightly longer.",
+    "The city approach ends at Dhalli. Its last 1202 m are already tagged NH5 in OSM.",
+    "2 short tunnels total 116 m; terrain shade does not apply inside them.",
+    "One-way and access rules come from OSM tags only. Local traffic orders were not checked."
+  ]
+}

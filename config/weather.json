@@ -1,0 +1,28 @@
+{
+  "provider": "open-meteo",
+  "units": {
+    "temperature_2m": "°C",
+    "dew_point_2m": "°C",
+    "precipitation": "mm",
+    "snowfall": "cm"
+  },
+  "optional": ["snowfall"],
+  "live": {
+    "endpoint": "https://api.open-meteo.com/v1/forecast",
+    "model": "gfs_global",
+    "max_grid_offset_km": 20,
+    "past_hours": 4,
+    "forecast_hours": 50,
+    "run_metadata": [
+      "https://api.open-meteo.com/data/ncep_gfs013/static/meta.json",
+      "https://api.open-meteo.com/data/ncep_gfs025/static/meta.json"
+    ]
+  },
+  "replay": {
+    "endpoint": "https://archive-api.open-meteo.com/v1/archive",
+    "model": "era5",
+    "max_grid_offset_km": 40,
+    "local_dates": ["2026-01-22", "2026-01-23", "2026-01-24"],
+    "fetch_utc_dates": ["2026-01-21", "2026-01-25"]
+  }
+}

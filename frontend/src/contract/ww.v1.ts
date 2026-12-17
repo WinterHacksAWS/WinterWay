@@ -85,6 +85,13 @@ export type LegName = "OUTBOUND" | "RETURN";
  */
 export type Direction = "INCREASING_CHAINAGE" | "DECREASING_CHAINAGE";
 /**
+ * CITY_APPROACH is the Shimla city road to Dhalli. It is shown apart from NH-5.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "RoadSection".
+ */
+export type RoadSection = "CITY_APPROACH" | "NH5";
+/**
  * No verified restriction taxonomy exists yet (PRD 4.1), so only UNSPECIFIED is supported.
  *
  * This interface was referenced by `WinterWayContract`'s JSON-Schema
@@ -268,6 +275,7 @@ export interface MatrixRequest {
  */
 export interface Segment {
   segment_id: Id;
+  section: RoadSection;
   /**
    * @minItems 2
    */

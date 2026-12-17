@@ -1,0 +1,19 @@
+{
+  "checked_utc": "2026-12-17T16:45:55Z",
+  "route_version": "shimla-narkanda-r1-3c42339fa46f",
+  "our_length_m": 60639.623,
+  "router": "router.project-osrm.org, car profile, fastest route, no intermediate stops given",
+  "shimla_to_narkanda": {
+    "osrm_length_m": 60638.5,
+    "difference_m": -1.1,
+    "farthest_osrm_point_from_our_line_m": 0.1,
+    "farthest_point_of_ours_from_osrm_line_m": 0.1
+  },
+  "narkanda_to_shimla": {
+    "osrm_length_m": 60638.5,
+    "difference_m": -1.1,
+    "farthest_osrm_point_from_our_line_m": 0.1,
+    "farthest_point_of_ours_from_osrm_line_m": 0.1
+  },
+  "note": "Both sides use OpenStreetMap, so this does not independently prove the map data."
+}

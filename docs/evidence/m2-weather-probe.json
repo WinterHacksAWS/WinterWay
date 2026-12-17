@@ -1,0 +1,140 @@
+{
+  "retrieved_utc": "2026-12-17T16:41:09Z",
+  "route_version": "shimla-narkanda-r1-3c42339fa46f",
+  "mapping_version": "wm-49c01c9c5300",
+  "request": "https://api.open-meteo.com/v1/forecast?latitude=31.1037091,31.1012238,31.1195820,31.2078537,31.2550019&longitude=77.1702173,77.2635837,77.3588512,77.3994562,77.4608391&models=gfs_global&hourly=temperature_2m,dew_point_2m,precipitation,snowfall&timezone=GMT&timeformat=unixtime&temperature_unit=celsius&precipitation_unit=mm&past_hours=4&forecast_hours=50",
+  "response_sha256": "37b4512ec5dd7dddc7940c1d77d6ead48b19a478c3dbd386ecf2728e62512896",
+  "snapshot_id": "gfs_global-20261217T12Z-26c2823d791f",
+  "model_id": "gfs_global",
+  "model_runs": [
+    {
+      "source": "https://api.open-meteo.com/data/ncep_gfs013/static/meta.json",
+      "run_started_utc": "2026-12-17T06:00:00Z",
+      "run_available_utc": "2026-12-17T11:19:26Z",
+      "update_interval_hours": 6.0
+    },
+    {
+      "source": "https://api.open-meteo.com/data/ncep_gfs025/static/meta.json",
+      "run_started_utc": "2026-12-17T06:00:00Z",
+      "run_available_utc": "2026-12-17T12:00:20Z",
+      "update_interval_hours": 6.0
+    }
+  ],
+  "units": {
+    "temperature_2m": "°C",
+    "dew_point_2m": "°C",
+    "precipitation": "mm",
+    "snowfall": "cm"
+  },
+  "absent_optional": [],
+  "hours_returned": 54,
+  "first_hour_utc": "2026-12-17T12:00:00Z",
+  "last_hour_utc": "2026-12-19T17:00:00Z",
+  "last_hour_ist": "2026-12-19T22:30:00+05:30",
+  "holes": [],
+  "points": [
+    {
+      "weather_point_id": "SHIMLA",
+      "requested_lon_lat": [
+        77.1702173,
+        31.1037091
+      ],
+      "returned_lon_lat": [
+        77.22656,
+        31.103157
+      ],
+      "grid_offset_km": 5.4,
+      "elevation_m": 2119.0
+    },
+    {
+      "weather_point_id": "KUFRI",
+      "requested_lon_lat": [
+        77.2635837,
+        31.1012238
+      ],
+      "returned_lon_lat": [
+        77.22656,
+        31.103157
+      ],
+      "grid_offset_km": 3.5,
+      "elevation_m": 2527.0
+    },
+    {
+      "weather_point_id": "THEOG",
+      "requested_lon_lat": [
+        77.3588512,
+        31.119582
+      ],
+      "returned_lon_lat": [
+        77.34375,
+        31.103157
+      ],
+      "grid_offset_km": 2.3,
+      "elevation_m": 2300.0
+    },
+    {
+      "weather_point_id": "MATIANA",
+      "requested_lon_lat": [
+        77.3994562,
+        31.2078537
+      ],
+      "returned_lon_lat": [
+        77.46094,
+        31.220306
+      ],
+      "grid_offset_km": 6.0,
+      "elevation_m": 2453.0
+    },
+    {
+      "weather_point_id": "NARKANDA",
+      "requested_lon_lat": [
+        77.4608391,
+        31.2550019
+      ],
+      "returned_lon_lat": [
+        77.46094,
+        31.220306
+      ],
+      "grid_offset_km": 3.9,
+      "elevation_m": 2702.0
+    }
+  ],
+  "distinct_grid_cells": 3,
+  "points_sharing_a_cell": [
+    [
+      "SHIMLA",
+      "KUFRI"
+    ],
+    [
+      "MATIANA",
+      "NARKANDA"
+    ]
+  ],
+  "batch_compared_with_single_requests": {
+    "SHIMLA": {
+      "same_grid_cell": true,
+      "same_hours": true,
+      "differing_values": 0
+    },
+    "KUFRI": {
+      "same_grid_cell": true,
+      "same_hours": true,
+      "differing_values": 0
+    },
+    "THEOG": {
+      "same_grid_cell": true,
+      "same_hours": true,
+      "differing_values": 0
+    },
+    "MATIANA": {
+      "same_grid_cell": true,
+      "same_hours": true,
+      "differing_values": 0
+    },
+    "NARKANDA": {
+      "same_grid_cell": true,
+      "same_hours": true,
+      "differing_values": 0
+    }
+  }
+}

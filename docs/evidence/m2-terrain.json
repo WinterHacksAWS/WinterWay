@@ -1,0 +1,399 @@
+{
+  "checked_utc": "2026-12-17T16:49:20Z",
+  "route_version": "shimla-narkanda-r1-3c42339fa46f",
+  "tile": "Copernicus_DSM_COG_10_N31_00_E077_00",
+  "samples": 242,
+  "settings": {
+    "azimuths": 72,
+    "first_m": 30,
+    "reach_m": 8000,
+    "step_m": 10
+  },
+  "coverage": {
+    "samples_without_height": 0,
+    "horizon_directions_missing": 0,
+    "horizon_directions_total": 17424,
+    "tile_margin_beyond_route_km": {
+      "west": 15.7,
+      "east": 51.5,
+      "south": 9.5,
+      "north": 82.5
+    }
+  },
+  "quality_at_samples": {
+    "editing_mask": {
+      "not edited": 207,
+      "filled from another source": 28,
+      "smoothed": 4,
+      "interpolated": 3
+    },
+    "filling_mask": {
+      "not filled": 207,
+      "SRTM30": 20,
+      "edited": 7,
+      "ASTER": 8
+    },
+    "height_error_m_where_stated": {
+      "count": 207,
+      "median": 1.01,
+      "p95": 1.97,
+      "max": 2.46
+    },
+    "tile_vertical_accuracy_m": {
+      "le90": 1.844,
+      "le68": 1.396
+    },
+    "patched_samples": [
+      {
+        "segment_id": "r1.s002",
+        "chainage_m": 1823.486,
+        "source": "SRTM30",
+        "differs_from_srtm_m": -4.3
+      },
+      {
+        "segment_id": "r1.s003",
+        "chainage_m": 4010.576,
+        "source": "edited",
+        "differs_from_srtm_m": -11.0
+      },
+      {
+        "segment_id": "r1.s009",
+        "chainage_m": 12006.598,
+        "source": "SRTM30",
+        "differs_from_srtm_m": -2.0
+      },
+      {
+        "segment_id": "r1.s009",
+        "chainage_m": 12725.888,
+        "source": "SRTM30",
+        "differs_from_srtm_m": 12.1
+      },
+      {
+        "segment_id": "r1.s009",
+        "chainage_m": 12965.652,
+        "source": "SRTM30",
+        "differs_from_srtm_m": 7.8
+      },
+      {
+        "segment_id": "r1.s015",
+        "chainage_m": 21751.689,
+        "source": "edited",
+        "differs_from_srtm_m": 4.6
+      },
+      {
+        "segment_id": "r1.s016",
+        "chainage_m": 22789.51,
+        "source": "SRTM30",
+        "differs_from_srtm_m": 0.4
+      },
+      {
+        "segment_id": "r1.s016",
+        "chainage_m": 23835.755,
+        "source": "ASTER",
+        "differs_from_srtm_m": -9.0
+      },
+      {
+        "segment_id": "r1.s021",
+        "chainage_m": 31330.187,
+        "source": "edited",
+        "differs_from_srtm_m": -11.3
+      },
+      {
+        "segment_id": "r1.s022",
+        "chainage_m": 32618.587,
+        "source": "SRTM30",
+        "differs_from_srtm_m": -1.3
+      },
+      {
+        "segment_id": "r1.s022",
+        "chainage_m": 33136.876,
+        "source": "SRTM30",
+        "differs_from_srtm_m": -7.7
+      },
+      {
+        "segment_id": "r1.s022",
+        "chainage_m": 33396.02,
+        "source": "ASTER",
+        "differs_from_srtm_m": -38.1
+      },
+      {
+        "segment_id": "r1.s023",
+        "chainage_m": 33656.942,
+        "source": "SRTM30",
+        "differs_from_srtm_m": -1.4
+      },
+      {
+        "segment_id": "r1.s023",
+        "chainage_m": 34182.339,
+        "source": "ASTER",
+        "differs_from_srtm_m": -14.8
+      },
+      {
+        "segment_id": "r1.s023",
+        "chainage_m": 34445.038,
+        "source": "SRTM30",
+        "differs_from_srtm_m": 1.7
+      },
+      {
+        "segment_id": "r1.s023",
+        "chainage_m": 34707.736,
+        "source": "SRTM30",
+        "differs_from_srtm_m": -13.5
+      },
+      {
+        "segment_id": "r1.s025",
+        "chainage_m": 37023.518,
+        "source": "edited",
+        "differs_from_srtm_m": -5.5
+      },
+      {
+        "segment_id": "r1.s027",
+        "chainage_m": 40625.523,
+        "source": "SRTM30",
+        "differs_from_srtm_m": -11.6
+      },
+      {
+        "segment_id": "r1.s028",
+        "chainage_m": 41404.082,
+        "source": "SRTM30",
+        "differs_from_srtm_m": -10.6
+      },
+      {
+        "segment_id": "r1.s028",
+        "chainage_m": 42212.887,
+        "source": "edited",
+        "differs_from_srtm_m": -0.3
+      },
+      {
+        "segment_id": "r1.s030",
+        "chainage_m": 45253.522,
+        "source": "SRTM30",
+        "differs_from_srtm_m": 1.5
+      },
+      {
+        "segment_id": "r1.s031",
+        "chainage_m": 46482.191,
+        "source": "ASTER",
+        "differs_from_srtm_m": 5.4
+      },
+      {
+        "segment_id": "r1.s031",
+        "chainage_m": 46972.147,
+        "source": "ASTER",
+        "differs_from_srtm_m": -0.3
+      },
+      {
+        "segment_id": "r1.s031",
+        "chainage_m": 47217.125,
+        "source": "ASTER",
+        "differs_from_srtm_m": -42.0
+      },
+      {
+        "segment_id": "r1.s032",
+        "chainage_m": 47462.569,
+        "source": "ASTER",
+        "differs_from_srtm_m": -4.3
+      },
+      {
+        "segment_id": "r1.s032",
+        "chainage_m": 48200.296,
+        "source": "SRTM30",
+        "differs_from_srtm_m": -3.3
+      },
+      {
+        "segment_id": "r1.s032",
+        "chainage_m": 48692.115,
+        "source": "ASTER",
+        "differs_from_srtm_m": -46.3
+      },
+      {
+        "segment_id": "r1.s035",
+        "chainage_m": 52390.668,
+        "source": "edited",
+        "differs_from_srtm_m": -11.1
+      },
+      {
+        "segment_id": "r1.s037",
+        "chainage_m": 54846.783,
+        "source": "edited",
+        "differs_from_srtm_m": -3.3
+      },
+      {
+        "segment_id": "r1.s037",
+        "chainage_m": 55840.493,
+        "source": "SRTM30",
+        "differs_from_srtm_m": -7.2
+      },
+      {
+        "segment_id": "r1.s038",
+        "chainage_m": 57330.141,
+        "source": "SRTM30",
+        "differs_from_srtm_m": -6.2
+      },
+      {
+        "segment_id": "r1.s039",
+        "chainage_m": 58563.058,
+        "source": "SRTM30",
+        "differs_from_srtm_m": -12.0
+      },
+      {
+        "segment_id": "r1.s039",
+        "chainage_m": 59054.819,
+        "source": "SRTM30",
+        "differs_from_srtm_m": 5.3
+      },
+      {
+        "segment_id": "r1.s040",
+        "chainage_m": 59299.581,
+        "source": "SRTM30",
+        "differs_from_srtm_m": -7.5
+      },
+      {
+        "segment_id": "r1.s040",
+        "chainage_m": 60274.157,
+        "source": "SRTM30",
+        "differs_from_srtm_m": 1.2
+      }
+    ]
+  },
+  "heights_m": {
+    "lowest": 2104.7,
+    "highest": 2723.4
+  },
+  "compared_with_srtm_m": {
+    "original_pixels": {
+      "mean": -2.27,
+      "absolute": {
+        "count": 207,
+        "median": 4.24,
+        "p95": 12.46,
+        "max": 25.81
+      }
+    },
+    "patched_pixels": {
+      "mean": -7.03,
+      "absolute": {
+        "count": 35,
+        "median": 6.25,
+        "p95": 39.26,
+        "max": 46.26
+      }
+    },
+    "note": "SRTM is a separate radar mission from 2000, read through OpenTopoData. Pixels patched with SRTM are not an independent comparison."
+  },
+  "horizon_deg": {
+    "all_directions": {
+      "count": 17424,
+      "median": 9.77,
+      "p95": 36.96,
+      "max": 55.95
+    },
+    "share_set_within_100_m": 0.348,
+    "share_set_beyond_7_km": 0.087,
+    "five_degree_bins_versus_one_degree_rays": {
+      "count": 9000,
+      "median": 0.03,
+      "p95": 0.39,
+      "max": 1.43
+    }
+  },
+  "sun": {
+    "algorithm_check": {
+      "published_zenith_deg": 50.11162,
+      "computed_zenith_deg": 50.11162,
+      "published_azimuth_deg": 194.34024,
+      "computed_azimuth_deg": 194.34024
+    },
+    "date": "2026-01-22",
+    "noon_ist": "12:30",
+    "noon_elevation_deg": 39.21,
+    "noon_azimuth_deg": 179.3,
+    "daylight_time_in_terrain_shade": {
+      "all_samples": 0.268,
+      "north_facing": 0.513,
+      "north_facing_samples": 55,
+      "south_facing": 0.123,
+      "south_facing_samples": 63,
+      "all_samples_ignoring_the_nearest_100_m": 0.214
+    }
+  },
+  "waypoints": {
+    "SHIMLA": {
+      "height_m": 2104.4,
+      "horizon_deg": {
+        "N": 24.2,
+        "E": 13.8,
+        "SE": 10.4,
+        "S": -3.5,
+        "SW": -2.3,
+        "W": 2.0
+      }
+    },
+    "DHALLI": {
+      "height_m": 2251.4,
+      "horizon_deg": {
+        "N": 0.5,
+        "E": 6.2,
+        "SE": 1.8,
+        "S": -2.0,
+        "SW": 1.8,
+        "W": 7.3
+      }
+    },
+    "KUFRI": {
+      "height_m": 2536.3,
+      "horizon_deg": {
+        "N": -3.8,
+        "E": 7.0,
+        "SE": 24.5,
+        "S": 30.4,
+        "SW": 27.7,
+        "W": 11.7
+      }
+    },
+    "FAGU": {
+      "height_m": 2483.7,
+      "horizon_deg": {
+        "N": -1.9,
+        "E": 18.2,
+        "SE": 25.4,
+        "S": 22.9,
+        "SW": 18.6,
+        "W": 4.7
+      }
+    },
+    "THEOG": {
+      "height_m": 2296.1,
+      "horizon_deg": {
+        "N": -0.2,
+        "E": 3.4,
+        "SE": 6.6,
+        "S": 2.1,
+        "SW": 0.5,
+        "W": 6.6
+      }
+    },
+    "MATIANA": {
+      "height_m": 2438.3,
+      "horizon_deg": {
+        "N": 23.1,
+        "E": 5.8,
+        "SE": -0.4,
+        "S": -0.0,
+        "SW": 1.5,
+        "W": 10.0
+      }
+    },
+    "NARKANDA": {
+      "height_m": 2717.8,
+      "horizon_deg": {
+        "N": -8.2,
+        "E": 1.8,
+        "SE": 5.6,
+        "S": 13.6,
+        "SW": 19.2,
+        "W": 18.3
+      }
+    }
+  }
+}

@@ -29,7 +29,7 @@ If a requirement is unclear, refer to the PRD rather than inventing behaviour.
 - Cloud: AWS Lambda, API Gateway, S3, DynamoDB, EventBridge Scheduler and CloudWatch.
 - Infrastructure: AWS SAM.
 - Hosting: AWS Amplify.
-- Region: ap-south-1.
+- Region: ap-southeast-2 (Sydney). See docs/decisions.md.
 - Road geometry: OpenStreetMap.
 - Terrain: Copernicus DEM GLO-30.
 - Weather: Open-Meteo with one explicitly validated model.

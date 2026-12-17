@@ -1,0 +1,140 @@
+{
+  "format": "ww.replay-manifest.v1",
+  "mode": "HISTORICAL_REPLAY",
+  "status": "CANDIDATE",
+  "not_accepted_because": [
+    "No approved exposure rules exist, so no real trip has been evaluated on it."
+  ],
+  "replay_id": "era5-20260121T00Z-a1912c7a3631",
+  "label": "Historical reanalysis",
+  "provider": "open-meteo",
+  "model_id": "era5",
+  "dataset": "ERA5 global reanalysis, Copernicus Climate Change Service, via Open-Meteo",
+  "licence": "Open-Meteo data: CC BY 4.0. Contains modified Copernicus Climate Change Service information.",
+  "request": "https://archive-api.open-meteo.com/v1/archive?latitude=31.1037091,31.1012238,31.1195820,31.2078537,31.2550019&longitude=77.1702173,77.2635837,77.3588512,77.3994562,77.4608391&models=era5&hourly=temperature_2m,dew_point_2m,precipitation,snowfall&timezone=GMT&timeformat=unixtime&temperature_unit=celsius&precipitation_unit=mm&start_date=2026-01-21&end_date=2026-01-25",
+  "retrieved_utc": "2026-12-17T16:41:16Z",
+  "payload_sha256": "7030f78da75b42b9ea8f31a1b9be06e530af906832b79f98ee50f6cacc5e7a50",
+  "timezone": "Asia/Kolkata",
+  "local_dates": [
+    "2026-01-22",
+    "2026-01-23",
+    "2026-01-24"
+  ],
+  "analysis_start_utc": "2026-01-21T18:30:00Z",
+  "analysis_end_utc": "2026-01-24T18:30:00Z",
+  "coverage_start_utc": "2026-01-21T00:00:00Z",
+  "coverage_end_utc": "2026-01-25T23:00:00Z",
+  "holes": [],
+  "hours_per_local_date": {
+    "2026-01-22": 24,
+    "2026-01-23": 24,
+    "2026-01-24": 24
+  },
+  "units": {
+    "temperature_2m": "°C",
+    "dew_point_2m": "°C",
+    "precipitation": "mm",
+    "snowfall": "cm"
+  },
+  "absent_optional": [],
+  "route_version_used_for_points": "shimla-narkanda-r1-3c42339fa46f",
+  "points": [
+    {
+      "weather_point_id": "SHIMLA",
+      "lon": 77.1702173,
+      "lat": 31.1037091
+    },
+    {
+      "weather_point_id": "KUFRI",
+      "lon": 77.2635837,
+      "lat": 31.1012238
+    },
+    {
+      "weather_point_id": "THEOG",
+      "lon": 77.3588512,
+      "lat": 31.119582
+    },
+    {
+      "weather_point_id": "MATIANA",
+      "lon": 77.3994562,
+      "lat": 31.2078537
+    },
+    {
+      "weather_point_id": "NARKANDA",
+      "lon": 77.4608391,
+      "lat": 31.2550019
+    }
+  ],
+  "grid": [
+    {
+      "weather_point_id": "SHIMLA",
+      "requested_lon_lat": [
+        77.1702173,
+        31.1037091
+      ],
+      "returned_lon_lat": [
+        77.25,
+        31.0
+      ],
+      "grid_offset_km": 13.8,
+      "elevation_m": 2119.0
+    },
+    {
+      "weather_point_id": "KUFRI",
+      "requested_lon_lat": [
+        77.2635837,
+        31.1012238
+      ],
+      "returned_lon_lat": [
+        77.25,
+        31.0
+      ],
+      "grid_offset_km": 11.3,
+      "elevation_m": 2527.0
+    },
+    {
+      "weather_point_id": "THEOG",
+      "requested_lon_lat": [
+        77.3588512,
+        31.119582
+      ],
+      "returned_lon_lat": [
+        77.25,
+        31.0
+      ],
+      "grid_offset_km": 16.9,
+      "elevation_m": 2300.0
+    },
+    {
+      "weather_point_id": "MATIANA",
+      "requested_lon_lat": [
+        77.3994562,
+        31.2078537
+      ],
+      "returned_lon_lat": [
+        77.5,
+        31.25
+      ],
+      "grid_offset_km": 10.6,
+      "elevation_m": 2453.0
+    },
+    {
+      "weather_point_id": "NARKANDA",
+      "requested_lon_lat": [
+        77.4608391,
+        31.2550019
+      ],
+      "returned_lon_lat": [
+        77.5,
+        31.25
+      ],
+      "grid_offset_km": 3.8,
+      "elevation_m": 2702.0
+    }
+  ],
+  "distinct_grid_cells": 2,
+  "limitations": [
+    "The five points fall in only 2 ERA5 grid cells. Points in one cell share the same precipitation.",
+    "Reanalysis reconstructs past weather. It does not show forecast skill, road conditions or road access."
+  ]
+}

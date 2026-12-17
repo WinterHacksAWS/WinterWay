@@ -1,0 +1,33 @@
+{
+  "format": "ww.terrain-source.v1",
+  "product": "Copernicus DEM GLO-30 (DSM), WorldDEM from TanDEM-X",
+  "tile": "Copernicus_DSM_COG_10_N31_00_E077_00",
+  "product_created": "2019-10-18",
+  "checked_utc": "2026-12-17T16:49:00Z",
+  "horizontal": "WGS84 geographic, 1 arc-second",
+  "vertical": "metres above the EGM2008 geoid",
+  "files": {
+    "DEM": {
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E077_00_DEM/Copernicus_DSM_COG_10_N31_00_E077_00_DEM.tif",
+      "bytes": 42484524,
+      "sha256": "6ee70595fcc9d54c96667be743e42252ba5ea68a2d013b3c4edc4a097e8d1605"
+    },
+    "EDM": {
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E077_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N31_00_E077_00_EDM.tif",
+      "bytes": 1641765,
+      "sha256": "15036c127e35808e16dc88532e190ae41979f3cf00cb7e57aa668c330567c20a"
+    },
+    "FLM": {
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E077_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N31_00_E077_00_FLM.tif",
+      "bytes": 1895246,
+      "sha256": "13b7fe38b665050a5eb9ee52e43777c8ae8503de2639bb20031b92987e4bb274"
+    },
+    "HEM": {
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E077_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N31_00_E077_00_HEM.tif",
+      "bytes": 40509773,
+      "sha256": "21c2a8afd27cf32060c7c2051522b5d1e46f9f85c89b9e4716fcc4cfadd9c9c4"
+    }
+  },
+  "licence": "Free use under the Copernicus DEM licence (INFO/eula_F.pdf in the tile).",
+  "attribution": "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+}

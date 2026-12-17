@@ -1,0 +1,24 @@
+{
+  "corridor_id": "shimla-narkanda",
+  "revision": 1,
+  "road_classes": ["trunk", "primary", "secondary", "tertiary"],
+  "snap_tolerance_m": 100,
+  "segment_target_m": 1500,
+  "segment_min_m": 1000,
+  "segment_max_m": 2000,
+  "sample_spacing_m": 250,
+  "waypoints": [
+    {"waypoint_id": "SHIMLA", "name": "Shimla", "osm_place_node": 316417040},
+    {"waypoint_id": "DHALLI", "name": "Dhalli", "osm_place_node": 245771267},
+    {"waypoint_id": "KUFRI", "name": "Kufri", "osm_place_node": 956636270},
+    {"waypoint_id": "FAGU", "name": "Fagu", "osm_place_node": 956634983},
+    {"waypoint_id": "THEOG", "name": "Theog", "osm_place_node": 245771265},
+    {"waypoint_id": "MATIANA", "name": "Matiana", "osm_place_node": 1427336854},
+    {"waypoint_id": "NARKANDA", "name": "Narkanda", "osm_place_node": 582671315}
+  ],
+  "sections": [
+    {"section": "CITY_APPROACH", "from": "SHIMLA", "to": "DHALLI", "required_ref": null},
+    {"section": "NH5", "from": "DHALLI", "to": "NARKANDA", "required_ref": "NH5"}
+  ],
+  "weather_points": ["SHIMLA", "KUFRI", "THEOG", "MATIANA", "NARKANDA"]
+}
