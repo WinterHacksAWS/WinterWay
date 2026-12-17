@@ -53,3 +53,4 @@ an unknown section label.
 The builder stops if a revision is already used by different geometry, or if any
 step between two points is not an actual OpenStreetMap road.
 `python -m scripts.build_route --from-extract` rebuilds the same version offline.
+Add `--refresh-manifest` to rewrite only the manifest of an unchanged route.

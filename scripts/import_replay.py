@@ -16,6 +16,11 @@ from backend.io.route_asset import current_route, load_mapping
 from scripts.common import ROOT, ROUTES, fetch, now_utc, sha256, write_json
 
 REPLAY = CONFIG["replay"]
+PROCESSING = "Not raw ERA5. Open-Meteo adjusts temperature, and with it snowfall, to the height of each point. Precipitation is unchanged."
+LIMITATIONS = [
+    "Precipitation and snowfall amounts are uncertain. NASA MERRA-2 also puts the storm on 23 January 2026 but with only 46 to 70% of the precipitation, depending on the point. See docs/evidence/m2-replay-crosscheck.json.",
+    "Reanalysis reconstructs past weather. It does not show forecast skill, road conditions or road access.",
+]
 
 
 def main() -> None:
@@ -39,7 +44,11 @@ def main() -> None:
 
     replay_id = snapshot_id(snapshot)
     folder = ROOT / "data" / "replay" / replay_id
-    folder.mkdir(parents=True, exist_ok=True)
+    if folder.exists():
+        load_replay(folder)
+        print(replay_id, "already stored and verified")  # A pinned replay is never overwritten.
+        return
+    folder.mkdir(parents=True)
     (folder / "payload.json").write_bytes(body)
     write_json(
         folder / "manifest.json",
@@ -55,6 +64,7 @@ def main() -> None:
             "provider": CONFIG["provider"],
             "model_id": REPLAY["model"],
             "dataset": "ERA5 global reanalysis, Copernicus Climate Change Service, via Open-Meteo",
+            "processing": PROCESSING,
             "licence": "Open-Meteo data: CC BY 4.0. Contains modified Copernicus Climate Change Service information.",
             "request": url,
             "retrieved_utc": now_utc(),
@@ -75,7 +85,7 @@ def main() -> None:
             "distinct_grid_cells": len(cells),
             "limitations": [
                 f"The five points fall in only {len(cells)} ERA5 grid cells. Points in one cell share the same precipitation.",
-                "Reanalysis reconstructs past weather. It does not show forecast skill, road conditions or road access.",
+                *LIMITATIONS,
             ],
         },
     )

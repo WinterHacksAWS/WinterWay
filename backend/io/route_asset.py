@@ -75,7 +75,17 @@ def version_of(data: bytes) -> str:
 
 
 def load_route(folder: Path) -> RouteAsset:
-    """Load one version, refusing anything altered or inconsistent."""
+    """Load one version, refusing anything altered, incomplete or inconsistent."""
+    try:
+        return _load(folder)
+    except RouteError:
+        raise
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
+        detail = f"{type(error).__name__}: {error}"
+        raise RouteError(f"{folder.name} is missing or damaged ({detail})") from error
+
+
+def _load(folder: Path) -> RouteAsset:
     data = (folder / "route.json").read_bytes()
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     version = version_of(data)
@@ -94,6 +104,15 @@ def current_route(folder: Path) -> RouteAsset:
 
 def load_mapping(folder: Path, asset: RouteAsset) -> WeatherMapping:
     """Load the weather mapping, which is versioned apart from the geometry."""
+    try:
+        return _load_mapping(folder, asset)
+    except RouteError:
+        raise
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        raise RouteError(f"weather mapping is missing or damaged ({type(error).__name__}: {error})") from error
+
+
+def _load_mapping(folder: Path, asset: RouteAsset) -> WeatherMapping:
     data = (folder / "weather-mapping.json").read_bytes()
     content = json.loads(data)
     if content["format"] != MAPPING_FORMAT or content["route_version"] != asset.version:
@@ -114,9 +133,15 @@ def _parse(content: dict, version: str, manifest: dict) -> RouteAsset:
         raise RouteError(f"unsupported route format {content['format']}")
 
     vertices = content["vertices"]  # [lon_e7, lat_e7, chainage_mm, osm_node_id]
+    if any(len(v) != 4 for v in vertices):
+        raise RouteError("a road point is incomplete")
     chainages = [v[2] for v in vertices]
     if chainages[0] != 0 or any(b <= a for a, b in zip(chainages, chainages[1:])):
         raise RouteError("chainage must start at zero and increase along the road")
+
+    places = [v[:2] for v in vertices] + [s[2:4] for s in content["samples"]]
+    if any(not (abs(lon) <= 180 * _E7 and abs(lat) <= 90 * _E7) for lon, lat in places):
+        raise RouteError("a coordinate is not a longitude and latitude")
 
     segments, sections, geometry = [], {}, {}
     for s in content["segments"]:

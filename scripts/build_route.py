@@ -226,7 +226,7 @@ def describe_ways(osm: Osm, content: dict, ways, sections) -> list[dict]:
 
 
 def compare_bypass(osm: Osm, config: dict, snaps, city_m: float):
-    """The NH-5 bypass between the same two towns, for the record."""
+    """The length of the NH-5 bypass alone. scripts/compare_bypass.py compares like with like."""
     graph = osm.edges("NH5")
     place = osm.places[config["waypoints"][0]["osm_place_node"]]
     start, gap = osm.snap(graph, place["lon"], place["lat"])
@@ -237,7 +237,7 @@ def compare_bypass(osm: Osm, config: dict, snaps, city_m: float):
         "starts_from_shimla_place_node_m": round(gap),
         "bypass_to_dhalli_m": round(bypass_m, 1),
         "city_road_to_dhalli_m": round(city_m, 1),
-        "bypass_is_longer_by_m": round(bypass_m - city_m, 1),
+        "note": "These two lengths start at different places. For a comparison from one start, see docs/evidence/m2-bypass.json.",
     }
 
 
@@ -324,7 +324,7 @@ def build(osm: Osm, config: dict):
         "limitations": [
             "Distances are horizontal. Slopes make the driven distance slightly longer.",
             f"The city approach ends at Dhalli. Its last {early_nh5:.0f} m are already tagged NH5 in OSM.",
-            f"{len(tunnels)} short tunnels total {sum(t['to_m'] - t['from_m'] for t in tunnels):.0f} m; terrain shade does not apply inside them.",
+            f"OSM tags {len(tunnels)} short tunnels, {sum(t['to_m'] - t['from_m'] for t in tunnels):.0f} m in total. Terrain shade is not implemented yet, so nothing treats them specially.",
             "One-way and access rules come from OSM tags only. Local traffic orders were not checked.",
         ],
     }
@@ -334,6 +334,7 @@ def build(osm: Osm, config: dict):
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--from-extract", action="store_true")
+    parser.add_argument("--refresh-manifest", action="store_true", help="rewrite the manifest of an unchanged route")
     args = parser.parse_args()
 
     extract_path = ROUTES / "source" / f"osm-{CORRIDOR['corridor_id']}-r{CORRIDOR['revision']}.json"
@@ -346,7 +347,7 @@ def main() -> None:
         raise SystemExit(f"{others[0]} already uses this revision. Raise `revision` in config/corridor.json.")
 
     folder: Path = ROUTES / version
-    if (folder / "route.json").exists():
+    if (folder / "route.json").exists() and not args.refresh_manifest:
         load_route(folder)
         print(version, "already built and verified")
         return

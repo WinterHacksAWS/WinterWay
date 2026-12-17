@@ -2,7 +2,7 @@
   "format": "ww.route-manifest.v1",
   "route_version": "shimla-narkanda-r1-3c42339fa46f",
   "content_sha256": "3c42339fa46fafd294d3f63aa01597e4096114e0d0d55e128a3c13ad20fed5ef",
-  "built_utc": "2026-12-17T16:37:45Z",
+  "built_utc": "2026-12-17T19:04:30Z",
   "source": {
     "name": "OpenStreetMap",
     "licence": "Open Database License (ODbL) 1.0",
@@ -187,7 +187,7 @@
     "starts_from_shimla_place_node_m": 433,
     "bypass_to_dhalli_m": 19726.7,
     "city_road_to_dhalli_m": 7293.9,
-    "bypass_is_longer_by_m": 12432.8
+    "note": "These two lengths start at different places. For a comparison from one start, see docs/evidence/m2-bypass.json."
   },
   "roads": [
     {
@@ -605,7 +605,7 @@
   "limitations": [
     "Distances are horizontal. Slopes make the driven distance slightly longer.",
     "The city approach ends at Dhalli. Its last 1202 m are already tagged NH5 in OSM.",
-    "2 short tunnels total 116 m; terrain shade does not apply inside them.",
+    "OSM tags 2 short tunnels, 116 m in total. Terrain shade is not implemented yet, so nothing treats them specially.",
     "One-way and access rules come from OSM tags only. Local traffic orders were not checked."
   ]
 }

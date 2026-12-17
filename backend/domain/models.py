@@ -4,6 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
+from types import MappingProxyType
 
 ENGINE_VERSION = "0.1.0"
 SCHEMA_VERSION = "ww.v1"
@@ -191,8 +192,9 @@ class Exposure:
 class OfficialRecord:
     """One official notice.
 
-    `end` is an authoritative clearance or expiry. A closure without one stays
-    in force; it is never dropped because it is old.
+    `end` is when the notice stops applying. A closure without one stays in
+    force; it is never dropped because it is old. A closure that has ended is
+    no longer a restriction, but its ending is not evidence that the road is open.
     """
 
     record_id: str
@@ -233,11 +235,28 @@ class Context:
     source_limitations: tuple[str, ...] = ()
 
     def __post_init__(self):
+        # A private read-only copy, so no caller can change a pinned context later.
+        object.__setattr__(self, "versions", MappingProxyType(dict(self.versions)))
+        if self.coverage_start > self.coverage_end:
+            raise ValueError("weather coverage ends before it starts")
+
+        sources = {r.provenance for r in self.records}
         if self.mode == "LIVE":
             if self.provenance is not Provenance.REAL or self.replay_preset_id:
                 raise ValueError("LIVE accepts only real weather and no preset")
-            if any(r.provenance is not Provenance.REAL for r in self.records):
+            if self.weather_freshness is WeatherFreshness.HISTORICAL:
+                raise ValueError("LIVE weather cannot be labelled historical")
+            if not sources <= {Provenance.REAL}:
                 raise ValueError("LIVE accepts only real official records")
+        elif self.mode == "HISTORICAL_REPLAY":
+            if self.provenance is not Provenance.HISTORICAL:
+                raise ValueError("a replay accepts only historical weather")
+            if self.weather_freshness is not WeatherFreshness.HISTORICAL:
+                raise ValueError("replay weather must be labelled historical")
+            if not sources <= {Provenance.HISTORICAL, Provenance.SIMULATED}:
+                raise ValueError("a replay cannot use current official records")
+        elif self.ruleset_publishable:
+            raise ValueError(f"{self.mode!r} is not a public mode")
 
 
 @dataclass(frozen=True)

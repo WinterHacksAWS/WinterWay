@@ -9,15 +9,13 @@ import hashlib
 import json
 import math
 from datetime import UTC, datetime
-from pathlib import Path
 from urllib.parse import urlencode
 
 from backend.domain.weather import HOUR, PointWeather
+from backend.resources import load_json
 
 FORMAT = "ww.weather.v1"
-CONFIG = json.loads(
-    (Path(__file__).resolve().parents[2] / "config" / "weather.json").read_text(encoding="utf-8")
-)
+CONFIG = load_json("config", "weather.json")
 UNITS = CONFIG["units"]
 REQUIRED = tuple(v for v in UNITS if v not in CONFIG["optional"])
 _PLAUSIBLE = {

@@ -56,8 +56,20 @@ def resolve_access(
         and r.start < exit_
         and (r.end is None or r.end > entry)
     )
+    # Closures that ended before this passage. They no longer restrict it, but
+    # their ending does not show that the road reopened (owner decision).
+    ended = tuple(
+        r
+        for r in context.records
+        if r.kind is RecordKind.CLOSED
+        and segment.segment_id in r.segment_ids
+        and r.direction in (None, direction)
+        and r.end is not None
+        and r.end <= entry
+    )
     if not applicable:
-        return Access(Accessibility.UNKNOWN, EvidenceQuality.INSUFFICIENT, SourceBasis.MODEL)
+        basis = SourceBasis.OFFICIAL if ended else SourceBasis.MODEL
+        return Access(Accessibility.UNKNOWN, EvidenceQuality.INSUFFICIENT, basis, ended)
 
     closures = [r for r in applicable if r.kind is RecordKind.CLOSED]
     restricted = [r for r in applicable if r.kind is RecordKind.RESTRICTED]
@@ -68,9 +80,14 @@ def resolve_access(
 
     blocking = closures + [r for r in restricted if effect(r) is VehicleEffect.BLOCKS]
     unresolved = [r for r in restricted if effect(r) is VehicleEffect.UNRESOLVED]
-    # An opening counts only while timely and only if it covers the whole traversal.
+    # An opening counts only while timely, only if it covers the whole traversal,
+    # and only if it was confirmed after any closure that has since ended.
     verified_open = any(
-        not is_stale(r, context) and r.start <= entry and r.end is not None and r.end >= exit_
+        not is_stale(r, context)
+        and r.start <= entry
+        and r.end is not None
+        and r.end >= exit_
+        and all(r.confirmed > closure.confirmed for closure in ended)
         for r in openings
     )
 
@@ -96,7 +113,7 @@ def resolve_access(
         accessibility,
         quality,
         SourceBasis.OFFICIAL,
-        applicable,
+        applicable + ended,
         tuple(blocking),
         tuple(unresolved),
         tuple(closures + restricted),

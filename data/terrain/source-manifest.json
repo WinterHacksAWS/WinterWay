@@ -3,7 +3,7 @@
   "product": "Copernicus DEM GLO-30 (DSM), WorldDEM from TanDEM-X",
   "tile": "Copernicus_DSM_COG_10_N31_00_E077_00",
   "product_created": "2019-10-18",
-  "checked_utc": "2026-12-17T16:49:00Z",
+  "checked_utc": "2026-12-17T19:05:51Z",
   "horizontal": "WGS84 geographic, 1 arc-second",
   "vertical": "metres above the EGM2008 geoid",
   "files": {

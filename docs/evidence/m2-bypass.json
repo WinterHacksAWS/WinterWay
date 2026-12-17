@@ -1,0 +1,16 @@
+{
+  "checked_utc": "2026-12-17T19:05:29Z",
+  "route_version": "shimla-narkanda-r1-3c42339fa46f",
+  "osm_data_as_of_utc": "2026-12-17T19:04:38Z",
+  "both_start_at_osm_node": 1010656278,
+  "both_end_at_osm_node": 3278227092,
+  "city_road_m": 7294,
+  "bypass_route_m": 20772,
+  "bypass_route_is_longer_by_m": 13478,
+  "of_which_reaching_the_bypass_m": 3126,
+  "of_which_along_nh5_m": 17646,
+  "roads_used_to_reach_it": [
+    "Cart Road"
+  ],
+  "note": "The route to the bypass is the shortest on the map. Whether every road on it is open to visitors was not checked."
+}

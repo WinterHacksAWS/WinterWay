@@ -14,10 +14,23 @@ gis = ["numpy==2.5.5", "pandas==3.1.2", "pvlib==0.16.1", "pyproj==3.8.0", "raste
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
-# Only backend ships. tests/ and its fixtures are never packaged.
-[tool.setuptools.packages.find]
-include = ["backend*"]
+# Only backend ships, with the contract and weather settings it reads at start-up.
+# tests/ and its fixtures are never packaged. Check with: python -m scripts.check_package
+[tool.setuptools]
+packages = ["backend", "backend.api", "backend.domain", "backend.io", "backend.jobs", "backend.contracts", "backend.config"]
+include-package-data = false
+
+[tool.setuptools.package-dir]
+"backend.contracts" = "contracts"
+"backend.config" = "config"
+
+[tool.setuptools.package-data]
+"backend.contracts" = ["ww.v1.schema.json"]
+"backend.config" = ["weather.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+# Stops a test that hangs. No test needs more than a few seconds.
+faulthandler_timeout = 600
+faulthandler_exit_on_timeout = true

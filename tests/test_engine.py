@@ -142,6 +142,27 @@ def test_ranges_merge_only_neighbours_of_the_same_tier():
     ]
 
 
+@pytest.mark.parametrize(
+    "out, back, change",
+    [
+        (Tier.ELEVATED, Tier.LOW, "BETTER_ON_RETURN"),
+        (Tier.ELEVATED, Tier.MODERATE, "BETTER_ON_RETURN"),
+        (Tier.MODERATE, Tier.ELEVATED, "WORSE_ON_RETURN"),
+        (Tier.LOW, Tier.MODERATE, "WORSE_ON_RETURN"),
+        (Tier.HIGH, Tier.HIGH, "SAME"),
+        (Tier.UNKNOWN, Tier.LOW, "UNKNOWN_PAIR"),
+    ],
+)
+def test_change_between_legs(out, back, change):
+    def exposure(_, passage):
+        tier = out if passage < at("10:00") else back
+        return Exposure(tier, missing=("GAP",) if tier is Tier.UNKNOWN else ())
+
+    pairs = run(context(exposure=exposure))["segment_pairs"]
+    assert {p["change"] for p in pairs} == {change}
+    assert not any(p["new_high_on_return"] for p in pairs)
+
+
 # --- Comparisons against brute force (T09, T16) -----------------------------
 
 # One outcome per 15-minute block of the fixture day for each segment.
@@ -184,8 +205,12 @@ def test_jrm_matches_naive_sweep(schedule, delay, stay):
     else:
         expected = ("INSUFFICIENT_DATA", None)
 
-    jrm = journey_resilience(Evaluator(ctx, "START", "END", "UNSPECIFIED"), departure, stay)
+    evaluator = Evaluator(ctx, "START", "END", "UNSPECIFIED")
+    jrm = journey_resilience(evaluator, departure, stay)
     assert (jrm.state.value, jrm.margin_min) == expected
+    # Work, not time: one trip per tested offset and nothing after the sweep stops.
+    assert evaluator.trips_computed == len(jrm.tested_offsets) <= 9
+    assert evaluator.legs_computed <= 18
 
 
 @settings(max_examples=300)
@@ -198,6 +223,9 @@ def test_stay_search_matches_naive_scan(schedule, planned, other):
     result = compare_stays(evaluator, original, minimum)
 
     assert len(result.tested) <= 16
+    # The original, the tested stays, and at most one earlier option. The outbound is reused.
+    assert evaluator.trips_computed <= 1 + len(result.tested) + 1
+    assert evaluator.legs_computed == evaluator.trips_computed + 1
     if not original.outbound.model_pass:
         assert result.state == "OUTBOUND_UNRESOLVED"
         return
@@ -233,6 +261,7 @@ def test_delay_windows_share_thirteen_plans():
     evaluator = Evaluator(ctx, "START", "END", "UNSPECIFIED")
     for delay in (0, 30, 60):
         journey_resilience(evaluator, START + delay * MINUTE, 120)
+    assert evaluator.legs_computed == 26
     assert evaluator.trips_computed == 13
 
 

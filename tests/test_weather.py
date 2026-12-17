@@ -221,6 +221,32 @@ def test_corrupt_or_missing_replay_is_an_error(tmp_path):
         load_replay(copy)
 
 
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda m: m.update(mode="LIVE"),
+        lambda m: m.update(format="other"),
+        lambda m: m.update(model_id="gfs_global"),
+        lambda m: m["points"][0].update(lon=77.5),
+        lambda m: m.pop("payload_sha256"),
+        lambda m: m.pop("points"),
+        lambda m: m.clear(),
+    ],
+)
+def test_a_relabelled_or_incomplete_replay_is_refused(tmp_path, edit):
+    copy = tmp_path / FOLDER.name
+    shutil.copytree(FOLDER, copy)
+    manifest = json.loads((copy / "manifest.json").read_text(encoding="utf-8"))
+    edit(manifest)
+    (copy / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(WeatherError, match="REPLAY_CORRUPT"):
+        load_replay(copy)
+
+
+def test_coverage_names_the_first_and_last_usable_hours():
+    assert coverage(SNAPSHOT) == {"start": utc(0, day=21), "end": utc(23, day=25), "holes": []}
+
+
 @pytest.mark.parametrize("day", MANIFEST["local_dates"])
 @pytest.mark.parametrize("clock, stay", [(8, 0), (13, 240)])
 def test_replay_covers_every_supported_trip_on_the_real_route(day, clock, stay):

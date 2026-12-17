@@ -10,6 +10,7 @@
   "provider": "open-meteo",
   "model_id": "era5",
   "dataset": "ERA5 global reanalysis, Copernicus Climate Change Service, via Open-Meteo",
+  "processing": "Not raw ERA5. Open-Meteo adjusts temperature, and with it snowfall, to the height of each point. Precipitation is unchanged.",
   "licence": "Open-Meteo data: CC BY 4.0. Contains modified Copernicus Climate Change Service information.",
   "request": "https://archive-api.open-meteo.com/v1/archive?latitude=31.1037091,31.1012238,31.1195820,31.2078537,31.2550019&longitude=77.1702173,77.2635837,77.3588512,77.3994562,77.4608391&models=era5&hourly=temperature_2m,dew_point_2m,precipitation,snowfall&timezone=GMT&timeformat=unixtime&temperature_unit=celsius&precipitation_unit=mm&start_date=2026-01-21&end_date=2026-01-25",
   "retrieved_utc": "2026-12-17T16:41:16Z",
@@ -135,6 +136,7 @@
   "distinct_grid_cells": 2,
   "limitations": [
     "The five points fall in only 2 ERA5 grid cells. Points in one cell share the same precipitation.",
+    "Precipitation and snowfall amounts are uncertain. NASA MERRA-2 also puts the storm on 23 January 2026 but with only 46 to 70% of the precipitation, depending on the point. See docs/evidence/m2-replay-crosscheck.json.",
     "Reanalysis reconstructs past weather. It does not show forecast skill, road conditions or road access."
   ]
 }

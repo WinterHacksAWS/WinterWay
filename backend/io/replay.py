@@ -22,12 +22,15 @@ def load_replay(folder: Path) -> tuple[dict, dict]:
     except (OSError, json.JSONDecodeError) as error:
         raise WeatherError("REPLAY_UNAVAILABLE", f"{folder.name} cannot be read") from error
 
+    required = {"format", "mode", "payload_sha256", "points", "model_id", "replay_id"}
+    if not isinstance(manifest, dict) or not required <= manifest.keys():
+        raise WeatherError("REPLAY_CORRUPT", f"{folder.name} has an incomplete manifest")
     if manifest.get("format") != FORMAT or manifest.get("mode") != "HISTORICAL_REPLAY":
         raise WeatherError("REPLAY_CORRUPT", f"{folder.name} is not a replay manifest")
     if hashlib.sha256(payload).hexdigest() != manifest["payload_sha256"]:
         raise WeatherError("REPLAY_CORRUPT", f"{folder.name} does not match its checksum")
 
     snapshot = normalise(json.loads(payload), manifest["points"], CONFIG["replay"])
-    if not snapshot["model_id"] == manifest["model_id"] or snapshot_id(snapshot) != manifest["replay_id"]:
+    if snapshot["model_id"] != manifest["model_id"] or snapshot_id(snapshot) != manifest["replay_id"]:
         raise WeatherError("REPLAY_CORRUPT", f"{folder.name} does not match its identity")
     return manifest, snapshot

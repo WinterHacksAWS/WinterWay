@@ -1,0 +1,133 @@
+{
+  "checked_utc": "2026-12-17T19:05:35Z",
+  "replay_id": "era5-20260121T00Z-a1912c7a3631",
+  "points": {
+    "SHIMLA": {
+      "era5_precipitation_mm_by_utc_day": {
+        "2026-01-20": 0.0,
+        "2026-01-21": 0.0,
+        "2026-01-22": 1.4,
+        "2026-01-23": 54.4,
+        "2026-01-24": 0.1,
+        "2026-01-25": 0.0
+      },
+      "merra2_precipitation_mm_by_utc_day": {
+        "2026-01-21": 0.0,
+        "2026-01-22": 0.84,
+        "2026-01-23": 38.22,
+        "2026-01-24": 0.17,
+        "2026-01-25": 0.0
+      },
+      "height_adjustment": {
+        "temperature_c": [
+          -2.9,
+          -2.9
+        ],
+        "snowfall_cm_before": 19.0,
+        "snowfall_cm_stored": 14.0
+      }
+    },
+    "KUFRI": {
+      "era5_precipitation_mm_by_utc_day": {
+        "2026-01-20": 0.0,
+        "2026-01-21": 0.0,
+        "2026-01-22": 1.4,
+        "2026-01-23": 54.4,
+        "2026-01-24": 0.1,
+        "2026-01-25": 0.0
+      },
+      "merra2_precipitation_mm_by_utc_day": {
+        "2026-01-21": 0.0,
+        "2026-01-22": 0.4,
+        "2026-01-23": 25.56,
+        "2026-01-24": 0.28,
+        "2026-01-25": 0.0
+      },
+      "height_adjustment": {
+        "temperature_c": [
+          -5.6,
+          -5.6
+        ],
+        "snowfall_cm_before": 19.0,
+        "snowfall_cm_stored": 19.0
+      }
+    },
+    "THEOG": {
+      "era5_precipitation_mm_by_utc_day": {
+        "2026-01-20": 0.0,
+        "2026-01-21": 0.0,
+        "2026-01-22": 1.4,
+        "2026-01-23": 54.4,
+        "2026-01-24": 0.1,
+        "2026-01-25": 0.0
+      },
+      "merra2_precipitation_mm_by_utc_day": {
+        "2026-01-21": 0.0,
+        "2026-01-22": 0.4,
+        "2026-01-23": 25.56,
+        "2026-01-24": 0.28,
+        "2026-01-25": 0.0
+      },
+      "height_adjustment": {
+        "temperature_c": [
+          -4.1,
+          -4.1
+        ],
+        "snowfall_cm_before": 19.0,
+        "snowfall_cm_stored": 17.9
+      }
+    },
+    "MATIANA": {
+      "era5_precipitation_mm_by_utc_day": {
+        "2026-01-20": 0.0,
+        "2026-01-21": 0.0,
+        "2026-01-22": 0.0,
+        "2026-01-23": 55.8,
+        "2026-01-24": 0.1,
+        "2026-01-25": 0.0
+      },
+      "merra2_precipitation_mm_by_utc_day": {
+        "2026-01-21": 0.0,
+        "2026-01-22": 0.4,
+        "2026-01-23": 25.56,
+        "2026-01-24": 0.28,
+        "2026-01-25": 0.0
+      },
+      "height_adjustment": {
+        "temperature_c": [
+          -2.6,
+          -2.5
+        ],
+        "snowfall_cm_before": 32.7,
+        "snowfall_cm_stored": 32.5
+      }
+    },
+    "NARKANDA": {
+      "era5_precipitation_mm_by_utc_day": {
+        "2026-01-20": 0.0,
+        "2026-01-21": 0.0,
+        "2026-01-22": 0.0,
+        "2026-01-23": 55.8,
+        "2026-01-24": 0.1,
+        "2026-01-25": 0.0
+      },
+      "merra2_precipitation_mm_by_utc_day": {
+        "2026-01-21": 0.0,
+        "2026-01-22": 0.89,
+        "2026-01-23": 27.2,
+        "2026-01-24": 0.58,
+        "2026-01-25": 0.0
+      },
+      "height_adjustment": {
+        "temperature_c": [
+          -4.2,
+          -4.1
+        ],
+        "snowfall_cm_before": 32.7,
+        "snowfall_cm_stored": 32.7
+      }
+    }
+  },
+  "reading": "Both reanalyses put the storm on 23 January 2026. They disagree on the amount, so the date is supported and the amount is not.",
+  "limits": "Both are models. Neither is a measurement of snow on this road."
+}

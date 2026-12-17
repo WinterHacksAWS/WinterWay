@@ -123,6 +123,13 @@ def test_minimum_110_leaves_no_grid_point():
     assert (a["state"], a["candidate"], a["tested_count"]) == ("NO_GRID_POINT", None, 0)
 
 
+@pytest.mark.parametrize("minimum, tested", [(104, [105]), (105, [105]), (106, []), (90, [105, 90]), (91, [105])])
+def test_search_never_goes_below_the_minimum(minimum, tested):
+    ctx = context(("B", "10:50", "12:30", Tier.HIGH))  # Nothing in range passes.
+    a = run(ctx, minimum_stay_minutes=minimum)["adjustment"]
+    assert [t["stay_minutes"] for t in a["tested_stays"]] == tested
+
+
 def test_minimum_105_has_no_earlier_option():
     a = run(minimum_stay_minutes=105)["adjustment"]
     assert a["state"] == "CHANGE_FOUND"

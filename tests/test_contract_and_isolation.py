@@ -4,14 +4,16 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 from jsonschema import Draft202012Validator
 
 from backend.api.boundary import ApiError, assess_public
 from backend.api.contract import SCHEMA, validator
 from backend.domain import models, trip
-from backend.domain.models import Provenance
+from backend.domain.models import Provenance, WeatherFreshness
 from backend.io.route_asset import SECTIONS
-from tests.fixtures.two_segment import REQUEST, context, record
+from tests.fixtures.two_segment import REQUEST, at, context, record
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFS = SCHEMA["$defs"]
@@ -80,11 +82,14 @@ def test_public_request_cannot_reach_a_fixture_context(mode):
 
 
 @pytest.mark.parametrize(
-    "mode, provenance",
-    [("LIVE", Provenance.REAL), ("HISTORICAL_REPLAY", Provenance.HISTORICAL)],
+    "mode, provenance, freshness",
+    [
+        ("LIVE", Provenance.REAL, WeatherFreshness.FRESH),
+        ("HISTORICAL_REPLAY", Provenance.HISTORICAL, WeatherFreshness.HISTORICAL),
+    ],
 )
-def test_mislabelled_fixture_context_is_still_refused(mode, provenance):
-    disguised = replace(context(), mode=mode, provenance=provenance)
+def test_mislabelled_fixture_context_is_still_refused(mode, provenance, freshness):
+    disguised = replace(context(), mode=mode, provenance=provenance, weather_freshness=freshness)
     error = refuse({**REQUEST, "mode": mode}, disguised)
     assert (error.status, error.body["code"]) == (503, "RULES_NOT_PUBLISHABLE")
 
@@ -130,6 +135,15 @@ LIVE = {**REQUEST, "mode": "LIVE"}
         ({"vehicle_class": "FOUR_WHEEL_DRIVE"}, "vehicle_class"),
         ({"travel_date_local": "2026-02-30"}, "travel_date_local"),
         ({"departure_time_local": "24:00"}, "departure_time_local"),
+        ({"departure_time_local": "09:30\n"}, "departure_time_local"),
+        ({"departure_time_local": "0\u0669:30"}, "departure_time_local"),  # Arabic-Indic nine
+        ({"departure_time_local": "0\uff19:30"}, "departure_time_local"),  # full-width nine
+        ({"travel_date_local": "2026-01-01\n"}, "travel_date_local"),
+        ({"origin_waypoint_id": "START\n"}, "origin_waypoint_id"),
+        ({"context_id": "A" * 100_000}, "context_id"),
+        ({"stay_minutes": float("nan")}, "stay_minutes"),
+        ({"stay_minutes": float("inf")}, "stay_minutes"),
+        ({"stay_minutes": 10**5000}, None),  # too long for Python to print
         ({"timezone": "UTC"}, "timezone"),
         ({"thresholds": {}}, None),
         ({"official_records": []}, None),
@@ -139,6 +153,7 @@ def test_invalid_requests_name_the_field(change, field):
     error = refuse({**LIVE, **change})
     assert (error.status, error.body["code"]) == (400, "VALIDATION_ERROR")
     assert error.body["field"] == field
+    assert len(error.body["message"]) < 250  # Never echoes a huge value.
 
 
 def test_non_object_request_is_rejected():
@@ -170,7 +185,51 @@ def test_public_boundary_serves_an_approved_context():
         context(),
         mode="HISTORICAL_REPLAY",
         provenance=Provenance.HISTORICAL,
+        weather_freshness=WeatherFreshness.HISTORICAL,
         ruleset_publishable=True,
     )
     response = assess_public({**REQUEST, "mode": "HISTORICAL_REPLAY"}, approved)
     validator("AssessResponse").validate(response)
+
+
+# --- Departures the data cannot cover ---------------------------------------
+
+
+def publishable(**changes):
+    return replace(context(), mode="LIVE", provenance=Provenance.REAL, ruleset_publishable=True, **changes)
+
+
+@pytest.mark.parametrize(
+    "day, clock",
+    [("0001-01-01", "00:00"), ("9999-12-31", "23:59"), ("1999-12-31", "09:30"), ("2100-06-01", "09:30")],
+)
+def test_departures_without_data_are_refused_not_crashed(day, clock):
+    error = refuse({**LIVE, "travel_date_local": day, "departure_time_local": clock}, publishable())
+    assert (error.status, error.body["code"], error.body["field"]) == (400, "VALIDATION_ERROR", "travel_date_local")
+
+
+def test_departure_limits_are_inclusive_and_use_the_selected_delay():
+    ctx = publishable(coverage_start=at("09:30"), coverage_end=at("10:00"))
+    assert assess_public(LIVE, ctx)["complete"] is False  # The return is outside, so a partial result.
+    assert assess_public({**LIVE, "selected_delay_min": 30}, ctx)["status"] == "INSUFFICIENT_DATA"
+    assert refuse({**LIVE, "selected_delay_min": 60}, ctx).body["field"] == "travel_date_local"
+    assert refuse({**LIVE, "departure_time_local": "09:29"}, ctx).body["field"] == "travel_date_local"
+
+
+JUNK = st.one_of(
+    st.none(), st.booleans(), st.integers(), st.floats(), st.text(max_size=12), st.just([]), st.just({}),
+    st.sampled_from(["START", "END", "LIVE", "09:30", "09:30\n", "0001-01-01", "9999-12-31", "23:59", "0\u0669:30"]),
+)
+
+
+@settings(max_examples=400)
+@given(st.dictionaries(st.sampled_from([*REQUEST, "replay_preset_id", "extra"]), JUNK, max_size=4), st.data())
+def test_any_request_gets_an_answer_or_a_structured_refusal(changes, data):
+    request = {**LIVE, **changes}
+    for key in data.draw(st.sets(st.sampled_from(list(REQUEST)), max_size=2)):
+        request.pop(key, None)
+    try:
+        validator("AssessResponse").validate(assess_public(request, publishable()))
+    except ApiError as error:
+        assert error.status in (400, 409)
+        validator("ErrorResponse").validate(error.body)

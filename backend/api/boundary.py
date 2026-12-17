@@ -3,7 +3,7 @@
 This is plain Python so the local API and the Lambda handler can both use it.
 """
 
-from datetime import date, time
+from datetime import date, time, timedelta
 
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import best_match
@@ -16,6 +16,7 @@ from .contract import SCHEMA, validator
 
 PUBLIC_MODES = tuple(SCHEMA["$defs"]["PublicMode"]["enum"])
 _REQUEST = validator("AssessRequest")
+_MAX_MESSAGE = 200
 
 
 class ApiError(Exception):
@@ -46,11 +47,17 @@ def parse_request(
     request: object, context: Context, schema: Draft202012Validator
 ) -> TripInputs:
     """Turn a wire request into domain inputs, or raise ApiError."""
-    error = best_match(schema.iter_errors(request))
+    try:
+        error = best_match(schema.iter_errors(request))
+    except ValueError:  # Python refuses to print integers of thousands of digits.
+        raise ApiError(400, "VALIDATION_ERROR", "A number in the request is too large.") from None
     if error is not None:
         field = ".".join(str(p) for p in error.absolute_path) or None
         allowed = error.validator_value if error.validator == "enum" else None
-        raise ApiError(400, "VALIDATION_ERROR", error.message, field, allowed)
+        message = error.message
+        if len(message) > _MAX_MESSAGE:  # It quotes the input, which may be huge.
+            message = message[:_MAX_MESSAGE] + "..."
+        raise ApiError(400, "VALIDATION_ERROR", message, field, allowed)
 
     preset = request.get("replay_preset_id")
     if request["mode"] == "LIVE" and preset is not None:
@@ -85,16 +92,33 @@ def parse_request(
             "minimum_stay_minutes",
         )
 
+    delay = int(request["selected_delay_min"])
+    try:
+        departure = local_to_utc(
+            date.fromisoformat(request["travel_date_local"]),
+            time.fromisoformat(request["departure_time_local"]),
+        )
+        supported = (
+            context.coverage_start
+            <= departure + timedelta(minutes=delay)
+            <= context.coverage_end
+        )
+    except OverflowError:  # The first or last days of the calendar.
+        supported = False
+    if not supported:
+        # A later return outside the data is different: it gives a partial result.
+        raise ApiError(
+            400, "VALIDATION_ERROR", "There is no weather data for this departure.",
+            "travel_date_local",
+        )
+
     return TripInputs(
         origin=origin,
         destination=destination,
-        departure=local_to_utc(
-            date.fromisoformat(request["travel_date_local"]),
-            time.fromisoformat(request["departure_time_local"]),
-        ),
+        departure=departure,
         # JSON Schema counts 90.0 as an integer, so normalise it.
         stay_min=int(stay),
         minimum_stay_min=None if minimum is None else int(minimum),
         vehicle_class=request["vehicle_class"],
-        selected_delay_min=int(request["selected_delay_min"]),
+        selected_delay_min=delay,
     )

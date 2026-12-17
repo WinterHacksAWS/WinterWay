@@ -149,7 +149,7 @@ class _Ids:
             "preset": context.replay_preset_id,
             "reference_time": iso_utc(context.reference_time),
             "engine": ENGINE_VERSION,
-            "versions": context.versions,
+            "versions": dict(context.versions),
         }
 
     @staticmethod

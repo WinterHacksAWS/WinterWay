@@ -5,12 +5,14 @@ what may block the sun, not a survey. Earth curvature and refraction are left
 out; at the 8 km reach they change an angle by less than 0.04 degrees.
 """
 
+import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import rasterio
 from pyproj import Geod
+from rasterio.errors import RasterioError
 
 WGS84 = Geod(ellps="WGS84")
 AZIMUTH_STEP_DEG = 5
@@ -19,8 +21,22 @@ TILE = "Copernicus_DSM_COG_10_N31_00_E077_00"
 TILE_URL = f"https://copernicus-dem-30m.s3.amazonaws.com/{TILE}_DEM"
 
 
+# Nothing on Earth's surface is outside these limits. The mask layers fit inside them too.
+LOWEST_M, HIGHEST_M = -500, 9000
+
+
+class TerrainError(ValueError):
+    """A terrain file is missing, damaged, unsuitable or not the recorded one."""
+
+
+def require_checksum(path: Path, expected: str) -> None:
+    """A swapped tile opens normally, so only its checksum can show the change."""
+    if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+        raise TerrainError(f"{path.name} does not match its recorded checksum")
+
+
 class Surface:
-    """A geographic height grid. Anything outside it or marked no-data is NaN."""
+    """A geographic height grid. Anything outside it or missing is NaN."""
 
     def __init__(self, heights: np.ndarray, west: float, north: float, dx: float, dy: float):
         """`west` and `north` are the centre of the top-left pixel."""
@@ -28,14 +44,25 @@ class Surface:
 
     @classmethod
     def open(cls, path: Path) -> "Surface":
-        with rasterio.open(path) as source:
-            if source.crs.to_epsg() != 4326:
-                raise ValueError(f"unexpected coordinate system {source.crs}")
-            heights = source.read(1).astype("float64")
-            if source.nodata is not None:
-                heights[heights == source.nodata] = np.nan
-            t = source.transform
-            return cls(heights, t.c + t.a / 2, t.f + t.e / 2, t.a, -t.e)
+        try:
+            with rasterio.open(path) as source:
+                crs, layers, nodata, t = source.crs, source.count, source.nodata, source.transform
+                heights = source.read(1).astype("float64")
+        except (RasterioError, OSError) as error:
+            raise TerrainError(f"{Path(path).name} cannot be read: {error}") from error
+        if crs is None or crs.to_epsg() != 4326:
+            raise TerrainError(f"unexpected coordinate system {crs}")
+        if layers != 1 or min(heights.shape) < 2:
+            raise TerrainError(f"expected one layer of heights, got {layers} of {heights.shape}")
+        if t.b or t.d or t.a <= 0 or t.e >= 0:
+            raise TerrainError("the grid is not aligned north up")
+        if nodata is not None:
+            heights[heights == nodata] = np.nan
+        # Copernicus declares no gap value, so an impossible height is a gap as well.
+        heights[~((heights >= LOWEST_M) & (heights <= HIGHEST_M))] = np.nan
+        if np.isnan(heights).all():
+            raise TerrainError(f"{Path(path).name} contains no heights")
+        return cls(heights, t.c + t.a / 2, t.f + t.e / 2, t.a, -t.e)
 
     def _grid(self, lon, lat):
         return (np.asarray(lon) - self.west) / self.dx, (self.north - np.asarray(lat)) / self.dy
