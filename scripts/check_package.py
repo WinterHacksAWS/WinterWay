@@ -39,6 +39,8 @@ else:
     raise SystemExit("bad input was accepted")
 result = assess(context, TripInputs("START", "END", datetime(2026, 1, 1, 6, tzinfo=UTC), 60, None, "UNSPECIFIED"))
 assert result["status"] == "MODEL_CHECKS_PASS_ACCESS_UNVERIFIED", result["status"]
+from backend.api.context import packaged_rules
+assert not packaged_rules().publishable, "the packaged draft rules must not be usable"
 print(f"{len(names)} modules import, bad input is refused, a synthetic trip is assessed")
 '''
 

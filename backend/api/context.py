@@ -5,11 +5,12 @@ one's version is part of the context ID, so a result can never be matched to
 different data.
 """
 
+import copy
 import hashlib
 import json
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
-from functools import cache
+from functools import lru_cache
 from pathlib import Path
 
 from backend.domain.c1 import Ruleset, evaluate, load_rules, readings_at
@@ -152,15 +153,15 @@ def load_context(data: Path, mode: str, rules: Ruleset, preset: str | None = Non
     }
     geometry = {s.segment_id: segment_geometry(asset, terrain, s.segment_id) for s in asset.route.segments}
 
-    @cache
+    @lru_cache(maxsize=8192)  # A kept context must not grow without limit.
     def sunlight(segment_id: str, passage: datetime) -> dict:
         return solar_terrain(geometry[segment_id], passage, shade_config)
 
     def place_evidence(segment, passage):
-        return {
-            "source_point": sources[segment.segment_id],
-            "solar_terrain": sunlight(segment.segment_id, passage),
-        }
+        # Copies, so that no response can change what a later one is given.
+        return copy.deepcopy(
+            {"source_point": sources[segment.segment_id], "solar_terrain": sunlight(segment.segment_id, passage)}
+        )
 
     def exposure(segment, passage):
         found = place_evidence(segment, passage)

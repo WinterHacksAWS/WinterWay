@@ -364,6 +364,29 @@ def test_current_notices_stay_out_of_replay_and_simulated_ones_out_of_both(data)
     assert [r.record_id for r in past.records] == ["history"]
 
 
+# --- What a response says and keeps ------------------------------------------------
+
+
+def test_a_rule_that_could_not_be_checked_is_named_beside_the_summary(data):
+    loaded, whole = run(data)
+    assert not [t for t in whole["source_limitations"] if t.startswith("RULE_NOT_EVALUATED")]
+    store_weather(data, FETCHED + timedelta(minutes=10),
+                  holes=[("NARKANDA", datetime(2026, 1, 1, h, tzinfo=UTC)) for h in range(2, 10)])
+    _, result = run(data, now=FETCHED + timedelta(minutes=10))
+    assert "RULE_NOT_EVALUATED:TEST-cold" in result["source_limitations"]
+
+
+def test_changing_a_response_does_not_change_the_next_one(data):
+    loaded = load_context(data, "LIVE", sample_rules(publishable=True))
+    ask = lambda: assess_public(request(loaded), loaded.context, FETCHED)
+    first = ask()
+    untouched = copy.deepcopy(first)
+    for trace in first["traces"]:
+        trace["solar_terrain"]["light"] = "NIGHT"
+        trace["source_point"]["absent_values"].append("edited")
+    assert ask() == untouched
+
+
 # --- Day outlook (T05) ------------------------------------------------------------
 
 

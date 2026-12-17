@@ -116,7 +116,7 @@ The owner defined M3 stage 1 as the contract and the evidence order. The input c
 | A LIVE departure earlier than the moment of asking is refused, to the second. | D10: refuse, with no allowance. |
 | LIVE offers the hours from the fetch hour to 48 hours after the fetch. A replay offers its analysed days, and its clock is their first instant. | PRD §6: the retrieval buffer is never offered as forecast. |
 | If the official record set cannot be read, the context is refused with `ROUTE_UNAVAILABLE`. | Carrying on could hide a closure. The contract has no code for it. |
-| LIVE uses only `REAL` notices and a replay only `HISTORICAL` ones. `SIMULATED` notices reach neither. | R13. |
+| LIVE uses only `REAL` notices and a replay only `HISTORICAL` ones. Stored `SIMULATED` notices reach neither. The optional simulated replay presets of PRD §6.4 are not built. | R13. |
 | Health is `UNAVAILABLE`, and the outlook capability is off. | No scheduled run exists, and the outlook response is not approved. |
 
 ## Ownership

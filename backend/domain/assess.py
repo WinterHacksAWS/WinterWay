@@ -142,7 +142,9 @@ def assess(context: Context, inputs: TripInputs, evaluator: Evaluator | None = N
         "overrun_result": _overrun(late),
         "adjustment": _adjustment(adjustment, selected, inputs, evaluator, ids),
         "traces": [_trace(t, context, ids) for t in selected.traversals],
-        "source_limitations": list(context.source_limitations),
+        # PRD 7.1: a rule that could not be checked is named beside the summary.
+        "source_limitations": list(context.source_limitations)
+        + sorted({f"RULE_NOT_EVALUATED:{r}" for t in selected.traversals for r in t.exposure.omitted_rules}),
     }
 
 
