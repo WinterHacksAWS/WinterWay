@@ -7,7 +7,7 @@ a choice. Changing one means changing its test.
 |---|---|---|---|
 | 1 | §8.5 | During the stay search, HIGH plus missing data counts as a known failure and the search continues. Missing data alone stops it. | Same precedence as JRM in §8.4 and the verdict order in §8.2. |
 | 2 | §8.2, §8.5 | An unresolved vehicle restriction gives `INSUFFICIENT_DATA`, but `complete` stays true. `complete` describes model inputs only. | §8.2 lists coverage and restrictions as separate fields. |
-| 3 | §9.1 | Official OPEN evidence confirmed 12 or more hours ago no longer verifies access. | §9.1 requires timely evidence and states 12 hours only for closures. In LIVE the age is measured when the request arrives, in a replay from its fixed reference time. A notice dated later than that is not relied on. |
+| 3 | §3.1, §9.1 | Official OPEN evidence that is 12 or more hours old verifies nothing, either when the question is asked or on entry to the segment. | Owner decision, see below. It is stricter than §3.1, which measures freshness once per request, and §9.1, which asks for timely evidence but states 12 hours only for closures. A notice dated after the question is asked is not relied on. |
 | 4 | §11.3 | Stale weather makes every segment `UNKNOWN`. | §7.1 lists freshness as a required input. |
 | 5 | §4, §11.2 | `vehicle_class` accepts only `UNSPECIFIED`. | No verified vehicle taxonomy exists (§4.1). |
 | 6 | §11.1 | Outlook and matrix have request types only. Their responses are added with the features. | Avoids fixing shapes nothing has produced. |
@@ -45,6 +45,19 @@ said 12.43 km, which compared two different starting points.
 | 5 (A) | A departure with no weather data is refused with a clear error. | `backend/api/boundary.py` |
 | 6 (A) | Terrain heights below −500 m or above 9,000 m count as missing. | `scripts/terrain.py` |
 | 7 (A) | The "Current project status" section of `CLAUDE.md` is updated, and nothing else in it. | `CLAUDE.md` |
+
+### Age of open notices, 18 December 2026
+
+Approved by the Project Owner after the first F2 fix, `4bf315a`, proved incomplete:
+it checked age only when the question was asked.
+
+- An open notice under 12 hours old is `FRESH`. At 12 hours or more it is `STALE`.
+- Age is checked on entry to each segment, separately for every passage, outbound and return. A notice already stale when the question is asked stays stale.
+- Freshness and validity must both pass. Validity means that the notice's own start and end cover the passage from entry to exit.
+- Closures and restrictions block as before, whatever their age. Their label is still judged when the question is asked. Expiry never means `OPEN`.
+- LIVE asks the question at the server clock of the request. A replay asks it at its fixed reference time and never reads the server clock.
+
+Where: `backend/domain/access.py`. Each segment's `evidence_quality` shows the result. A notice's own `stale` flag describes only the moment the question was asked.
 
 ## Ownership
 

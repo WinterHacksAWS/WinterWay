@@ -7,7 +7,7 @@ test or a rerun check. **Everything marked open is unresolved.**
 
 | ID | Severity | Finding | When |
 |---|---|---|---|
-| F7 | MEDIUM | Different data can share one result ID, because IDs rely on version names given by the caller. Trace IDs now react to a notice going stale, and nothing more. | M3 |
+| F7 | MEDIUM | Different data can share one result ID, because IDs rely on version names given by the caller. Trace IDs now react to a notice going stale, and nothing more. For example, they do not change when a notice dated after one request becomes usable in a later one. | M3 |
 | F8 | MEDIUM | The freshness rule exists, but snapshots record no fetch or model-run time, so it is not connected. | M3 |
 | F9 | MEDIUM | Air temperature is off where the road is higher or lower than its weather point. Described, not calculated. | M3, before thresholds are approved |
 | F10 | MEDIUM | No stored quality flag for weak terrain. | M3 |
@@ -15,7 +15,7 @@ test or a rerun check. **Everything marked open is unresolved.**
 | F13 | MEDIUM | A replay's status, dates and limitations can be edited without an error. Its origin note and overwriting are fixed. | M3 |
 | F14 | MEDIUM | Some malformed weather answers crash without a label, a position of NaN passes the grid check, and the returned dates are not compared with the requested ones. | M3 |
 | F15 | MEDIUM | The road manifest has no checksum, and the weather mapping is built from it. | M3 |
-| F16 | MEDIUM | The contract has no place for the weather point, thresholds, shade or terrain quality. | M3 |
+| F16 | MEDIUM | The contract has no place for the weather point, thresholds, shade or terrain quality. A notice's `stale` flag describes the moment of asking, so it can be false while a segment entered later is labelled `STALE`. | M3 |
 | F17 | MEDIUM | A LIVE departure in the past is accepted. Dates without data are refused. | M3 |
 | L2 | LOW | A verified opening can be labelled STALE when an older notice also applies. | M3 |
 | L3 | LOW | The displayed pace and the pace used in the arithmetic are separate numbers. | Any time |
@@ -36,7 +36,7 @@ The informational notes I1 to I5 were not acted on.
 | ID | Severity | Finding |
 |---|---|---|
 | F1 | HIGH | Current data could enter a historical replay. |
-| F2 | HIGH | Old official notices could count as fresh. They are now aged when the request arrives. |
+| F2 | HIGH | Old official notices could count as fresh. The first fix, `4bf315a`, was incomplete. Open notices are now aged on entry to each segment as well as when the question is asked. |
 | F3 | HIGH | The packaged backend could not start. |
 | F4 | MEDIUM | Some input crashed the server code. |
 | F5 | MEDIUM | Tests failed on correct code when the machine was busy. |
@@ -47,8 +47,7 @@ The informational notes I1 to I5 were not acted on.
 
 ## Follow-up after the owner's review
 
-This fixed F2 and applied choice 3. The commit that adds this page is the
-follow-up commit: `git log --diff-filter=A --format=%h -- docs/evidence/audit-findings.md`
+Commit `4bf315a` applied choice 3 and only partly fixed F2. Its results:
 
 Checked on Windows, from a clean copy:
 
@@ -56,6 +55,38 @@ Checked on Windows, from a clean copy:
 |---|---|
 | `python -m pytest`, Python 3.14 | 334 passed |
 | `python -m pytest`, Python 3.13, without the `gis` extra | 302 passed, 6 skipped |
+| `python -m scripts.check_package`, Python 3.13 and 3.14 | Package starts |
+| `npm test` in `frontend/` | Types match, no type errors, 2 passed |
+
+## F2 correction
+
+`4bf315a` was recorded as fixing F2. **That was wrong.** It checked a notice's age
+only when the question was asked. A notice confirmed at 06:00 and asked about at
+17:00 still gave `OPEN` for a segment entered at 19:00, when it was 13 hours old.
+No test covered this. The owner found it and approved a stricter rule, which is
+in `docs/decisions.md`.
+
+The correction is the commit that adds `review-4bf315a.md`: `git log --diff-filter=A --format=%h -- review-4bf315a.md`
+
+| Case, with a notice confirmed at 06:00 and asked about at 17:00 | Result |
+|---|---|
+| 1. Entry at 19:00 | `UNKNOWN`, `STALE` |
+| 2. Entry at 17:59:59 | `OPEN` |
+| 3. Entry at 18:00:00 and 18:00:01 | `UNKNOWN`, `STALE` |
+| 4. The limit passes between two segments | First `OPEN`, second `UNKNOWN` |
+| 5. Outbound fresh, return stale | Trip access unverified |
+| 6. Fresh on entry, validity ends before exit | `UNKNOWN` |
+| 7. Closure or restriction over 12 hours old | Still blocks |
+| 8. Case 1 as a replay | `UNKNOWN`, `STALE` |
+
+Seven of the 14 new test cases fail on `4bf315a`. The others guard behaviour that was already right.
+
+Checked on Windows, from a clean copy:
+
+| Command | Result |
+|---|---|
+| `python -m pytest`, Python 3.14 | 348 passed |
+| `python -m pytest`, Python 3.13, without the `gis` extra | 316 passed, 6 skipped |
 | `python -m scripts.check_package`, Python 3.13 and 3.14 | Package starts |
 | `npm test` in `frontend/` | Types match, no type errors, 2 passed |
 

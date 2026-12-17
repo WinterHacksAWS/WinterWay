@@ -1,6 +1,7 @@
 """Replay and LIVE never mix, and closure expiry never means open (T10, T17)."""
 
 import copy
+from dataclasses import replace
 from datetime import timedelta
 
 import pytest
@@ -304,6 +305,86 @@ def test_a_replay_keeps_its_own_clock():
     assert ask(past)["status"] == VERIFIED
     with pytest.raises(ValueError, match="fixed clock"):
         context(**REPLAY, evaluated_at=at("09:00"))
+
+
+# --- ... and again on entry to each segment (owner decision, F2 correction) --
+#
+# The notice is confirmed at 06:00, so it is 12 hours old at 18:00. The question
+# is asked at 17:00. Segments A and B take three minutes each.
+
+OPEN, STALE = ("OPEN", "FRESH"), ("UNKNOWN", "STALE")
+
+
+def drive(entry, stay=0, mode=LIVE, kind=RecordKind.OPEN, **changes):
+    """Verdict, (access, evidence) for each passage in order, and the whole result."""
+    own = Provenance.REAL if mode is LIVE else Provenance.HISTORICAL
+    notice = record(kind, **{"end": "23:00", "confirmed": at("06:00"), "provenance": own, **changes})
+    calm = ("B", "01:00", "01:01", Tier.HIGH)
+    if mode is LIVE:
+        ctx = replace(context(calm, **LIVE, records=(notice,)), evaluated_at=at("17:00"))
+    else:
+        ctx = context(calm, **mode, records=(notice,), reference_time=at("17:00"))
+    result = assess(ctx, TripInputs("START", "END", at(entry), stay, None, "UNSPECIFIED"))
+    passages = result["outbound"]["traversals"] + result["return"]["traversals"]
+    return result["status"], [(t["accessibility"], t["evidence_quality"]) for t in passages], result
+
+
+@pytest.mark.parametrize("mode", [LIVE, REPLAY], ids=["live", "replay"])
+def test_a_notice_fresh_when_asked_but_stale_on_entry_verifies_nothing(mode):
+    """Owner's example: 11 hours old when asked at 17:00, 13 hours old on entry at 19:00."""
+    status, passages, result = drive("19:00", mode=mode)
+    assert status == UNVERIFIED
+    assert passages == [STALE] * 4
+    # The notice is still shown. Its own flag describes the moment of asking.
+    assert [(r["record_id"], r["stale"]) for r in result["official_records"]] == [("fixture-record", False)]
+
+
+@pytest.mark.parametrize(
+    "entry, first", [("17:59:59", OPEN), ("18:00:00", STALE), ("18:00:01", STALE)]
+)
+def test_the_limit_is_judged_at_the_second_of_entry(entry, first):
+    status, passages, _ = drive(entry)
+    assert passages == [first, STALE, STALE, STALE]
+    assert status == UNVERIFIED
+
+
+def test_a_trip_that_enters_every_segment_in_time_is_verified():
+    # The last segment is entered at 17:59.
+    assert drive("17:50")[:2] == (VERIFIED, [OPEN] * 4)
+
+
+@pytest.mark.parametrize("entry, second", [("17:56:59", OPEN), ("17:57:00", STALE)])
+def test_freshness_can_end_between_two_segments(entry, second):
+    assert drive(entry)[1][:2] == [OPEN, second]
+
+
+def test_a_fresh_way_out_does_not_verify_a_stale_way_back():
+    status, passages, _ = drive("17:30", stay=60)
+    assert passages == [OPEN, OPEN, STALE, STALE]
+    assert status == UNVERIFIED
+
+
+def test_a_notice_fresh_on_entry_must_also_stay_valid_until_exit():
+    # Segment A is entered at 17:30 and left at 17:33.
+    missing = ("UNKNOWN", "INSUFFICIENT")
+    status, passages, _ = drive("17:30", end="17:32:59")
+    assert (status, passages) == (UNVERIFIED, [missing] * 4)
+    assert drive("17:30", end="17:33")[1] == [OPEN, missing, missing, missing]
+
+
+@pytest.mark.parametrize(
+    "kind, changes, access_shown",
+    [
+        (RecordKind.CLOSED, {}, "CLOSED"),
+        (RecordKind.RESTRICTED, {"vehicle_effects": {"UNSPECIFIED": VehicleEffect.BLOCKS}}, "RESTRICTED"),
+    ],
+)
+@pytest.mark.parametrize("confirmed, evidence", [("06:00", "FRESH"), ("05:00", "STALE")])
+def test_an_old_closure_or_restriction_still_blocks(kind, changes, access_shown, confirmed, evidence):
+    """13 or 14 hours old on entry. Its label is still judged when asked."""
+    status, passages, _ = drive("19:00", kind=kind, confirmed=at(confirmed), **changes)
+    assert status == "NOT_ADVISABLE_OFFICIAL"
+    assert passages == [(access_shown, evidence)] * 4
 
 
 # --- Forecast freshness limits (owner decision, 18 December 2026) -----------

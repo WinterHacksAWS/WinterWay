@@ -36,9 +36,15 @@ class Access:
     restrictions: tuple[OfficialRecord, ...] = ()
 
 
-def is_stale(record: OfficialRecord, context: Context) -> bool:
-    """Whether the last confirmation is 12 hours old or more when the question is asked."""
-    return context.clock - record.confirmed >= STALE_AFTER
+def is_stale(
+    record: OfficialRecord, context: Context, entry: datetime | None = None
+) -> bool:
+    """Whether the last confirmation is 12 hours old or more when the question is asked.
+
+    Given `entry`, also whether it will be by the time that segment is entered.
+    """
+    when = context.clock if entry is None else max(context.clock, entry)
+    return when - record.confirmed >= STALE_AFTER
 
 
 def _is_issued(record: OfficialRecord, context: Context) -> bool:
@@ -87,12 +93,12 @@ def resolve_access(
 
     blocking = closures + [r for r in restricted if effect(r) is VehicleEffect.BLOCKS]
     unresolved = [r for r in restricted if effect(r) is VehicleEffect.UNRESOLVED]
-    # An opening counts only once issued, while timely, if it covers the whole
-    # traversal, and if it was confirmed after any closure or restriction that
-    # has since ended.
+    # An opening counts only once issued, if it is still timely on entry to this
+    # segment (owner decision), if it covers the whole traversal, and if it was
+    # confirmed after any closure or restriction that has since ended.
     verified_open = any(
         _is_issued(r, context)
-        and not is_stale(r, context)
+        and not is_stale(r, context, entry)
         and r.start <= entry
         and r.end is not None
         and r.end >= exit_
@@ -111,7 +117,9 @@ def resolve_access(
 
     if closures and openings:
         quality = EvidenceQuality.CONTESTED
-    elif any(is_stale(r, context) for r in applicable):
+    elif any(
+        is_stale(r, context, entry if r.kind is RecordKind.OPEN else None) for r in applicable
+    ):
         quality = EvidenceQuality.STALE
     elif accessibility is Accessibility.UNKNOWN:
         quality = EvidenceQuality.INSUFFICIENT
