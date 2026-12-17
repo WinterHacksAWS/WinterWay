@@ -9,8 +9,8 @@ Started 18 December 2026. Instructions: `docs/evidence/M3_AUTONOMOUS_EXECUTION.m
 
 ## Current checkpoint
 
-- Last verified commit: the stage 3 commit (`git log --grep "M3 stage 3"`).
-- Next: stage 4, terrain asset.
+- Last verified commit: the stage 4 commit (`git log --grep "M3 stage 4"`).
+- Next: stage 5, sun and shade.
 
 ## Stage mapping, reconciled
 
@@ -27,7 +27,7 @@ not dropped: it keeps its number and is the next stage. No stage is renamed.
 | 1 | Protect inputs and identities | COMPLETE | `m3 stage 1` commit |
 | 2 | Contract additions | COMPLETE | `f420efc` |
 | 3 | Forecast times and freshness | COMPLETE | `m3 stage 3` commit |
-| 4 | Terrain asset | NOT STARTED | — |
+| 4 | Terrain asset | COMPLETE (policies D4, D5 pending) | `m3 stage 4` commit |
 | 5 | Sun and shade | NOT STARTED | — |
 | 6 | Rule evaluator, without real thresholds | NOT STARTED | — |
 | 7 | Complete official access | NOT STARTED | — |
@@ -85,6 +85,21 @@ not dropped: it keeps its number and is the next stage. No stage is renamed.
   snapshot). A test was added and all 14 are caught.
 - Limit: an edited fetch time within the hour of slack is only detected through
   the checksum in `current.json`.
+
+### Stage 4: terrain asset — COMPLETE (data only)
+
+- Requirements: R02, T02. Findings F10 (flags), F12 (tunnel list), L7, F9 (heights).
+- Changes: `scripts/build_terrain.py` (offline, recorded tiles only),
+  `backend/io/terrain_asset.py` (no mapping libraries), `data/terrain/terrain-27019163400b/`
+  pinned by `data/terrain/current.json`; `scripts/build_route.py` reads all access tags.
+- All 242 samples load, with 72 directions each and none missing. 35 samples
+  are patched, in 19 segments, matching `m2-terrain.json`.
+- Tests: new `tests/test_terrain_asset.py`, including a byte-identical rebuild
+  (runs only where the raw tiles are, so skipped in the clean copy). 1,631
+  passed, 1 skipped (3.14 clean copy); 1,589 passed, 17 skipped (3.13).
+- Fault injection: 10 planted, 10 caught.
+- Not applied: no policy for patched ground (D4) or tunnels (D5).
+- Not tested: whether a rebuild on Linux gives the same bytes.
 
 ## Owner decisions still open
 

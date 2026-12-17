@@ -20,7 +20,7 @@ from backend.io.route_asset import FORMAT, MANIFEST_FORMAT, encode, load_route, 
 from scripts.common import CORRIDOR, RAW, ROUTES, now_utc, settings_digest, sha256, write_json
 
 WGS84 = Geod(ellps="WGS84")
-WAY_TAGS = ("highway", "name", "ref", "oneway", "access", "motor_vehicle", "tunnel", "bridge", "lanes")
+WAY_TAGS = ("highway", "name", "ref", "oneway", "access", "vehicle", "motor_vehicle", "motorcar", "tunnel", "bridge", "lanes")
 
 
 class Osm:
@@ -62,8 +62,9 @@ class Osm:
 
 
 def _drivable(tags: dict) -> bool:
+    # Any level of the OSM access hierarchy that bars the road leaves it out.
     blocked = ("no", "private")
-    return tags.get("access") not in blocked and tags.get("motor_vehicle") not in blocked
+    return all(tags.get(key) not in blocked for key in ("access", "vehicle", "motor_vehicle", "motorcar"))
 
 
 def shortest_path(graph, start: int, end: int) -> tuple[list[int], list[int]]:
