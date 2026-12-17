@@ -9,8 +9,8 @@ Started 18 December 2026. Instructions: `docs/evidence/M3_AUTONOMOUS_EXECUTION.m
 
 ## Current checkpoint
 
-- Last verified commit: the stage 1 commit (`git log --grep "M3 stage 1"`).
-- Next: stage 3, forecast times and freshness.
+- Last verified commit: the stage 3 commit (`git log --grep "M3 stage 3"`).
+- Next: stage 4, terrain asset.
 
 ## Stage mapping, reconciled
 
@@ -26,7 +26,7 @@ not dropped: it keeps its number and is the next stage. No stage is renamed.
 | 0 | Decisions | PARTIAL: D11, D14, N1–N3 decided; N4 deferred to D1 | — |
 | 1 | Protect inputs and identities | COMPLETE | `m3 stage 1` commit |
 | 2 | Contract additions | COMPLETE | `f420efc` |
-| 3 | Forecast times and freshness | NOT STARTED | — |
+| 3 | Forecast times and freshness | COMPLETE | `m3 stage 3` commit |
 | 4 | Terrain asset | NOT STARTED | — |
 | 5 | Sun and shade | NOT STARTED | — |
 | 6 | Rule evaluator, without real thresholds | NOT STARTED | — |
@@ -69,6 +69,22 @@ not dropped: it keeps its number and is the next stage. No stage is renamed.
   notice's content identity; it now forces the label itself.
 - Note: `load_replay` without a pin accepts a consistent `ACCEPTED` manifest.
   Only `current_replay` refuses edits; the context builder (stage 8) must use it.
+
+### Stage 3: forecast times and freshness — COMPLETE
+
+- Requirements: R03, part of R15. Findings F8; L10 (storage only).
+- Changes: new `backend/io/snapshot.py` (stored answer, fetch time, model runs,
+  pinned `current.json`); `backend/domain/freshness.py`
+  `effective_freshness`; `Context.forecast_fetched` and `model_run_started`;
+  the engine and trace use the computed value; `scripts/probe_weather.py` stores
+  the raw answer. No network call was made.
+- Tests: new `tests/test_forecast_freshness.py`. LIVE contexts in older tests now
+  state when their forecast was fetched; no expected result was changed.
+  1,601 passed (3.14); package check and `npm test` passed.
+- Fault injection: 14 planted; 13 caught, 1 survived (overwrite of a stored
+  snapshot). A test was added and all 14 are caught.
+- Limit: an edited fetch time within the hour of slack is only detected through
+  the checksum in `current.json`.
 
 ## Owner decisions still open
 

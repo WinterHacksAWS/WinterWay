@@ -26,7 +26,7 @@ a choice. Changing one means changing its test.
 | 17 Dec 2026 | Deploy in Sydney, `ap-southeast-2`. | Our AWS account's managed policy denies other regions such as Mumbai. The PRD names no region, so it is unchanged. The SAM template should keep the region as a parameter. |
 | 17 Dec 2026 | The route starts in Shimla city: Cart Road, Victory Tunnel, Circular Road, Sanjauli and Dhalli Tunnel to Dhalli, then NH-5 to Narkanda. | Closer to the journey a visitor drives. PRD §4 says NH-5, which goes around the city. Shimla–Dhalli is labelled `CITY_APPROACH`, never NH-5. The seven towns and chainage from Shimla are kept. |
 | 17 Dec 2026 | A connected road on the map does not show that the public may use it. | Unverified access stays `UNKNOWN`. The route checks read map tags only. |
-| 18 Dec 2026 | Forecast freshness. FRESH up to and including 7 hours after the last good fetch, and up to and including 18 hours after the model run started. STALE beyond either. Fetch every 3 hours. | `backend/domain/freshness.py`. Not connected yet: snapshots do not record these times, so no forecast may be called FRESH. GFS runs every 6 hours and became available 5.3 to 6 hours after starting when checked. |
+| 18 Dec 2026 | Forecast freshness. FRESH up to and including 7 hours after the last good fetch, and up to and including 18 hours after the model run started. STALE beyond either. Fetch every 3 hours. | `backend/domain/freshness.py`. Connected in M3 stage 3. GFS runs every 6 hours and became available 5.3 to 6 hours after starting when checked. |
 | 18 Dec 2026 | Closure expiry. An active closure restricts. Once it has ended, access is `UNKNOWN` unless official evidence confirms the road is open. Never infer reopening from expiry. | `backend/domain/access.py`. Detailed by choices 1 to 3 below. |
 
 Measured for the route decision, both from the same Shimla start to Dhalli: 7.29 km
@@ -72,6 +72,14 @@ Where: `backend/domain/access.py`. Each segment's `evidence_quality` shows the r
 | Evidence lists follow record ID order, and record IDs are unique. | Done in M3 stage 1. Trace IDs no longer depend on the order in which notices were loaded. |
 
 The owner defined M3 stage 1 as the contract and the evidence order. The input checks the assessment had planned for stage 1 (F13, F14, F15, L3, L8) are not done yet.
+
+### Readings made while building M3 stage 3, to be confirmed by the owner
+
+| Reading | Why |
+|---|---|
+| With two published model runs, both must be 18 hours old or less, so the older one counts (assessment D9). | It is the only reading that never calls a forecast fresh when the approved rule would not. |
+| A run whose data became available after the forecast was fetched cannot describe it. The forecast is then `INSUFFICIENT`. | Run times are published apart from the forecast. |
+| A live forecast must hold exactly the requested hours, with one hour of slack at the turn of an hour. | PRD §6.1 rejects a wrong shape. |
 
 ## Ownership
 

@@ -30,6 +30,11 @@ CALM = ("B", "20:00", "20:01", Tier.HIGH)
 
 
 def ask(ctx, now=None, **changes):
+    if ctx.mode == "LIVE":
+        # A forecast fetched just before the question, so these tests see notice
+        # rules rather than the weather's age. Freshness has its own tests.
+        now = now or at("09:00")
+        ctx = replace(ctx, forecast_fetched=now, model_run_started=now)
     return assess_public({**REQUEST, "mode": ctx.mode, "context_id": ctx.context_id, **changes}, ctx, now)
 
 
@@ -321,7 +326,10 @@ def drive(entry, stay=0, mode=LIVE, kind=RecordKind.OPEN, **changes):
     notice = record(kind, **{"end": "23:00", "confirmed": at("06:00"), "provenance": own, **changes})
     calm = ("B", "01:00", "01:01", Tier.HIGH)
     if mode is LIVE:
-        ctx = replace(context(calm, **LIVE, records=(notice,)), evaluated_at=at("17:00"))
+        ctx = replace(
+            context(calm, **LIVE, records=(notice,)), evaluated_at=at("17:00"),
+            forecast_fetched=at("17:00"), model_run_started=at("17:00"),
+        )
     else:
         ctx = context(calm, **mode, records=(notice,), reference_time=at("17:00"))
     result = assess(ctx, TripInputs("START", "END", at(entry), stay, None, "UNSPECIFIED"))

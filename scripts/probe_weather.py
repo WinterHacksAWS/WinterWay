@@ -11,7 +11,8 @@ from datetime import UTC, datetime
 from backend.domain.timing import iso_ist, iso_utc
 from backend.io.open_meteo import CONFIG, WeatherError, coverage, normalise, request_url, snapshot_id
 from backend.io.route_asset import current_route, load_mapping
-from scripts.common import EVIDENCE, ROUTES, fetch, now_utc, sha256, write_json
+from backend.io.snapshot import build_manifest, publish_snapshot
+from scripts.common import EVIDENCE, ROOT, ROUTES, fetch, sha256, write_json
 
 LIVE = CONFIG["live"]
 
@@ -41,8 +42,11 @@ def main() -> None:
 
     url = request_url(LIVE, points, **period)
     body = fetch(url)
-    retrieved = now_utc()
-    snapshot = normalise(json.loads(body), points, LIVE)
+    fetched = datetime.now(UTC).replace(microsecond=0)
+    runs = run_times()
+    manifest, snapshot = build_manifest(body, points, fetched, runs)
+    publish_snapshot(ROOT / "data" / "live", body, manifest)  # Keeps the raw answer.
+    retrieved = iso_utc(fetched)
     bounds = coverage(snapshot)
 
     differences = {}
@@ -71,7 +75,8 @@ def main() -> None:
             "response_sha256": sha256(body),
             "snapshot_id": snapshot_id(snapshot),
             "model_id": snapshot["model_id"],
-            "model_runs": run_times(),
+            "model_runs": runs,
+            "model_run_started_utc": manifest["model_run_started_utc"],
             "units": snapshot["units"],
             "absent_optional": snapshot["absent_optional"],
             "hours_returned": len(snapshot["times_unix"]),

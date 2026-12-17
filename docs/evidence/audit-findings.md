@@ -8,7 +8,6 @@ test or a rerun check. **Everything marked open is unresolved.**
 | ID | Severity | Finding | When |
 |---|---|---|---|
 | F7 | MEDIUM | Different data can share one result ID, because IDs rely on version names given by the caller. **Fixed for trace IDs** (M3 stages 1 and 2): they reflect each notice's content and standing, not the load order. Still open: plan and context IDs trust the caller's version names. | M3 stage 8 |
-| F8 | MEDIUM | The freshness rule exists, but snapshots record no fetch or model-run time, so it is not connected. | M3 |
 | F9 | MEDIUM | Air temperature is off where the road is higher or lower than its weather point. Described, not calculated. | M3, before thresholds are approved |
 | F10 | MEDIUM | No stored quality flag for weak terrain. | M3 |
 | F12 | MEDIUM | No tunnel handling, because terrain shading does not exist. The written record is corrected. | M3 |
@@ -17,7 +16,7 @@ test or a rerun check. **Everything marked open is unresolved.**
 | L2 | LOW | A verified opening can be labelled STALE when an older notice also applies. | M3 |
 | L4 | LOW | `Access.basis` is never used. | Any time |
 | L7 | LOW | The road builder ignores `vehicle=no` and `motorcar=no`. No current road has them. | Any time |
-| L10 | LOW | The raw answer behind the recorded live probe was not kept. | M3 |
+| L10 | LOW | The raw answer behind the recorded live probe was not kept. The probe now stores it; no new probe has run, so there is none yet. | M3 stage 11 |
 | L12 | LOW | Indirect Python packages and runtime versions are not pinned. pytest 9.0.2 has a known vulnerability, fixed in 9.0.3. | Before deployment |
 | L13 | LOW | The map download depends on one public server. | Any time |
 | L14 | LOW | The PRD is not in the repository, and the tagline in `CLAUDE.md` promises more than the PRD allows. The decisions and status are up to date. | Owner |
@@ -36,6 +35,7 @@ The informational notes I1 to I5 were not acted on.
 | F4 | MEDIUM | Some input crashed the server code. |
 | F5 | MEDIUM | Tests failed on correct code when the machine was busy. |
 | F6 | MEDIUM | Nothing tested the real coordinates or the terrain reader. |
+| F8 | MEDIUM | Freshness is now worked out, at each request, from the stored fetch time and the oldest model-run start. A LIVE context cannot be declared FRESH. |
 | F11 | MEDIUM | A gap in the terrain, or a swapped file, went unnoticed. |
 | F13 | MEDIUM | A replay manifest could be edited. `current.json` pins it, and it must agree with its own data. Publishing an unaccepted replay is refused in stage 8. |
 | F14 | MEDIUM | Malformed weather answers crashed or passed. Every refusal is now labelled, and the hours must be the ones requested. |

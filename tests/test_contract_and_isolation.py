@@ -21,7 +21,7 @@ DEFS = SCHEMA["$defs"]
 
 def refuse(request, ctx=None) -> ApiError:
     with pytest.raises(ApiError) as caught:
-        assess_public(request, ctx or context())
+        assess_public(request, ctx or context(), at("09:00"))
     validator("ErrorResponse").validate(caught.value.body)
     return caught.value
 
@@ -196,7 +196,11 @@ def test_public_boundary_serves_an_approved_context():
 
 
 def publishable(**changes):
-    return replace(context(), mode="LIVE", provenance=Provenance.REAL, ruleset_publishable=True, **changes)
+    """An approved-looking LIVE context whose forecast was fetched at 09:00."""
+    return replace(
+        context(), mode="LIVE", provenance=Provenance.REAL, ruleset_publishable=True,
+        forecast_fetched=at("09:00"), model_run_started=at("09:00"), **changes,
+    )
 
 
 @pytest.mark.parametrize(
@@ -210,8 +214,11 @@ def test_departures_without_data_are_refused_not_crashed(day, clock):
 
 def test_departure_limits_are_inclusive_and_use_the_selected_delay():
     ctx = publishable(coverage_start=at("09:30"), coverage_end=at("10:00"))
-    assert assess_public(LIVE, ctx)["complete"] is False  # The return is outside, so a partial result.
-    assert assess_public({**LIVE, "selected_delay_min": 30}, ctx)["status"] == "INSUFFICIENT_DATA"
+    partial = assess_public(LIVE, ctx, at("09:00"))
+    assert partial["complete"] is False  # The return is outside, so a partial result.
+    # And not because the forecast is unusable: the outbound is still assessed.
+    assert partial["outbound"]["traversals"][0]["exposure_tier"] != "UNKNOWN"
+    assert assess_public({**LIVE, "selected_delay_min": 30}, ctx, at("09:00"))["status"] == "INSUFFICIENT_DATA"
     assert refuse({**LIVE, "selected_delay_min": 60}, ctx).body["field"] == "travel_date_local"
     assert refuse({**LIVE, "departure_time_local": "09:29"}, ctx).body["field"] == "travel_date_local"
 
@@ -229,7 +236,7 @@ def test_any_request_gets_an_answer_or_a_structured_refusal(changes, data):
     for key in data.draw(st.sets(st.sampled_from(list(REQUEST)), max_size=2)):
         request.pop(key, None)
     try:
-        validator("AssessResponse").validate(assess_public(request, publishable()))
+        validator("AssessResponse").validate(assess_public(request, publishable(), at("09:00")))
     except ApiError as error:
         assert error.status in (400, 409)
         validator("ErrorResponse").validate(error.body)

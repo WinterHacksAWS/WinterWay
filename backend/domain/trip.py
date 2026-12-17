@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from functools import cached_property
 
 from .access import Access, resolve_access
+from .freshness import effective_freshness
 from .models import (
     TIER_RANK,
     Accessibility,
@@ -193,7 +194,7 @@ class Evaluator:
     """
 
     def __init__(self, context: Context, origin: str, destination: str, vehicle_class: str):
-        _ = context.clock  # Refuses a LIVE context without the time of the request.
+        self.freshness = effective_freshness(context)  # Also refuses LIVE without a request time.
         self.context = context
         self.vehicle_class = vehicle_class
         self._spans = {
@@ -256,6 +257,6 @@ class Evaluator:
         context = self.context
         if entry < context.coverage_start or exit_ > context.coverage_end:
             return Exposure(Tier.UNKNOWN, missing=("OUTSIDE_DATA_COVERAGE",))
-        if context.weather_freshness in (WeatherFreshness.STALE, WeatherFreshness.INSUFFICIENT):
+        if self.freshness in (WeatherFreshness.STALE, WeatherFreshness.INSUFFICIENT):
             return Exposure(Tier.UNKNOWN, missing=("WEATHER_NOT_FRESH",))
         return context.exposure(segment, passage)

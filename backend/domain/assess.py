@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 from itertools import groupby
 
 from .access import STALE_AFTER, is_issued, is_stale
+from .freshness import effective_freshness
 from .comparisons import (
     DELAY_CASES_MIN,
     STEP_MIN,
@@ -299,7 +300,7 @@ def _traversal(t: Traversal, context: Context, ids: _Ids) -> dict:
         "exposure_tier": t.exposure.tier.value,
         "contributing_factors": list(t.exposure.factors),
         "data_timestamp": _utc_or_none(t.exposure.data_timestamp),
-        "freshness": context.weather_freshness.value,
+        "freshness": effective_freshness(context).value,
         "accessibility": t.access.accessibility.value,
         "evidence_quality": t.access.quality.value,
         "source_basis": basis.value,

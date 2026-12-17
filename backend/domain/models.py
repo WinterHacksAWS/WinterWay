@@ -291,6 +291,10 @@ class Context:
     replay_preset_id: str | None = None
     source_limitations: tuple[str, ...] = ()
     evaluated_at: datetime | None = None
+    # LIVE only: when the forecast was fetched, and when the oldest model run
+    # behind it started. Freshness is worked out from these at each request.
+    forecast_fetched: datetime | None = None
+    model_run_started: datetime | None = None
 
     def __post_init__(self):
         # A private read-only copy, so no caller can change a pinned context later.
@@ -318,6 +322,8 @@ class Context:
                 raise ValueError("a replay cannot use current official records")
             if self.evaluated_at is not None:
                 raise ValueError("a replay runs on its own fixed clock")
+            if self.forecast_fetched is not None or self.model_run_started is not None:
+                raise ValueError("a replay has no live fetch or model-run times")
         elif self.ruleset_publishable:
             raise ValueError(f"{self.mode!r} is not a public mode")
 
