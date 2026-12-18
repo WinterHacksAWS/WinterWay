@@ -20,7 +20,7 @@ test or a rerun check. **Everything marked open is unresolved.**
 | L13 | LOW | The map download depends on one public server. | Any time |
 | L14 | LOW | The PRD is not in the repository, and the tagline in `CLAUDE.md` promises more than the PRD allows. The decisions and status are up to date. | Owner |
 | L15 | LOW | The repository has no licence file of its own. The terrain notice is fixed. | Before publishing |
-| L16 | LOW | No lint or Python type check. A CI workflow is written (`.github/workflows/ci.yml`) but has never run, because nothing has been pushed. | First push |
+| L16 | LOW | No lint or Python type check. CI runs every test on Linux and Windows since 18 December (`.github/workflows/ci.yml`). | Any time |
 
 The informational notes I1 to I5 were not acted on.
 

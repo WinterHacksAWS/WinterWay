@@ -2,8 +2,8 @@
 
 ## Repository Status
 
-**Sections A to F were updated on 18 December for M4 to M6 work that is on the local
-branch `feat/m4-http-api` and has not been pushed.** The facts below describe `main`.
+**Sections A to F were updated on 18 December for M4 to M6 work, now on
+`main` (`de69676` to `843f3c8`).** The facts below describe the earlier integration.
 
 - Repository: https://github.com/WinterHacksAWS/WinterWay
 - Default branch: `main`
@@ -41,7 +41,7 @@ synthetic two-segment fixture prove logic, not a working product.
   original M3 criteria**, M4–M6 partial: what needs neither AWS nor the owner is built.
 - **Current phase:** waiting for owner decisions before submission.
 - **Main limitations:** no exposure assessment (scientific), no official road
-  source (external), no deployment (authorisation), tested on Windows only.
+  source (external), no deployment (authorisation).
 
 ## B. Traceability matrix
 
@@ -104,7 +104,7 @@ synthetic two-segment fixture prove logic, not a working product.
 | M3 Real engine | Approved rules, C1–C3, coverage, R05, tiers, JRM, R16, traces, genuine trip | C1–C3, coverage, traces, genuine LIVE trip, stage 11 check (`m3-exit-report.md`) | R05, R06, R09, R16, real tier distances, replay | **CLOSED UNDER E3 SCOPE EXCEPTION** |
 | M4 Public core | Map, paired strips, comparison, evidence, replay/reset, AWS health, signed-out load | API, map, strips, evidence, tests | Comparison and replay (D1), AWS health, signed-out load, owner gate | PARTIAL |
 | M5 Priority extras | Matrix, Outlook tab | Neither. Printed plan and polish (P2) instead | Needs exposure rules | BLOCKED by D1 |
-| M6 Freeze and submit | Test plan, evidence, video, submission | Test report, screenshots, drafts | Linux run, AWS, video, submission | PARTIAL |
+| M6 Freeze and submit | Test plan, evidence, video, submission | Test report, screenshots, drafts | AWS, video, submission | PARTIAL |
 
 ## D. Exceptions
 
@@ -126,9 +126,9 @@ synthetic two-segment fixture prove logic, not a working product.
   source; Open-Meteo free API is non-commercial.
 - **API:** local only; a contract code for unexpected errors awaits the owner;
   outlook response unapproved.
-- **Frontend:** tested in Edge only.
+- **Frontend:** tested in Edge and Chromium only.
 - **Deployment:** no SAM template, Lambda, S3, DynamoDB, Scheduler or Amplify.
-- **Testing:** Windows only (no Linux run); terrain rebuild tests need local
+- **Testing:** terrain rebuild tests need local
   raw tiles; no coverage measurement.
 - **Repository:** `CLAUDE.md` §8 status is out of date (owner approval needed);
   all 17 existing commits carry an AI co-author trailer (owner decision: remove
@@ -138,6 +138,6 @@ synthetic two-segment fixture prove logic, not a working product.
 
 - **M4:** the owner opening the gate; AWS for live health and a public address.
 - **M5:** blocked by D1 except purely timing-based views.
-- **M6:** AWS authorisation and deployment (R12, R15), demo video, Linux run,
+- **M6:** AWS authorisation and deployment (R12, R15), demo video,
   clean-checkout validation, owner decision on submitting with exposure not
   assessed.

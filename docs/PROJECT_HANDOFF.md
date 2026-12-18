@@ -76,7 +76,7 @@ WinterWay/
 ├── frontend/                  the website, generated contract types, tests
 ├── scripts/                   offline data preparation, checks, live check and trip, research
 ├── tests/                     pytest suite and fixtures (never shipped)
-├── .github/workflows/         CI: written, never run
+├── .github/workflows/         CI: all tests on every push to main and every pull request
 ├── infra/                     placeholder for the SAM template
 └── docs/                      decisions, handoff, API reference, contributing, research, evidence
 ```
@@ -240,9 +240,9 @@ No environment variables or secrets are needed.
 - **Golden files:** `tests/fixtures/two_segment.response.json` (rules mode)
   and `two_segment.not_assessed.response.json` (E2 mode) are read by both the
   Python and TypeScript tests.
-- **Known gaps:** never run on Linux; terrain rebuild tests need the raw
+- **Known gaps:** terrain rebuild tests need the raw
   GLO-30 tiles in `data/raw/` (local only); no coverage measurement;
-  browser tests run in Edge (Chromium) only.
+  browser tests run in Edge and Chromium only.
 
 ## J. AWS
 
@@ -259,10 +259,11 @@ WinterWay's codebase and project documentation have been committed and pushed to
 **Repository:** https://github.com/WinterHacksAWS/WinterWay
 
 - **Default branch:** `main`
-- **Latest commit:** `0d9385a` — merge of the cleaned local development history with the original GitHub repository history.
+- **Integration commit:** `0d9385a` — merge of the cleaned local development history with the original GitHub repository history.
 - **Cleaned local commits:** 22
 - **Original GitHub commit:** `6bc0531`, preserved in the merged history.
-- **Total reachable commits:** 24
+- **Total reachable commits then:** 24
+- **M4 to M6 work:** 14 commits, `de69676` to `843f3c8`, pushed on 18 December 2026.
 - **Feature branch:** `feat/m0-m1-foundation` (deleted from the remote after integration).
 - **Working tree:** Clean at the time of final verification.
 
@@ -304,8 +305,7 @@ built. [The submission pack](SUBMISSION.md) lists what is left and who it waits 
    Browser tests do too (`frontend/e2e/`).
 4. **Done (M5).** Model values per stretch, full official notices, a printed plan,
    patterns as well as colours, and accessibility checks.
-5. **Waiting for the owner:** the release gate, AWS, a licence, and the first push,
-   which also runs CI on Linux for the first time.
+5. **Waiting for the owner:** the release gate, AWS, and a licence.
 
 Details, acceptance criteria and order:
 [MVP readiness and execution plan](evidence/mvp-readiness-and-execution-plan.md).

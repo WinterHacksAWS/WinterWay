@@ -1,10 +1,19 @@
 # M6 test report
 
-Run on 18 December 2026 on one Windows 11 computer, from the working files on
-branch `feat/m4-http-api`. This proves that the software does what it says. It
+Run on 18 December 2026 on one Windows 11 computer (Python 3.12) and then on
+GitHub, from commit `843f3c8`. This proves that the software does what it says. It
 doesn't show that a forecast is accurate or that a road is passable.
 
-## What ran
+## What ran on GitHub
+
+[The first CI run](https://github.com/WinterHacksAWS/WinterWay/actions/runs/50350278555) passed in full:
+
+| Check | Where |
+|---|---|
+| Python suite with the `gis` extra, then `scripts.check_package` | Linux and Windows, each with Python 3.13 and 3.14 |
+| Website tests, type check, build and browser tests | Linux, Python 3.13, Node 24, Chromium |
+
+## What ran on the Windows computer
 
 | Check | Result |
 |---|---|
@@ -41,10 +50,8 @@ assessment calls no outside service (PRD §15.1).
 
 | Not tested | Why |
 |---|---|
-| Python 3.13 and 3.14, the versions the project supports | This computer has only 3.12. The suite ran on both before M4, but not since |
-| Linux | CI is written (`.github/workflows/ci.yml`) but nothing has been pushed, so it has never run |
-| `scripts.check_package` | Needs Python 3.13 or newer |
-| Chrome, Firefox, Safari and real phones | Browser tests use Edge, with a phone-sized window for mobile |
+| The terrain rebuild check that needs the raw tiles | The tiles are not in the repository |
+| Firefox, Safari and real phones | Browser tests use Edge and Chromium, with a phone-sized window for mobile |
 | T12 deployment and T18 cloud ingestion | Nothing is deployed to AWS |
 | T17 historical replay | Deferred by E3 |
 | T05, T06, and T09 and T16 on real data | No exposure rules exist (D1) |

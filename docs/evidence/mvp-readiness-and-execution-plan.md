@@ -51,7 +51,7 @@ the matrix, and the historical replay.
 | C7 Official access (P0), **built** | Per-stretch access and evidence quality, labelled separately from exposure | `UNKNOWN` access reads "unverified"; a closure (test fixture) shows `NOT_ADVISABLE_OFFICIAL` |
 | C8 States (P0), **built** | Loading, unavailable (503 codes), validation errors, stale context (`CONTEXT_CHANGED`), out-of-order responses | Each state reachable in tests; the latest request wins |
 | C9 Responsive (P1), **built**, checked at 375 px and 1366 px | Phone and desktop | Readable at 375 px width |
-| C10 End-to-end tests (P0), **built** (`frontend/e2e/`), Windows only so far | Browser tests against the local API with stored data | Run in CI or locally from a clean clone |
+| C10 End-to-end tests (P0), **built** (`frontend/e2e/`), on Windows and Linux | Browser tests against the local API with stored data | Run in CI or locally from a clean clone |
 | C11 Gate (P0, owner) | After C6 and C10 pass, the owner decides whether to open `config/release_gates.json` | Recorded decision; until then the public API refuses |
 
 ## D. M5 — Priority extras
@@ -69,7 +69,7 @@ the matrix, and the historical replay.
 
 State on 18 December: [test report](m6-test-report.md), [submission pack](../SUBMISSION.md).
 
-- Full test suite on Windows (done) and Linux (CI written, never run); clean-checkout validation.
+- Full test suite on Windows and Linux, from a clean checkout (done in CI).
 - Evidence of every shipped capability; missing tests reported as unrun.
 - Screenshots (done) and the demo video (PRD §17.1, 2 min 45 s) showing the
   disclosure (script written, not recorded).
@@ -120,7 +120,7 @@ This Git integration milestone does not change the product's technical readiness
 | Priority | Items |
 |---|---|
 | P0 | HTTP API, app shell, map with route, planner, timing, disclosure, official access, states, end-to-end tests |
-| P1 | Responsive layout, AWS deployment and scheduled ingestion, Linux test run, demo video |
+| P1 | Responsive layout, AWS deployment and scheduled ingestion, demo video |
 | P2 | Printable summary, visual polish |
 | OUT OF MVP | Exposure tiers, R16, R09, R05, matrix, replay demo, any threshold |
 
@@ -146,6 +146,6 @@ This Git integration milestone does not change the product's technical readiness
 | No AWS authorisation in time | Delivery | Local demo with stored data; say it is not deployed |
 | Stale live data in the demo | Data | Freshness labels; one approved fetch close to recording |
 | Free API terms (non-commercial) | Legal | Keep the project non-commercial; attribute Open-Meteo |
-| Linux differences in Lambda | Technical | Run tests on Linux before deploying |
+| Linux differences in Lambda | Technical | Tests pass on Linux in CI; Lambda itself is untested |
 | Secrets committed by mistake | Security | `.gitignore` covers `.env*`, keys; review staged files |
 | Response ordering bugs in the UI | Integration | C8 tests with reversed responses (T21) |
