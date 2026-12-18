@@ -1,9 +1,11 @@
 # AWS forecast ingestion: handoff
 
-**Date:** 19 December 2026 · **Branch:** Tasks 1–3 are on `feat/forecast-ingestion-local` · **Tasks 1–2:** committed and pushed (head `b748597`) · **Task 3:** implemented locally, uncommitted and not pushed · **Base:** `main` @ `8a36cdc`
-**Note:** a separate `feat/aws-lambda-adapters` branch was created briefly (empty, local only). It is not the development branch and holds no work.
+**Date:** 19 December 2026 · **Tasks 1–3:** merged into `main` through PR #1 (merge commit `09d4316`; CI passed on Linux and Windows, Python 3.13 and 3.14) · **Task 4:** committed directly on `main` as five commits after `09d4316` (developed on the local branch `feat/aws-sam-infrastructure`), validated and built locally, **not deployed**
+**Git status verified** on 19 Dec 2026 with `git fetch`, `git log origin/main` and the GitHub checks API. The earlier branches `feat/forecast-ingestion-local` (merged) and `feat/aws-lambda-adapters` (empty, local only) hold no unmerged work.
 **PRD:** Master PRD 3.0, §6.1, §10, §10.1, §10.2, §11.3 · **Requirements:** R03, R12, R15 · **Acceptance:** T18
 **Related:** [WINTERWAY_IMPLEMENTATION_AUDIT.md](WINTERWAY_IMPLEMENTATION_AUDIT.md) (Tasks 1–5 are defined in its §11)
+
+**Start here if you are new:** [AWS_TEAM_HANDOVER.md](AWS_TEAM_HANDOVER.md) summarises Tasks 1–4, what is not done, the continuation plan and the open decisions. This document is the detailed design.
 
 This document is for whoever continues the AWS work. Each section marks what is **IMPLEMENTED** (built and tested locally) and what is **PROPOSED** (a design for later, not built).
 
@@ -20,8 +22,13 @@ This document is for whoever continues the AWS work. Each section marks what is 
   - `backend/jobs/handler.py` has `lambda_handler`, the ForecastIngestionFn entry point.
   - `backend/api/lambda_entry.py` has `lambda_handler`, the CoreApiFn entry point for HTTP API v2.
   - There are 85 new tests. The full suite gives 2,033 passed, 1 skipped.
-- **AWS:** none of this needs AWS, credentials or the network to run or test. Nothing has been deployed, and no AWS resource was accessed.
-- **What you build next:** the SAM template (Task 4, §14), then real health (Task 5). Neither the business logic nor the adapters need to change.
+- **Built in Task 4 (IMPLEMENTED: validated and built locally, NOT deployed). Details in §17:**
+  - `infra/template.yaml` defines the bucket, table, both functions, HTTP API, schedule (disabled), log groups, metric filters and IAM roles.
+  - `scripts/build_lambda.py` stages the Lambda bundle: the package, the four static data folders and no `data/live`.
+  - `infra/README.md` covers build, deploy, schedule, rollback, cleanup and cost.
+  - There are 61 new tests. The full suite gives 2,094 passed, 1 skipped.
+- **AWS:** none of this needs AWS, credentials or the network to run or test (except pip downloads). Nothing has been deployed, and no AWS resource was accessed or created.
+- **What comes next:** deployment, once the owner approves (§17.9), then real health (Task 5). Neither the business logic nor the adapters need to change.
 - **Layout:** the object layout and pointer are **byte-compatible with the existing `data/live/` folder and `current.json`**. This is tested. The API can download the active snapshot to `/tmp` and reuse the existing context loader unchanged.
 - **Before deploying, decide:** see §15. Task 3 implemented the recommended defaults (marked *Implemented default* there); the owner still has to confirm them.
 
@@ -69,10 +76,10 @@ No existing file was modified. `backend/domain/**`, contracts, rules, release ga
 ## 2. Ingestion architecture and execution flow (IMPLEMENTED)
 
 ```
-EventBridge Scheduler (PROPOSED, every 3 h)
+EventBridge Scheduler (defined in Task 4, every 3 h, disabled; not deployed)
         │  {"scheduled_time": "<aws.scheduler.scheduled-time>"}
         ▼
-Lambda handler (PROPOSED, Task 3/4)  ── builds S3DynamoStore, reads points, calls ↓
+Lambda handler (IMPLEMENTED, Task 3) ── builds S3DynamoStore, reads points, calls ↓
         ▼
 backend/jobs/ingest.py::ingest(store, points, scheduled=..., invocation_id=aws_request_id)   (IMPLEMENTED)
    1  slot_id(scheduled)            → "2026-12-19T03:00:00Z" (time floored to the 3 h cadence)
@@ -122,7 +129,7 @@ Two small pieces are deliberately repeated, because `scripts/` is **not** in the
 
 `backend/io/store.py::IngestionStore` is a `typing.Protocol`, so an implementation only needs these methods. It does not have to inherit anything.
 
-| Method | Contract | Future AWS call (PROPOSED) |
+| Method | Contract | AWS call (IMPLEMENTED in Task 3, §16.2) |
 |---|---|---|
 | `put_object_if_absent(key, data) -> bool` | Immutable write. Returns True if written, False if identical bytes were already there. Raises `ObjectConflict` if different bytes are there. Never overwrites. | S3 `PutObject` with `IfNoneMatch="*"`. On `412 PreconditionFailed`, `GetObject` and compare bytes. |
 | `get_object(key) -> bytes \| None` | Read back, or None if absent | S3 `GetObject`; `NoSuchKey` → None |
@@ -145,7 +152,7 @@ Errors raise `StoreError(code)` with a short, safe code. The job turns that into
 
 It is not safe across processes. That does not matter for tests, and AWS replaces it.
 
-## 5. Future S3 and DynamoDB mapping (PROPOSED)
+## 5. S3 and DynamoDB mapping (IMPLEMENTED in Task 3, §16.2; not deployed)
 
 | Data | Store | Why |
 |---|---|---|
@@ -154,7 +161,7 @@ It is not safe across processes. That does not matter for tests, and AWS replace
 | Last attempt status | DynamoDB item `LIVE#ATTEMPT` | Tracked separately from the successful context (PRD §10.1) |
 | Replay assets | S3 under `replay/` (later) | Never read by ingestion or `live_health` |
 
-## 6. Snapshot object-key structure (IMPLEMENTED in code; S3 PROPOSED)
+## 6. Snapshot object-key structure (IMPLEMENTED; S3 bucket defined in Task 4, not deployed)
 
 ```
 live/<snapshot_id>/<fetched_utc with ':' removed>/payload.json
@@ -167,7 +174,7 @@ e.g. live/gfs_global-20261218T11Z-d56f89d1d4df/2026-12-18T152514Z/manifest.json
 - The folder is exactly what `snapshot.write_snapshot` produces, and the manifest bytes are identical to what it writes (tested). An S3 prefix synced to a local folder plus `current.json` loads with `backend.io.snapshot.current_snapshot` (tested in `test_the_published_snapshot_loads_through_the_existing_context_code`).
 - The constant is `ingest.LIVE_PREFIX = "live"`.
 
-## 7. DynamoDB pointer and status items (PROPOSED)
+## 7. DynamoDB pointer and status items (IMPLEMENTED in Task 3 code and the Task 4 table; not deployed)
 
 Table `WinterWayMeta`: on-demand billing, partition key `pk` (String), no sort key, point-in-time recovery optional.
 
@@ -264,7 +271,7 @@ $env:PYTHON = "$PWD\..\.venv\Scripts\python.exe"; npm run test:e2e
 
 Expected: `tests/test_ingest.py` 39 passed. Full suite 1,948 passed, 1 skipped. Frontend 9 + 22 passed. E2E 32 passed, 2 skipped.
 
-## 11. Configuration needed later (PROPOSED)
+## 11. Configuration (IMPLEMENTED in the Task 4 template, §17.3; not deployed)
 
 | Name | Where | Value / note |
 |---|---|---|
@@ -278,7 +285,7 @@ Expected: `tests/test_ingest.py` 39 passed. Full suite 1,948 passed, 1 skipped. 
 
 No API key is needed. Open-Meteo's free API takes none. No secret is involved.
 
-## 12. AWS permissions the future implementation needs (PROPOSED)
+## 12. AWS permissions (IMPLEMENTED in the Task 4 template, matrix in §17.4; not deployed)
 
 **ForecastIngestionFn role**
 
@@ -305,7 +312,7 @@ It writes nothing.
 ## 13. Deliberately NOT implemented (per instructions)
 
 - *(Done in Task 3, §16)* the Lambda adapters and `S3DynamoStore`. Still not built: everything below.
-- SAM template, API Gateway, S3 bucket, DynamoDB table, EventBridge Scheduler
+- *(Done in Task 4, §17)* the SAM template that defines the API Gateway, S3 bucket, DynamoDB table and EventBridge schedule. **None of these resources exists in AWS:** nothing was deployed.
 - Serving `live_health` from `backend/api/context.py`, which still returns `UNAVAILABLE`
 - Amplify, frontend changes, public deployment, the release gate (still closed)
 - A command-line entry point that fetches live data. Live fetches need owner approval each time (`docs/decisions.md`, 18 Dec), and `scripts/refresh_forecast.py` remains the approved manual path.
@@ -318,29 +325,9 @@ No AWS resource was accessed and no credentials were requested.
 
 Done. §16 describes what was built, how it behaves and how to test it. Nothing in Task 3 needs AWS.
 
-### Task 4: SAM template (`infra/template.yaml`)
+### Task 4: SAM template (IMPLEMENTED locally; NOT deployed)
 
-The template needs:
-- `Parameters`: `Region` (default `ap-southeast-2`), `ScheduleEnabled` (default `DISABLED` until a run is approved)
-- a private S3 bucket (§12) and the `WinterWayMeta` table (§7)
-- **One code bundle for both functions.** It contains the `backend` package plus `data/route`, `data/terrain`, `data/evidence` and `data/replay`, copied to `data/` at the root of the bundle (`/var/task/data`). It must **not** contain `data/live`: the live forecast comes only from S3. The wheel does not include `data/`, so the build step has to copy these folders (§16.5).
-- `ForecastIngestionFn`:
-  - Python 3.13, handler `backend.jobs.handler.lambda_handler`
-  - timeout 360 s (§16.3), 256 MB
-  - env `WW_BUCKET`, `WW_TABLE` (optional: `WW_FETCH_ATTEMPTS`, `WW_STATIC_DATA`)
-  - `Events: ScheduleV2` with `ScheduleExpression: rate(3 hours)`, `Input: '{"scheduled_time": "<aws.scheduler.scheduled-time>"}'`, `State` from `ScheduleEnabled`, and `RetryPolicy: {MaximumRetryAttempts: 0}` (§15.3)
-  - the async-invoke `MaximumRetryAttempts: 0`
-- `CoreApiFn`:
-  - Python 3.13, handler `backend.api.lambda_entry.lambda_handler`
-  - timeout 15 s, 512 MB, default `/tmp`
-  - env `WW_BUCKET`, `WW_TABLE`, `WW_ALLOWED_ORIGINS` (the Amplify origin, comma-separated)
-  - `HttpApi` events for `GET /v1/context`, `POST /v1/assess` and `OPTIONS /{proxy+}`, with payload format 2.0, throttling, and **HTTP API CORS left off**, because the function answers CORS itself (§16.4)
-- read-only policies for CoreApiFn and write policies for ingestion (§12)
-- log retention (e.g. 14 days), a metric filter on `"outcome": "FAILED"`, and outputs for the bucket, table, API URL and function names
-
-Validate locally with `sam validate --lint` and `sam build`. **Deploy only with owner approval**, then:
-1. Invoke the function once manually with a chosen `scheduled_time`.
-2. Collect the CloudWatch line `event=published`, the DynamoDB pointer and the `snapshot_id`. That is the T18 and R15 evidence the PRD asks for in §10.2.
+Done up to the deployment gate. §17 describes the template, packaging, permissions, validation results and the exact deployment steps. Deploying needs the owner's approval (§17.9).
 
 ### Task 5: serve real health
 
@@ -360,6 +347,7 @@ In `backend/api/context.py`, replace the hard-coded `live_pipeline_health` block
 3. **Should a FAILED result raise in Lambda?** Raising triggers scheduler or async retries. Those are safe (same slot, idempotent), but they spend more provider calls. Recommendation: return without raising, set scheduler `MaximumRetryAttempts: 0`, and let the next 3-hourly slot recover. A CloudWatch metric filter on `"outcome": "FAILED"` provides alerting.
    *Implemented default:* the handler never raises for an expected failure, including a bad event or bad configuration. **Owner to confirm,** together with retries set to 0 in Task 4.
 4. **Orphaned objects** from failed or lost runs (about 25 KB each). Options: keep them as an audit trail, or add an S3 lifecycle rule later. Never delete the object the pointer references.
+   *Decided in Task 4:* keep them. There is no expiry rule, because an age-based rule could delete the active snapshot. Only incomplete multipart uploads are aborted.
 5. **Model-run regression policy.** It is refused only when both runs are known. A new snapshot with unknown run times is allowed, because the slot decides. Confirm, or make unknown runs fail too.
 6. **Health coverage fields** use the data's usable-hour bounds (`open_meteo.coverage`), not the 48 h offered window. Confirm with the owner.
 7. **`boto3` / `moto` as `[dev]` dependencies** for testing the AWS store.
@@ -499,3 +487,161 @@ Full suite: **2,033 passed, 1 skipped**, against 1,948 before Task 3. Mutation c
 6. Enable the schedule only when the owner approves standing live fetches.
 
 **Task 5:** see §14 Task 5. Use `lambda_entry._container.store` for the store. Do not change the contract.
+
+---
+
+## 17. Task 4 implementation: AWS SAM infrastructure (IMPLEMENTED locally; NOT deployed)
+
+### 17.1 What exists and what does not
+
+| | Status |
+|---|---|
+| `infra/template.yaml`, `scripts/build_lambda.py`, `infra/README.md`, 61 tests | **IMPLEMENTED**: `sam validate --lint` passes; `sam build` succeeds; artifacts inspected |
+| Stack, bucket, table, functions, API, schedule, roles, log groups in AWS | **NOT CREATED**. No `sam deploy` was run, no AWS account was accessed, and no credentials exist on the build machine. |
+| A true import on the Linux Lambda image | **NOT DONE**. It needs Docker Desktop running (§17.6). |
+| The boto3 version in the deployed runtime | **NOT VERIFIED**. It needs AWS or the Docker image (§17.7). |
+| Metric filters against real CloudWatch | **NOT VERIFIED** in AWS. They were tested against real log lines locally (§17.5). |
+
+Files added: `infra/template.yaml`, `scripts/build_lambda.py`, `tests/test_build_lambda.py`, `tests/test_infra_template.py` and `tests/test_lambda_artifact.py`.
+Also added: `docs/AWS_TEAM_HANDOVER.md` (the team handover).
+Files changed: `infra/README.md` (the placeholder replaced), `pyproject.toml` (`pyyaml==6.0.5` pinned in `[dev]`) and `.gitignore` (`.venv-sam/`).
+No code in `backend/`, the contracts, the config, the release gate, the scientific rules or the frontend changed.
+
+### 17.2 Approved settings, as built
+
+| # | Setting | In the template |
+|---|---|---|
+| 1–3 | Python 3.13, x86_64, `ap-southeast-2` | `Globals.Function`; a `Rules` assertion refuses any other region |
+| 4–5 | Ingestion: 360 s, 256 MB | `ForecastIngestionFn` |
+| 6–7 | API: 15 s, 512 MB | `CoreApiFn` |
+| 8–9 | `rate(3 hours)`, disabled by default | `IngestionSchedule`, `State: !Ref ScheduleState` (default `DISABLED`) |
+| 10–11 | Async retries 0, scheduler retries 0 | `EventInvokeConfig.MaximumRetryAttempts: 0`; `Target.RetryPolicy.MaximumRetryAttempts: 0` |
+| 12–17 | Generated bucket name, table `WinterWayMeta`, both retained, no versioning, abort multipart uploads, Block Public Access and HTTPS only | `SnapshotBucket`, `SnapshotBucketPolicy`, `MetaTable` |
+| 18 | DynamoDB limited to the two items | `dynamodb:LeadingKeys`: ingestion `LIVE#POINTER` and `LIVE#ATTEMPT`; API `LIVE#POINTER` only (the only item it reads today) |
+| 19 | 10 req/s, burst 20 | `HttpApi.DefaultRouteSettings` |
+| 20 | 14-day retention, configurable | `LogRetentionDays` on all three log groups |
+| 21, 25 | No reserved concurrency, no X-Ray | Absent (a test checks) |
+| 22 | No HTTP API CORS | No `CorsConfiguration`; `WW_ALLOWED_ORIGINS` from `AllowedOrigins` |
+| 23 | Two failure filters | `IngestionFailedOutcomeFilter`, `IngestionRefusedFilter` feed `WinterWay/IngestionFailures` |
+| 24 | PyYAML pinned | `pyyaml==6.0.5` in `[dev]` |
+
+Additions within the approved design:
+- **Explicit IAM roles.** SAM's default role would attach `AWSLambdaBasicExecutionRole`, which allows logging to any log group (`*`). With explicit roles, each function may write only to its own log group.
+- **The schedule is a plain `AWS::Scheduler::Schedule`** with its own role, not a SAM event, so it is visible and testable as one resource.
+- **An HTTP API access log** in its own log group.
+- **A `project: winterway` tag** on the functions, bucket and table, for cost tracking.
+
+### 17.3 Parameters, environment and outputs
+
+| Parameter | Default | Becomes |
+|---|---|---|
+| `ScheduleState` | `DISABLED` | schedule state |
+| `TableName` | `WinterWayMeta` | table name |
+| `FetchAttempts` | 3 (1–5) | ingestion `WW_FETCH_ATTEMPTS` |
+| `AllowedOrigins` | empty | API `WW_ALLOWED_ORIGINS` |
+| `LogLevel` | `INFO` | `WW_LOG_LEVEL` for both functions |
+| `LogRetentionDays` | 14 | all log groups |
+
+Both functions get `WW_BUCKET`, `WW_TABLE` and `WW_STATIC_DATA=/var/task/data`; the API also gets `WW_CACHE_DIR=/tmp/winterway`. These equal the code's own defaults, and a test checks this.
+
+Outputs: bucket, table, API URL, both function names, schedule name and state, the three log group names and the failure metric.
+
+### 17.4 Permission matrix (least privilege)
+
+| Principal | Allowed | On | Not allowed |
+|---|---|---|---|
+| `ForecastIngestionRole` | `s3:PutObject`, `s3:GetObject` | `<bucket>/live/*` | `s3:DeleteObject`, `s3:ListBucket`, any other prefix |
+| | `dynamodb:GetItem`, `dynamodb:PutItem` | the table, keys `LIVE#POINTER` and `LIVE#ATTEMPT` only | Delete, Update, Query, Scan, other keys |
+| | `logs:CreateLogStream`, `logs:PutLogEvents` | its own log group | `logs:CreateLogGroup`, other groups |
+| `CoreApiRole` | `s3:GetObject` | `<bucket>/live/*` | any write, `s3:ListBucket` |
+| | `dynamodb:GetItem` | the table, key `LIVE#POINTER` only | any write, `LIVE#ATTEMPT` (Task 5 must add it for health) |
+| | `logs:CreateLogStream`, `logs:PutLogEvents` | its own log group | other groups |
+| `IngestionSchedulerRole` | `lambda:InvokeFunction` | `ForecastIngestionFn` only | anything else. Trusted only by `scheduler.amazonaws.com` from this account (`aws:SourceAccount`). |
+| HTTP API | invoke `CoreApiFn` | the three routes (SAM-generated `AWS::Lambda::Permission`) | |
+| Bucket policy | (deny only) | denies every request that is not HTTPS | grants nothing |
+
+Neither role has a managed policy, a `*` action or resource, or any IAM permission. No function runs in a VPC. No credential, account ID or ARN is written in the template; tests check all of this.
+
+**Missing objects without `s3:ListBucket`.** S3 answers AccessDenied (403) instead of NoSuchKey (404) for a key that does not exist. `S3DynamoStore` therefore raises `S3_ERROR` instead of returning None.
+- **API:** the outcome is unchanged. A missing snapshot is withdrawn and LIVE answers 503 `WEATHER_UNAVAILABLE`. Only the logged code reads `S3_ERROR` instead of `SNAPSHOT_MISSING`.
+- **Ingestion:** it never reads a key it has not just written, except after a 412, when the key exists. So nothing changes in practice.
+
+### 17.5 Logs and failure metrics
+
+- **Log format.** Both functions use Lambda's `Text` log format. Each line is `[LEVEL]\t<time>\t<request id>\t<our JSON>`, and the JSON part is what the code has always written.
+- **Metric filters.** Both filters are quoted-phrase patterns, so they match inside that prefix:
+  - `"\"outcome\": \"FAILED\""` matches the `finished` line of a failed run.
+  - `"\"event\": \"invocation_refused\""` matches a refused event or configuration, which has no `outcome` field.
+- **Local test.** `test_the_filters_match_real_failure_lines_and_nothing_else` runs the real handler (published, failed and refused runs) and checks every line it writes. Successful runs match neither filter; a failed or refused run matches exactly once.
+- **To confirm in AWS after deploying:** `aws logs test-metric-filter`.
+
+### 17.6 Packaging, as built and inspected
+
+`python -m scripts.build_lambda` writes `build/lambda/` (git-ignored, 839 KB, 53 files):
+- **Package:** `backend/` installed from the wheel, which resolves the `contracts/` and `config/` layout (Phase 0 finding). They land at `backend/contracts` and `backend/config`, where `backend.resources` looks.
+- **Data:** the git-tracked files of `data/{route,terrain,evidence,replay}` (13 files).
+- **Requirements:** `requirements.txt` with `jsonschema==4.26.0` only.
+- **Build record:** `winterway-build.json`, with the commit, a dirty flag and SHA-256 of every file.
+
+It refuses to write outside `build/`, and checks the result: required files present, and no `data/live`, tests, scripts, frontend, venvs, `node_modules`, `.git`, `__pycache__` or keys.
+
+`sam build` (SAM CLI 1.175.0, no Docker) produced two identical artifacts, `.aws-sam/build/ForecastIngestionFn` and `.aws-sam/build/CoreApiFn`, each 3.0 MB. Inspected on 19 Dec 2026:
+
+| Check | Result |
+|---|---|
+| Required modules and both handlers | present: `backend/jobs/handler.py`, `backend/api/lambda_entry.py` and all 33 package modules |
+| Static data | `data/route` (5 files), `data/terrain` (3), `data/evidence` (2), `data/replay` (3) |
+| `data/live` | **absent** in both |
+| Installed packages | `attrs`, `jsonschema`, `jsonschema_specifications`, `referencing`, `rpds_py` only. **No boto3, botocore, moto, pytest, fastapi, numpy or PyYAML.** |
+| Native extension | `rpds/rpds.cpython-313-x86_64-linux-gnu.so`: a 64-bit ELF, machine x86-64, from wheel tags `cp313-cp313-manylinux_2_17_x86_64` / `manylinux2014_x86_64`. python3.13 runs on Amazon Linux 2023 (glibc 2.34), which meets manylinux_2_17. |
+| Handler import (Windows) | Both handlers, `backend`, `jsonschema`, `referencing`, `attrs` and `jsonschema_specifications` import **from the artifact**. Windows cannot load the Linux `rpds` library, so the venv's copy stands in for that one module during this check only. |
+| Bundled data use | From the artifact, `weather_points()` returns the five points and `load_context(…, "HISTORICAL_REPLAY")` loads route, terrain, evidence and replay |
+| `/tmp` cache | `lambda_entry.prepare_data` builds `<WW_CACHE_DIR>/data` with the four folders plus an empty `live/` when there is no pointer |
+| Not stale | Every packaged file equals today's source |
+
+The real-Linux import check (Docker, `public.ecr.aws/lambda/python:3.13`) is in `infra/README.md`. It was not run, because Docker Desktop is stopped.
+
+### 17.7 Decisions still open (need the owner)
+
+1. **AWS account and region.** Which account, and confirm `ap-southeast-2`. The template enforces that region.
+2. **Budget.** Set an AWS Budget and alert before deploying. The estimate is well under US$1/month at hackathon scale, and on the order of US$100 if the 10 req/s throttle were saturated all month (see `infra/README.md`, Cost).
+3. **Deployment approval:** `sam deploy` with `ScheduleState=DISABLED`. That also creates SAM's artifact bucket stack (`--resolve-s3`).
+4. **First real forecast fetch.** One manual invoke after deployment (decision of 18 Dec: each live fetch needs approval).
+5. **Schedule activation.** `ScheduleState=ENABLED` is standing approval for 8 fetches a day.
+6. **Allowed browser origin** (`AllowedOrigins`), once Amplify hosting exists.
+7. **Bundle boto3?** AWS's Lambda documentation recommends including the SDK in the deployment package rather than relying on the runtime copy, whose version it does not state and updates periodically. `S3DynamoStore` needs a botocore recent enough for `PutObject(IfNoneMatch=…)`.
+   - The handoff decision was to use the runtime copy, and the template follows it.
+   - The alternative is adding `boto3==1.45.4` to the bundle's requirements (only for the Lambda bundle, not as a package dependency). That adds roughly 20 MB to each artifact.
+   - At the least, check `boto3.__version__` in the deployed runtime (or the Docker image) before the first real fetch.
+8. **Schedule alignment.** `rate(3 hours)` counts from when the schedule is created or enabled; runs land at a fixed minute inside each slot, and each slot is fetched once. `cron(0 0/3 * * ? *)` would start runs at slot boundaries. Kept as approved.
+
+### 17.8 Validation results (19 Dec 2026, Windows 11, Python 3.13.5)
+
+| Check | Result |
+|---|---|
+| `sam validate --lint --template infra/template.yaml --region ap-southeast-2` | "is a valid SAM Template", no lint findings |
+| `sam build --template infra/template.yaml --build-dir .aws-sam/build` | Build Succeeded (`PythonPipBuilder`, no container) |
+| `tests/test_build_lambda.py` | 19 passed |
+| `tests/test_infra_template.py` | 29 passed |
+| `tests/test_lambda_artifact.py` | 13 passed (skipped in CI, which has no SAM build) |
+| Full suite `pytest` | **2,094 passed, 1 skipped** (raw terrain tiles absent, as before) |
+| `python -m scripts.check_package` | 33 modules, 43 files, OK |
+| Frontend `npm test`, `npm run test:e2e` | pass; 32 passed, 2 skipped (unchanged) |
+
+Mutation checks were caught by the tests: staging `data/live`, dropping the forbidden-file check, not staging `config/`, a schedule enabled by default, adding `s3:DeleteObject`, scheduler retries above 0, and a filter phrase without the space.
+
+### 17.9 Exact continuation
+
+**Deployment (only after the owner approves §17.7 items 1–3):**
+1. Install AWS CLI v2. Sign in with SSO (`aws configure sso --profile winterway`). Check `aws sts get-caller-identity`.
+2. Rebuild: `python -m scripts.build_lambda`, then `sam build --template infra/template.yaml --build-dir .aws-sam/build`. Run `pytest tests/test_lambda_artifact.py`.
+3. Create a change set and review it: `sam deploy --template-file .aws-sam/build/template.yaml --stack-name winterway --region ap-southeast-2 --profile winterway --capabilities CAPABILITY_IAM --resolve-s3 --parameter-overrides ScheduleState=DISABLED --no-execute-changeset`.
+4. Execute it with the same command without `--no-execute-changeset`.
+5. Record the stack outputs.
+6. With approval (item 4), invoke ingestion once and collect the `published` log line, the `LIVE#POINTER` item and the two S3 objects. That is the T18/R15 evidence in PRD §10.2.
+7. Check that `GET <ApiUrl>/v1/context?mode=LIVE` answers 503 `RULES_NOT_PUBLISHABLE` while the gate is closed. Check the boto3 version and the metric filters (`aws logs test-metric-filter`).
+8. Enable the schedule only with approval (item 5).
+
+**Task 5:**
+- Wire `live_health` into `context.py` (§14 Task 5).
+- Add `LIVE#ATTEMPT` to `CoreApiRole`'s `dynamodb:LeadingKeys`; `test_the_api_is_read_only` must be updated with it.
