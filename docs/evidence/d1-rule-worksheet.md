@@ -5,6 +5,16 @@ observation would prove it wrong. This sheet has blanks only. **No number here
 or anywhere in the repository is a proposal.** Do not pick values by looking at
 the January 2026 replay.
 
+**Owner decision, 18 December 2026.** Cutoffs may be calibrated on winters
+other than January 2026, which stays untouched as the final test. See
+`docs/decisions.md` (D1 evidence route) and
+`docs/evidence/d1-calibration-protocol.md`. The blanks below stay empty until a
+proposed rule table has been reviewed.
+
+**Owner decision D1, 18 December 2026: all exposure categories stay `UNKNOWN`.**
+No rule or threshold is approved, so this sheet stays blank. See
+`docs/decisions.md`.
+
 ## Inputs a rule may use
 
 | Input | Unit | Meaning |
