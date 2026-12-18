@@ -28,6 +28,8 @@ a choice. Changing one means changing its test.
 | 17 Dec 2026 | A connected road on the map does not show that the public may use it. | Unverified access stays `UNKNOWN`. The route checks read map tags only. |
 | 18 Dec 2026 | Forecast freshness. FRESH up to and including 7 hours after the last good fetch, and up to and including 18 hours after the model run started. STALE beyond either. Fetch every 3 hours. | `backend/domain/freshness.py`. Connected in M3 stage 3. GFS runs every 6 hours and became available 5.3 to 6 hours after starting when checked. |
 | 18 Dec 2026 | **D1: every exposure category stays `UNKNOWN`.** No snowfall-only prototype and no numeric threshold are approved. The public evidence (published criteria, the ten-winter dataset, the NH-5 closure search) cannot calibrate or validate any exposure rule. | `config/c1_ruleset.json` stays the unpublishable draft with no rules (later the same day replaced by the approved rule-free release, E2 and E3 below); nothing in the evaluator changes. Every segment is `UNKNOWN` (`NO_RULES_CONFIGURED`), every trip `INSUFFICIENT_DATA`, never LOW and never a model pass. Weather and official access stay separate. The public API refuses with `503 RULES_NOT_PUBLISHABLE`, because PRD 7.1 requires a release file to contain rules. Consequences for M3: `docs/evidence/m3-d1-consequences.md`. Evidence: `d1-decision-package.md`, `d1-closure-records-report.md`, `docs/research/winter-dataset.md`. |
+| 18 Dec 2026 | The website's background map is OpenFreeMap's public instance (§4.1). Free, no key, no uptime promise. | `frontend/src/RoadMap.tsx`. Each visitor's browser contacts tiles.openfreemap.org. Country and state borders are left out. If it fails, the road is drawn on a plain ground. |
+| 18 Dec 2026 | One new live forecast fetched for M4, 15:25 UTC. | `scripts/refresh_forecast.py`, which leaves the M3 evidence alone. Further fetches need approval again. |
 | 18 Dec 2026 | Closure expiry. An active closure restricts. Once it has ended, access is `UNKNOWN` unless official evidence confirms the road is open. Never infer reopening from expiry. | `backend/domain/access.py`. Detailed by choices 1 to 3 below. |
 
 Measured for the route decision, both from the same Shimla start to Dhalli: 7.29 km
@@ -119,6 +121,13 @@ The owner defined M3 stage 1 as the contract and the evidence order. The input c
 | If the official record set cannot be read, the context is refused with `ROUTE_UNAVAILABLE`. | Carrying on could hide a closure. The contract has no code for it. |
 | LIVE uses only `REAL` notices and a replay only `HISTORICAL` ones. Stored `SIMULATED` notices reach neither. The optional simulated replay presets of PRD §6.4 are not built. | R13. |
 | Health is `UNAVAILABLE`, and the outlook capability is off. | No scheduled run exists, and the outlook response is not approved. |
+
+### Readings made while building the M4 HTTP API, to be confirmed by the owner
+
+| Reading | Why |
+|---|---|
+| A local preview may serve the not-assessed release without the gate, to this computer only. The gate file is unchanged and the shipped package holds no way around it. | The frontend that shows the disclosure must be built before the gate can open, and needs answers to build against. E2 forbids public exposure. |
+| A 404, 405 or 500 carries `message` and `correlation_id` but no `code`. | `ww.v1` has no fitting code, and the owner owns the contract. |
 
 ### D1 evidence route, 18 December 2026
 
@@ -262,5 +271,4 @@ Owning the approval does not approve any value. No C1 threshold is approved: on 
 ## Open
 
 - Numeric C1 thresholds: decided against for now (D1, 18 December 2026). Reopening needs new outcome evidence, such as official daily NH-5 road status.
-- Map tile provider (§4.1).
 - Audit findings that are not fixed: see `docs/evidence/audit-findings.md`.

@@ -11,8 +11,8 @@ road, terrain and stored forecast, and one genuine live trip has been recorded.
 **Winter exposure is not assessed:** no scientifically defensible thresholds
 exist (decision D1), so every exposure classification is `UNKNOWN`. M3 is
 closed under an approved scope exception (E3), not as compliant with the PRD.
-There is no HTTP server, user interface or AWS deployment yet; the public
-release gate is closed. Tested on Windows only.
+M4 is in progress: the API and a first website run locally. Nothing is deployed
+to AWS; the public release gate is closed. Tested on Windows only.
 
 | Read | For |
 |---|---|
@@ -31,7 +31,7 @@ release gate is closed. Tested on Windows only.
 | `backend/domain/` | The engine: timing, trips, comparisons, weather lookups, official access |
 | `backend/io/` | Loading and checking route, weather and replay data |
 | `backend/api/` | Request validation, context building, the public boundary and release gate |
-| `frontend/src/` | TypeScript types generated from the schema and the disclosure helper (no UI yet) |
+| `frontend/src/` | The website (React, Vite, MapLibre) and the TypeScript types generated from the schema |
 | `scripts/` | Offline data preparation, source checks, the live check and trip, research (`scripts/research/`) |
 | `config/` | Corridor, weather source, the approved rule-free rules file, approved hashes, release gates |
 | `data/` | Versioned route, terrain, replay, official notices, the live forecast and the research dataset. Downloads go to `data/raw/`, which is ignored |
@@ -51,6 +51,9 @@ cd frontend
 npm ci
 npm test
 ```
+
+To use the website, run `python -m scripts.local_api` in one terminal and
+`npm run dev` (in `frontend/`) in another, then open <http://localhost:5173>.
 
 Without the `gis` extra the route builder and terrain tests are skipped. The
 engine, stored data and everything that will run in Lambda do not need it.
