@@ -6,14 +6,22 @@ summarises it and states what is implemented.
 
 ## Implementation status
 
-**There is no HTTP server yet.** The operations below exist as Python
-functions that a future FastAPI app or Lambda handler (M4) must call. Paths are
-the PRD §11.1 design.
+`backend/api/handler.py` answers the HTTP operations without a web framework,
+so the future Lambda handler can reuse it. `scripts/local_api.py` serves it
+locally with FastAPI. Nothing is deployed.
+
+| Command | Serves |
+|---|---|
+| `python -m scripts.local_api` | Preview for frontend work at `http://127.0.0.1:8000`: the stored LIVE data without the release gate, to this computer only. Any other client or host name gets 403. Not in the shipped package |
+| `python -m scripts.local_api --public` | Exactly what the public API would answer, gate included |
+
+Neither fetches a forecast. Once the stored one is over, every departure is
+refused until a new one is stored.
 
 | Operation | Python entry point | Status |
 |---|---|---|
-| `GET /v1/context?mode=LIVE\|HISTORICAL_REPLAY` | `backend.api.context.context_public(data_dir, mode, preset=None)` | Function built; no HTTP route |
-| `POST /v1/assess` | `backend.api.boundary.assess_public(request, context, now=None)`, with the context from `backend.api.context.load_public` | Function built; no HTTP route |
+| `GET /v1/context?mode=LIVE\|HISTORICAL_REPLAY` | `backend.api.context.context_public(data_dir, mode, preset=None)` | Built, served locally |
+| `POST /v1/assess` | `backend.api.boundary.assess_public(request, context, now=None)`, with the context from `backend.api.context.load_public` | Built, served locally |
 | `POST /v1/outlook` | `backend.domain.outlook.day_outlook` (internal) | Request type only; response unapproved (R05 deferred) |
 | `POST /v1/matrix` | — | Request type only; not built (A01) |
 
@@ -22,7 +30,7 @@ packaged rules are the rule-free `EXPOSURE_NOT_ASSESSED` release and the
 release gate (`config/release_gates.json`) is closed until M4 shows the
 disclosure prominently. Replay is refused with `REPLAY_UNAVAILABLE` even when
 the gate is open, because no replay is accepted. The private path
-`load_context` is used by tests and `scripts/live_trip.py`.
+`load_context` is used by tests, `scripts/live_trip.py` and the local preview.
 
 ## `GET /v1/context`
 
@@ -97,5 +105,8 @@ Fields: `code`, `message`, `field`, `allowed_values`, `correlation_id`.
 | `WEATHER_UNAVAILABLE` | 503 | No usable live weather |
 | `REPLAY_UNAVAILABLE` | 503 | No accepted replay, or unusable replay weather |
 
-Not yet handled: an unexpected exception (for example the E2 guard) has no
-error mapping until the HTTP layer exists.
+`ww.v1` has no code for an unknown path (404), a wrong method (405) or an
+unexpected failure (500). Those bodies hold only `message` and
+`correlation_id`, so a client must not assume a `code`. The details of a 500
+are logged under its `correlation_id` and never sent. Adding a code is a
+contract change for the owner.
