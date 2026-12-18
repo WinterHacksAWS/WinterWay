@@ -170,7 +170,7 @@ The six skips are the two terrain files and four route-builder tests. They need 
 
 ## 6. Files changed
 
-**F2 correction:** `backend/domain/access.py`, `tests/test_context_isolation.py`, `docs/decisions.md`, `docs/evidence/audit-findings.md`, `report.md` and `review-4bf315a.md`.
+**F2 correction:** `backend/domain/access.py`, `tests/test_context_isolation.py`, `docs/decisions.md`, `docs/evidence/audit-findings.md`, `report.md` (now this file, `docs/evidence/pre-m3-remediation-report.md`) and `review-4bf315a.md`.
 
 **Follow-up commit `4bf315a`:** `backend/api/boundary.py`, `backend/domain/access.py`, `assess.py`, `models.py`, `trip.py`, `tests/test_context_isolation.py`, `docs/decisions.md`, `docs/evidence/audit-findings.md` (new) and `CLAUDE.md`.
 

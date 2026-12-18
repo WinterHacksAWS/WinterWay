@@ -14,7 +14,7 @@
 >
 > The owner then approved a stricter rule: age is also checked on entry to each segment, out and back separately. The commit that adds this file applies it. The sections below describe `4bf315a` itself, with the wrong statements corrected.
 
-`report.md` covers the whole remediation.
+`report.md` (now `docs/evidence/pre-m3-remediation-report.md`) covers the whole remediation.
 
 ## 1. Assessment
 

@@ -5,11 +5,23 @@ exposure on the same stretch going out and coming back. Official road access is
 reported separately. WinterWay does not detect ice, measure road conditions or
 certify that travel is safe.
 
-**Status:** the timing and comparison engine works, and the real road, weather,
-January 2026 replay and terrain sources have been checked. Exposure thresholds
-are not approved, so no real trip has been assessed. Terrain shading, scheduled
-weather updates, the user interface and the AWS deployment do not exist yet.
-Everything so far has been tested on Windows only. Results so far: [docs/evidence/m2-summary.md](docs/evidence/m2-summary.md).
+**Status (18 December 2026):** the engine (round-trip timing, official
+access, traces, sun and terrain shade, freshness, coverage) works on the real
+road, terrain and stored forecast, and one genuine live trip has been recorded.
+**Winter exposure is not assessed:** no scientifically defensible thresholds
+exist (decision D1), so every exposure classification is `UNKNOWN`. M3 is
+closed under an approved scope exception (E3), not as compliant with the PRD.
+There is no HTTP server, user interface or AWS deployment yet; the public
+release gate is closed. Tested on Windows only.
+
+| Read | For |
+|---|---|
+| [docs/PROJECT_HANDOFF.md](docs/PROJECT_HANDOFF.md) | Onboarding: architecture, data, commands, next task |
+| [docs/evidence/project-status-and-prd-gap-audit.md](docs/evidence/project-status-and-prd-gap-audit.md) | Every PRD requirement and its status |
+| [docs/evidence/mvp-readiness-and-execution-plan.md](docs/evidence/mvp-readiness-and-execution-plan.md) | What remains for the MVP (M4–M6) |
+| [docs/decisions.md](docs/decisions.md) | Decisions and owner exceptions D1, E1, E2, E3 |
+| [docs/API_REFERENCE.md](docs/API_REFERENCE.md) | The `ww.v1` contract and what is implemented |
+| [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | Branching, commits, ground rules |
 
 ## Layout
 
@@ -18,11 +30,11 @@ Everything so far has been tested on Windows only. Results so far: [docs/evidenc
 | `contracts/` | `ww.v1.schema.json`, the one definition of the API, and the type generator |
 | `backend/domain/` | The engine: timing, trips, comparisons, weather lookups, official access |
 | `backend/io/` | Loading and checking route, weather and replay data |
-| `backend/api/` | Request validation and the public boundary |
-| `frontend/src/contract/` | TypeScript types generated from the schema |
-| `scripts/` | Offline data preparation and source checks |
-| `config/` | Corridor, weather source and draft exposure rules (not approved) |
-| `data/` | Versioned route and replay data. Downloads go to `data/raw/`, which is ignored |
+| `backend/api/` | Request validation, context building, the public boundary and release gate |
+| `frontend/src/` | TypeScript types generated from the schema and the disclosure helper (no UI yet) |
+| `scripts/` | Offline data preparation, source checks, the live check and trip, research (`scripts/research/`) |
+| `config/` | Corridor, weather source, the approved rule-free rules file, approved hashes, release gates |
+| `data/` | Versioned route, terrain, replay, official notices, the live forecast and the research dataset. Downloads go to `data/raw/`, which is ignored |
 | `tests/` | Tests and the artificial journey, never shipped |
 | `docs/` | Decisions, route versioning and evidence |
 
@@ -33,7 +45,7 @@ Needs Python 3.13+ and Node 24+. Tested with Python 3.13 and 3.14 and Node 26.
 ```
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev,gis]"
+python -m pip install -e ".[dev]"        # add ,gis for data scripts and all tests
 python -m pytest
 cd frontend
 npm ci
@@ -55,8 +67,11 @@ the diff. To change the route, see [docs/route-versioning.md](docs/route-version
 - Road data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
   Open Database License 1.0. Files under `data/route/` are derived from it and
   carry the same licence.
-- Weather from [Open-Meteo](https://open-meteo.com/), CC BY 4.0. The replay
-  contains modified Copernicus Climate Change Service information (ERA5).
+- Weather data by [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0. The
+  replay and research data contain modified Copernicus Climate Change Service
+  information (ERA5, ERA5-Land); the live forecast is NOAA GFS.
+- Research data: IMD gridded rainfall (Pai et al. 2014); MODIS MOD10A1,
+  MYD10A1 and MOD11A1 (NASA, via Microsoft Planetary Computer); ECMWF IFS.
 - Terrain, including the small test file `tests/fixtures/kufri_glo30.tif`:
   produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence
   and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and
