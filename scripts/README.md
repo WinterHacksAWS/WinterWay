@@ -14,6 +14,7 @@ installed. GIS libraries stay here, never in Lambda.
 | `python -m scripts.crosscheck_replay` | Compares it with NASA's reanalysis and with unadjusted ERA5 |
 | `python -m scripts.validate_terrain` | Checks the terrain tile along the road. Refuses a tile that differs from the recorded one |
 | `python -m scripts.local_api` | Serves the API on this computer (needs the `dev` extra, not `gis`). See `docs/API_REFERENCE.md` |
+| `python -m scripts.measure_api` | Times the API on this computer and records answer sizes. Fails if it tries to use the network |
 | `python -m scripts.check_package` | Proves the packaged backend starts on its own |
 | `python -m scripts.rule_review [file] [--out report.md]` | PRD 7.1 review evidence for a C1 rules file: for every rule, a case that fires, one just past each boundary, one per missing input, and one without shade. Exits 1 if a rule misbehaves. Holds no thresholds |
 
