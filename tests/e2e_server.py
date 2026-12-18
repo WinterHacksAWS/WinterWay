@@ -1,8 +1,8 @@
 """The real local API for the browser tests: python -m tests.e2e_server <live|closed|public> <port>
 
 Uses the stored forecast with the clock fixed half an hour after it was fetched,
-so the tests give the same answer on any day. `closed` adds a made-up closure to
-a temporary copy of the data. `public` answers as the public API, gate included.
+so the tests give the same answer on any day. `closed` adds a made-up closure and
+a made-up restriction to a temporary copy of the data. `public` answers as the public API, gate included.
 Never shipped.
 """
 
@@ -29,10 +29,11 @@ def main(scenario: str, port: int) -> None:
             shutil.copytree(ROOT / "data" / part, data / part)
         fetched = load_context(data, "LIVE", packaged_rules()).context.forecast_fetched
         if scenario == "closed":
-            record = notice(data, provenance="REAL")
             start = iso_utc(fetched)
-            record.update(start_utc=start, end_utc=iso_utc(fetched + timedelta(days=3)), published_utc=start, confirmed_utc=start, ingested_utc=start)
-            publish(encode(record), data / "evidence", segment_ids(data))
+            times = dict(start_utc=start, end_utc=iso_utc(fetched + timedelta(days=3)), published_utc=start, confirmed_utc=start, ingested_utc=start)
+            closure = notice(data, "test-closure") | times
+            restriction = notice(data, "test-restriction") | times | {"kind": "RESTRICTED", "segment_ids": ["r1.s030"], "text": "TEST restriction"}
+            publish(encode(closure, restriction), data / "evidence", segment_ids(data))
         app = create_app(data, preview=scenario != "public", clock=lambda: fetched + timedelta(minutes=30))
         uvicorn.run(app, host="127.0.0.1", port=port, proxy_headers=False, log_level="warning")
 

@@ -1,5 +1,6 @@
 // The owner's condition for opening the release gate (E2) is proven here in a real
 // browser: every journey result shows the exposure notice, prominently.
+import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import type { AssessResponse, ContextResponse } from "../src/contract/ww.v1.ts";
 import { PORTS } from "../playwright.config.ts";
@@ -81,7 +82,7 @@ test("exposure is never graded and nothing calls the trip safe", async ({ page }
 
 test("the road is drawn and can be picked on the map, without the background", async ({ page }) => {
   await open(page, PORTS.live);
-  await expect(page.locator(".stretch .fine")).toContainText("Stretch 1 of 40");
+  await expect(page.locator(".stretch .fine").first()).toContainText("Stretch 1 of 40");
   const map = page.locator(".map");
   await map.scrollIntoViewIfNeeded();
   // This label sits 9 px left of and 5 px above its town.
@@ -89,7 +90,7 @@ test("the road is drawn and can be picked on the map, without the background", a
   await expect(async () => {
     const label = (await town.boundingBox())!;
     await page.mouse.click(label.x + label.width + 9, label.y + label.height + 5);
-    await expect(page.locator(".stretch .fine")).toContainText("Stretch 40 of 40", { timeout: 500 });
+    await expect(page.locator(".stretch .fine").first()).toContainText("Stretch 40 of 40", { timeout: 500 });
   }).toPass();
 });
 
@@ -128,4 +129,58 @@ test("nothing is cut off sideways", async ({ page }) => {
     expect(label.y + label.height).toBeLessThanOrEqual(credits.y);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
+
+test("every official notice is listed in full, blocking or not", async ({ page }) => {
+  await open(page, PORTS.closed);
+  const notices = page.locator(".notices > li");
+  await expect(notices).toHaveCount(2);
+  await expect(notices.filter({ hasText: "Road closed: Shimla to Dhalli" })).toContainText("Blocks it");
+  await expect(notices.filter({ hasText: "Restriction: Matiana to Narkanda" })).toContainText("Does not block it");
+});
+
+test("a stretch explains what the model said, without judging it", async ({ page }) => {
+  const next = answer(page);
+  await open(page, PORTS.live);
+  const result = await next;
+  await page.getByText("Why this stretch is not assessed").click();
+  const why = page.locator(".why");
+  const air = result.traces.find((t) => t.trace_id === result.outbound.traversals[0]!.trace_id)!.inputs.find((i) => i.name === "temperature_2m")!;
+  await expect(why.getByRole("row", { name: /Air temperature/ }).getByRole("cell").first()).toHaveText(`${(air.value as number).toFixed(1)} °C`);
+  await expect(why.getByRole("row", { name: /Exposure rules applied/ })).toContainText("None exist");
+  await expect(why).toContainText("does not mean the road is clear");
+});
+
+test("the printed plan carries the notice, its date and its versions", async ({ page }, info) => {
+  const { context } = await open(page, PORTS.live);
+  await expect(times(page)).toHaveCount(4);
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("heading", { name: "Winter exposure not assessed" })).toBeVisible();
+  await expect(page.getByText(/^Printed .* India time\.$/)).toBeVisible();
+  await expect(page.getByText(context.context_id)).toBeVisible();
+  await expect(page.locator(".planner")).toBeHidden();
+  const pdf = await page.pdf({ format: "A4", path: info.outputPath("plan.pdf"), printBackground: true });
+  expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)!.length).toBeLessThanOrEqual(2);
+});
+
+for (const scenario of ["live", "closed", "public"] as const) {
+  test(`no accessibility rule is broken (${scenario})`, async ({ page }) => {
+    await open(page, PORTS[scenario]);
+    await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible();
+    if (scenario !== "public") await page.getByText("Why this stretch is not assessed").click();
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target.join(" "))])).toEqual([]);
+  });
+}
+
+test("the trip can be planned and explored with the keyboard alone", async ({ page }) => {
+  await open(page, PORTS.live);
+  await expect(times(page)).toHaveCount(4);
+  await page.getByRole("slider").focus();
+  const next = answer(page);
+  await page.keyboard.press("ArrowRight");
+  expect((await next).stay_minutes).toBe(135);
+  await page.getByRole("button", { name: "Next stretch" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".stretch .fine").first()).toContainText("Stretch 2 of 40");
 });

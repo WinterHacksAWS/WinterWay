@@ -108,13 +108,46 @@ test("an official closure is shown with its source", async () => {
   Object.assign(closed, { status: "NOT_ADVISABLE_OFFICIAL", access_summary: "CLOSED", blocking_record_ids: ["n1"] });
   closed.outbound.traversals[9]!.accessibility = "CLOSED";
   closed.critical_segment = { segment_id: id, leg: "OUTBOUND", issue: "OFFICIAL_BLOCK", passage_utc: closed.outbound.traversals[9]!.passage_utc };
-  closed.official_records = [{ record_id: "n1", text: "TEST closure.", authority: "TEST authority", reference: "T-1" } as never];
+  closed.official_records = [{
+    record_id: "n1", kind: "CLOSED", text: "TEST closure.", authority: "TEST authority", reference: "T-1", segment_ids: [id],
+    published_utc: "2026-12-18T01:00:00Z", confirmed_utc: "2026-12-18T01:00:00Z", ingested_utc: "2026-12-18T01:00:00Z", start_utc: "2026-12-18T01:00:00Z", end_utc: null,
+    provenance: "SIMULATED", stale: false, directions: ["INCREASING_CHAINAGE"], directions_stated: true, vehicle_applicability: [], vehicle_effect: "NOT_APPLICABLE",
+    superseded_by: [], spatial_match: "UNCERTAIN", verification: "UNVERIFIED", quality: "INSUFFICIENT", time_interpretation: "TEST",
+  }];
   onAssess = () => json(closed);
   await shown();
   const alert = screen.getByRole("alert");
   expect(within(alert).getByText(/TEST closure/).textContent).toContain("TEST authority, T-1");
   expect(screen.getByText("Official road access: closed.")).toBeTruthy();
   expect((await screen.findByTestId("map")).textContent).toBe(id); // The closed stretch is the one picked out.
+  const listed = screen.getByRole("heading", { level: 3 }).closest("li")!.textContent!;
+  for (const part of ["simulated, not a real notice", "Blocks it", "no end given", "Towards Narkanda", "the source is not verified; the exact place is uncertain"]) expect(listed).toContain(part);
+});
+
+test.each([["STALE", "It is out of date."], ["INSUFFICIENT", "Its age can't be confirmed."]] as const)("a %s forecast is called that", async (freshness, words) => {
+  const old = structuredClone(trip);
+  old.return.traversals[3]!.freshness = freshness; // One stretch is enough.
+  onAssess = () => json(old);
+  await shown();
+  expect(screen.getByText(/^Weather forecast fetched/).textContent).toContain(words);
+  cleanup();
+  onAssess = () => json(trip);
+  await shown();
+  expect(screen.getByText(/^Weather forecast fetched/).textContent).not.toContain("don't depend");
+});
+
+test("missing model values are never shown as zero, and a missing trace is admitted", async () => {
+  const gaps = structuredClone(trip);
+  const trace = gaps.traces.find((t) => t.trace_id === gaps.outbound.traversals[0]!.trace_id)!;
+  trace.inputs = trace.inputs.filter((i) => i.name !== "snowfall").map((i) => ({ ...i, value: i.name === "precipitation" ? null : i.value }));
+  onAssess = () => json(gaps);
+  await shown();
+  const cell = (label: string) => screen.getByRole("rowheader", { name: label, hidden: true }).nextElementSibling!.textContent;
+  expect([cell("Snowfall in that hour"), cell("Precipitation in that hour")]).toEqual(["Not available", "Not available"]);
+  cleanup();
+  onAssess = () => json({ ...gaps, traces: [] });
+  await shown();
+  expect(screen.getByText("Decision details unavailable.")).toBeTruthy();
 });
 
 test("every stretch can be reached with the buttons", async () => {
