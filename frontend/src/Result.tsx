@@ -1,8 +1,11 @@
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Accessibility, AssessResponse, ContextResponse, Leg, Traversal } from "./contract/ww.v1.ts";
 import { exposureDisclosure } from "./disclosure.ts";
 import { ACCESS, between, day, duration, EVIDENCE, km, time } from "./format.ts";
 import { Guard } from "./Guard.tsx";
+import { Notices } from "./Notices.tsx";
+import { Why } from "./Why.tsx";
 
 const RoadMap = lazy(() => import("./RoadMap.tsx"));
 const MILDEST_FIRST: Accessibility[] = ["OPEN", "UNKNOWN", "RESTRICTED", "CLOSED"];
@@ -30,7 +33,9 @@ export function Result({ context, result }: { context: ContextResponse; result: 
   const name = (id: string) => context.waypoints.find((w) => w.waypoint_id === id)?.name ?? id;
   const start = name(result.normalized_inputs.origin_waypoint_id), end = name(result.normalized_inputs.destination_waypoint_id);
   const blocking = result.official_records.filter((r) => result.blocking_record_ids.includes(r.record_id));
-  const stale = [...outbound.traversals, ...back.traversals].some((t) => t.freshness !== "FRESH");
+  const ages = [...outbound.traversals, ...back.traversals].map((t) => t.freshness);
+  const age = ages.includes("STALE") ? "It is out of date." : ages.some((a) => a !== "FRESH") ? "Its age can't be confirmed." : "";
+  const gaps = context.gap_flags.filter((flag) => flag.startsWith("GAP:")).length;
   const moments: [string, string][] = [
     [`Leave ${start}`, outbound.departure_utc], [`Reach ${end}`, result.destination_arrival_utc],
     [`Leave ${end}`, result.return_departure_utc], [`Back in ${start}`, result.home_arrival_utc],
@@ -66,9 +71,18 @@ export function Result({ context, result }: { context: ContextResponse; result: 
         </p>
         <p className="access">
           <strong>Official road access: {ACCESS[result.access_summary].toLowerCase()}.</strong>
-          {result.access_summary === "UNKNOWN" && " WinterWay has no official confirmation that this road is open. Ask the local authorities before you leave."}
+          {result.access_summary === "UNKNOWN" && " WinterWay has no official confirmation that this road is open."}
+          {" "}Check official notices and the actual road conditions before you leave.
         </p>
+        <p className="fine source">
+          Weather forecast fetched {day(context.reference_time_utc)}, {time(context.reference_time_utc)}.
+          {age && <strong> {age} The times above don't depend on it.</strong>}
+        </p>
+        <button type="button" className="print" onClick={() => window.print()}>Print this plan</button>
+        <PrintedOn />
       </section>
+
+      <Notices context={context} result={result} />
 
       <div className="road">
         <Strips context={context} outbound={outbound} back={back} selected={selected} onSelect={setPicked} />
@@ -84,17 +98,30 @@ export function Result({ context, result }: { context: ContextResponse; result: 
 
       <section className="about" aria-labelledby="about-title">
         <h2 id="about-title">About this data</h2>
-        {stale && <p><strong>The stored weather forecast is out of date.</strong> The times above don't depend on it.</p>}
         <ul>
           <li>
             Weather forecast by {context.provider === "open-meteo" ? <a href="https://open-meteo.com/">Open-Meteo.com</a> : context.provider} (CC BY 4.0),
-            model {context.model_id}, fetched {day(context.reference_time_utc)} at {time(context.reference_time_utc)}.
+            model {context.model_id}. It covers departures until {day(context.data_end_utc)}, {time(context.data_end_utc)}.
           </li>
+          {context.live_pipeline_health.status !== "OK" && <li>Automatic forecast updates are not running.</li>}
+          {gaps > 0 && <li>The forecast is missing {gaps} hourly {gaps === 1 ? "value" : "values"}.</li>}
           {result.source_limitations.filter((text) => text !== notice).map((text) => <li key={text}>{text}</li>)}
         </ul>
+        <p className="fine ids printed">Plan {result.plan_id}, data {context.context_id}, road {context.route_version}, forecast {context.snapshot_id}</p>
       </section>
     </>
   );
+}
+
+/** A printed plan goes out of date, so it says when it was made. Works for the browser's own print command too. */
+function PrintedOn() {
+  const [now, setNow] = useState(() => new Date().toISOString());
+  useEffect(() => {
+    const stamp = () => flushSync(() => setNow(new Date().toISOString()));
+    window.addEventListener("beforeprint", stamp);
+    return () => window.removeEventListener("beforeprint", stamp);
+  }, []);
+  return <p className="printed"><strong>Printed {day(now)}, {time(now)} India time.</strong> This page does not update. Check official notices again before you leave.</p>;
 }
 
 /** When a leg is at a town, read from the API's own stretch boundaries. */
@@ -182,6 +209,7 @@ function Stretch({ context, result, id, ids, onSelect }: StretchProps) {
           <div><dt>Winter exposure</dt><dd>Not assessed</dd></div>
         </dl>
       </div>
+      <Why context={context} result={result} going={going} coming={coming} />
       <div className="step">
         <button type="button" disabled={index === 0} onClick={() => onSelect(ids[index - 1]!)}>Previous stretch</button>
         <button type="button" disabled={index === ids.length - 1} onClick={() => onSelect(ids[index + 1]!)}>Next stretch</button>
