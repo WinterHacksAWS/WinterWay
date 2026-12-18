@@ -1,0 +1,30 @@
+{
+  "what": "The API operations called directly on one Windows or Linux computer, without HTTP. Not a Lambda measurement.",
+  "system": "Windows, Python 3.12.5",
+  "provider_calls": 0,
+  "first_context_in_a_new_process": {
+    "runs": 5,
+    "median_ms": 1706.2,
+    "slowest_ms": 1732.8
+  },
+  "context": {
+    "runs": 50,
+    "median_ms": 65.9,
+    "slowest_ms": 123.3
+  },
+  "assess": {
+    "runs": 50,
+    "median_ms": 170.5,
+    "slowest_ms": 243.9
+  },
+  "answer_sizes": {
+    "context": {
+      "bytes": 66735,
+      "gzip_bytes": 19213
+    },
+    "assess": {
+      "bytes": 223267,
+      "gzip_bytes": 19189
+    }
+  }
+}
