@@ -1,11 +1,16 @@
 {
   "format": "ww.rules.v1",
-  "ruleset_id": "winterway-c1-draft",
-  "publishable": false,
-  "approval": null,
-  "notes": "DRAFT: no numeric cutoff has been approved (owner decision D1). Every threshold needs a named owner, a rationale and boundary tests before publishable may become true (PRD 7.1).",
+  "ruleset_id": "winterway-c1-exposure-not-assessed",
+  "release": "EXPOSURE_NOT_ASSESSED",
+  "publishable": true,
+  "approval": {
+    "approved_by": "Project Owner",
+    "approved_utc": "2026-12-18",
+    "decisions": "D1, E2 and E3 in docs/decisions.md"
+  },
+  "notes": "Owner exception E2 to PRD 7.1: this release holds no exposure rule. Every segment is UNKNOWN; exposure distances, resilience margin and stay comparison are withheld; nothing about snow, ice or road safety may be inferred. Not public until config/release_gates.json is opened (M4 frontend disclosure, tested).",
   "required_inputs": ["temperature_2m", "dew_point_2m", "precipitation"],
   "optional_inputs": ["snowfall"],
   "rules": [],
-  "default": {"rule_id": "default-low", "explanation": "All required inputs were assessed and no configured warning fired."}
+  "default": {"rule_id": "default-unused", "explanation": "Unused: this release holds no rule, so no segment can be LOW."}
 }

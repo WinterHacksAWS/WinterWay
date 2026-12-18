@@ -13,3 +13,15 @@ installed. GIS libraries stay here, never in Lambda.
 | `python -m scripts.crosscheck_replay` | Compares it with NASA's reanalysis and with unadjusted ERA5 |
 | `python -m scripts.validate_terrain` | Checks the terrain tile along the road. Refuses a tile that differs from the recorded one |
 | `python -m scripts.check_package` | Proves the packaged backend starts on its own |
+| `python -m scripts.rule_review [file] [--out report.md]` | PRD 7.1 review evidence for a C1 rules file: for every rule, a case that fires, one just past each boundary, one per missing input, and one without shade. Exits 1 if a rule misbehaves. Holds no thresholds |
+
+## Historical winter research dataset
+
+Not used by the backend or the exposure rules. See `docs/research/`.
+
+| Command | Does |
+|---|---|
+| `python -m scripts.research.fetch all` | Downloads ten winters (December to February, 2016-17 to 2025-26) from free sources into `data/raw/research/`, never January 2026 IST. Skips files already recorded |
+| `python -m scripts.research.fetch <source>` | One source: `om_era5_points`, `om_era5_cells`, `om_era5_land`, `om_ifs`, `om_gfs_hist`, `nasa_power`, `imd_rf025`, `modis_snow`, `modis_lst` |
+| `python -m scripts.research.build` | Builds `data/research/processed/` from the recorded raw files only |
+| `python -m scripts.research.audit` | Checks raw files and processed tables; writes `data/research/audit.json`; exits 1 on a hard failure |

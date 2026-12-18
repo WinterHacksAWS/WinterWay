@@ -27,6 +27,7 @@ a choice. Changing one means changing its test.
 | 17 Dec 2026 | The route starts in Shimla city: Cart Road, Victory Tunnel, Circular Road, Sanjauli and Dhalli Tunnel to Dhalli, then NH-5 to Narkanda. | Closer to the journey a visitor drives. PRD §4 says NH-5, which goes around the city. Shimla–Dhalli is labelled `CITY_APPROACH`, never NH-5. The seven towns and chainage from Shimla are kept. |
 | 17 Dec 2026 | A connected road on the map does not show that the public may use it. | Unverified access stays `UNKNOWN`. The route checks read map tags only. |
 | 18 Dec 2026 | Forecast freshness. FRESH up to and including 7 hours after the last good fetch, and up to and including 18 hours after the model run started. STALE beyond either. Fetch every 3 hours. | `backend/domain/freshness.py`. Connected in M3 stage 3. GFS runs every 6 hours and became available 5.3 to 6 hours after starting when checked. |
+| 18 Dec 2026 | **D1: every exposure category stays `UNKNOWN`.** No snowfall-only prototype and no numeric threshold are approved. The public evidence (published criteria, the ten-winter dataset, the NH-5 closure search) cannot calibrate or validate any exposure rule. | `config/c1_ruleset.json` stays the unpublishable draft with no rules (later the same day replaced by the approved rule-free release, E2 and E3 below); nothing in the evaluator changes. Every segment is `UNKNOWN` (`NO_RULES_CONFIGURED`), every trip `INSUFFICIENT_DATA`, never LOW and never a model pass. Weather and official access stay separate. The public API refuses with `503 RULES_NOT_PUBLISHABLE`, because PRD 7.1 requires a release file to contain rules. Consequences for M3: `docs/evidence/m3-d1-consequences.md`. Evidence: `d1-decision-package.md`, `d1-closure-records-report.md`, `docs/research/winter-dataset.md`. |
 | 18 Dec 2026 | Closure expiry. An active closure restricts. Once it has ended, access is `UNKNOWN` unless official evidence confirms the road is open. Never infer reopening from expiry. | `backend/domain/access.py`. Detailed by choices 1 to 3 below. |
 
 Measured for the route decision, both from the same Shimla start to Dhalli: 7.29 km
@@ -119,6 +120,134 @@ The owner defined M3 stage 1 as the contract and the evidence order. The input c
 | LIVE uses only `REAL` notices and a replay only `HISTORICAL` ones. Stored `SIMULATED` notices reach neither. The optional simulated replay presets of PRD §6.4 are not built. | R13. |
 | Health is `UNAVAILABLE`, and the outlook capability is off. | No scheduled run exists, and the outlook response is not approved. |
 
+### D1 evidence route, 18 December 2026
+
+Approved by the Project Owner. This is an explicit exception to the M3 instruction
+(`docs/evidence/M3_AUTONOMOUS_EXECUTION.md`) that forbade fitting thresholds to
+historical storm data. The Master PRD is unchanged.
+
+| Decision | Effect |
+|---|---|
+| D1 Route A: cutoffs need cited outside evidence. The published criteria found use road surface temperature, 24-hour totals or other climates; none transfers to WinterWay's modelled inputs. | `docs/evidence/d1-rule-worksheet.md` stays blank. No threshold is approved. |
+| Winters other than January 2026 may be used to calibrate and validate exposure rules. | Protocol in `docs/evidence/d1-calibration-protocol.md`. |
+| January 2026 is the final held-out test. It is not used until the rule table is frozen, and nothing is tuned after the test. | Any value already seen is disclosed in the protocol. |
+| Use local IMD observations and documented NH-5 closure events, with provenance and recorded gaps. | |
+| Closures are imperfect administrative outcome labels, not measurements of road icing. | |
+| The aim is a locally evidence-supported snow and closure exposure rule. It is never described as a validated road-ice model. | Applies to all wording, including the UI and the submission. |
+| Thresholds, rationale, limitations and uncertainty are frozen and documented before the January 2026 test. | |
+| No threshold is invented for an unsupported category. Those stay `UNKNOWN`. | |
+| Nothing is implemented or activated until the evidence and the proposed rule table are reviewed by the owner. | `config/c1_ruleset.json` and `config/approved_rulesets.json` unchanged. |
+| D1 option 3 (owner, 18 December): look for NH-5 closure records before deciding on any prototype. Result: nine news-reported event days in five of ten winters, no official primary records, no records of open days. Insufficient to calibrate or validate any rule. | `docs/evidence/d1-closure-records-report.md`, `data/research/closure_records.csv`. No rule approved. |
+
+## Owner exceptions to the frozen PRD
+
+The Master PRD file is not edited. Each exception below is the owner's explicit
+departure from its text, with conditions.
+
+### E1. Historical calibration (18 December 2026)
+
+Winters other than January 2026 may be used to calibrate and validate exposure
+rules; January 2026 is the held-out final test. Departs from the M3 instruction
+against fitting thresholds to historical storm data. See "D1 evidence route".
+
+### E2. EXPOSURE_NOT_ASSESSED release (18 December 2026)
+
+Departs from PRD 7.1: "A release rule file must define complete eligible
+conditions, units, IDs, explanations, tested numeric thresholds and a default."
+A rules file with `release: EXPOSURE_NOT_ASSESSED` holds no rule and may be
+approved and published, so that timing and official access can be served while
+exposure is not assessed (D1). Conditions set by the owner:
+
+1. Every exposure segment and trip classification stays `UNKNOWN`.
+2. Never LOW, a model pass or any suggestion of safety from missing rules.
+3. Journey timing and official access are returned independently.
+4. Access `UNKNOWN` stays distinct from exposure `UNKNOWN`.
+5. The API returns a mandatory disclosure (`exposure_notice`). **Any public
+   frontend showing journey results must display it prominently; this must be
+   implemented and tested before public release, and until then the release
+   is not publicly exposed** (`config/release_gates.json`, closed).
+6. No exposure distance, resilience margin, HIGH-removal or minimum-stay
+   recommendation is produced; withheld values are null, never zero.
+7. The PRD is preserved; this record is the exception.
+8. Tests cover LIVE and HISTORICAL_REPLAY private paths, missing rules,
+   official closures, missing and unreadable official records.
+9. **M3 stays PARTIAL.** This exception satisfies none of R05, R06, R09, R14,
+   R16 or the M3 exit.
+10. Unaccepted replays are never served: `REPLAY_UNAVAILABLE` stays.
+
+Implementation: `backend/domain/c1.py` (release states), `backend/domain/assess.py`
+(withheld fields, official-only critical segment, guard), `backend/api/gates.py`,
+`contracts/ww.v1.schema.json` (conditional rules), `frontend/src/disclosure.ts`.
+Tests: `tests/test_exposure_not_assessed.py`, `tests/test_d1_all_unknown.py`,
+`frontend/test/disclosure.test.ts`. Opening the release gate is an owner
+decision.
+
+### E3. M3 closed with a stated scope exception (18 December 2026)
+
+**Departs from** PRD §16.2, M3 exit: "Connect the approved rules, C1, C2
+and C3. Check coverage boundaries, R05 data, tier distances, JRM, R16 and
+traces. Test at least one genuine end-to-end trip."
+
+**Decision.** M3 is recorded as **closed with an approved scope exception**,
+not as compliant with the PRD. It is closed when every item in "Closure
+evidence" below exists and has been reviewed by the owner.
+
+**Rationale.** Under D1 no exposure rule can be approved: published criteria
+use road-surface measurements WinterWay does not have, ten free winters of
+data contain no road outcomes, and public NH-5 closure records are too few
+and unofficial to calibrate anything. Holding M3 open indefinitely would
+stop the MVP; closing it as compliant would be untrue. This exception
+closes the engineering milestone while keeping every exposure gap visible.
+
+**What "approved rules connected" means under E3.** The owner-approved
+`EXPOSURE_NOT_ASSESSED` release (exception E2) is the packaged rules file,
+approved by its exact SHA-256:
+`1fc9406677325baed0b5258da91138c2e81bd557b0a4dbe473cd79d4a3155869`.
+It holds no rule. Every exposure classification stays `UNKNOWN`; no
+numerical threshold or alternative classification is introduced.
+
+**Requirements not satisfied, deferred until approved exposure rules and
+supporting evidence exist:** R05 (day outlook), R06 (exposure rules), R09
+(initial delays and JRM), R16 (stay comparison and overrun test), and
+real-data tier distances (§5.3). Also not satisfied: R14 (historical replay
+demo), because the replay cannot be accepted without approved rules (§6.4).
+None of these may be reported as met.
+
+**Satisfied under E3:** C1 connected (returns `UNKNOWN`), C2 timing, C3
+official access logic, coverage boundaries, traces, one genuine LIVE trip,
+the internal LIVE check (stage 11).
+
+**Constraints.** The public release gate stays closed until M4 implements
+and tests the prominent frontend disclosure (E2 condition 5). Historical
+replay is excluded from M3 and stays `CANDIDATE`; `REPLAY_UNAVAILABLE`
+stays. The Master PRD is unchanged.
+
+**Closure evidence.**
+1. Release record: the file above packaged as `config/c1_ruleset.json`, its
+   hash in `config/approved_rulesets.json`, the loader accepting it, the gate
+   closed.
+2. Stage 11 report `docs/evidence/m3-stage11-live-check.json`: one real
+   forecast fetched and stored with its raw answer (closes audit finding
+   L10); freshness `FRESH` when checked and `STALE` beyond the approved
+   limits; coverage window; a past departure refused; a departure outside
+   coverage refused.
+3. Genuine LIVE trip report `docs/evidence/m3-genuine-live-trip.json`: real
+   route, terrain and forecast through the private path with the approved
+   release; schema-valid; every segment `UNKNOWN`, status
+   `INSUFFICIENT_DATA`, withheld fields null, disclosure present.
+4. Determinism: the same trip run twice, and once on a clean copy of the
+   repository files, gives identical plan, comparison and trace IDs.
+5. Hand-check: for one segment, entry, passage and exit times recomputed by
+   hand from its chainage at 28 km/h, and the forecast values in its trace
+   matched against the stored raw provider answer.
+6. M3 exit report with this scope exception and the deferred requirements.
+
+**Reopening.** If exposure rules are later approved under PRD §7.1, R05,
+R06, R09, R16 and tier distances are tested on real data and this exception
+is withdrawn for them.
+
+Approved by the Project Owner on 18 December 2026 (checklist A1 to A8). Readings recorded at stages 3 and 5 to 8 stay unconfirmed (A6). Release record: `config/approved_rulesets.json`.
+
 ## Ownership
 
 Decided by the Project Owner on 17 December 2026.
@@ -128,10 +257,10 @@ Decided by the Project Owner on 17 December 2026.
 | Approving numeric C1 exposure thresholds (§7.1) | Project Owner |
 | The shared `ww.v1` API contract (§0.1) | Project Owner |
 
-Owning the approval does not approve any value. No C1 threshold is approved yet.
+Owning the approval does not approve any value. No C1 threshold is approved: on 18 December 2026 the owner decided that all exposure categories stay `UNKNOWN` (D1). The only approved rules file is the rule-free `EXPOSURE_NOT_ASSESSED` release (E2, E3).
 
 ## Open
 
-- Numeric C1 thresholds, with rationale and boundary tests, for approval (§7.1). The rules file is `config/c1_ruleset.json`; it becomes usable only when its SHA-256 is added to `config/approved_rulesets.json`.
+- Numeric C1 thresholds: decided against for now (D1, 18 December 2026). Reopening needs new outcome evidence, such as official daily NH-5 road status.
 - Map tile provider (§4.1).
 - Audit findings that are not fixed: see `docs/evidence/audit-findings.md`.

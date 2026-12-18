@@ -1,0 +1,68 @@
+{
+  "stage": "M3 genuine LIVE trip (E3)",
+  "evaluated_at_utc": "2026-12-18T08:27:28Z",
+  "departure_utc": "2026-12-18T10:00:00Z",
+  "trip": "SHIMLA to NARKANDA and back, stay 120 min, no delay",
+  "context_id": "ctx_f3620cec8800a12925e52af709644eb2",
+  "ruleset_version": "winterway-c1-exposure-not-assessed-1fc940667732",
+  "status": "INSUFFICIENT_DATA",
+  "model_pass": false,
+  "access_summary": "UNKNOWN",
+  "destination_arrival_utc": "2026-12-18T12:09:56.522957Z",
+  "home_arrival_utc": "2026-12-18T16:19:53.045914Z",
+  "segments_per_leg": 40,
+  "no_exposure_claims": true,
+  "deterministic": {
+    "same_ids_twice": true,
+    "same_response_twice": true,
+    "same_ids_on_clean_copy": true,
+    "plan_id": "plan_9586ed80a1c9b1637f848907f190a8b6",
+    "comparison_id": "cmp_86bfc6b708589b5489e95ed1ed735a6b"
+  },
+  "hand_check": {
+    "segment_id": "r1.s010",
+    "leg": "OUTBOUND",
+    "weather_point": "KUFRI",
+    "times_engine": {
+      "entry_utc": "2026-12-18T10:28:02.425800Z",
+      "passage_utc": "2026-12-18T10:29:35.346364Z",
+      "exit_utc": "2026-12-18T10:31:08.266929Z"
+    },
+    "times_by_hand": {
+      "entry_utc": "2026-12-18T10:28:02.425800Z",
+      "passage_utc": "2026-12-18T10:29:35.346364Z",
+      "exit_utc": "2026-12-18T10:31:08.266929Z"
+    },
+    "times_match": {
+      "entry_utc": true,
+      "passage_utc": true,
+      "exit_utc": true
+    },
+    "raw_hours_used_utc": [
+      "2026-12-18T10:00:00Z",
+      "2026-12-18T11:00:00Z"
+    ],
+    "inputs_engine": {
+      "temperature_2m": 4.816435757333333,
+      "dew_point_2m": -9.171229519888888,
+      "precipitation": 0.0,
+      "snowfall": 0.0
+    },
+    "inputs_from_raw": {
+      "temperature_2m": 4.816435757319132,
+      "dew_point_2m": -9.171229519870545,
+      "precipitation": 0.0,
+      "snowfall": 0.0
+    },
+    "inputs_match": {
+      "temperature_2m": true,
+      "dew_point_2m": true,
+      "precipitation": true,
+      "snowfall": true
+    },
+    "raw_payload": "data/live/gfs_global-20261218T04Z-9b25bec8819f/2026-12-18T082722Z/payload.json",
+    "all_match": true
+  },
+  "response_file": "docs/evidence/m3-genuine-live-trip.response.json",
+  "response_sha256": "f488d322affae7d31838aa9d2f2d324b87e8023a3a07f26be19aed4cca314849"
+}

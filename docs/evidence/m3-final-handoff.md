@@ -98,3 +98,36 @@ Also please confirm the readings listed per stage in `docs/decisions.md`.
 ## Next engineering task
 
 Stage 9: enter your rules, add the boundary tests, and record the file's hash.
+
+## Update, 18 December 2026 (after the D1 research)
+
+Stage status is unchanged: 1 to 7 complete, 8 partial, 9 to 11 blocked on
+owner decisions. M3 is **not** complete: PRD 16.2 needs approved rules and a
+genuine end-to-end trip.
+
+Added since, with no change to `backend/`, `config/` or the contract:
+
+- `scripts/rule_review.py` and `tests/test_rule_review.py`: stage 9 tooling
+  that produces PRD 7.1 review evidence for whatever rules are approved.
+- The ten-winter research dataset (`docs/research/`, `scripts/research/`,
+  `data/research/`), its audit, and the D1 decision package
+  (`docs/evidence/d1-decision-package.md`).
+
+No other M3 work can proceed without an owner decision: stage 8's remaining
+part needs the outlook response approved, stage 9 needs D1 and D2, stage 10
+needs D7 and D8, stage 11 needs D13. Running the tests on Linux is still not
+done: WSL here has only Python 3.12 and Docker was not running.
+
+
+## Update: owner decision D1, 18 December 2026
+
+All exposure categories stay `UNKNOWN`; no rule or threshold is approved.
+M3 therefore cannot be completed as the PRD stands, and the public API
+refuses every request. Details: `m3-d1-consequences.md`. Remaining decisions,
+with recommendations: `m3-remaining-decisions.md`. The decision is pinned by
+`tests/test_d1_all_unknown.py`.
+
+## Update: M3 closed under exception E3, 18 December 2026
+
+M3 is closed with an approved scope exception, not as PRD-compliant. Evidence,
+deferred requirements and test results: `m3-exit-report.md`.

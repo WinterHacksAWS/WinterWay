@@ -1,0 +1,72 @@
+{
+  "stage": "M3 stage 11, internal LIVE check (E3)",
+  "request": "https://api.open-meteo.com/v1/forecast?latitude=31.1037091,31.1012238,31.1195820,31.2078537,31.2550019&longitude=77.1702173,77.2635837,77.3588512,77.3994562,77.4608391&models=gfs_global&hourly=temperature_2m,dew_point_2m,precipitation,snowfall&timezone=GMT&timeformat=unixtime&temperature_unit=celsius&precipitation_unit=mm&past_hours=4&forecast_hours=50",
+  "fetched_utc": "2026-12-18T08:27:22Z",
+  "model_runs": [
+    {
+      "source": "https://api.open-meteo.com/data/ncep_gfs013/static/meta.json",
+      "run_started_utc": "2026-12-18T00:00:00Z",
+      "run_available_utc": "2026-12-18T05:23:43Z",
+      "update_interval_hours": 6.0
+    },
+    {
+      "source": "https://api.open-meteo.com/data/ncep_gfs025/static/meta.json",
+      "run_started_utc": "2026-12-18T00:00:00Z",
+      "run_available_utc": "2026-12-18T05:41:15Z",
+      "update_interval_hours": 6.0
+    }
+  ],
+  "snapshot_folder": "data/live/gfs_global-20261218T04Z-9b25bec8819f/2026-12-18T082722Z",
+  "raw_payload_sha256": "2f2376b8a5ba185d1e861d7dd06981bf179d31b48a72a3ca7a566d1baa3e12c0",
+  "snapshot_id": "gfs_global-20261218T04Z-9b25bec8819f",
+  "model_id": "gfs_global",
+  "absent_optional": [],
+  "checked_utc": "2026-12-18T08:27:24.231623Z",
+  "context_id": "ctx_f3620cec8800a12925e52af709644eb2",
+  "ruleset_version": "winterway-c1-exposure-not-assessed-1fc940667732",
+  "exposure_assessment": "EXPOSURE_NOT_ASSESSED",
+  "public_gate_open": false,
+  "coverage": {
+    "offered_hours_utc": [
+      "2026-12-18T08:00:00Z",
+      "2026-12-20T08:00:00Z"
+    ],
+    "complete_data_utc": [
+      "2026-12-18T08:00:00Z",
+      "2026-12-20T08:00:00Z"
+    ],
+    "local_dates": [
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20"
+    ],
+    "gap_flags": []
+  },
+  "checks": {
+    "freshness_when_checked": "FRESH",
+    "freshness_just_after_7_hours": "STALE",
+    "past_departure": {
+      "status": 400,
+      "code": "VALIDATION_ERROR",
+      "field": "travel_date_local"
+    },
+    "departure_after_coverage": {
+      "status": 400,
+      "code": "VALIDATION_ERROR",
+      "field": "travel_date_local"
+    },
+    "valid_departure_on_the_public_path": {
+      "status": 503,
+      "code": "RULES_NOT_PUBLISHABLE",
+      "field": null
+    }
+  },
+  "expected": {
+    "freshness_when_checked": "FRESH",
+    "freshness_just_after_7_hours": "STALE",
+    "past_departure": "VALIDATION_ERROR",
+    "departure_after_coverage": "VALIDATION_ERROR",
+    "valid_departure_on_the_public_path": "RULES_NOT_PUBLISHABLE"
+  },
+  "all_as_expected": true
+}

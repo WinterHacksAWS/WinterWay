@@ -15,7 +15,7 @@ test or a rerun check. **Everything marked open is unresolved.**
 | F17 | MEDIUM | A LIVE departure in the past was accepted. It is now refused, with no allowance (D10). Dates without data are refused. | Fixed in M3 stage 8 |
 | L2 | LOW | A verified opening can be labelled STALE when an older notice also applies. | Fixed in M3 stage 7 |
 | L4 | LOW | `Access.basis` is never used. | Fixed in M3 stage 7 (removed) |
-| L10 | LOW | The raw answer behind the recorded live probe was not kept. The probe now stores it; no new probe has run, so there is none yet. | M3 stage 11 |
+| L10 | LOW | The raw answer behind the recorded live probe was not kept. Fixed: the stage 11 live check of 18 December 2026 stored its raw answer (`data/live/`, SHA-256 in `m3-stage11-live-check.json`). | Fixed in M3 stage 11 |
 | L12 | LOW | Indirect Python packages and runtime versions are not pinned. pytest 9.0.2 has a known vulnerability, fixed in 9.0.3. | Before deployment |
 | L13 | LOW | The map download depends on one public server. | Any time |
 | L14 | LOW | The PRD is not in the repository, and the tagline in `CLAUDE.md` promises more than the PRD allows. The decisions and status are up to date. | Owner |
@@ -66,7 +66,7 @@ only when the question was asked. A notice confirmed at 06:00 and asked about at
 No test covered this. The owner found it and approved a stricter rule, which is
 in `docs/decisions.md`.
 
-The correction is the commit that adds `review-4bf315a.md`: `git log --diff-filter=A --format=%h -- review-4bf315a.md`
+The correction is the commit that adds `review-4bf315a.md` (now `docs/evidence/review-4bf315a.md`): `git log --diff-filter=A --format=%h -- review-4bf315a.md`
 
 | Case, with a notice confirmed at 06:00 and asked about at 17:00 | Result |
 |---|---|

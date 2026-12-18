@@ -1,4 +1,10 @@
 {
-  "notes": "SHA-256 of each rules file the owner has approved (PRD 7.1). Empty until D1.",
-  "approved_sha256": []
+  "notes": "SHA-256 of each rules file the owner has approved (PRD 7.1). Owner exceptions E2 and E3.",
+  "approved_sha256": ["1fc9406677325baed0b5258da91138c2e81bd557b0a4dbe473cd79d4a3155869"],
+  "records": [
+    {"sha256": "1fc9406677325baed0b5258da91138c2e81bd557b0a4dbe473cd79d4a3155869",
+     "file": "config/c1_ruleset.json", "release": "EXPOSURE_NOT_ASSESSED",
+     "approved_by": "Project Owner", "approved_on": "2026-12-18",
+     "decisions": ["D1", "E2", "E3"], "public": false}
+  ]
 }
