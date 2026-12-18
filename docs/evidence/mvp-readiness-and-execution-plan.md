@@ -32,7 +32,7 @@ the matrix, and the historical replay.
 | Not-assessed responses, disclosure, withheld fields | Complete (backend, contract, TS helper) |
 | Context and assessment as Python functions | Complete; served locally over HTTP |
 | Live forecast fetch | One manual fetch; **no scheduled ingestion** |
-| Web UI, map | First version built, local only |
+| Web UI, map | Built, local only |
 | AWS deployment | Missing; not authorised |
 | Exposure assessment | Externally blocked (no scientific basis, D1) |
 | Official road data | Externally blocked (no public source) |
@@ -62,14 +62,17 @@ the matrix, and the historical replay.
 | A01 Departure × Stay Matrix | No: needs exposure rules |
 | A06 Outlook tab (R05) | No: needs rules and an approved response shape |
 | R16 stay comparison, R09 JRM | No |
-| O01–O03 (turnaround what-if, printable summary, polish) | Printable summary and polish only |
+| O02 printable summary, O03 polish | **Built 18 December.** The printed plan carries the notice, its print time and its versions |
+| O01 turnaround what-if | Not built (P2, first to be cut) |
 
 ## E. M6 — Freeze and submit
 
-- Full test suite on Windows and Linux; clean-checkout validation.
+State on 18 December: [test report](m6-test-report.md), [submission pack](../SUBMISSION.md).
+
+- Full test suite on Windows (done) and Linux (CI written, never run); clean-checkout validation.
 - Evidence of every shipped capability; missing tests reported as unrun.
-- Screenshots and the demo video (PRD §17.1, 2 min 45 s) showing the
-  disclosure.
+- Screenshots (done) and the demo video (PRD §17.1, 2 min 45 s) showing the
+  disclosure (script written, not recorded).
 - AWS deployment and an actual scheduled ingestion run (R12, R15), if
   authorised; otherwise state plainly that it is not deployed.
 - Fresh signed-out browser check of the public URL.

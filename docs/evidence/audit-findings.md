@@ -16,11 +16,11 @@ test or a rerun check. **Everything marked open is unresolved.**
 | L2 | LOW | A verified opening can be labelled STALE when an older notice also applies. | Fixed in M3 stage 7 |
 | L4 | LOW | `Access.basis` is never used. | Fixed in M3 stage 7 (removed) |
 | L10 | LOW | The raw answer behind the recorded live probe was not kept. Fixed: the stage 11 live check of 18 December 2026 stored its raw answer (`data/live/`, SHA-256 in `m3-stage11-live-check.json`). | Fixed in M3 stage 11 |
-| L12 | LOW | Indirect Python packages and runtime versions are not pinned. pytest 9.0.2 has a known vulnerability, fixed in 9.0.3. | Before deployment |
+| L12 | LOW | Indirect Python packages and runtime versions are not pinned. The vulnerable pytest 9.0.2 was replaced by 9.0.3 on 18 December. | Before deployment |
 | L13 | LOW | The map download depends on one public server. | Any time |
 | L14 | LOW | The PRD is not in the repository, and the tagline in `CLAUDE.md` promises more than the PRD allows. The decisions and status are up to date. | Owner |
 | L15 | LOW | The repository has no licence file of its own. The terrain notice is fixed. | Before publishing |
-| L16 | LOW | No lint, Python type check, build script or CI. | M4 |
+| L16 | LOW | No lint or Python type check. A CI workflow is written (`.github/workflows/ci.yml`) but has never run, because nothing has been pushed. | First push |
 
 The informational notes I1 to I5 were not acted on.
 

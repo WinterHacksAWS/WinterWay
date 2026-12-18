@@ -11,8 +11,9 @@ road, terrain and stored forecast, and one genuine live trip has been recorded.
 **Winter exposure is not assessed:** no scientifically defensible thresholds
 exist (decision D1), so every exposure classification is `UNKNOWN`. M3 is
 closed under an approved scope exception (E3), not as compliant with the PRD.
-M4 is in progress: the API and a first website run locally. Nothing is deployed
-to AWS; the public release gate is closed. Tested on Windows only.
+The API and website run locally and everything that needs neither AWS nor an
+owner decision is built, up to the submission draft. Nothing is deployed to AWS;
+the public release gate is closed. Tested on Windows only.
 
 | Read | For |
 |---|---|
@@ -20,6 +21,8 @@ to AWS; the public release gate is closed. Tested on Windows only.
 | [docs/evidence/project-status-and-prd-gap-audit.md](docs/evidence/project-status-and-prd-gap-audit.md) | Every PRD requirement and its status |
 | [docs/evidence/mvp-readiness-and-execution-plan.md](docs/evidence/mvp-readiness-and-execution-plan.md) | What remains for the MVP (M4–M6) |
 | [docs/decisions.md](docs/decisions.md) | Decisions and owner exceptions D1, E1, E2, E3 |
+| [docs/SUBMISSION.md](docs/SUBMISSION.md) | Write-up, video script and checklist |
+| [docs/evidence/m6-test-report.md](docs/evidence/m6-test-report.md) | What was tested, and what was not |
 | [docs/API_REFERENCE.md](docs/API_REFERENCE.md) | The `ww.v1` contract and what is implemented |
 | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | Branching, commits, ground rules |
 
