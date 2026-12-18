@@ -25,7 +25,9 @@ from .comparisons import (
 )
 from .models import (
     ENGINE_VERSION,
+    EXPOSURE_NOT_ASSESSED_NOTICE,
     SCHEMA_VERSION,
+    WITHHELD_WHEN_NOT_ASSESSED,
     AbsenceReason,
     Accessibility,
     Context,
@@ -51,17 +53,27 @@ def assess(context: Context, inputs: TripInputs, evaluator: Evaluator | None = N
     if evaluator is None:
         evaluator = Evaluator(context, inputs.origin, inputs.destination, inputs.vehicle_class)
 
+    not_assessed = context.exposure_assessment == "EXPOSURE_NOT_ASSESSED"
     # The delay is applied here and nowhere else.
-    cases = {}
-    for delay in DELAY_CASES_MIN:
-        departure = inputs.departure + timedelta(minutes=delay)
-        cases[delay] = (
-            evaluator.trip(departure, inputs.stay_min),
-            journey_resilience(evaluator, departure, inputs.stay_min),
-        )
-    selected, jrm = cases[inputs.selected_delay_min]
-    adjustment = compare_stays(evaluator, selected, inputs.minimum_stay_min)
-    late = overrun(evaluator, selected)
+    if not_assessed:
+        # Owner exception to PRD 7.1: with no exposure rule, delay sweeps, the
+        # resilience margin, the overrun check and the stay search mean nothing,
+        # so they are not run. Only the chosen itinerary is timed and checked
+        # against official evidence.
+        selected = evaluator.trip(inputs.departure + timedelta(minutes=inputs.selected_delay_min), inputs.stay_min)
+        _check_not_assessed(selected)
+        cases, jrm, adjustment, late = {}, None, None, None
+    else:
+        cases = {}
+        for delay in DELAY_CASES_MIN:
+            departure = inputs.departure + timedelta(minutes=delay)
+            cases[delay] = (
+                evaluator.trip(departure, inputs.stay_min),
+                journey_resilience(evaluator, departure, inputs.stay_min),
+            )
+        selected, jrm = cases[inputs.selected_delay_min]
+        adjustment = compare_stays(evaluator, selected, inputs.minimum_stay_min)
+        late = overrun(evaluator, selected)
 
     ids = _Ids(context, inputs)
     plan_id = ids.plan(selected)
@@ -100,26 +112,27 @@ def assess(context: Context, inputs: TripInputs, evaluator: Evaluator | None = N
         "destination_arrival_utc": iso_utc(selected.outbound.arrival),
         "return_departure_utc": iso_utc(selected.return_.departure),
         "home_arrival_utc": iso_utc(selected.return_.arrival),
-        "distance_by_tier_m": _leg_distances(selected),
-        "contiguous_ranges": _ranges(selected.outbound) + _ranges(selected.return_),
-        "segment_pairs": [_pair(p) for p in pairs],
-        "new_high_on_return_m": _m(sum(p.outbound.segment.length_mm for p in new_high)),
-        "unknown_pair_m": _m(
+        "distance_by_tier_m": None if not_assessed else _leg_distances(selected),
+        "contiguous_ranges": [] if not_assessed else _ranges(selected.outbound) + _ranges(selected.return_),
+        "segment_pairs": [_pair(p, not_assessed) for p in pairs],
+        "new_high_on_return_m": None if not_assessed else _m(sum(p.outbound.segment.length_mm for p in new_high)),
+        "unknown_pair_m": None if not_assessed else _m(
             sum(p.outbound.segment.length_mm for p in pairs if p.change == "UNKNOWN_PAIR")
         ),
         "comparison_segment_id": (
-            first_new_high.outbound.segment.segment_id if first_new_high else None
+            first_new_high.outbound.segment.segment_id if first_new_high and not not_assessed else None
         ),
-        "critical_segment": _critical(selected.critical),
-        "warnings": _warnings(selected.outbound) + _warnings(selected.return_),
+        "critical_segment": _official_critical(selected) if not_assessed else _critical(selected.critical),
+        "warnings": _warnings(selected.outbound, not_assessed) + _warnings(selected.return_, not_assessed),
         "missing": [
             {
                 "segment_id": t.segment.segment_id,
                 "leg": t.leg.value,
-                "reasons": list(t.exposure.missing),
+                "reasons": reasons,
             }
             for t in selected.traversals
-            if t.exposure.missing
+            # Not assessed: the absent rules are stated once, in the notice; real data gaps stay listed.
+            if (reasons := [r for r in t.exposure.missing if not (not_assessed and r == "NO_RULES_CONFIGURED")])
         ],
         "blocking_record_ids": sorted(
             {r.record_id for t in selected.traversals for r in t.access.blocking}
@@ -138,14 +151,41 @@ def assess(context: Context, inputs: TripInputs, evaluator: Evaluator | None = N
             }
             for delay, (trip, case_jrm) in cases.items()
         ],
-        "jrm": _jrm(jrm),
-        "overrun_result": _overrun(late),
-        "adjustment": _adjustment(adjustment, selected, inputs, evaluator, ids),
+        "jrm": None if not_assessed else _jrm(jrm),
+        "overrun_result": None if not_assessed else _overrun(late),
+        "adjustment": None if not_assessed else _adjustment(adjustment, selected, inputs, evaluator, ids),
         "traces": [_trace(t, context, ids) for t in selected.traversals],
         # PRD 7.1: a rule that could not be checked is named beside the summary.
-        "source_limitations": list(context.source_limitations)
+        "source_limitations": ([EXPOSURE_NOT_ASSESSED_NOTICE] if not_assessed else [])
+        + list(context.source_limitations)
         + sorted({f"RULE_NOT_EVALUATED:{r}" for t in selected.traversals for r in t.exposure.omitted_rules}),
+        "exposure_assessment": context.exposure_assessment,
+        "exposure_notice": EXPOSURE_NOT_ASSESSED_NOTICE if not_assessed else None,
+        "withheld_fields": list(WITHHELD_WHEN_NOT_ASSESSED) if not_assessed else [],
     }
+
+
+_OFFICIAL_ISSUES = ("OFFICIAL_BLOCK", "RESTRICTION_UNRESOLVED")
+
+
+def _check_not_assessed(trip: Trip) -> None:
+    """Without rules nothing can pass. If it ever could, stop rather than answer."""
+    if trip.model_pass or trip.status.value not in ("NOT_ADVISABLE_OFFICIAL", "INSUFFICIENT_DATA"):
+        raise RuntimeError("an unassessed trip must never pass or carry an exposure status")
+    if any(t.exposure.tier is not Tier.UNKNOWN for t in trip.traversals):
+        raise RuntimeError("an unassessed trip must be UNKNOWN on every segment")
+
+
+def _official_critical(trip: Trip) -> dict | None:
+    """Most serious official issue only, in the PRD 8.2 order; exposure issues do not count."""
+    found = [
+        (ISSUE_ORDER.index(i), t.passage, t.segment.segment_id, t, i)
+        for t in trip.traversals for i in t.issues if i in _OFFICIAL_ISSUES
+    ]
+    if not found:
+        return None
+    *_, t, issue = min(found, key=lambda f: f[:3])
+    return {"segment_id": t.segment.segment_id, "leg": t.leg.value, "issue": issue, "passage_utc": iso_utc(t.passage)}
 
 
 class _Ids:
@@ -336,7 +376,7 @@ def _ranges(leg: Leg) -> list[dict]:
     return ranges
 
 
-def _pair(p) -> dict:
+def _pair(p, not_assessed: bool = False) -> dict:
     before, after = p.outbound.exposure, p.return_.exposure
     return {
         "segment_id": p.outbound.segment.segment_id,
@@ -346,7 +386,7 @@ def _pair(p) -> dict:
         "outbound_passage_utc": iso_utc(p.outbound.passage),
         "return_passage_utc": iso_utc(p.return_.passage),
         "change": p.change,
-        "new_high_on_return": p.new_high_on_return,
+        "new_high_on_return": None if not_assessed else p.new_high_on_return,
         "rules_added": [r for r in after.rule_ids if r not in before.rule_ids],
         "rules_removed": [r for r in before.rule_ids if r not in after.rule_ids],
         "access_changed": (
@@ -356,10 +396,16 @@ def _pair(p) -> dict:
     }
 
 
-def _warnings(leg: Leg) -> list[dict]:
-    """Every material warning on a leg with its distance, not just the headline."""
+def _warnings(leg: Leg, not_assessed: bool = False) -> list[dict]:
+    """Every material warning on a leg with its distance, not just the headline.
+
+    Not assessed: exposure warnings are replaced by one EXPOSURE_NOT_ASSESSED
+    over the whole leg; official warnings stay, separately.
+    """
+    issues = _OFFICIAL_ISSUES if not_assessed else ISSUE_ORDER
     tests = {
-        **{issue: (lambda t, issue=issue: issue in t.issues) for issue in ISSUE_ORDER},
+        **({"EXPOSURE_NOT_ASSESSED": lambda t: True} if not_assessed else {}),
+        **{issue: (lambda t, issue=issue: issue in t.issues) for issue in issues},
         "RESTRICTION_APPLIES": lambda t: bool(t.access.restrictions),
         "ACCESS_UNVERIFIED": lambda t: t.access.accessibility is Accessibility.UNKNOWN,
     }

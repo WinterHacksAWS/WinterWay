@@ -45,6 +45,7 @@ def sample_rules(publishable=False, limit=2.5):
     """TEST VALUES ONLY. Point 1 has 1 degree, point 5 has 5, so `limit` splits them."""
     body = {
         "format": "ww.rules.v1", "ruleset_id": "TEST-ONLY", "publishable": publishable,
+        "release": "RULES" if publishable else "DRAFT",
         "approval": {"approved_by": "TEST", "approved_utc": "2026-01-01T00:00:00Z"} if publishable else None,
         "required_inputs": ["temperature_2m", "dew_point_2m", "precipitation"], "optional_inputs": ["snowfall"],
         "rules": [{"rule_id": "TEST-cold", "tier": "MODERATE", "explanation": "TEST.", "rationale": "test",
@@ -151,10 +152,12 @@ def test_each_segment_reads_its_own_weather_point_and_says_where_it_is(data):
 
 
 def test_the_public_path_refuses_rules_that_are_not_approved(data):
-    draft = packaged_rules()
+    draft = sample_rules()  # a draft with rules, never approved
     assert not draft.publishable
     loaded = load_context(data, "LIVE", draft)
     assert refused(lambda: assess_public(request(loaded), loaded.context, FETCHED)) == (503, "RULES_NOT_PUBLISHABLE")
+    # The packaged file is the approved rule-free release (E2, E3); its public gate is closed.
+    assert packaged_rules().publishable and packaged_rules().rules == ()
     assert refused(lambda: context_public(data, "LIVE")) == (503, "RULES_NOT_PUBLISHABLE")
     assert refused(lambda: context_public(data, "HISTORICAL_REPLAY")) == (503, "RULES_NOT_PUBLISHABLE")
     assert refused(lambda: context_public(data, "TEST_FIXTURE")) == (400, "VALIDATION_ERROR")
@@ -319,7 +322,9 @@ def test_the_stored_replay_with_draft_rules_classifies_nothing():
     result = assess(loaded.context, inputs)
     validator("AssessResponse").validate(result)
     assert {t["effect"] for t in result["traces"]} == {"UNKNOWN"}
-    assert {r for m in result["missing"] for r in m["reasons"]} == {"NO_RULES_CONFIGURED"}
+    # No rule exists, so exposure is reported as not assessed; the reason stays in every trace.
+    assert result["exposure_assessment"] == "EXPOSURE_NOT_ASSESSED" and result["missing"] == []
+    assert all("NO_RULES_CONFIGURED" in t["missing"] for t in result["traces"])
     assert all(t["solar_terrain"]["light"] == "DAYLIGHT" for t in result["traces"])
     assert refused(lambda: assess_public(trip, loaded.context)) == (503, "RULES_NOT_PUBLISHABLE")
 

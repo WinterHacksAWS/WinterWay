@@ -271,6 +271,19 @@ class OfficialRecord:
 ExposureRule = Callable[[Segment, datetime], Exposure]
 
 
+# Owner exception to PRD 7.1 (18 December 2026): served when no exposure rule exists.
+EXPOSURE_NOT_ASSESSED_NOTICE = (
+    "Winter exposure has not been assessed. WinterWay has no approved exposure rules, so it says "
+    "nothing about snow, ice or whether the road is safe. Journey times and official road access "
+    "are shown separately."
+)
+# Fields left null or empty when exposure was not assessed; null never means zero.
+WITHHELD_WHEN_NOT_ASSESSED = (
+    "distance_by_tier_m", "contiguous_ranges", "new_high_on_return_m", "unknown_pair_m",
+    "delay_cases", "jrm", "overrun_result", "adjustment",
+)
+
+
 @dataclass(frozen=True)
 class Context:
     """Everything a comparison is pinned to. Replace it whole, never in part.
@@ -301,10 +314,14 @@ class Context:
     model_run_started: datetime | None = None
     # Where and in what light a segment is passed, for traces the rules never reach.
     place_evidence: Callable[["Segment", datetime], dict] | None = None
+    # ASSESSED, or EXPOSURE_NOT_ASSESSED when the rules hold no rule (owner exception to PRD 7.1).
+    exposure_assessment: str = "ASSESSED"
 
     def __post_init__(self):
         # A private read-only copy, so no caller can change a pinned context later.
         object.__setattr__(self, "versions", MappingProxyType(dict(self.versions)))
+        if self.exposure_assessment not in ("ASSESSED", "EXPOSURE_NOT_ASSESSED"):
+            raise ValueError("unknown exposure assessment")
         if self.coverage_start > self.coverage_end:
             raise ValueError("weather coverage ends before it starts")
 

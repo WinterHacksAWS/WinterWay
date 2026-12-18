@@ -25,7 +25,15 @@
     "VehicleClass": {"description": "No verified restriction taxonomy exists yet (PRD 4.1), so only UNSPECIFIED is supported.", "enum": ["UNSPECIFIED"]},
     "RecordKind": {"enum": ["CLOSED", "RESTRICTED", "OPEN"]},
     "SegmentIssue": {"enum": ["OFFICIAL_BLOCK", "HIGH_EXPOSURE", "DATA_MISSING", "RESTRICTION_UNRESOLVED", "ELEVATED_EXPOSURE", "MODERATE_EXPOSURE"]},
-    "WarningCode": {"enum": ["OFFICIAL_BLOCK", "HIGH_EXPOSURE", "DATA_MISSING", "RESTRICTION_UNRESOLVED", "ELEVATED_EXPOSURE", "MODERATE_EXPOSURE", "RESTRICTION_APPLIES", "ACCESS_UNVERIFIED"]},
+    "WarningCode": {"enum": ["OFFICIAL_BLOCK", "HIGH_EXPOSURE", "DATA_MISSING", "RESTRICTION_UNRESOLVED", "ELEVATED_EXPOSURE", "MODERATE_EXPOSURE", "RESTRICTION_APPLIES", "ACCESS_UNVERIFIED", "EXPOSURE_NOT_ASSESSED"]},
+    "ExposureAssessment": {
+      "description": "ASSESSED: exposure rules ran. EXPOSURE_NOT_ASSESSED: no exposure rule exists (owner exception to PRD 7.1, 18 December 2026); every exposure value is UNKNOWN or withheld, and nothing about road conditions or safety may be inferred.",
+      "enum": ["ASSESSED", "EXPOSURE_NOT_ASSESSED"]
+    },
+    "WithheldField": {
+      "description": "A response field left null or empty because exposure was not assessed. Null here never means zero.",
+      "enum": ["distance_by_tier_m", "contiguous_ranges", "new_high_on_return_m", "unknown_pair_m", "delay_cases", "jrm", "overrun_result", "adjustment"]
+    },
     "PairChange": {"enum": ["SAME", "WORSE_ON_RETURN", "BETTER_ON_RETURN", "UNKNOWN_PAIR"]},
     "AdjustmentReason": {"enum": ["OFFICIAL_BLOCK", "OUTBOUND_HIGH", "OUTBOUND_INCOMPLETE", "RETURN_HIGH", "RETURN_INCOMPLETE", "RESTRICTION_UNRESOLVED"]},
     "AdjustmentLimitation": {"enum": ["OVERRUN_REINTRODUCES_HIGH", "OVERRUN_HITS_OFFICIAL_BLOCK", "NO_EARLIER_OPTION_WITHIN_MINIMUM", "EARLIER_OPTION_DOES_NOT_PASS", "BOUND_BY_MINIMUM_STAY", "WARNINGS_REMAIN", "WARNING_TIER_INCREASED", "ACCESS_UNVERIFIED"]},
@@ -148,7 +156,7 @@
     },
     "ContextResponse": {
       "type": "object", "additionalProperties": false,
-      "required": ["context_id", "schema_version", "engine_version", "mode", "reference_time_utc", "route_version", "terrain_version", "mapping_version", "ruleset_version", "evidence_version", "snapshot_id", "provider", "model_id", "data_start_utc", "data_end_utc", "local_dates", "gap_flags", "waypoints", "route_length_m", "segments", "weather_points", "live_pipeline_health", "historical_manifest", "simulation_preset_id", "capabilities"],
+      "required": ["context_id", "schema_version", "engine_version", "mode", "reference_time_utc", "route_version", "terrain_version", "mapping_version", "ruleset_version", "evidence_version", "snapshot_id", "provider", "model_id", "data_start_utc", "data_end_utc", "local_dates", "gap_flags", "waypoints", "route_length_m", "segments", "weather_points", "live_pipeline_health", "historical_manifest", "simulation_preset_id", "capabilities", "exposure_assessment", "exposure_notice"],
       "properties": {
         "context_id": {"$ref": "#/$defs/Id"},
         "schema_version": {"$ref": "#/$defs/SchemaVersion"},
@@ -177,8 +185,16 @@
         "capabilities": {
           "type": "object", "additionalProperties": false, "required": ["matrix", "outlook"],
           "properties": {"matrix": {"type": "boolean"}, "outlook": {"type": "boolean"}}
-        }
-      }
+        },
+        "exposure_assessment": {"$ref": "#/$defs/ExposureAssessment"},
+        "exposure_notice": {"description": "Mandatory disclosure when exposure was not assessed; any client showing journey results must display it prominently.", "type": ["string", "null"]}
+      },
+      "if": {"properties": {"exposure_assessment": {"const": "EXPOSURE_NOT_ASSESSED"}}},
+      "then": {"properties": {
+        "exposure_notice": {"type": "string", "minLength": 1},
+        "capabilities": {"properties": {"outlook": {"const": false}}}
+      }},
+      "else": {"properties": {"exposure_notice": {"type": "null"}}}
     },
 
     "TierDistances": {
@@ -259,7 +275,7 @@
         "outbound_passage_utc": {"$ref": "#/$defs/UtcInstant"},
         "return_passage_utc": {"$ref": "#/$defs/UtcInstant"},
         "change": {"$ref": "#/$defs/PairChange"},
-        "new_high_on_return": {"type": "boolean"},
+        "new_high_on_return": {"description": "Null when exposure was not assessed: false would wrongly suggest the return is no worse.", "type": ["boolean", "null"]},
         "rules_added": {"type": "array", "items": {"type": "string"}},
         "rules_removed": {"type": "array", "items": {"type": "string"}},
         "access_changed": {"type": "boolean"}
@@ -1172,7 +1188,7 @@
     },
     "AssessResponse": {
       "type": "object", "additionalProperties": false,
-      "required": ["schema_version", "engine_version", "context_id", "mode", "plan_id", "comparison_id", "normalized_inputs", "pace_kmh", "status", "model_pass", "complete", "simulated_evidence", "access_summary", "outbound", "return", "stay_minutes", "destination_arrival_utc", "return_departure_utc", "home_arrival_utc", "distance_by_tier_m", "contiguous_ranges", "segment_pairs", "new_high_on_return_m", "unknown_pair_m", "comparison_segment_id", "critical_segment", "warnings", "missing", "blocking_record_ids", "official_records", "delay_cases", "jrm", "overrun_result", "adjustment", "traces", "source_limitations"],
+      "required": ["schema_version", "engine_version", "context_id", "mode", "plan_id", "comparison_id", "normalized_inputs", "pace_kmh", "status", "model_pass", "complete", "simulated_evidence", "access_summary", "outbound", "return", "stay_minutes", "destination_arrival_utc", "return_departure_utc", "home_arrival_utc", "distance_by_tier_m", "contiguous_ranges", "segment_pairs", "new_high_on_return_m", "unknown_pair_m", "comparison_segment_id", "critical_segment", "warnings", "missing", "blocking_record_ids", "official_records", "delay_cases", "jrm", "overrun_result", "adjustment", "traces", "source_limitations", "exposure_assessment", "exposure_notice", "withheld_fields"],
       "properties": {
         "schema_version": {"$ref": "#/$defs/SchemaVersion"},
         "engine_version": {"type": "string"},
@@ -1193,11 +1209,11 @@
         "destination_arrival_utc": {"$ref": "#/$defs/UtcInstant"},
         "return_departure_utc": {"$ref": "#/$defs/UtcInstant"},
         "home_arrival_utc": {"$ref": "#/$defs/UtcInstant"},
-        "distance_by_tier_m": {"$ref": "#/$defs/LegDistances"},
+        "distance_by_tier_m": {"anyOf": [{"$ref": "#/$defs/LegDistances"}, {"type": "null"}]},
         "contiguous_ranges": {"type": "array", "items": {"$ref": "#/$defs/TierRange"}},
         "segment_pairs": {"type": "array", "items": {"$ref": "#/$defs/SegmentPair"}},
-        "new_high_on_return_m": {"$ref": "#/$defs/Metres"},
-        "unknown_pair_m": {"$ref": "#/$defs/Metres"},
+        "new_high_on_return_m": {"anyOf": [{"$ref": "#/$defs/Metres"}, {"type": "null"}]},
+        "unknown_pair_m": {"anyOf": [{"$ref": "#/$defs/Metres"}, {"type": "null"}]},
         "comparison_segment_id": {"description": "First stretch that becomes HIGH only on the return, if any.", "$ref": "#/$defs/NullableId"},
         "critical_segment": {"$ref": "#/$defs/NullableCriticalSegment"},
         "warnings": {"type": "array", "items": {"$ref": "#/$defs/Warning"}},
@@ -1205,12 +1221,50 @@
         "blocking_record_ids": {"type": "array", "items": {"$ref": "#/$defs/Id"}},
         "official_records": {"type": "array", "items": {"$ref": "#/$defs/OfficialRecord"}},
         "delay_cases": {"type": "array", "items": {"$ref": "#/$defs/DelayCase"}},
-        "jrm": {"$ref": "#/$defs/Jrm"},
-        "overrun_result": {"$ref": "#/$defs/OverrunResult"},
-        "adjustment": {"$ref": "#/$defs/Adjustment"},
+        "jrm": {"anyOf": [{"$ref": "#/$defs/Jrm"}, {"type": "null"}]},
+        "overrun_result": {"anyOf": [{"$ref": "#/$defs/OverrunResult"}, {"type": "null"}]},
+        "adjustment": {"anyOf": [{"$ref": "#/$defs/Adjustment"}, {"type": "null"}]},
         "traces": {"type": "array", "items": {"$ref": "#/$defs/Trace"}},
-        "source_limitations": {"type": "array", "items": {"type": "string"}}
-      }
+        "source_limitations": {"type": "array", "items": {"type": "string"}},
+        "exposure_assessment": {"$ref": "#/$defs/ExposureAssessment"},
+        "exposure_notice": {"description": "Mandatory disclosure when exposure was not assessed; any client showing journey results must display it prominently.", "type": ["string", "null"]},
+        "withheld_fields": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/WithheldField"}}
+      },
+      "if": {"properties": {"exposure_assessment": {"const": "EXPOSURE_NOT_ASSESSED"}}},
+      "then": {"properties": {
+        "status": {"enum": ["NOT_ADVISABLE_OFFICIAL", "INSUFFICIENT_DATA"]},
+        "model_pass": {"const": false},
+        "complete": {"const": false},
+        "distance_by_tier_m": {"type": "null"},
+        "contiguous_ranges": {"maxItems": 0},
+        "new_high_on_return_m": {"type": "null"},
+        "unknown_pair_m": {"type": "null"},
+        "comparison_segment_id": {"type": "null"},
+        "delay_cases": {"maxItems": 0},
+        "jrm": {"type": "null"},
+        "overrun_result": {"type": "null"},
+        "adjustment": {"type": "null"},
+        "exposure_notice": {"type": "string", "minLength": 1},
+        "withheld_fields": {"minItems": 8},
+        "critical_segment": {"anyOf": [{"type": "null"}, {"type": "object", "properties": {"issue": {"enum": ["OFFICIAL_BLOCK", "RESTRICTION_UNRESOLVED"]}}}]},
+        "warnings": {"contains": {"type": "object", "properties": {"code": {"const": "EXPOSURE_NOT_ASSESSED"}}}},
+        "outbound": {"properties": {"traversals": {"items": {"properties": {"exposure_tier": {"const": "UNKNOWN"}, "contributing_factors": {"maxItems": 0}}}}}},
+        "return": {"properties": {"traversals": {"items": {"properties": {"exposure_tier": {"const": "UNKNOWN"}, "contributing_factors": {"maxItems": 0}}}}}},
+        "segment_pairs": {"items": {"properties": {"outbound_tier": {"const": "UNKNOWN"}, "return_tier": {"const": "UNKNOWN"}, "new_high_on_return": {"type": "null"}}}},
+        "traces": {"items": {"properties": {"effect": {"const": "UNKNOWN"}}}}
+      }},
+      "else": {"properties": {
+        "exposure_notice": {"type": "null"},
+        "withheld_fields": {"maxItems": 0},
+        "distance_by_tier_m": {"not": {"type": "null"}},
+        "new_high_on_return_m": {"not": {"type": "null"}},
+        "unknown_pair_m": {"not": {"type": "null"}},
+        "jrm": {"not": {"type": "null"}},
+        "overrun_result": {"not": {"type": "null"}},
+        "adjustment": {"not": {"type": "null"}},
+        "segment_pairs": {"items": {"properties": {"new_high_on_return": {"type": "boolean"}}}},
+        "warnings": {"not": {"contains": {"type": "object", "properties": {"code": {"const": "EXPOSURE_NOT_ASSESSED"}}}}}
+      }}
     },
     "ErrorResponse": {
       "type": "object",

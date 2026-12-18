@@ -35,6 +35,10 @@ SHADE_INPUTS = ("shade_fraction", "recent_shade_fraction")
 MOISTURE_INPUTS = ("precipitation", "snowfall", "dew_point_depression")
 ALWAYS_REQUIRED = ("temperature_2m", "dew_point_2m", "precipitation")  # PRD 7.1 availability.
 RAISING_TIERS = (Tier.MODERATE, Tier.ELEVATED, Tier.HIGH)
+# What a rules file is for. EXPOSURE_NOT_ASSESSED is the owner's exception to
+# PRD 7.1 of 18 December 2026: an approved release that holds no rule at all.
+RELEASES = ("DRAFT", "EXPOSURE_NOT_ASSESSED", "RULES")
+ASSESSED, NOT_ASSESSED = "ASSESSED", "EXPOSURE_NOT_ASSESSED"
 
 
 class RulesError(ValueError):
@@ -66,10 +70,16 @@ class Ruleset:
     optional_inputs: tuple[str, ...]
     rules: tuple[Rule, ...]
     default_rule_id: str
+    release: str = "DRAFT"
 
     @property
     def version(self) -> str:
         return f"{self.ruleset_id}-{self.sha256[:12]}"
+
+    @property
+    def exposure_assessment(self) -> str:
+        """No rule means nothing was assessed, whatever the file is called."""
+        return ASSESSED if self.rules else NOT_ASSESSED
 
 
 def load_rules(data: bytes, approved: tuple[str, ...] = ()) -> Ruleset:
@@ -124,16 +134,22 @@ def _load(content: dict, digest: str, approved: tuple[str, ...]) -> Ruleset:
 
     publishable = content["publishable"]
     need(type(publishable) is bool, "publishable must be true or false")
+    release = content.get("release")
+    need(release in RELEASES, f"release must be one of {', '.join(RELEASES)}")
+    need(publishable == (release != "DRAFT"), "only a DRAFT is unpublishable, and a DRAFT is never publishable")
+    if release == "EXPOSURE_NOT_ASSESSED":
+        need(not rules, "an EXPOSURE_NOT_ASSESSED release must hold no rule")
+    if release == "RULES":
+        need(bool(rules), "a RULES release needs rules")
+        for entry in content["rules"]:
+            need(bool(entry.get("rationale")) and bool(entry.get("falsified_by")),
+                 f"{entry['rule_id']} needs a rationale and the observation that would prove it wrong")
     if publishable:
         approval = content.get("approval")
         need(isinstance(approval, dict) and bool(approval.get("approved_by")) and bool(approval.get("approved_utc")),
              "a publishable file must record who approved it and when")
-        need(bool(rules), "a publishable file needs rules")
-        for entry in content["rules"]:
-            need(bool(entry.get("rationale")) and bool(entry.get("falsified_by")),
-                 f"{entry['rule_id']} needs a rationale and the observation that would prove it wrong")
-        need(digest in approved, "these rules are not on the owner-approved list")
-    return Ruleset(content["ruleset_id"], digest, publishable, required, optional, tuple(rules), default)
+        need(digest in approved, "this file is not on the owner-approved list")
+    return Ruleset(content["ruleset_id"], digest, publishable, required, optional, tuple(rules), default, release)
 
 
 def readings_at(point: PointWeather, passage: datetime, solar_terrain: Mapping | None) -> dict[str, Reading]:

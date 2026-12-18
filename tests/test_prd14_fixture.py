@@ -273,6 +273,7 @@ def test_golden_response_is_current():
     """The TypeScript contract test reads this same file."""
     assert json.loads(update_golden.REQUEST.read_text("utf-8")) == fx.REQUEST
     assert json.loads(update_golden.RESPONSE.read_text("utf-8")) == run()
+    assert json.loads(update_golden.NOT_ASSESSED.read_text("utf-8")) == update_golden.not_assessed()
 
 
 def test_closure_after_the_midpoint_still_blocks_the_trip():

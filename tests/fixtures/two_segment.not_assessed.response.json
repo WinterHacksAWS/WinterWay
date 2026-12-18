@@ -1,0 +1,692 @@
+{
+  "schema_version": "ww.v1",
+  "engine_version": "0.1.0",
+  "context_id": "fixture-round-trip-01",
+  "mode": "TEST_FIXTURE",
+  "plan_id": "plan_c8b5517b86d883f2962415858fef03ec",
+  "comparison_id": "cmp_a9365fcc7d32b0b043dee571f9b3fcb1",
+  "normalized_inputs": {
+    "origin_waypoint_id": "START",
+    "destination_waypoint_id": "END",
+    "original_departure_utc": "2026-01-01T04:00:00Z",
+    "selected_delay_min": 0,
+    "effective_departure_utc": "2026-01-01T04:00:00Z",
+    "effective_departure_ist": "2026-01-01T09:30:00+05:30",
+    "stay_minutes": 120,
+    "minimum_stay_minutes": 90,
+    "vehicle_class": "UNSPECIFIED"
+  },
+  "pace_kmh": 28,
+  "status": "INSUFFICIENT_DATA",
+  "model_pass": false,
+  "complete": false,
+  "simulated_evidence": false,
+  "access_summary": "UNKNOWN",
+  "outbound": {
+    "leg": "OUTBOUND",
+    "direction": "INCREASING_CHAINAGE",
+    "departure_utc": "2026-01-01T04:00:00Z",
+    "arrival_utc": "2026-01-01T04:06:00Z",
+    "length_m": 2800.0,
+    "traversals": [
+      {
+        "segment_id": "A",
+        "leg": "OUTBOUND",
+        "direction": "INCREASING_CHAINAGE",
+        "start_chainage_m": 0.0,
+        "end_chainage_m": 1400.0,
+        "length_m": 1400.0,
+        "entry_utc": "2026-01-01T04:00:00Z",
+        "passage_utc": "2026-01-01T04:01:30Z",
+        "exit_utc": "2026-01-01T04:03:00Z",
+        "estimated_arrival_ist": "2026-01-01T09:31:30+05:30",
+        "exposure_tier": "UNKNOWN",
+        "contributing_factors": [],
+        "data_timestamp": null,
+        "freshness": "FRESH",
+        "accessibility": "UNKNOWN",
+        "evidence_quality": "INSUFFICIENT",
+        "source_basis": "MODEL",
+        "provenance": "SIMULATED",
+        "restrictions": [],
+        "trace_id": "trace_12deb6c3c8d769d0dc82f018cded9414"
+      },
+      {
+        "segment_id": "B",
+        "leg": "OUTBOUND",
+        "direction": "INCREASING_CHAINAGE",
+        "start_chainage_m": 1400.0,
+        "end_chainage_m": 2800.0,
+        "length_m": 1400.0,
+        "entry_utc": "2026-01-01T04:03:00Z",
+        "passage_utc": "2026-01-01T04:04:30Z",
+        "exit_utc": "2026-01-01T04:06:00Z",
+        "estimated_arrival_ist": "2026-01-01T09:34:30+05:30",
+        "exposure_tier": "UNKNOWN",
+        "contributing_factors": [],
+        "data_timestamp": null,
+        "freshness": "FRESH",
+        "accessibility": "UNKNOWN",
+        "evidence_quality": "INSUFFICIENT",
+        "source_basis": "MODEL",
+        "provenance": "SIMULATED",
+        "restrictions": [],
+        "trace_id": "trace_a847f6b31310f50b724088cdc3f09b7c"
+      }
+    ]
+  },
+  "return": {
+    "leg": "RETURN",
+    "direction": "DECREASING_CHAINAGE",
+    "departure_utc": "2026-01-01T06:06:00Z",
+    "arrival_utc": "2026-01-01T06:12:00Z",
+    "length_m": 2800.0,
+    "traversals": [
+      {
+        "segment_id": "B",
+        "leg": "RETURN",
+        "direction": "DECREASING_CHAINAGE",
+        "start_chainage_m": 1400.0,
+        "end_chainage_m": 2800.0,
+        "length_m": 1400.0,
+        "entry_utc": "2026-01-01T06:06:00Z",
+        "passage_utc": "2026-01-01T06:07:30Z",
+        "exit_utc": "2026-01-01T06:09:00Z",
+        "estimated_arrival_ist": "2026-01-01T11:37:30+05:30",
+        "exposure_tier": "UNKNOWN",
+        "contributing_factors": [],
+        "data_timestamp": null,
+        "freshness": "FRESH",
+        "accessibility": "UNKNOWN",
+        "evidence_quality": "INSUFFICIENT",
+        "source_basis": "MODEL",
+        "provenance": "SIMULATED",
+        "restrictions": [],
+        "trace_id": "trace_901518e3143619288774824e2561f756"
+      },
+      {
+        "segment_id": "A",
+        "leg": "RETURN",
+        "direction": "DECREASING_CHAINAGE",
+        "start_chainage_m": 0.0,
+        "end_chainage_m": 1400.0,
+        "length_m": 1400.0,
+        "entry_utc": "2026-01-01T06:09:00Z",
+        "passage_utc": "2026-01-01T06:10:30Z",
+        "exit_utc": "2026-01-01T06:12:00Z",
+        "estimated_arrival_ist": "2026-01-01T11:40:30+05:30",
+        "exposure_tier": "UNKNOWN",
+        "contributing_factors": [],
+        "data_timestamp": null,
+        "freshness": "FRESH",
+        "accessibility": "UNKNOWN",
+        "evidence_quality": "INSUFFICIENT",
+        "source_basis": "MODEL",
+        "provenance": "SIMULATED",
+        "restrictions": [],
+        "trace_id": "trace_d5f7e58ec0921b8f010fe77930652ac3"
+      }
+    ]
+  },
+  "stay_minutes": 120,
+  "destination_arrival_utc": "2026-01-01T04:06:00Z",
+  "return_departure_utc": "2026-01-01T06:06:00Z",
+  "home_arrival_utc": "2026-01-01T06:12:00Z",
+  "distance_by_tier_m": null,
+  "contiguous_ranges": [],
+  "segment_pairs": [
+    {
+      "segment_id": "A",
+      "length_m": 1400.0,
+      "outbound_tier": "UNKNOWN",
+      "return_tier": "UNKNOWN",
+      "outbound_passage_utc": "2026-01-01T04:01:30Z",
+      "return_passage_utc": "2026-01-01T06:10:30Z",
+      "change": "UNKNOWN_PAIR",
+      "new_high_on_return": null,
+      "rules_added": [],
+      "rules_removed": [],
+      "access_changed": false
+    },
+    {
+      "segment_id": "B",
+      "length_m": 1400.0,
+      "outbound_tier": "UNKNOWN",
+      "return_tier": "UNKNOWN",
+      "outbound_passage_utc": "2026-01-01T04:04:30Z",
+      "return_passage_utc": "2026-01-01T06:07:30Z",
+      "change": "UNKNOWN_PAIR",
+      "new_high_on_return": null,
+      "rules_added": [],
+      "rules_removed": [],
+      "access_changed": false
+    }
+  ],
+  "new_high_on_return_m": null,
+  "unknown_pair_m": null,
+  "comparison_segment_id": null,
+  "critical_segment": null,
+  "warnings": [
+    {
+      "code": "EXPOSURE_NOT_ASSESSED",
+      "leg": "OUTBOUND",
+      "distance_m": 2800.0
+    },
+    {
+      "code": "ACCESS_UNVERIFIED",
+      "leg": "OUTBOUND",
+      "distance_m": 2800.0
+    },
+    {
+      "code": "EXPOSURE_NOT_ASSESSED",
+      "leg": "RETURN",
+      "distance_m": 2800.0
+    },
+    {
+      "code": "ACCESS_UNVERIFIED",
+      "leg": "RETURN",
+      "distance_m": 2800.0
+    }
+  ],
+  "missing": [],
+  "blocking_record_ids": [],
+  "official_records": [],
+  "delay_cases": [],
+  "jrm": null,
+  "overrun_result": null,
+  "adjustment": null,
+  "traces": [
+    {
+      "trace_id": "trace_12deb6c3c8d769d0dc82f018cded9414",
+      "context_id": "fixture-round-trip-01",
+      "leg": "OUTBOUND",
+      "segment_id": "A",
+      "direction": "INCREASING_CHAINAGE",
+      "entry_utc": "2026-01-01T04:00:00Z",
+      "passage_utc": "2026-01-01T04:01:30Z",
+      "exit_utc": "2026-01-01T04:03:00Z",
+      "inputs": [],
+      "triggered_rule_ids": [],
+      "omitted_rules": [],
+      "missing": [
+        "NO_RULES_CONFIGURED"
+      ],
+      "evidence_record_ids": [],
+      "effect": "UNKNOWN",
+      "source_point": {
+        "weather_point_id": null,
+        "grid_lon_lat": null,
+        "provider_height_m": null,
+        "road_height_m": null,
+        "absent_values": [
+          {
+            "field": "weather_point_id",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "grid_lon_lat",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "provider_height_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "road_height_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          }
+        ]
+      },
+      "threshold_tests": [],
+      "solar_terrain": {
+        "light": "UNKNOWN",
+        "sun_altitude_deg": null,
+        "sun_azimuth_deg": null,
+        "maximum_sun_altitude_deg": null,
+        "shade_fraction": null,
+        "recent_shade_fraction": null,
+        "daylight_length_m": null,
+        "samples_total": null,
+        "samples_valid": null,
+        "weak_terrain_fraction": null,
+        "terrain_version": null,
+        "shade_config_version": null,
+        "absent_values": [
+          {
+            "field": "sun_altitude_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "sun_azimuth_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "maximum_sun_altitude_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "shade_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "recent_shade_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "daylight_length_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "samples_total",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "samples_valid",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "weak_terrain_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "terrain_version",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "shade_config_version",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          }
+        ]
+      },
+      "evidence_freshness": []
+    },
+    {
+      "trace_id": "trace_a847f6b31310f50b724088cdc3f09b7c",
+      "context_id": "fixture-round-trip-01",
+      "leg": "OUTBOUND",
+      "segment_id": "B",
+      "direction": "INCREASING_CHAINAGE",
+      "entry_utc": "2026-01-01T04:03:00Z",
+      "passage_utc": "2026-01-01T04:04:30Z",
+      "exit_utc": "2026-01-01T04:06:00Z",
+      "inputs": [],
+      "triggered_rule_ids": [],
+      "omitted_rules": [],
+      "missing": [
+        "NO_RULES_CONFIGURED"
+      ],
+      "evidence_record_ids": [],
+      "effect": "UNKNOWN",
+      "source_point": {
+        "weather_point_id": null,
+        "grid_lon_lat": null,
+        "provider_height_m": null,
+        "road_height_m": null,
+        "absent_values": [
+          {
+            "field": "weather_point_id",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "grid_lon_lat",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "provider_height_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "road_height_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          }
+        ]
+      },
+      "threshold_tests": [],
+      "solar_terrain": {
+        "light": "UNKNOWN",
+        "sun_altitude_deg": null,
+        "sun_azimuth_deg": null,
+        "maximum_sun_altitude_deg": null,
+        "shade_fraction": null,
+        "recent_shade_fraction": null,
+        "daylight_length_m": null,
+        "samples_total": null,
+        "samples_valid": null,
+        "weak_terrain_fraction": null,
+        "terrain_version": null,
+        "shade_config_version": null,
+        "absent_values": [
+          {
+            "field": "sun_altitude_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "sun_azimuth_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "maximum_sun_altitude_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "shade_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "recent_shade_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "daylight_length_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "samples_total",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "samples_valid",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "weak_terrain_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "terrain_version",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "shade_config_version",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          }
+        ]
+      },
+      "evidence_freshness": []
+    },
+    {
+      "trace_id": "trace_901518e3143619288774824e2561f756",
+      "context_id": "fixture-round-trip-01",
+      "leg": "RETURN",
+      "segment_id": "B",
+      "direction": "DECREASING_CHAINAGE",
+      "entry_utc": "2026-01-01T06:06:00Z",
+      "passage_utc": "2026-01-01T06:07:30Z",
+      "exit_utc": "2026-01-01T06:09:00Z",
+      "inputs": [],
+      "triggered_rule_ids": [],
+      "omitted_rules": [],
+      "missing": [
+        "NO_RULES_CONFIGURED"
+      ],
+      "evidence_record_ids": [],
+      "effect": "UNKNOWN",
+      "source_point": {
+        "weather_point_id": null,
+        "grid_lon_lat": null,
+        "provider_height_m": null,
+        "road_height_m": null,
+        "absent_values": [
+          {
+            "field": "weather_point_id",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "grid_lon_lat",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "provider_height_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "road_height_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          }
+        ]
+      },
+      "threshold_tests": [],
+      "solar_terrain": {
+        "light": "UNKNOWN",
+        "sun_altitude_deg": null,
+        "sun_azimuth_deg": null,
+        "maximum_sun_altitude_deg": null,
+        "shade_fraction": null,
+        "recent_shade_fraction": null,
+        "daylight_length_m": null,
+        "samples_total": null,
+        "samples_valid": null,
+        "weak_terrain_fraction": null,
+        "terrain_version": null,
+        "shade_config_version": null,
+        "absent_values": [
+          {
+            "field": "sun_altitude_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "sun_azimuth_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "maximum_sun_altitude_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "shade_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "recent_shade_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "daylight_length_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "samples_total",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "samples_valid",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "weak_terrain_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "terrain_version",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "shade_config_version",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          }
+        ]
+      },
+      "evidence_freshness": []
+    },
+    {
+      "trace_id": "trace_d5f7e58ec0921b8f010fe77930652ac3",
+      "context_id": "fixture-round-trip-01",
+      "leg": "RETURN",
+      "segment_id": "A",
+      "direction": "DECREASING_CHAINAGE",
+      "entry_utc": "2026-01-01T06:09:00Z",
+      "passage_utc": "2026-01-01T06:10:30Z",
+      "exit_utc": "2026-01-01T06:12:00Z",
+      "inputs": [],
+      "triggered_rule_ids": [],
+      "omitted_rules": [],
+      "missing": [
+        "NO_RULES_CONFIGURED"
+      ],
+      "evidence_record_ids": [],
+      "effect": "UNKNOWN",
+      "source_point": {
+        "weather_point_id": null,
+        "grid_lon_lat": null,
+        "provider_height_m": null,
+        "road_height_m": null,
+        "absent_values": [
+          {
+            "field": "weather_point_id",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "grid_lon_lat",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "provider_height_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "road_height_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          }
+        ]
+      },
+      "threshold_tests": [],
+      "solar_terrain": {
+        "light": "UNKNOWN",
+        "sun_altitude_deg": null,
+        "sun_azimuth_deg": null,
+        "maximum_sun_altitude_deg": null,
+        "shade_fraction": null,
+        "recent_shade_fraction": null,
+        "daylight_length_m": null,
+        "samples_total": null,
+        "samples_valid": null,
+        "weak_terrain_fraction": null,
+        "terrain_version": null,
+        "shade_config_version": null,
+        "absent_values": [
+          {
+            "field": "sun_altitude_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "sun_azimuth_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "maximum_sun_altitude_deg",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "shade_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "recent_shade_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "daylight_length_m",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "samples_total",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "samples_valid",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "weak_terrain_fraction",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "terrain_version",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          },
+          {
+            "field": "shade_config_version",
+            "reason": "NOT_IMPLEMENTED",
+            "detail": "Not produced until a later M3 stage."
+          }
+        ]
+      },
+      "evidence_freshness": []
+    }
+  ],
+  "source_limitations": [
+    "Winter exposure has not been assessed. WinterWay has no approved exposure rules, so it says nothing about snow, ice or whether the road is safe. Journey times and official road access are shown separately.",
+    "SYNTHETIC_TEST_DATA"
+  ],
+  "exposure_assessment": "EXPOSURE_NOT_ASSESSED",
+  "exposure_notice": "Winter exposure has not been assessed. WinterWay has no approved exposure rules, so it says nothing about snow, ice or whether the road is safe. Journey times and official road access are shown separately.",
+  "withheld_fields": [
+    "distance_by_tier_m",
+    "contiguous_ranges",
+    "new_high_on_return_m",
+    "unknown_pair_m",
+    "delay_cases",
+    "jrm",
+    "overrun_result",
+    "adjustment"
+  ]
+}

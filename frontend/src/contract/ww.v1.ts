@@ -126,7 +126,30 @@ export type WarningCode =
   | "ELEVATED_EXPOSURE"
   | "MODERATE_EXPOSURE"
   | "RESTRICTION_APPLIES"
-  | "ACCESS_UNVERIFIED";
+  | "ACCESS_UNVERIFIED"
+  | "EXPOSURE_NOT_ASSESSED";
+/**
+ * ASSESSED: exposure rules ran. EXPOSURE_NOT_ASSESSED: no exposure rule exists (owner exception to PRD 7.1, 18 December 2026); every exposure value is UNKNOWN or withheld, and nothing about road conditions or safety may be inferred.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "ExposureAssessment".
+ */
+export type ExposureAssessment = "ASSESSED" | "EXPOSURE_NOT_ASSESSED";
+/**
+ * A response field left null or empty because exposure was not assessed. Null here never means zero.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "WithheldField".
+ */
+export type WithheldField =
+  | "distance_by_tier_m"
+  | "contiguous_ranges"
+  | "new_high_on_return_m"
+  | "unknown_pair_m"
+  | "delay_cases"
+  | "jrm"
+  | "overrun_result"
+  | "adjustment";
 /**
  * This interface was referenced by `WinterWayContract`'s JSON-Schema
  * via the `definition` "PairChange".
@@ -516,6 +539,11 @@ export interface ContextResponse {
     matrix: boolean;
     outlook: boolean;
   };
+  exposure_assessment: ExposureAssessment;
+  /**
+   * Mandatory disclosure when exposure was not assessed; any client showing journey results must display it prominently.
+   */
+  exposure_notice: string | null;
 }
 /**
  * This interface was referenced by `WinterWayContract`'s JSON-Schema
@@ -622,7 +650,10 @@ export interface SegmentPair {
   outbound_passage_utc: UtcInstant;
   return_passage_utc: UtcInstant;
   change: PairChange;
-  new_high_on_return: boolean;
+  /**
+   * Null when exposure was not assessed: false would wrongly suggest the return is no worse.
+   */
+  new_high_on_return: boolean | null;
   rules_added: string[];
   rules_removed: string[];
   access_changed: boolean;
@@ -880,11 +911,11 @@ export interface AssessResponse {
   destination_arrival_utc: UtcInstant;
   return_departure_utc: UtcInstant;
   home_arrival_utc: UtcInstant;
-  distance_by_tier_m: LegDistances;
+  distance_by_tier_m: LegDistances | null;
   contiguous_ranges: TierRange[];
   segment_pairs: SegmentPair[];
-  new_high_on_return_m: Metres;
-  unknown_pair_m: Metres;
+  new_high_on_return_m: Metres | null;
+  unknown_pair_m: Metres | null;
   /**
    * First stretch that becomes HIGH only on the return, if any.
    */
@@ -895,11 +926,17 @@ export interface AssessResponse {
   blocking_record_ids: Id[];
   official_records: OfficialRecord[];
   delay_cases: DelayCase[];
-  jrm: Jrm;
-  overrun_result: OverrunResult;
-  adjustment: Adjustment;
+  jrm: Jrm | null;
+  overrun_result: OverrunResult | null;
+  adjustment: Adjustment | null;
   traces: Trace[];
   source_limitations: string[];
+  exposure_assessment: ExposureAssessment;
+  /**
+   * Mandatory disclosure when exposure was not assessed; any client showing journey results must display it prominently.
+   */
+  exposure_notice: string | null;
+  withheld_fields: WithheldField[];
 }
 /**
  * This interface was referenced by `WinterWayContract`'s JSON-Schema

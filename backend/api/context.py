@@ -13,8 +13,9 @@ from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 
-from backend.domain.c1 import Ruleset, evaluate, load_rules, readings_at
+from backend.domain.c1 import NOT_ASSESSED, Ruleset, evaluate, load_rules, readings_at
 from backend.domain.models import (
+    EXPOSURE_NOT_ASSESSED_NOTICE,
     ENGINE_VERSION,
     SCHEMA_VERSION,
     AbsenceReason,
@@ -33,6 +34,7 @@ from backend.io.terrain_asset import TerrainAssetError, current_terrain, segment
 from backend.resources import load_json, read_bytes
 
 from .boundary import PUBLIC_MODES, ApiError
+from .gates import public_not_assessed_allowed
 
 LIVE_HORIZON = timedelta(hours=48)  # PRD 6.1: the rolling window offered to a user.
 
@@ -64,6 +66,10 @@ def load_public(data: Path, mode: str, preset: str | None = None, rules: Ruleset
     rules = rules or packaged_rules()
     if not rules.publishable:
         raise ApiError(503, "RULES_NOT_PUBLISHABLE", "No approved exposure rules are available.")
+    if rules.exposure_assessment == NOT_ASSESSED and not public_not_assessed_allowed():
+        # Owner condition: no public exposure-not-assessed release until a frontend
+        # that shows the disclosure prominently is built and tested.
+        raise ApiError(503, "RULES_NOT_PUBLISHABLE", "The exposure-not-assessed release is not open to the public yet.")
     if mode == "HISTORICAL_REPLAY" and _replay(data)[0]["status"] != "ACCEPTED":
         raise ApiError(503, "REPLAY_UNAVAILABLE", "No accepted replay is available.")
     return load_context(data, mode, rules, preset)
@@ -194,6 +200,7 @@ def load_context(data: Path, mode: str, rules: Ruleset, preset: str | None = Non
         forecast_fetched=fetched,
         model_run_started=run_started,
         place_evidence=place_evidence,
+        exposure_assessment=rules.exposure_assessment,
     )
 
     gaps = [f"GAP:{name}:{iso_utc(t)}" for name in rows for t in hours if t not in usable[name]]
@@ -264,6 +271,8 @@ def load_context(data: Path, mode: str, rules: Ruleset, preset: str | None = Non
         },
         "simulation_preset_id": None,
         "capabilities": {"matrix": False, "outlook": False},
+        "exposure_assessment": rules.exposure_assessment,
+        "exposure_notice": EXPOSURE_NOT_ASSESSED_NOTICE if rules.exposure_assessment == NOT_ASSESSED else None,
     }
     return Loaded(context, response, hours)
 

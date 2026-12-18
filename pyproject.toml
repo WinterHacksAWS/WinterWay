@@ -26,7 +26,7 @@ include-package-data = false
 
 [tool.setuptools.package-data]
 "backend.contracts" = ["ww.v1.schema.json"]
-"backend.config" = ["weather.json", "c1_ruleset.json", "approved_rulesets.json"]
+"backend.config" = ["weather.json", "c1_ruleset.json", "approved_rulesets.json", "release_gates.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

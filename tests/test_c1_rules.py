@@ -42,6 +42,7 @@ def rule(rule_id, tier, *when):
 def file(*rules, publishable=False, **changes):
     body = {
         "format": "ww.rules.v1", "ruleset_id": "TEST-ONLY", "publishable": publishable, "approval": None,
+        "release": ("RULES" if rules else "EXPOSURE_NOT_ASSESSED") if publishable else "DRAFT",
         "required_inputs": ["temperature_2m", "dew_point_2m", "precipitation"],
         "optional_inputs": ["snowfall", "temperature_change_3h", "dew_point_depression", "shade_fraction", "recent_shade_fraction"],
         "rules": list(rules), "default": {"rule_id": "TEST-default", "explanation": "test"}, **changes,
@@ -170,11 +171,21 @@ def test_readings_name_why_an_input_is_missing():
 # --- The file itself ----------------------------------------------------------
 
 
-def test_the_repository_draft_is_not_publishable():
+def test_the_packaged_file_is_the_approved_rule_free_release():
+    """Owner decisions D1, E2 and E3: the only approved file holds no rule."""
     data = (ROOT / "config" / "c1_ruleset.json").read_bytes()
-    draft = load_rules(data)
-    assert not draft.publishable and draft.rules == ()
-    assert load_json("config", "approved_rulesets.json")["approved_sha256"] == []
+    listed = load_json("config", "approved_rulesets.json")
+    digest = hashlib.sha256(data).hexdigest()
+    assert listed["approved_sha256"] == [digest] == ["1fc9406677325baed0b5258da91138c2e81bd557b0a4dbe473cd79d4a3155869"]
+    released = load_rules(data, tuple(listed["approved_sha256"]))
+    assert released.publishable and released.rules == () and released.release == "EXPOSURE_NOT_ASSESSED"
+    with pytest.raises(RulesError, match="approved list"):
+        load_rules(data)  # without the list it is not approved
+    # Every approved hash has a readable release record, and nothing else is recorded.
+    assert sorted(r["sha256"] for r in listed["records"]) == sorted(listed["approved_sha256"])
+    record = listed["records"][0]
+    assert record["file"] == "config/c1_ruleset.json" and record["release"] == "EXPOSURE_NOT_ASSESSED"
+    assert record["public"] is False and {"D1", "E2", "E3"} <= set(record["decisions"])
 
 
 def approved(**changes):
@@ -197,7 +208,7 @@ def test_publishable_needs_the_exact_file_on_the_approved_list():
     [
         file(COLD, publishable=True),  # No approval.
         approved(approval={"approved_by": "TEST"}),
-        file(publishable=True, approval={"approved_by": "TEST", "approved_utc": "x"}),  # No rules.
+        file(publishable=True, release="RULES", approval={"approved_by": "TEST", "approved_utc": "x"}),  # No rules.
         file({**COLD, "rationale": ""}, publishable=True, approval={"approved_by": "TEST", "approved_utc": "x"}),
         file({**COLD, "falsified_by": None}, publishable=True, approval={"approved_by": "TEST", "approved_utc": "x"}),
     ],

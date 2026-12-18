@@ -1021,5 +1021,8 @@
   ],
   "source_limitations": [
     "SYNTHETIC_TEST_DATA"
-  ]
+  ],
+  "exposure_assessment": "ASSESSED",
+  "exposure_notice": null,
+  "withheld_fields": []
 }

@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import type { AssessRequest, AssessResponse } from "../src/contract/ww.v1.ts";
 import "./solar-proposal.test.ts"; // Runs with npm test.
+import "./disclosure.test.ts"; // Runs with npm test.
 
 type Fixture<T> = Omit<T, "mode"> & { mode: "TEST_FIXTURE" };
 
@@ -27,11 +28,13 @@ test("the Python response satisfies the contract and the generated types", () =>
   assert.ok(isResponse(response), JSON.stringify(isResponse.errors));
 
   assert.equal(response.status, "HIGH_EXPOSURE");
-  assert.equal(response.jrm.state, "INFEASIBLE_AT_BASELINE");
-  assert.equal(response.adjustment.candidate?.stay_minutes, 105);
-  assert.equal(response.adjustment.overrun_result?.status, "HIGH_EXPOSURE");
-  assert.equal(response.adjustment.earlier_option?.stay_minutes, 90);
-  assert.equal(response.adjustment.earlier_option?.overrun_model_pass, true);
+  assert.equal(response.exposure_assessment, "ASSESSED");
+  assert.equal(response.exposure_notice, null);
+  assert.equal(response.jrm?.state, "INFEASIBLE_AT_BASELINE");
+  assert.equal(response.adjustment?.candidate?.stay_minutes, 105);
+  assert.equal(response.adjustment?.overrun_result?.status, "HIGH_EXPOSURE");
+  assert.equal(response.adjustment?.earlier_option?.stay_minutes, 90);
+  assert.equal(response.adjustment?.earlier_option?.overrun_model_pass, true);
   assert.equal(response.access_summary, "UNKNOWN");
 
   const stretch = response.segment_pairs.find((p) => p.segment_id === response.comparison_segment_id);

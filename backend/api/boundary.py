@@ -15,6 +15,7 @@ from backend.domain.models import Context, TripInputs
 from backend.domain.timing import local_to_utc
 
 from .contract import SCHEMA, validator
+from .gates import public_not_assessed_allowed
 
 PUBLIC_MODES = tuple(SCHEMA["$defs"]["PublicMode"]["enum"])
 _REQUEST = validator("AssessRequest")
@@ -50,6 +51,8 @@ def assess_public(request: object, context: Context, now: datetime | None = None
     # even if its mode has been mislabelled.
     if context.mode not in PUBLIC_MODES or not context.ruleset_publishable:
         raise ApiError(503, "RULES_NOT_PUBLISHABLE", "No approved exposure rules are available.")
+    if context.exposure_assessment == "EXPOSURE_NOT_ASSESSED" and not public_not_assessed_allowed():
+        raise ApiError(503, "RULES_NOT_PUBLISHABLE", "The exposure-not-assessed release is not open to the public yet.")
     return assess(context, inputs)
 
 

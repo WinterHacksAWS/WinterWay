@@ -40,8 +40,11 @@ else:
 result = assess(context, TripInputs("START", "END", datetime(2026, 1, 1, 6, tzinfo=UTC), 60, None, "UNSPECIFIED"))
 assert result["status"] == "MODEL_CHECKS_PASS_ACCESS_UNVERIFIED", result["status"]
 from backend.api.context import packaged_rules
-assert not packaged_rules().publishable, "the packaged draft rules must not be usable"
-print(f"{len(names)} modules import, bad input is refused, a synthetic trip is assessed")
+packaged = packaged_rules()
+assert packaged.rules == () and packaged.exposure_assessment == "EXPOSURE_NOT_ASSESSED", "the packaged rules must hold no rule (D1)"
+from backend.api.context import public_not_assessed_allowed
+assert public_not_assessed_allowed() is False, "the exposure-not-assessed release must stay closed to the public"
+print(f"{len(names)} modules import, bad input is refused, a synthetic trip is assessed, the rule-free release is packaged and closed to the public")
 '''
 
 
@@ -66,7 +69,7 @@ def main() -> None:
         files = zipfile.ZipFile(wheel).namelist()
         for needed in (
             "backend/contracts/ww.v1.schema.json", "backend/config/weather.json",
-            "backend/config/c1_ruleset.json", "backend/config/approved_rulesets.json",
+            "backend/config/c1_ruleset.json", "backend/config/approved_rulesets.json", "backend/config/release_gates.json",
         ):
             if needed not in files:
                 raise SystemExit(f"{needed} is not in the package")

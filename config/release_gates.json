@@ -1,0 +1,8 @@
+{
+  "format": "ww.release-gates.v1",
+  "exposure_not_assessed_public": {
+    "open": false,
+    "frontend_disclosure_verified": false,
+    "condition": "Owner condition of 18 December 2026: an EXPOSURE_NOT_ASSESSED release may be served publicly only after a public frontend that prominently displays exposure_notice with every journey result is implemented and tested. Opening this gate is an owner decision."
+  }
+}
