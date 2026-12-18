@@ -243,23 +243,27 @@ Planned (PRD §10): API Gateway HTTP API → Lambda running the packaged
 and metadata to DynamoDB; CloudWatch logs; Amplify hosting; SAM template in
 `infra/`; region `ap-southeast-2`.
 
-## K. Git state
+### Current Git and GitHub Status
 
-- Branch `feat/m0-m1-foundation`, 17 commits up to "docs: M3 handoff and the
-  D1 rule worksheet" (`d62857d` before the trailer removal changes every hash), **no remote
-  configured locally**.
-- Official repository: <https://github.com/WinterHacksAWS/WinterWay> (public,
-  WinterHacksAWS organisation). Its `main` holds one unrelated "Initial
-  commit" with a README; the local history must be joined to it without
-  rewriting or force-pushing the remote.
-- The work since HEAD (research, D1 evidence, E2, E3 closure, this
-  documentation) is prepared as five commits for the owner to make, followed by
-  one merge commit joining the GitHub repository's unrelated history.
-- Author identity: commits are made by the owner under their own Git
-  identity (repository-local `user.name`/`user.email`). All 17 earlier commits
-  carried an AI co-author trailer; the owner decided to remove those trailers
-  locally, with a backup, before the first push. Old and new hashes:
-  [commit hash map](evidence/commit-hash-map.md).
+WinterWay's codebase and project documentation have been committed and pushed to the official GitHub repository:
+
+**Repository:** https://github.com/WinterHacksAWS/WinterWay
+
+- **Default branch:** `main`
+- **Latest commit:** `0d9385a` — merge of the cleaned local development history with the original GitHub repository history.
+- **Cleaned local commits:** 22
+- **Original GitHub commit:** `6bc0531`, preserved in the merged history.
+- **Total reachable commits:** 24
+- **Feature branch:** `feat/m0-m1-foundation` (deleted from the remote after integration).
+- **Working tree:** Clean at the time of final verification.
+
+The five logical implementation and documentation commits were created separately. All 17 Claude co-author trailers were removed through a verified local history rewrite before integration.
+
+The original GitHub history was preserved using a merge commit with both histories as parents. No force-push was used.
+
+The backup branch, original Git references, rewrite bundle and commit hash map remain local recovery artifacts. They must not be pushed.
+
+Future development should start from the `main` branch. The frozen Master PRD 3.0 remains the authoritative product specification.
 
 ## L. First day
 

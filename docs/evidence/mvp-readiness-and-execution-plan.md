@@ -84,7 +84,23 @@ the matrix, and the historical replay.
 | AWS account (`ap-southeast-2`) | Deployment, scheduled ingestion | Not authorised | Owner | Low, not zero | Owner's AWS credentials (never in the repo) | Yes, until M6 |
 | Official NH-5 road status | R10 evidence, D1 revisit | None public | External | — | — | Yes, access stays "unverified" |
 | Exposure science | R06 and everything after | Not available (D1) | External | — | — | Yes, under E2 |
-| GitHub repository | Hosting the code | Exists at github.com/WinterHacksAWS/WinterWay; local history not yet joined | Owner | Free | Owner's GitHub account | Yes |
+| GitHub repository | Hosting the code | Integrated into `main`; see status below. | Owner | Free | Owner's GitHub account | Yes |
+
+**Repository and Git integration — COMPLETE**
+
+The official WinterWay GitHub repository already exists and the local development history has been integrated into its `main` branch.
+
+- Repository: https://github.com/WinterHacksAWS/WinterWay
+- Default branch: `main`
+- Integration commit: `0d9385a`
+- Original GitHub commit `6bc0531` preserved.
+- All 22 cleaned local commits retained.
+- Total reachable commits: 24.
+- Feature branch deleted after integration.
+
+No further repository creation or history integration is required. Future development and MVP execution should continue from `main`.
+
+This Git integration milestone does not change the product's technical readiness. The E3 scope exception, deferred requirements, and closed public release gate remain in force. M4 must still implement and test the prominent `EXPOSURE_NOT_ASSESSED` disclosure before public release.
 
 ## G. Owner approvals still needed
 
