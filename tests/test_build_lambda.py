@@ -6,6 +6,7 @@ scripts.check_package. No AWS is used.
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -16,7 +17,7 @@ from pathlib import Path
 import pytest
 
 from scripts import build_lambda
-from scripts.build_lambda import STATIC_DATA, StagingError, check_bundle, stage
+from scripts.build_lambda import STATIC_DATA, StagingError, check_bundle, is_cache_artifact, stage
 from scripts.common import ROOT
 
 
@@ -104,13 +105,105 @@ print("ok", len(points), loaded.response["route_version"])
 """
 
 
+def ci_environment() -> dict:
+    """This environment as a CI runner has it: Python writes bytecode unless told not to.
+
+    Some developer machines set PYTHONDONTWRITEBYTECODE, which hid a CI-only failure:
+    importing from a bundle wrote __pycache__ into it. Removing it here makes local runs
+    behave like CI.
+    """
+    return {k: v for k, v in os.environ.items() if k != "PYTHONDONTWRITEBYTECODE"}
+
+
+def cache_files(folder: Path) -> list[str]:
+    return sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if is_cache_artifact(p.name)
+                  or "__pycache__" in p.parts)
+
+
+def run_from_bundle(code: str, *args: str, cwd: Path) -> subprocess.CompletedProcess:
+    """Run code that imports from a bundle without writing bytecode into it (-B)."""
+    return subprocess.run([sys.executable, "-B", "-c", code, *args], cwd=cwd, env=ci_environment(),
+                          capture_output=True, text=True, encoding="utf-8")
+
+
 def test_both_handlers_import_and_read_the_bundled_data(staged, tmp_path):
     """Run from an empty folder, so only the bundle (not the repository) provides `backend`."""
     out, _ = staged
-    done = subprocess.run([sys.executable, "-c", IMPORT_CHECK, str(out)], cwd=tmp_path,
-                          capture_output=True, text=True, encoding="utf-8")
+    done = run_from_bundle(IMPORT_CHECK, str(out), cwd=tmp_path)
     assert done.returncode == 0, done.stderr
     assert done.stdout.startswith("ok 5 shimla-narkanda-r1-")
+    assert cache_files(out) == []  # The import check must not change the bundle it checks.
+    check_bundle(out)
+
+
+def test_without_dash_b_an_import_would_write_cache_files(staged, tmp_path):
+    """Proves ci_environment() really lets Python write bytecode, so the test above means something."""
+    out, _ = staged
+    copy = tmp_path / "bundle"
+    shutil.copytree(out, copy)
+    done = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import backend.jobs.handler",
+                           str(copy)], cwd=tmp_path, env=ci_environment(), capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert cache_files(copy), "bytecode was not written, so the CI condition is not reproduced"
+    with pytest.raises(StagingError, match="__pycache__"):
+        check_bundle(copy)  # The check stays strict.
+
+
+@pytest.mark.parametrize("name, expected", [
+    ("backend/__pycache__/x.cpython-313.pyc", True), ("backend/api/__pycache__", True),
+    ("backend/io/old.pyc", True), ("backend/io/old.pyo", True), ("data/route/__pycache__/x.json", True),
+    ("backend\\jobs\\__pycache__\\h.cpython-314.pyc", True), (".pytest_cache/v/x", True),
+    ("backend/io/store.py", False), ("data/route/current.json", False), ("backend/pycache_notes.py", False),
+])
+def test_cache_artifacts_are_recognised(name, expected):
+    assert is_cache_artifact(name) is expected
+
+
+def test_source_files_drop_cache_artifacts_even_if_git_lists_them(monkeypatch):
+    """Not relying on .gitignore: a listing with cache files still yields none."""
+    real = build_lambda._git
+    extra = ["backend/__pycache__/resources.cpython-313.pyc", "backend/io/__pycache__/store.cpython-314.pyc",
+             "backend/io/stale.pyo", "data/route/__pycache__/x.pyc"]
+
+    def listing(*args):
+        out = real(*args)
+        return out + "\0".join(extra) + "\0" if args[0] == "ls-files" else out
+
+    monkeypatch.setattr(build_lambda, "_git", listing)
+    files = build_lambda.source_files()
+    assert not any(is_cache_artifact(f) for f in files)
+    assert "backend/io/store.py" in files and "data/route/current.json" in files
+
+
+def test_staging_drops_cache_files_present_in_the_source_tree(monkeypatch):
+    """Real cache files in backend/ and data/, listed as if not ignored, never reach the bundle."""
+    planted = [ROOT / "backend/__pycache__/zz_planted.cpython-313.pyc", ROOT / "backend/io/zz_planted.pyo",
+               ROOT / "data/route/__pycache__/zz_planted.cpython-314.pyc"]
+    created = [p.parent for p in planted if not p.parent.exists()]
+    real = build_lambda._git
+    names = [p.relative_to(ROOT).as_posix() for p in planted]
+
+    def listing(*args):
+        out = real(*args)
+        return out + "\0".join(names) + "\0" if args[0] == "ls-files" else out
+
+    out = ROOT / "build" / f"test-cache-{uuid.uuid4().hex[:8]}"
+    try:
+        for path in planted:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"\x00stale bytecode")
+        monkeypatch.setattr(build_lambda, "_git", listing)
+        record = stage(out)
+        assert cache_files(out) == []
+        assert not any(is_cache_artifact(name) for name in record["files"])
+        assert (out / "backend/io/store.py").is_file() and (out / "data/route/current.json").is_file()
+    finally:
+        shutil.rmtree(out, ignore_errors=True)
+        for path in planted:
+            path.unlink(missing_ok=True)
+        for folder in created:
+            shutil.rmtree(folder, ignore_errors=True)
+    assert not any(p.exists() for p in planted)
 
 
 @pytest.mark.parametrize("plant", [
