@@ -1,10 +1,22 @@
 # WinterWay — Project Status and PRD Gap Audit
 
-Audited 18 December 2026 against the frozen Master PRD 3.0 (17 December 2026,
-SHA-256 `95dd9771…4f90`, unchanged). Evidence is the working tree on branch
-`feat/m0-m1-foundation` (17 commits, HEAD `d62857d` before the planned
-trailer removal, plus the uncommitted work prepared for
-five commits). Decisions: [`docs/decisions.md`](../decisions.md).
+## Repository Status
+
+This audit reflects the committed and integrated repository state on the official GitHub `main` branch.
+
+- Repository: https://github.com/WinterHacksAWS/WinterWay
+- Default branch: `main`
+- Latest integration commit: `0d9385a`
+- Cleaned local development commits: 22
+- Original GitHub initial commit: `6bc0531` (preserved)
+- Total reachable commits: 24
+- Working tree: Clean at the time of verification.
+
+The five logical commits cover the historical research foundation, D1 science decision, E2 implementation, E3/M3 closure evidence, and developer handoff documentation.
+
+All 17 Claude co-author trailers were removed through a verified history rewrite. The resulting history was integrated with GitHub's original history without force-pushing.
+
+**Important:** Git history completion does not imply product completion or full PRD compliance. M3 was closed under the E3 scope exception. Deferred requirements and the closed public release gate remain as documented in this audit.
 
 Status words: **COMPLETE**, **PARTIAL**, **NOT STARTED**, **BLOCKED**,
 **DEFERRED**, **MODIFIED UNDER APPROVED EXCEPTION**, **NOT APPLICABLE**. A
