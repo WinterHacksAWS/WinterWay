@@ -1,0 +1,401 @@
+source,season,variable,records,present
+om_era5_cells,2016-17,dew_point_2m,10800,10800
+om_era5_cells,2016-17,precipitation,10800,10800
+om_era5_cells,2016-17,snowfall,10800,10800
+om_era5_cells,2016-17,temperature_2m,10800,10800
+om_era5_cells,2017-18,dew_point_2m,10800,10800
+om_era5_cells,2017-18,precipitation,10800,10800
+om_era5_cells,2017-18,snowfall,10800,10800
+om_era5_cells,2017-18,temperature_2m,10800,10800
+om_era5_cells,2018-19,dew_point_2m,10800,10800
+om_era5_cells,2018-19,precipitation,10800,10800
+om_era5_cells,2018-19,snowfall,10800,10800
+om_era5_cells,2018-19,temperature_2m,10800,10800
+om_era5_cells,2019-20,dew_point_2m,10920,10920
+om_era5_cells,2019-20,precipitation,10920,10920
+om_era5_cells,2019-20,snowfall,10920,10920
+om_era5_cells,2019-20,temperature_2m,10920,10920
+om_era5_cells,2020-21,dew_point_2m,10800,10800
+om_era5_cells,2020-21,precipitation,10800,10800
+om_era5_cells,2020-21,snowfall,10800,10800
+om_era5_cells,2020-21,temperature_2m,10800,10800
+om_era5_cells,2021-22,dew_point_2m,10800,10800
+om_era5_cells,2021-22,precipitation,10800,10800
+om_era5_cells,2021-22,snowfall,10800,10800
+om_era5_cells,2021-22,temperature_2m,10800,10800
+om_era5_cells,2022-23,dew_point_2m,10800,10800
+om_era5_cells,2022-23,precipitation,10800,10800
+om_era5_cells,2022-23,snowfall,10800,10800
+om_era5_cells,2022-23,temperature_2m,10800,10800
+om_era5_cells,2023-24,dew_point_2m,10920,10920
+om_era5_cells,2023-24,precipitation,10920,10920
+om_era5_cells,2023-24,snowfall,10920,10920
+om_era5_cells,2023-24,temperature_2m,10920,10920
+om_era5_cells,2024-25,dew_point_2m,10800,10800
+om_era5_cells,2024-25,precipitation,10800,10800
+om_era5_cells,2024-25,snowfall,10800,10800
+om_era5_cells,2024-25,temperature_2m,10800,10800
+om_era5_cells,2025-26,dew_point_2m,7080,7080
+om_era5_cells,2025-26,precipitation,7080,7080
+om_era5_cells,2025-26,snowfall,7080,7080
+om_era5_cells,2025-26,temperature_2m,7080,7080
+om_era5_land,2016-17,dew_point_2m,10800,10800
+om_era5_land,2016-17,snow_depth,10800,10800
+om_era5_land,2016-17,soil_temperature_0_to_7cm,10800,10800
+om_era5_land,2016-17,temperature_2m,10800,10800
+om_era5_land,2017-18,dew_point_2m,10800,10800
+om_era5_land,2017-18,snow_depth,10800,10800
+om_era5_land,2017-18,soil_temperature_0_to_7cm,10800,10800
+om_era5_land,2017-18,temperature_2m,10800,10800
+om_era5_land,2018-19,dew_point_2m,10800,10800
+om_era5_land,2018-19,snow_depth,10800,10800
+om_era5_land,2018-19,soil_temperature_0_to_7cm,10800,10800
+om_era5_land,2018-19,temperature_2m,10800,10800
+om_era5_land,2019-20,dew_point_2m,10920,10920
+om_era5_land,2019-20,snow_depth,10920,10920
+om_era5_land,2019-20,soil_temperature_0_to_7cm,10920,10920
+om_era5_land,2019-20,temperature_2m,10920,10920
+om_era5_land,2020-21,dew_point_2m,10800,10800
+om_era5_land,2020-21,snow_depth,10800,10800
+om_era5_land,2020-21,soil_temperature_0_to_7cm,10800,10800
+om_era5_land,2020-21,temperature_2m,10800,10800
+om_era5_land,2021-22,dew_point_2m,10800,10800
+om_era5_land,2021-22,snow_depth,10800,10800
+om_era5_land,2021-22,soil_temperature_0_to_7cm,10800,10800
+om_era5_land,2021-22,temperature_2m,10800,10800
+om_era5_land,2022-23,dew_point_2m,10800,10800
+om_era5_land,2022-23,snow_depth,10800,10800
+om_era5_land,2022-23,soil_temperature_0_to_7cm,10800,10800
+om_era5_land,2022-23,temperature_2m,10800,10800
+om_era5_land,2023-24,dew_point_2m,10920,10920
+om_era5_land,2023-24,snow_depth,10920,10920
+om_era5_land,2023-24,soil_temperature_0_to_7cm,10920,10920
+om_era5_land,2023-24,temperature_2m,10920,10920
+om_era5_land,2024-25,dew_point_2m,10800,10800
+om_era5_land,2024-25,snow_depth,10800,10800
+om_era5_land,2024-25,soil_temperature_0_to_7cm,10800,10800
+om_era5_land,2024-25,temperature_2m,10800,10800
+om_era5_land,2025-26,dew_point_2m,7080,7080
+om_era5_land,2025-26,snow_depth,7080,7080
+om_era5_land,2025-26,soil_temperature_0_to_7cm,7080,7080
+om_era5_land,2025-26,temperature_2m,7080,7080
+om_era5_points,2016-17,cloud_cover,10800,10800
+om_era5_points,2016-17,dew_point_2m,10800,10800
+om_era5_points,2016-17,precipitation,10800,10800
+om_era5_points,2016-17,rain,10800,10800
+om_era5_points,2016-17,relative_humidity_2m,10800,10800
+om_era5_points,2016-17,shortwave_radiation,10800,10800
+om_era5_points,2016-17,snowfall,10800,10800
+om_era5_points,2016-17,soil_temperature_0_to_7cm,10800,10800
+om_era5_points,2016-17,temperature_2m,10800,10800
+om_era5_points,2016-17,wind_speed_10m,10800,10800
+om_era5_points,2017-18,cloud_cover,10800,10800
+om_era5_points,2017-18,dew_point_2m,10800,10800
+om_era5_points,2017-18,precipitation,10800,10800
+om_era5_points,2017-18,rain,10800,10800
+om_era5_points,2017-18,relative_humidity_2m,10800,10800
+om_era5_points,2017-18,shortwave_radiation,10800,10800
+om_era5_points,2017-18,snowfall,10800,10800
+om_era5_points,2017-18,soil_temperature_0_to_7cm,10800,10800
+om_era5_points,2017-18,temperature_2m,10800,10800
+om_era5_points,2017-18,wind_speed_10m,10800,10800
+om_era5_points,2018-19,cloud_cover,10800,10800
+om_era5_points,2018-19,dew_point_2m,10800,10800
+om_era5_points,2018-19,precipitation,10800,10800
+om_era5_points,2018-19,rain,10800,10800
+om_era5_points,2018-19,relative_humidity_2m,10800,10800
+om_era5_points,2018-19,shortwave_radiation,10800,10800
+om_era5_points,2018-19,snowfall,10800,10800
+om_era5_points,2018-19,soil_temperature_0_to_7cm,10800,10800
+om_era5_points,2018-19,temperature_2m,10800,10800
+om_era5_points,2018-19,wind_speed_10m,10800,10800
+om_era5_points,2019-20,cloud_cover,10920,10920
+om_era5_points,2019-20,dew_point_2m,10920,10920
+om_era5_points,2019-20,precipitation,10920,10920
+om_era5_points,2019-20,rain,10920,10920
+om_era5_points,2019-20,relative_humidity_2m,10920,10920
+om_era5_points,2019-20,shortwave_radiation,10920,10920
+om_era5_points,2019-20,snowfall,10920,10920
+om_era5_points,2019-20,soil_temperature_0_to_7cm,10920,10920
+om_era5_points,2019-20,temperature_2m,10920,10920
+om_era5_points,2019-20,wind_speed_10m,10920,10920
+om_era5_points,2020-21,cloud_cover,10800,10800
+om_era5_points,2020-21,dew_point_2m,10800,10800
+om_era5_points,2020-21,precipitation,10800,10800
+om_era5_points,2020-21,rain,10800,10800
+om_era5_points,2020-21,relative_humidity_2m,10800,10800
+om_era5_points,2020-21,shortwave_radiation,10800,10800
+om_era5_points,2020-21,snowfall,10800,10800
+om_era5_points,2020-21,soil_temperature_0_to_7cm,10800,10800
+om_era5_points,2020-21,temperature_2m,10800,10800
+om_era5_points,2020-21,wind_speed_10m,10800,10800
+om_era5_points,2021-22,cloud_cover,10800,10800
+om_era5_points,2021-22,dew_point_2m,10800,10800
+om_era5_points,2021-22,precipitation,10800,10800
+om_era5_points,2021-22,rain,10800,10800
+om_era5_points,2021-22,relative_humidity_2m,10800,10800
+om_era5_points,2021-22,shortwave_radiation,10800,10800
+om_era5_points,2021-22,snowfall,10800,10800
+om_era5_points,2021-22,soil_temperature_0_to_7cm,10800,10800
+om_era5_points,2021-22,temperature_2m,10800,10800
+om_era5_points,2021-22,wind_speed_10m,10800,10800
+om_era5_points,2022-23,cloud_cover,10800,10800
+om_era5_points,2022-23,dew_point_2m,10800,10800
+om_era5_points,2022-23,precipitation,10800,10800
+om_era5_points,2022-23,rain,10800,10800
+om_era5_points,2022-23,relative_humidity_2m,10800,10800
+om_era5_points,2022-23,shortwave_radiation,10800,10800
+om_era5_points,2022-23,snowfall,10800,10800
+om_era5_points,2022-23,soil_temperature_0_to_7cm,10800,10800
+om_era5_points,2022-23,temperature_2m,10800,10800
+om_era5_points,2022-23,wind_speed_10m,10800,10800
+om_era5_points,2023-24,cloud_cover,10920,10920
+om_era5_points,2023-24,dew_point_2m,10920,10920
+om_era5_points,2023-24,precipitation,10920,10920
+om_era5_points,2023-24,rain,10920,10920
+om_era5_points,2023-24,relative_humidity_2m,10920,10920
+om_era5_points,2023-24,shortwave_radiation,10920,10920
+om_era5_points,2023-24,snowfall,10920,10920
+om_era5_points,2023-24,soil_temperature_0_to_7cm,10920,10920
+om_era5_points,2023-24,temperature_2m,10920,10920
+om_era5_points,2023-24,wind_speed_10m,10920,10920
+om_era5_points,2024-25,cloud_cover,10800,10800
+om_era5_points,2024-25,dew_point_2m,10800,10800
+om_era5_points,2024-25,precipitation,10800,10800
+om_era5_points,2024-25,rain,10800,10800
+om_era5_points,2024-25,relative_humidity_2m,10800,10800
+om_era5_points,2024-25,shortwave_radiation,10800,10800
+om_era5_points,2024-25,snowfall,10800,10800
+om_era5_points,2024-25,soil_temperature_0_to_7cm,10800,10800
+om_era5_points,2024-25,temperature_2m,10800,10800
+om_era5_points,2024-25,wind_speed_10m,10800,10800
+om_era5_points,2025-26,cloud_cover,7080,7080
+om_era5_points,2025-26,dew_point_2m,7080,7080
+om_era5_points,2025-26,precipitation,7080,7080
+om_era5_points,2025-26,rain,7080,7080
+om_era5_points,2025-26,relative_humidity_2m,7080,7080
+om_era5_points,2025-26,shortwave_radiation,7080,7080
+om_era5_points,2025-26,snowfall,7080,7080
+om_era5_points,2025-26,soil_temperature_0_to_7cm,7080,7080
+om_era5_points,2025-26,temperature_2m,7080,7080
+om_era5_points,2025-26,wind_speed_10m,7080,7080
+om_gfs_hist,2016-17,dew_point_2m,10800,0
+om_gfs_hist,2016-17,precipitation,10800,0
+om_gfs_hist,2016-17,snowfall,10800,0
+om_gfs_hist,2016-17,temperature_2m,10800,0
+om_gfs_hist,2017-18,dew_point_2m,10800,0
+om_gfs_hist,2017-18,precipitation,10800,0
+om_gfs_hist,2017-18,snowfall,10800,0
+om_gfs_hist,2017-18,temperature_2m,10800,0
+om_gfs_hist,2018-19,dew_point_2m,10800,0
+om_gfs_hist,2018-19,precipitation,10800,0
+om_gfs_hist,2018-19,snowfall,10800,0
+om_gfs_hist,2018-19,temperature_2m,10800,0
+om_gfs_hist,2019-20,dew_point_2m,10920,0
+om_gfs_hist,2019-20,precipitation,10920,0
+om_gfs_hist,2019-20,snowfall,10920,0
+om_gfs_hist,2019-20,temperature_2m,10920,0
+om_gfs_hist,2020-21,dew_point_2m,10800,0
+om_gfs_hist,2020-21,precipitation,10800,0
+om_gfs_hist,2020-21,snowfall,10800,0
+om_gfs_hist,2020-21,temperature_2m,10800,0
+om_gfs_hist,2021-22,dew_point_2m,10800,10800
+om_gfs_hist,2021-22,precipitation,10800,10800
+om_gfs_hist,2021-22,snowfall,10800,10800
+om_gfs_hist,2021-22,temperature_2m,10800,10800
+om_gfs_hist,2022-23,dew_point_2m,10800,10800
+om_gfs_hist,2022-23,precipitation,10800,9215
+om_gfs_hist,2022-23,snowfall,10800,0
+om_gfs_hist,2022-23,temperature_2m,10800,10800
+om_gfs_hist,2023-24,dew_point_2m,10920,10920
+om_gfs_hist,2023-24,precipitation,10920,10920
+om_gfs_hist,2023-24,snowfall,10920,0
+om_gfs_hist,2023-24,temperature_2m,10920,10920
+om_gfs_hist,2024-25,dew_point_2m,10800,10800
+om_gfs_hist,2024-25,precipitation,10800,10800
+om_gfs_hist,2024-25,snowfall,10800,10225
+om_gfs_hist,2024-25,temperature_2m,10800,10800
+om_gfs_hist,2025-26,dew_point_2m,7080,7080
+om_gfs_hist,2025-26,precipitation,7080,7080
+om_gfs_hist,2025-26,snowfall,7080,7080
+om_gfs_hist,2025-26,temperature_2m,7080,7080
+om_ifs,2016-17,dew_point_2m,10800,7080
+om_ifs,2016-17,precipitation,10800,7080
+om_ifs,2016-17,snowfall,10800,7080
+om_ifs,2016-17,soil_temperature_0_to_7cm,10800,7080
+om_ifs,2016-17,temperature_2m,10800,7080
+om_ifs,2017-18,dew_point_2m,10800,10800
+om_ifs,2017-18,precipitation,10800,10800
+om_ifs,2017-18,snowfall,10800,10800
+om_ifs,2017-18,soil_temperature_0_to_7cm,10800,10800
+om_ifs,2017-18,temperature_2m,10800,10800
+om_ifs,2018-19,dew_point_2m,10800,10800
+om_ifs,2018-19,precipitation,10800,10800
+om_ifs,2018-19,snowfall,10800,10800
+om_ifs,2018-19,soil_temperature_0_to_7cm,10800,10800
+om_ifs,2018-19,temperature_2m,10800,10800
+om_ifs,2019-20,dew_point_2m,10920,10920
+om_ifs,2019-20,precipitation,10920,10920
+om_ifs,2019-20,snowfall,10920,10920
+om_ifs,2019-20,soil_temperature_0_to_7cm,10920,10920
+om_ifs,2019-20,temperature_2m,10920,10920
+om_ifs,2020-21,dew_point_2m,10800,10800
+om_ifs,2020-21,precipitation,10800,10800
+om_ifs,2020-21,snowfall,10800,10800
+om_ifs,2020-21,soil_temperature_0_to_7cm,10800,10800
+om_ifs,2020-21,temperature_2m,10800,10800
+om_ifs,2021-22,dew_point_2m,10800,10800
+om_ifs,2021-22,precipitation,10800,10800
+om_ifs,2021-22,snowfall,10800,10800
+om_ifs,2021-22,soil_temperature_0_to_7cm,10800,10800
+om_ifs,2021-22,temperature_2m,10800,10800
+om_ifs,2022-23,dew_point_2m,10800,10800
+om_ifs,2022-23,precipitation,10800,10800
+om_ifs,2022-23,snowfall,10800,10800
+om_ifs,2022-23,soil_temperature_0_to_7cm,10800,10800
+om_ifs,2022-23,temperature_2m,10800,10800
+om_ifs,2023-24,dew_point_2m,10920,10920
+om_ifs,2023-24,precipitation,10920,10920
+om_ifs,2023-24,snowfall,10920,10920
+om_ifs,2023-24,soil_temperature_0_to_7cm,10920,10920
+om_ifs,2023-24,temperature_2m,10920,10920
+om_ifs,2024-25,dew_point_2m,10800,10800
+om_ifs,2024-25,precipitation,10800,10800
+om_ifs,2024-25,snowfall,10800,10800
+om_ifs,2024-25,soil_temperature_0_to_7cm,10800,10800
+om_ifs,2024-25,temperature_2m,10800,10800
+om_ifs,2025-26,dew_point_2m,7080,7080
+om_ifs,2025-26,precipitation,7080,7080
+om_ifs,2025-26,snowfall,7080,7080
+om_ifs,2025-26,soil_temperature_0_to_7cm,7080,7080
+om_ifs,2025-26,temperature_2m,7080,7080
+nasa_power,2016-17,PRECSNOLAND,450,450
+nasa_power,2016-17,PRECTOTCORR,450,450
+nasa_power,2016-17,SNODP,450,450
+nasa_power,2016-17,T2M,450,450
+nasa_power,2016-17,T2MDEW,450,450
+nasa_power,2016-17,T2M_MAX,450,450
+nasa_power,2016-17,T2M_MIN,450,450
+nasa_power,2016-17,TS,450,450
+nasa_power,2017-18,PRECSNOLAND,450,450
+nasa_power,2017-18,PRECTOTCORR,450,450
+nasa_power,2017-18,SNODP,450,450
+nasa_power,2017-18,T2M,450,450
+nasa_power,2017-18,T2MDEW,450,450
+nasa_power,2017-18,T2M_MAX,450,450
+nasa_power,2017-18,T2M_MIN,450,450
+nasa_power,2017-18,TS,450,450
+nasa_power,2018-19,PRECSNOLAND,450,450
+nasa_power,2018-19,PRECTOTCORR,450,450
+nasa_power,2018-19,SNODP,450,450
+nasa_power,2018-19,T2M,450,450
+nasa_power,2018-19,T2MDEW,450,450
+nasa_power,2018-19,T2M_MAX,450,450
+nasa_power,2018-19,T2M_MIN,450,450
+nasa_power,2018-19,TS,450,450
+nasa_power,2019-20,PRECSNOLAND,455,455
+nasa_power,2019-20,PRECTOTCORR,455,455
+nasa_power,2019-20,SNODP,455,455
+nasa_power,2019-20,T2M,455,455
+nasa_power,2019-20,T2MDEW,455,455
+nasa_power,2019-20,T2M_MAX,455,455
+nasa_power,2019-20,T2M_MIN,455,455
+nasa_power,2019-20,TS,455,455
+nasa_power,2020-21,PRECSNOLAND,450,450
+nasa_power,2020-21,PRECTOTCORR,450,450
+nasa_power,2020-21,SNODP,450,450
+nasa_power,2020-21,T2M,450,450
+nasa_power,2020-21,T2MDEW,450,450
+nasa_power,2020-21,T2M_MAX,450,450
+nasa_power,2020-21,T2M_MIN,450,450
+nasa_power,2020-21,TS,450,450
+nasa_power,2021-22,PRECSNOLAND,450,450
+nasa_power,2021-22,PRECTOTCORR,450,450
+nasa_power,2021-22,SNODP,450,450
+nasa_power,2021-22,T2M,450,450
+nasa_power,2021-22,T2MDEW,450,450
+nasa_power,2021-22,T2M_MAX,450,450
+nasa_power,2021-22,T2M_MIN,450,450
+nasa_power,2021-22,TS,450,450
+nasa_power,2022-23,PRECSNOLAND,450,450
+nasa_power,2022-23,PRECTOTCORR,450,450
+nasa_power,2022-23,SNODP,450,450
+nasa_power,2022-23,T2M,450,450
+nasa_power,2022-23,T2MDEW,450,450
+nasa_power,2022-23,T2M_MAX,450,450
+nasa_power,2022-23,T2M_MIN,450,450
+nasa_power,2022-23,TS,450,450
+nasa_power,2023-24,PRECSNOLAND,455,455
+nasa_power,2023-24,PRECTOTCORR,455,455
+nasa_power,2023-24,SNODP,455,455
+nasa_power,2023-24,T2M,455,455
+nasa_power,2023-24,T2MDEW,455,455
+nasa_power,2023-24,T2M_MAX,455,455
+nasa_power,2023-24,T2M_MIN,455,455
+nasa_power,2023-24,TS,455,455
+nasa_power,2024-25,PRECSNOLAND,450,450
+nasa_power,2024-25,PRECTOTCORR,450,450
+nasa_power,2024-25,SNODP,450,450
+nasa_power,2024-25,T2M,450,450
+nasa_power,2024-25,T2MDEW,450,450
+nasa_power,2024-25,T2M_MAX,450,450
+nasa_power,2024-25,T2M_MIN,450,450
+nasa_power,2024-25,TS,450,450
+nasa_power,2025-26,PRECSNOLAND,290,290
+nasa_power,2025-26,PRECTOTCORR,290,290
+nasa_power,2025-26,SNODP,290,290
+nasa_power,2025-26,T2M,290,290
+nasa_power,2025-26,T2MDEW,290,290
+nasa_power,2025-26,T2M_MAX,290,290
+nasa_power,2025-26,T2M_MIN,290,290
+nasa_power,2025-26,TS,290,290
+imd_rf025,2016-17,rainfall,455,455
+imd_rf025,2017-18,rainfall,455,455
+imd_rf025,2018-19,rainfall,455,455
+imd_rf025,2019-20,rainfall,460,460
+imd_rf025,2020-21,rainfall,455,455
+imd_rf025,2021-22,rainfall,455,455
+imd_rf025,2022-23,rainfall,455,455
+imd_rf025,2023-24,rainfall,460,460
+imd_rf025,2024-25,rainfall,455,455
+imd_rf025,2025-26,rainfall,150,150
+modis_snow,2016-17,Aqua segment-days,3600,2093
+modis_snow,2016-17,Terra segment-days,3600,2487
+modis_snow,2017-18,Aqua segment-days,3600,2498
+modis_snow,2017-18,Terra segment-days,3600,2767
+modis_snow,2018-19,Aqua segment-days,3600,1710
+modis_snow,2018-19,Terra segment-days,3600,2078
+modis_snow,2019-20,Aqua segment-days,3640,2131
+modis_snow,2019-20,Terra segment-days,3640,2344
+modis_snow,2020-21,Aqua segment-days,3600,2808
+modis_snow,2020-21,Terra segment-days,3600,3051
+modis_snow,2021-22,Aqua segment-days,3600,2056
+modis_snow,2021-22,Terra segment-days,3600,2261
+modis_snow,2022-23,Aqua segment-days,3560,2299
+modis_snow,2022-23,Terra segment-days,3440,2592
+modis_snow,2023-24,Aqua segment-days,3640,2462
+modis_snow,2023-24,Terra segment-days,3640,2734
+modis_snow,2024-25,Aqua segment-days,3600,2238
+modis_snow,2024-25,Terra segment-days,3600,2501
+modis_snow,2025-26,Aqua segment-days,2360,1614
+modis_snow,2025-26,Terra segment-days,2280,1712
+modis_lst,2016-17,LST DAY segment-days,3600,2560
+modis_lst,2016-17,LST NIGHT segment-days,3600,2368
+modis_lst,2017-18,LST DAY segment-days,3600,2760
+modis_lst,2017-18,LST NIGHT segment-days,3600,2701
+modis_lst,2018-19,LST DAY segment-days,3600,2124
+modis_lst,2018-19,LST NIGHT segment-days,3600,2182
+modis_lst,2019-20,LST DAY segment-days,3640,2370
+modis_lst,2019-20,LST NIGHT segment-days,3640,2569
+modis_lst,2020-21,LST DAY segment-days,3600,3085
+modis_lst,2020-21,LST NIGHT segment-days,3600,2878
+modis_lst,2021-22,LST DAY segment-days,3600,2414
+modis_lst,2021-22,LST NIGHT segment-days,3600,2389
+modis_lst,2022-23,LST DAY segment-days,3440,2588
+modis_lst,2022-23,LST NIGHT segment-days,3440,2496
+modis_lst,2023-24,LST DAY segment-days,3640,2732
+modis_lst,2023-24,LST NIGHT segment-days,3640,2934
+modis_lst,2024-25,LST DAY segment-days,3520,2443
+modis_lst,2024-25,LST NIGHT segment-days,3520,2537
+modis_lst,2025-26,LST DAY segment-days,2320,1697
+modis_lst,2025-26,LST NIGHT segment-days,2320,1519

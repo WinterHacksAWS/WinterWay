@@ -1,16 +1,45 @@
+# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
+venv/
 .pytest_cache/
 .hypothesis/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Node and builds
 node_modules/
 dist/
 build/
+
+# AWS SAM
 .aws-sam/
 samconfig.toml
+
+# Local environment and secrets
 .env
 .env.*
 !.env.example
-# Raw GIS and weather downloads. Commit manifests, not rasters.
+*.pem
+*.key
+
+# Editors, OS and local tools
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Raw GIS and weather downloads. Commit manifests, not rasters. (The research
+# raw downloads under data/raw/research/ are listed in data/research/raw-manifest.json.)
 /data/raw/

@@ -1,0 +1,2207 @@
+{
+ "format": "ww.research-locations.v1",
+ "route_version": "shimla-narkanda-r1-3c42339fa46f",
+ "terrain_version": "terrain-27019163400b",
+ "weather_points": [
+  {
+   "location_id": "WP.SHIMLA",
+   "lat": 31.1037091,
+   "lon": 77.1702173,
+   "kind": "weather_point"
+  },
+  {
+   "location_id": "WP.KUFRI",
+   "lat": 31.1012238,
+   "lon": 77.2635837,
+   "kind": "weather_point"
+  },
+  {
+   "location_id": "WP.THEOG",
+   "lat": 31.119582,
+   "lon": 77.3588512,
+   "kind": "weather_point"
+  },
+  {
+   "location_id": "WP.MATIANA",
+   "lat": 31.2078537,
+   "lon": 77.3994562,
+   "kind": "weather_point"
+  },
+  {
+   "location_id": "WP.NARKANDA",
+   "lat": 31.2550019,
+   "lon": 77.4608391,
+   "kind": "weather_point"
+  }
+ ],
+ "segments": [
+  {
+   "location_id": "SEG.r1.s001",
+   "segment_id": "r1.s001",
+   "lat": 31.106097,
+   "lon": 77.16473,
+   "road_height_m": 2106.82,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.SHIMLA",
+   "era5_land_cell": "EL.31.1N.77.2E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s002",
+   "segment_id": "r1.s002",
+   "lat": 31.106291,
+   "lon": 77.172929,
+   "road_height_m": 2138.61,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.SHIMLA",
+   "era5_land_cell": "EL.31.1N.77.2E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s003",
+   "segment_id": "r1.s003",
+   "lat": 31.105464,
+   "lon": 77.184871,
+   "road_height_m": 2197.16,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.SHIMLA",
+   "era5_land_cell": "EL.31.1N.77.2E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s004",
+   "segment_id": "r1.s004",
+   "lat": 31.103948,
+   "lon": 77.194609,
+   "road_height_m": 2243.68,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.SHIMLA",
+   "era5_land_cell": "EL.31.1N.77.2E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s005",
+   "segment_id": "r1.s005",
+   "lat": 31.105631,
+   "lon": 77.207758,
+   "road_height_m": 2260.74,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.SHIMLA",
+   "era5_land_cell": "EL.31.1N.77.2E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s006",
+   "segment_id": "r1.s006",
+   "lat": 31.111664,
+   "lon": 77.219812,
+   "road_height_m": 2281.61,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.KUFRI",
+   "era5_land_cell": "EL.31.1N.77.2E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s007",
+   "segment_id": "r1.s007",
+   "lat": 31.119102,
+   "lon": 77.230301,
+   "road_height_m": 2387.34,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.KUFRI",
+   "era5_land_cell": "EL.31.1N.77.2E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s008",
+   "segment_id": "r1.s008",
+   "lat": 31.11673,
+   "lon": 77.242442,
+   "road_height_m": 2489.24,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.KUFRI",
+   "era5_land_cell": "EL.31.1N.77.2E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s009",
+   "segment_id": "r1.s009",
+   "lat": 31.111397,
+   "lon": 77.251923,
+   "road_height_m": 2517.37,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.KUFRI",
+   "era5_land_cell": "EL.31.1N.77.3E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s010",
+   "segment_id": "r1.s010",
+   "lat": 31.104386,
+   "lon": 77.259372,
+   "road_height_m": 2513.82,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.KUFRI",
+   "era5_land_cell": "EL.31.1N.77.3E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s011",
+   "segment_id": "r1.s011",
+   "lat": 31.097536,
+   "lon": 77.269887,
+   "road_height_m": 2560.08,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.KUFRI",
+   "era5_land_cell": "EL.31.1N.77.3E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s012",
+   "segment_id": "r1.s012",
+   "lat": 31.093561,
+   "lon": 77.283919,
+   "road_height_m": 2562.95,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.KUFRI",
+   "era5_land_cell": "EL.31.1N.77.3E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s013",
+   "segment_id": "r1.s013",
+   "lat": 31.086826,
+   "lon": 77.295196,
+   "road_height_m": 2530.76,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.KUFRI",
+   "era5_land_cell": "EL.31.1N.77.3E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s014",
+   "segment_id": "r1.s014",
+   "lat": 31.092165,
+   "lon": 77.309723,
+   "road_height_m": 2445.99,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.KUFRI",
+   "era5_land_cell": "EL.31.1N.77.3E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s015",
+   "segment_id": "r1.s015",
+   "lat": 31.103525,
+   "lon": 77.315949,
+   "road_height_m": 2363.01,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.THEOG",
+   "era5_land_cell": "EL.31.1N.77.3E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s016",
+   "segment_id": "r1.s016",
+   "lat": 31.113364,
+   "lon": 77.323264,
+   "road_height_m": 2323.35,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.THEOG",
+   "era5_land_cell": "EL.31.1N.77.3E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s017",
+   "segment_id": "r1.s017",
+   "lat": 31.119086,
+   "lon": 77.335959,
+   "road_height_m": 2289.69,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.THEOG",
+   "era5_land_cell": "EL.31.1N.77.3E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s018",
+   "segment_id": "r1.s018",
+   "lat": 31.127194,
+   "lon": 77.344785,
+   "road_height_m": 2267.53,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.THEOG",
+   "era5_land_cell": "EL.31.1N.77.3E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s019",
+   "segment_id": "r1.s019",
+   "lat": 31.124087,
+   "lon": 77.355039,
+   "road_height_m": 2279.58,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.THEOG",
+   "era5_land_cell": "EL.31.1N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s020",
+   "segment_id": "r1.s020",
+   "lat": 31.117376,
+   "lon": 77.367391,
+   "road_height_m": 2321.71,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.THEOG",
+   "era5_land_cell": "EL.31.1N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s021",
+   "segment_id": "r1.s021",
+   "lat": 31.122341,
+   "lon": 77.378507,
+   "road_height_m": 2344.76,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.THEOG",
+   "era5_land_cell": "EL.31.1N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s022",
+   "segment_id": "r1.s022",
+   "lat": 31.13215,
+   "lon": 77.382935,
+   "road_height_m": 2351.77,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.THEOG",
+   "era5_land_cell": "EL.31.1N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s023",
+   "segment_id": "r1.s023",
+   "lat": 31.142733,
+   "lon": 77.385961,
+   "road_height_m": 2354.18,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.THEOG",
+   "era5_land_cell": "EL.31.1N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s024",
+   "segment_id": "r1.s024",
+   "lat": 31.154894,
+   "lon": 77.380226,
+   "road_height_m": 2379.59,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.THEOG",
+   "era5_land_cell": "EL.31.2N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s025",
+   "segment_id": "r1.s025",
+   "lat": 31.167438,
+   "lon": 77.376178,
+   "road_height_m": 2455.21,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.MATIANA",
+   "era5_land_cell": "EL.31.2N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s026",
+   "segment_id": "r1.s026",
+   "lat": 31.17622,
+   "lon": 77.381347,
+   "road_height_m": 2424.54,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.MATIANA",
+   "era5_land_cell": "EL.31.2N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s027",
+   "segment_id": "r1.s027",
+   "lat": 31.187787,
+   "lon": 77.382649,
+   "road_height_m": 2402.46,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.MATIANA",
+   "era5_land_cell": "EL.31.2N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s028",
+   "segment_id": "r1.s028",
+   "lat": 31.193916,
+   "lon": 77.387455,
+   "road_height_m": 2412.12,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.MATIANA",
+   "era5_land_cell": "EL.31.2N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s029",
+   "segment_id": "r1.s029",
+   "lat": 31.204588,
+   "lon": 77.395622,
+   "road_height_m": 2419.91,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.MATIANA",
+   "era5_land_cell": "EL.31.2N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s030",
+   "segment_id": "r1.s030",
+   "lat": 31.211983,
+   "lon": 77.406264,
+   "road_height_m": 2449.6,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.MATIANA",
+   "era5_land_cell": "EL.31.2N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s031",
+   "segment_id": "r1.s031",
+   "lat": 31.216558,
+   "lon": 77.414701,
+   "road_height_m": 2472.33,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.MATIANA",
+   "era5_land_cell": "EL.31.2N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s032",
+   "segment_id": "r1.s032",
+   "lat": 31.206563,
+   "lon": 77.419433,
+   "road_height_m": 2485.46,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.MATIANA",
+   "era5_land_cell": "EL.31.2N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s033",
+   "segment_id": "r1.s033",
+   "lat": 31.207726,
+   "lon": 77.426033,
+   "road_height_m": 2515.21,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.MATIANA",
+   "era5_land_cell": "EL.31.2N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s034",
+   "segment_id": "r1.s034",
+   "lat": 31.216246,
+   "lon": 77.432753,
+   "road_height_m": 2549.3,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.MATIANA",
+   "era5_land_cell": "EL.31.2N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s035",
+   "segment_id": "r1.s035",
+   "lat": 31.227014,
+   "lon": 77.432324,
+   "road_height_m": 2588.23,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.MATIANA",
+   "era5_land_cell": "EL.31.2N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s036",
+   "segment_id": "r1.s036",
+   "lat": 31.236882,
+   "lon": 77.42843,
+   "road_height_m": 2603.83,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.NARKANDA",
+   "era5_land_cell": "EL.31.2N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s037",
+   "segment_id": "r1.s037",
+   "lat": 31.242717,
+   "lon": 77.433424,
+   "road_height_m": 2620.79,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.NARKANDA",
+   "era5_land_cell": "EL.31.2N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s038",
+   "segment_id": "r1.s038",
+   "lat": 31.242519,
+   "lon": 77.439586,
+   "road_height_m": 2639.63,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.NARKANDA",
+   "era5_land_cell": "EL.31.2N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s039",
+   "segment_id": "r1.s039",
+   "lat": 31.247626,
+   "lon": 77.447918,
+   "road_height_m": 2669.41,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.NARKANDA",
+   "era5_land_cell": "EL.31.2N.77.4E",
+   "kind": "segment_midpoint"
+  },
+  {
+   "location_id": "SEG.r1.s040",
+   "segment_id": "r1.s040",
+   "lat": 31.254291,
+   "lon": 77.455614,
+   "road_height_m": 2700.74,
+   "height_reference": "EGM2008 geoid, Copernicus GLO-30 surface model (see terrain asset)",
+   "weather_point": "WP.NARKANDA",
+   "era5_land_cell": "EL.31.3N.77.5E",
+   "kind": "segment_midpoint"
+  }
+ ],
+ "era5_land_cells": [
+  {
+   "location_id": "EL.31.1N.77.2E",
+   "lat": 31.1,
+   "lon": 77.2,
+   "kind": "era5_land_cell"
+  },
+  {
+   "location_id": "EL.31.1N.77.3E",
+   "lat": 31.1,
+   "lon": 77.3,
+   "kind": "era5_land_cell"
+  },
+  {
+   "location_id": "EL.31.1N.77.4E",
+   "lat": 31.1,
+   "lon": 77.4,
+   "kind": "era5_land_cell"
+  },
+  {
+   "location_id": "EL.31.2N.77.4E",
+   "lat": 31.2,
+   "lon": 77.4,
+   "kind": "era5_land_cell"
+  },
+  {
+   "location_id": "EL.31.3N.77.5E",
+   "lat": 31.3,
+   "lon": 77.5,
+   "kind": "era5_land_cell"
+  }
+ ],
+ "samples": [
+  {
+   "segment_id": "r1.s001",
+   "chainage_mm": 121672,
+   "lat": 31.104006,
+   "lon": 77.169151,
+   "weight_mm": 243344
+  },
+  {
+   "segment_id": "r1.s001",
+   "chainage_mm": 365016,
+   "lat": 31.104702,
+   "lon": 77.166937,
+   "weight_mm": 243344
+  },
+  {
+   "segment_id": "r1.s001",
+   "chainage_mm": 608360,
+   "lat": 31.104804,
+   "lon": 77.164478,
+   "weight_mm": 243344
+  },
+  {
+   "segment_id": "r1.s001",
+   "chainage_mm": 851704,
+   "lat": 31.106097,
+   "lon": 77.16473,
+   "weight_mm": 243344
+  },
+  {
+   "segment_id": "r1.s001",
+   "chainage_mm": 1095048,
+   "lat": 31.107678,
+   "lon": 77.165303,
+   "weight_mm": 243344
+  },
+  {
+   "segment_id": "r1.s001",
+   "chainage_mm": 1338392,
+   "lat": 31.109372,
+   "lon": 77.165429,
+   "weight_mm": 243344
+  },
+  {
+   "segment_id": "r1.s002",
+   "chainage_mm": 1581204,
+   "lat": 31.108507,
+   "lon": 77.167065,
+   "weight_mm": 242281
+  },
+  {
+   "segment_id": "r1.s002",
+   "chainage_mm": 1823486,
+   "lat": 31.108007,
+   "lon": 77.168707,
+   "weight_mm": 242282
+  },
+  {
+   "segment_id": "r1.s002",
+   "chainage_mm": 2065768,
+   "lat": 31.107104,
+   "lon": 77.170811,
+   "weight_mm": 242282
+  },
+  {
+   "segment_id": "r1.s002",
+   "chainage_mm": 2308050,
+   "lat": 31.106291,
+   "lon": 77.172929,
+   "weight_mm": 242282
+  },
+  {
+   "segment_id": "r1.s002",
+   "chainage_mm": 2550332,
+   "lat": 31.105818,
+   "lon": 77.175346,
+   "weight_mm": 242282
+  },
+  {
+   "segment_id": "r1.s002",
+   "chainage_mm": 2792614,
+   "lat": 31.106693,
+   "lon": 77.17764,
+   "weight_mm": 242282
+  },
+  {
+   "segment_id": "r1.s003",
+   "chainage_mm": 3035624,
+   "lat": 31.107972,
+   "lon": 77.179662,
+   "weight_mm": 243738
+  },
+  {
+   "segment_id": "r1.s003",
+   "chainage_mm": 3279362,
+   "lat": 31.108297,
+   "lon": 77.182057,
+   "weight_mm": 243738
+  },
+  {
+   "segment_id": "r1.s003",
+   "chainage_mm": 3523100,
+   "lat": 31.106911,
+   "lon": 77.183451,
+   "weight_mm": 243738
+  },
+  {
+   "segment_id": "r1.s003",
+   "chainage_mm": 3766838,
+   "lat": 31.105464,
+   "lon": 77.184871,
+   "weight_mm": 243738
+  },
+  {
+   "segment_id": "r1.s003",
+   "chainage_mm": 4010576,
+   "lat": 31.105774,
+   "lon": 77.186092,
+   "weight_mm": 243738
+  },
+  {
+   "segment_id": "r1.s003",
+   "chainage_mm": 4254314,
+   "lat": 31.106334,
+   "lon": 77.187781,
+   "weight_mm": 243739
+  },
+  {
+   "segment_id": "r1.s004",
+   "chainage_mm": 4497699,
+   "lat": 31.106512,
+   "lon": 77.189084,
+   "weight_mm": 243030
+  },
+  {
+   "segment_id": "r1.s004",
+   "chainage_mm": 4740729,
+   "lat": 31.104989,
+   "lon": 77.190402,
+   "weight_mm": 243031
+  },
+  {
+   "segment_id": "r1.s004",
+   "chainage_mm": 4983760,
+   "lat": 31.104091,
+   "lon": 77.192174,
+   "weight_mm": 243031
+  },
+  {
+   "segment_id": "r1.s004",
+   "chainage_mm": 5226791,
+   "lat": 31.103948,
+   "lon": 77.194609,
+   "weight_mm": 243031
+  },
+  {
+   "segment_id": "r1.s004",
+   "chainage_mm": 5469822,
+   "lat": 31.103031,
+   "lon": 77.196855,
+   "weight_mm": 243031
+  },
+  {
+   "segment_id": "r1.s004",
+   "chainage_mm": 5712853,
+   "lat": 31.103083,
+   "lon": 77.198962,
+   "weight_mm": 243031
+  },
+  {
+   "segment_id": "r1.s005",
+   "chainage_mm": 5955993,
+   "lat": 31.10328,
+   "lon": 77.201258,
+   "weight_mm": 243248
+  },
+  {
+   "segment_id": "r1.s005",
+   "chainage_mm": 6199241,
+   "lat": 31.104382,
+   "lon": 77.203412,
+   "weight_mm": 243248
+  },
+  {
+   "segment_id": "r1.s005",
+   "chainage_mm": 6442489,
+   "lat": 31.105095,
+   "lon": 77.205651,
+   "weight_mm": 243249
+  },
+  {
+   "segment_id": "r1.s005",
+   "chainage_mm": 6685738,
+   "lat": 31.105631,
+   "lon": 77.207758,
+   "weight_mm": 243248
+  },
+  {
+   "segment_id": "r1.s005",
+   "chainage_mm": 6928986,
+   "lat": 31.106987,
+   "lon": 77.209431,
+   "weight_mm": 243248
+  },
+  {
+   "segment_id": "r1.s005",
+   "chainage_mm": 7172234,
+   "lat": 31.107641,
+   "lon": 77.211557,
+   "weight_mm": 243249
+  },
+  {
+   "segment_id": "r1.s006",
+   "chainage_mm": 7414509,
+   "lat": 31.108582,
+   "lon": 77.213641,
+   "weight_mm": 241300
+  },
+  {
+   "segment_id": "r1.s006",
+   "chainage_mm": 7655809,
+   "lat": 31.109442,
+   "lon": 77.215624,
+   "weight_mm": 241300
+  },
+  {
+   "segment_id": "r1.s006",
+   "chainage_mm": 7897109,
+   "lat": 31.110692,
+   "lon": 77.217684,
+   "weight_mm": 241300
+  },
+  {
+   "segment_id": "r1.s006",
+   "chainage_mm": 8138409,
+   "lat": 31.111664,
+   "lon": 77.219812,
+   "weight_mm": 241300
+  },
+  {
+   "segment_id": "r1.s006",
+   "chainage_mm": 8379709,
+   "lat": 31.113032,
+   "lon": 77.221514,
+   "weight_mm": 241300
+  },
+  {
+   "segment_id": "r1.s006",
+   "chainage_mm": 8621009,
+   "lat": 31.114518,
+   "lon": 77.223189,
+   "weight_mm": 241301
+  },
+  {
+   "segment_id": "r1.s007",
+   "chainage_mm": 8862130,
+   "lat": 31.115478,
+   "lon": 77.225272,
+   "weight_mm": 240940
+  },
+  {
+   "segment_id": "r1.s007",
+   "chainage_mm": 9103070,
+   "lat": 31.116923,
+   "lon": 77.226502,
+   "weight_mm": 240940
+  },
+  {
+   "segment_id": "r1.s007",
+   "chainage_mm": 9344010,
+   "lat": 31.118369,
+   "lon": 77.228078,
+   "weight_mm": 240940
+  },
+  {
+   "segment_id": "r1.s007",
+   "chainage_mm": 9584950,
+   "lat": 31.119102,
+   "lon": 77.230301,
+   "weight_mm": 240940
+  },
+  {
+   "segment_id": "r1.s007",
+   "chainage_mm": 9825890,
+   "lat": 31.118893,
+   "lon": 77.232449,
+   "weight_mm": 240940
+  },
+  {
+   "segment_id": "r1.s007",
+   "chainage_mm": 10066830,
+   "lat": 31.119203,
+   "lon": 77.234487,
+   "weight_mm": 240940
+  },
+  {
+   "segment_id": "r1.s008",
+   "chainage_mm": 10308937,
+   "lat": 31.119464,
+   "lon": 77.236546,
+   "weight_mm": 243275
+  },
+  {
+   "segment_id": "r1.s008",
+   "chainage_mm": 10552213,
+   "lat": 31.118343,
+   "lon": 77.238366,
+   "weight_mm": 243276
+  },
+  {
+   "segment_id": "r1.s008",
+   "chainage_mm": 10795489,
+   "lat": 31.117403,
+   "lon": 77.240257,
+   "weight_mm": 243276
+  },
+  {
+   "segment_id": "r1.s008",
+   "chainage_mm": 11038764,
+   "lat": 31.11673,
+   "lon": 77.242442,
+   "weight_mm": 243275
+  },
+  {
+   "segment_id": "r1.s008",
+   "chainage_mm": 11282040,
+   "lat": 31.115375,
+   "lon": 77.244378,
+   "weight_mm": 243276
+  },
+  {
+   "segment_id": "r1.s008",
+   "chainage_mm": 11525316,
+   "lat": 31.115419,
+   "lon": 77.246925,
+   "weight_mm": 243276
+  },
+  {
+   "segment_id": "r1.s009",
+   "chainage_mm": 11766835,
+   "lat": 31.114427,
+   "lon": 77.249068,
+   "weight_mm": 239763
+  },
+  {
+   "segment_id": "r1.s009",
+   "chainage_mm": 12006598,
+   "lat": 31.112733,
+   "lon": 77.249045,
+   "weight_mm": 239763
+  },
+  {
+   "segment_id": "r1.s009",
+   "chainage_mm": 12246362,
+   "lat": 31.110972,
+   "lon": 77.249473,
+   "weight_mm": 239764
+  },
+  {
+   "segment_id": "r1.s009",
+   "chainage_mm": 12486125,
+   "lat": 31.111397,
+   "lon": 77.251923,
+   "weight_mm": 239763
+  },
+  {
+   "segment_id": "r1.s009",
+   "chainage_mm": 12725888,
+   "lat": 31.109518,
+   "lon": 77.251986,
+   "weight_mm": 239763
+  },
+  {
+   "segment_id": "r1.s009",
+   "chainage_mm": 12965652,
+   "lat": 31.107843,
+   "lon": 77.252396,
+   "weight_mm": 239764
+  },
+  {
+   "segment_id": "r1.s010",
+   "chainage_mm": 13205986,
+   "lat": 31.107163,
+   "lon": 77.254722,
+   "weight_mm": 240905
+  },
+  {
+   "segment_id": "r1.s010",
+   "chainage_mm": 13446891,
+   "lat": 31.106738,
+   "lon": 77.257102,
+   "weight_mm": 240905
+  },
+  {
+   "segment_id": "r1.s010",
+   "chainage_mm": 13687796,
+   "lat": 31.10502,
+   "lon": 77.257736,
+   "weight_mm": 240905
+  },
+  {
+   "segment_id": "r1.s010",
+   "chainage_mm": 13928701,
+   "lat": 31.104386,
+   "lon": 77.259372,
+   "weight_mm": 240905
+  },
+  {
+   "segment_id": "r1.s010",
+   "chainage_mm": 14169606,
+   "lat": 31.103328,
+   "lon": 77.261297,
+   "weight_mm": 240905
+  },
+  {
+   "segment_id": "r1.s010",
+   "chainage_mm": 14410512,
+   "lat": 31.101879,
+   "lon": 77.262664,
+   "weight_mm": 240906
+  },
+  {
+   "segment_id": "r1.s011",
+   "chainage_mm": 14653971,
+   "lat": 31.101058,
+   "lon": 77.264672,
+   "weight_mm": 246013
+  },
+  {
+   "segment_id": "r1.s011",
+   "chainage_mm": 14899985,
+   "lat": 31.100509,
+   "lon": 77.266996,
+   "weight_mm": 246014
+  },
+  {
+   "segment_id": "r1.s011",
+   "chainage_mm": 15145999,
+   "lat": 31.099144,
+   "lon": 77.268476,
+   "weight_mm": 246014
+  },
+  {
+   "segment_id": "r1.s011",
+   "chainage_mm": 15392012,
+   "lat": 31.097536,
+   "lon": 77.269887,
+   "weight_mm": 246013
+  },
+  {
+   "segment_id": "r1.s011",
+   "chainage_mm": 15638026,
+   "lat": 31.096888,
+   "lon": 77.2722,
+   "weight_mm": 246014
+  },
+  {
+   "segment_id": "r1.s011",
+   "chainage_mm": 15884040,
+   "lat": 31.097113,
+   "lon": 77.274719,
+   "weight_mm": 246014
+  },
+  {
+   "segment_id": "r1.s011",
+   "chainage_mm": 16130054,
+   "lat": 31.098228,
+   "lon": 77.276855,
+   "weight_mm": 246014
+  },
+  {
+   "segment_id": "r1.s012",
+   "chainage_mm": 16388017,
+   "lat": 31.097876,
+   "lon": 77.27869,
+   "weight_mm": 269912
+  },
+  {
+   "segment_id": "r1.s012",
+   "chainage_mm": 16657929,
+   "lat": 31.096029,
+   "lon": 77.279991,
+   "weight_mm": 269912
+  },
+  {
+   "segment_id": "r1.s012",
+   "chainage_mm": 16927841,
+   "lat": 31.094114,
+   "lon": 77.281229,
+   "weight_mm": 269912
+  },
+  {
+   "segment_id": "r1.s012",
+   "chainage_mm": 17197753,
+   "lat": 31.093561,
+   "lon": 77.283919,
+   "weight_mm": 269912
+  },
+  {
+   "segment_id": "r1.s012",
+   "chainage_mm": 17467665,
+   "lat": 31.092062,
+   "lon": 77.285255,
+   "weight_mm": 269912
+  },
+  {
+   "segment_id": "r1.s012",
+   "chainage_mm": 17737577,
+   "lat": 31.090289,
+   "lon": 77.286801,
+   "weight_mm": 269913
+  },
+  {
+   "segment_id": "r1.s013",
+   "chainage_mm": 17992982,
+   "lat": 31.088267,
+   "lon": 77.287976,
+   "weight_mm": 240896
+  },
+  {
+   "segment_id": "r1.s013",
+   "chainage_mm": 18233878,
+   "lat": 31.087518,
+   "lon": 77.290304,
+   "weight_mm": 240897
+  },
+  {
+   "segment_id": "r1.s013",
+   "chainage_mm": 18474775,
+   "lat": 31.086964,
+   "lon": 77.29271,
+   "weight_mm": 240896
+  },
+  {
+   "segment_id": "r1.s013",
+   "chainage_mm": 18715671,
+   "lat": 31.086826,
+   "lon": 77.295196,
+   "weight_mm": 240897
+  },
+  {
+   "segment_id": "r1.s013",
+   "chainage_mm": 18956568,
+   "lat": 31.086206,
+   "lon": 77.297456,
+   "weight_mm": 240896
+  },
+  {
+   "segment_id": "r1.s013",
+   "chainage_mm": 19197464,
+   "lat": 31.086139,
+   "lon": 77.299972,
+   "weight_mm": 240897
+  },
+  {
+   "segment_id": "r1.s013",
+   "chainage_mm": 19438361,
+   "lat": 31.086515,
+   "lon": 77.30235,
+   "weight_mm": 240897
+  },
+  {
+   "segment_id": "r1.s014",
+   "chainage_mm": 19687559,
+   "lat": 31.08826,
+   "lon": 77.303927,
+   "weight_mm": 257498
+  },
+  {
+   "segment_id": "r1.s014",
+   "chainage_mm": 19945057,
+   "lat": 31.089375,
+   "lon": 77.305598,
+   "weight_mm": 257499
+  },
+  {
+   "segment_id": "r1.s014",
+   "chainage_mm": 20202556,
+   "lat": 31.090654,
+   "lon": 77.307815,
+   "weight_mm": 257499
+  },
+  {
+   "segment_id": "r1.s014",
+   "chainage_mm": 20460055,
+   "lat": 31.092165,
+   "lon": 77.309723,
+   "weight_mm": 257499
+  },
+  {
+   "segment_id": "r1.s014",
+   "chainage_mm": 20717554,
+   "lat": 31.094194,
+   "lon": 77.310704,
+   "weight_mm": 257499
+  },
+  {
+   "segment_id": "r1.s014",
+   "chainage_mm": 20975053,
+   "lat": 31.096066,
+   "lon": 77.312232,
+   "weight_mm": 257499
+  },
+  {
+   "segment_id": "r1.s015",
+   "chainage_mm": 21233380,
+   "lat": 31.097634,
+   "lon": 77.314154,
+   "weight_mm": 259154
+  },
+  {
+   "segment_id": "r1.s015",
+   "chainage_mm": 21492534,
+   "lat": 31.099749,
+   "lon": 77.314216,
+   "weight_mm": 259155
+  },
+  {
+   "segment_id": "r1.s015",
+   "chainage_mm": 21751689,
+   "lat": 31.101713,
+   "lon": 77.31566,
+   "weight_mm": 259154
+  },
+  {
+   "segment_id": "r1.s015",
+   "chainage_mm": 22010843,
+   "lat": 31.103525,
+   "lon": 77.315949,
+   "weight_mm": 259155
+  },
+  {
+   "segment_id": "r1.s015",
+   "chainage_mm": 22269998,
+   "lat": 31.105796,
+   "lon": 77.315906,
+   "weight_mm": 259154
+  },
+  {
+   "segment_id": "r1.s015",
+   "chainage_mm": 22529152,
+   "lat": 31.1081,
+   "lon": 77.315605,
+   "weight_mm": 259155
+  },
+  {
+   "segment_id": "r1.s016",
+   "chainage_mm": 22789510,
+   "lat": 31.11,
+   "lon": 77.317145,
+   "weight_mm": 261561
+  },
+  {
+   "segment_id": "r1.s016",
+   "chainage_mm": 23051071,
+   "lat": 31.111946,
+   "lon": 77.31854,
+   "weight_mm": 261561
+  },
+  {
+   "segment_id": "r1.s016",
+   "chainage_mm": 23312633,
+   "lat": 31.113139,
+   "lon": 77.320717,
+   "weight_mm": 261562
+  },
+  {
+   "segment_id": "r1.s016",
+   "chainage_mm": 23574194,
+   "lat": 31.113364,
+   "lon": 77.323264,
+   "weight_mm": 261561
+  },
+  {
+   "segment_id": "r1.s016",
+   "chainage_mm": 23835755,
+   "lat": 31.114755,
+   "lon": 77.325004,
+   "weight_mm": 261561
+  },
+  {
+   "segment_id": "r1.s016",
+   "chainage_mm": 24097317,
+   "lat": 31.115755,
+   "lon": 77.327237,
+   "weight_mm": 261562
+  },
+  {
+   "segment_id": "r1.s017",
+   "chainage_mm": 24355199,
+   "lat": 31.117007,
+   "lon": 77.329416,
+   "weight_mm": 254202
+  },
+  {
+   "segment_id": "r1.s017",
+   "chainage_mm": 24609401,
+   "lat": 31.118176,
+   "lon": 77.331662,
+   "weight_mm": 254203
+  },
+  {
+   "segment_id": "r1.s017",
+   "chainage_mm": 24863604,
+   "lat": 31.119577,
+   "lon": 77.333511,
+   "weight_mm": 254203
+  },
+  {
+   "segment_id": "r1.s017",
+   "chainage_mm": 25117807,
+   "lat": 31.119086,
+   "lon": 77.335959,
+   "weight_mm": 254202
+  },
+  {
+   "segment_id": "r1.s017",
+   "chainage_mm": 25372009,
+   "lat": 31.120998,
+   "lon": 77.336696,
+   "weight_mm": 254203
+  },
+  {
+   "segment_id": "r1.s017",
+   "chainage_mm": 25626212,
+   "lat": 31.123263,
+   "lon": 77.337037,
+   "weight_mm": 254203
+  },
+  {
+   "segment_id": "r1.s018",
+   "chainage_mm": 25883681,
+   "lat": 31.12538,
+   "lon": 77.338048,
+   "weight_mm": 260735
+  },
+  {
+   "segment_id": "r1.s018",
+   "chainage_mm": 26144417,
+   "lat": 31.127004,
+   "lon": 77.339915,
+   "weight_mm": 260736
+  },
+  {
+   "segment_id": "r1.s018",
+   "chainage_mm": 26405153,
+   "lat": 31.127686,
+   "lon": 77.342271,
+   "weight_mm": 260736
+  },
+  {
+   "segment_id": "r1.s018",
+   "chainage_mm": 26665888,
+   "lat": 31.127194,
+   "lon": 77.344785,
+   "weight_mm": 260735
+  },
+  {
+   "segment_id": "r1.s018",
+   "chainage_mm": 26926624,
+   "lat": 31.127664,
+   "lon": 77.347368,
+   "weight_mm": 260736
+  },
+  {
+   "segment_id": "r1.s018",
+   "chainage_mm": 27187360,
+   "lat": 31.128809,
+   "lon": 77.349623,
+   "weight_mm": 260736
+  },
+  {
+   "segment_id": "r1.s019",
+   "chainage_mm": 27446403,
+   "lat": 31.129261,
+   "lon": 77.351152,
+   "weight_mm": 257351
+  },
+  {
+   "segment_id": "r1.s019",
+   "chainage_mm": 27703754,
+   "lat": 31.127088,
+   "lon": 77.351624,
+   "weight_mm": 257351
+  },
+  {
+   "segment_id": "r1.s019",
+   "chainage_mm": 27961105,
+   "lat": 31.12619,
+   "lon": 77.353967,
+   "weight_mm": 257351
+  },
+  {
+   "segment_id": "r1.s019",
+   "chainage_mm": 28218456,
+   "lat": 31.124087,
+   "lon": 77.355039,
+   "weight_mm": 257351
+  },
+  {
+   "segment_id": "r1.s019",
+   "chainage_mm": 28475807,
+   "lat": 31.122325,
+   "lon": 77.356702,
+   "weight_mm": 257351
+  },
+  {
+   "segment_id": "r1.s019",
+   "chainage_mm": 28733159,
+   "lat": 31.120469,
+   "lon": 77.357985,
+   "weight_mm": 257352
+  },
+  {
+   "segment_id": "r1.s020",
+   "chainage_mm": 28992801,
+   "lat": 31.118969,
+   "lon": 77.360016,
+   "weight_mm": 261932
+  },
+  {
+   "segment_id": "r1.s020",
+   "chainage_mm": 29254733,
+   "lat": 31.118249,
+   "lon": 77.362276,
+   "weight_mm": 261933
+  },
+  {
+   "segment_id": "r1.s020",
+   "chainage_mm": 29516666,
+   "lat": 31.118169,
+   "lon": 77.364877,
+   "weight_mm": 261933
+  },
+  {
+   "segment_id": "r1.s020",
+   "chainage_mm": 29778599,
+   "lat": 31.117376,
+   "lon": 77.367391,
+   "weight_mm": 261933
+  },
+  {
+   "segment_id": "r1.s020",
+   "chainage_mm": 30040532,
+   "lat": 31.117307,
+   "lon": 77.369932,
+   "weight_mm": 261933
+  },
+  {
+   "segment_id": "r1.s020",
+   "chainage_mm": 30302465,
+   "lat": 31.117528,
+   "lon": 77.37225,
+   "weight_mm": 261933
+  },
+  {
+   "segment_id": "r1.s021",
+   "chainage_mm": 30561539,
+   "lat": 31.118002,
+   "lon": 77.374853,
+   "weight_mm": 256215
+  },
+  {
+   "segment_id": "r1.s021",
+   "chainage_mm": 30817755,
+   "lat": 31.119578,
+   "lon": 77.37639,
+   "weight_mm": 256216
+  },
+  {
+   "segment_id": "r1.s021",
+   "chainage_mm": 31073971,
+   "lat": 31.121464,
+   "lon": 77.376317,
+   "weight_mm": 256216
+  },
+  {
+   "segment_id": "r1.s021",
+   "chainage_mm": 31330187,
+   "lat": 31.122341,
+   "lon": 77.378507,
+   "weight_mm": 256216
+  },
+  {
+   "segment_id": "r1.s021",
+   "chainage_mm": 31586403,
+   "lat": 31.124047,
+   "lon": 77.379852,
+   "weight_mm": 256216
+  },
+  {
+   "segment_id": "r1.s021",
+   "chainage_mm": 31842619,
+   "lat": 31.124709,
+   "lon": 77.382163,
+   "weight_mm": 256216
+  },
+  {
+   "segment_id": "r1.s022",
+   "chainage_mm": 32100299,
+   "lat": 31.126017,
+   "lon": 77.384269,
+   "weight_mm": 259144
+  },
+  {
+   "segment_id": "r1.s022",
+   "chainage_mm": 32359443,
+   "lat": 31.128285,
+   "lon": 77.384482,
+   "weight_mm": 259144
+  },
+  {
+   "segment_id": "r1.s022",
+   "chainage_mm": 32618587,
+   "lat": 31.130299,
+   "lon": 77.384268,
+   "weight_mm": 259145
+  },
+  {
+   "segment_id": "r1.s022",
+   "chainage_mm": 32877732,
+   "lat": 31.13215,
+   "lon": 77.382935,
+   "weight_mm": 259144
+  },
+  {
+   "segment_id": "r1.s022",
+   "chainage_mm": 33136876,
+   "lat": 31.133716,
+   "lon": 77.384844,
+   "weight_mm": 259144
+  },
+  {
+   "segment_id": "r1.s022",
+   "chainage_mm": 33396020,
+   "lat": 31.135693,
+   "lon": 77.386263,
+   "weight_mm": 259145
+  },
+  {
+   "segment_id": "r1.s023",
+   "chainage_mm": 33656942,
+   "lat": 31.137616,
+   "lon": 77.385055,
+   "weight_mm": 262698
+  },
+  {
+   "segment_id": "r1.s023",
+   "chainage_mm": 33919640,
+   "lat": 31.139088,
+   "lon": 77.386021,
+   "weight_mm": 262699
+  },
+  {
+   "segment_id": "r1.s023",
+   "chainage_mm": 34182339,
+   "lat": 31.14087,
+   "lon": 77.386815,
+   "weight_mm": 262699
+  },
+  {
+   "segment_id": "r1.s023",
+   "chainage_mm": 34445038,
+   "lat": 31.142733,
+   "lon": 77.385961,
+   "weight_mm": 262698
+  },
+  {
+   "segment_id": "r1.s023",
+   "chainage_mm": 34707736,
+   "lat": 31.144959,
+   "lon": 77.386051,
+   "weight_mm": 262699
+  },
+  {
+   "segment_id": "r1.s023",
+   "chainage_mm": 34970435,
+   "lat": 31.146677,
+   "lon": 77.384343,
+   "weight_mm": 262699
+  },
+  {
+   "segment_id": "r1.s024",
+   "chainage_mm": 35229924,
+   "lat": 31.148847,
+   "lon": 77.383488,
+   "weight_mm": 256279
+  },
+  {
+   "segment_id": "r1.s024",
+   "chainage_mm": 35486203,
+   "lat": 31.150937,
+   "lon": 77.382377,
+   "weight_mm": 256279
+  },
+  {
+   "segment_id": "r1.s024",
+   "chainage_mm": 35742483,
+   "lat": 31.152638,
+   "lon": 77.380644,
+   "weight_mm": 256280
+  },
+  {
+   "segment_id": "r1.s024",
+   "chainage_mm": 35998762,
+   "lat": 31.154894,
+   "lon": 77.380226,
+   "weight_mm": 256279
+  },
+  {
+   "segment_id": "r1.s024",
+   "chainage_mm": 36255041,
+   "lat": 31.156892,
+   "lon": 77.379485,
+   "weight_mm": 256279
+  },
+  {
+   "segment_id": "r1.s024",
+   "chainage_mm": 36511321,
+   "lat": 31.158955,
+   "lon": 77.378519,
+   "weight_mm": 256280
+  },
+  {
+   "segment_id": "r1.s025",
+   "chainage_mm": 36767480,
+   "lat": 31.161127,
+   "lon": 77.377932,
+   "weight_mm": 256038
+  },
+  {
+   "segment_id": "r1.s025",
+   "chainage_mm": 37023518,
+   "lat": 31.16324,
+   "lon": 77.377276,
+   "weight_mm": 256038
+  },
+  {
+   "segment_id": "r1.s025",
+   "chainage_mm": 37279556,
+   "lat": 31.165281,
+   "lon": 77.376174,
+   "weight_mm": 256038
+  },
+  {
+   "segment_id": "r1.s025",
+   "chainage_mm": 37535594,
+   "lat": 31.167438,
+   "lon": 77.376178,
+   "weight_mm": 256038
+  },
+  {
+   "segment_id": "r1.s025",
+   "chainage_mm": 37791632,
+   "lat": 31.169678,
+   "lon": 77.37578,
+   "weight_mm": 256038
+  },
+  {
+   "segment_id": "r1.s025",
+   "chainage_mm": 38047670,
+   "lat": 31.171805,
+   "lon": 77.375507,
+   "weight_mm": 256039
+  },
+  {
+   "segment_id": "r1.s026",
+   "chainage_mm": 38304737,
+   "lat": 31.173587,
+   "lon": 77.376811,
+   "weight_mm": 258095
+  },
+  {
+   "segment_id": "r1.s026",
+   "chainage_mm": 38562832,
+   "lat": 31.17479,
+   "lon": 77.376886,
+   "weight_mm": 258095
+  },
+  {
+   "segment_id": "r1.s026",
+   "chainage_mm": 38820928,
+   "lat": 31.174736,
+   "lon": 77.37946,
+   "weight_mm": 258096
+  },
+  {
+   "segment_id": "r1.s026",
+   "chainage_mm": 39079023,
+   "lat": 31.17622,
+   "lon": 77.381347,
+   "weight_mm": 258095
+  },
+  {
+   "segment_id": "r1.s026",
+   "chainage_mm": 39337118,
+   "lat": 31.178219,
+   "lon": 77.382351,
+   "weight_mm": 258095
+  },
+  {
+   "segment_id": "r1.s026",
+   "chainage_mm": 39595214,
+   "lat": 31.180227,
+   "lon": 77.381563,
+   "weight_mm": 258096
+  },
+  {
+   "segment_id": "r1.s027",
+   "chainage_mm": 39853013,
+   "lat": 31.182279,
+   "lon": 77.382648,
+   "weight_mm": 257503
+  },
+  {
+   "segment_id": "r1.s027",
+   "chainage_mm": 40110516,
+   "lat": 31.184305,
+   "lon": 77.383087,
+   "weight_mm": 257503
+  },
+  {
+   "segment_id": "r1.s027",
+   "chainage_mm": 40368020,
+   "lat": 31.186144,
+   "lon": 77.3822,
+   "weight_mm": 257504
+  },
+  {
+   "segment_id": "r1.s027",
+   "chainage_mm": 40625523,
+   "lat": 31.187787,
+   "lon": 77.382649,
+   "weight_mm": 257503
+  },
+  {
+   "segment_id": "r1.s027",
+   "chainage_mm": 40883026,
+   "lat": 31.189292,
+   "lon": 77.380867,
+   "weight_mm": 257503
+  },
+  {
+   "segment_id": "r1.s027",
+   "chainage_mm": 41140530,
+   "lat": 31.191085,
+   "lon": 77.379724,
+   "weight_mm": 257504
+  },
+  {
+   "segment_id": "r1.s028",
+   "chainage_mm": 41404082,
+   "lat": 31.193216,
+   "lon": 77.380052,
+   "weight_mm": 269601
+  },
+  {
+   "segment_id": "r1.s028",
+   "chainage_mm": 41673684,
+   "lat": 31.193811,
+   "lon": 77.38241,
+   "weight_mm": 269602
+  },
+  {
+   "segment_id": "r1.s028",
+   "chainage_mm": 41943286,
+   "lat": 31.193978,
+   "lon": 77.384875,
+   "weight_mm": 269602
+  },
+  {
+   "segment_id": "r1.s028",
+   "chainage_mm": 42212887,
+   "lat": 31.193916,
+   "lon": 77.387455,
+   "weight_mm": 269601
+  },
+  {
+   "segment_id": "r1.s028",
+   "chainage_mm": 42482489,
+   "lat": 31.195719,
+   "lon": 77.38917,
+   "weight_mm": 269602
+  },
+  {
+   "segment_id": "r1.s028",
+   "chainage_mm": 42752091,
+   "lat": 31.197479,
+   "lon": 77.390931,
+   "weight_mm": 269602
+  },
+  {
+   "segment_id": "r1.s029",
+   "chainage_mm": 43012218,
+   "lat": 31.199694,
+   "lon": 77.391641,
+   "weight_mm": 250652
+  },
+  {
+   "segment_id": "r1.s029",
+   "chainage_mm": 43262870,
+   "lat": 31.201869,
+   "lon": 77.392183,
+   "weight_mm": 250653
+  },
+  {
+   "segment_id": "r1.s029",
+   "chainage_mm": 43513523,
+   "lat": 31.203649,
+   "lon": 77.393572,
+   "weight_mm": 250653
+  },
+  {
+   "segment_id": "r1.s029",
+   "chainage_mm": 43764176,
+   "lat": 31.204588,
+   "lon": 77.395622,
+   "weight_mm": 250653
+  },
+  {
+   "segment_id": "r1.s029",
+   "chainage_mm": 44014829,
+   "lat": 31.206627,
+   "lon": 77.396739,
+   "weight_mm": 250653
+  },
+  {
+   "segment_id": "r1.s029",
+   "chainage_mm": 44265482,
+   "lat": 31.2081,
+   "lon": 77.398283,
+   "weight_mm": 250653
+  },
+  {
+   "segment_id": "r1.s030",
+   "chainage_mm": 44514053,
+   "lat": 31.208417,
+   "lon": 77.40055,
+   "weight_mm": 246489
+  },
+  {
+   "segment_id": "r1.s030",
+   "chainage_mm": 44760543,
+   "lat": 31.209745,
+   "lon": 77.402554,
+   "weight_mm": 246490
+  },
+  {
+   "segment_id": "r1.s030",
+   "chainage_mm": 45007032,
+   "lat": 31.210392,
+   "lon": 77.404895,
+   "weight_mm": 246489
+  },
+  {
+   "segment_id": "r1.s030",
+   "chainage_mm": 45253522,
+   "lat": 31.211983,
+   "lon": 77.406264,
+   "weight_mm": 246490
+  },
+  {
+   "segment_id": "r1.s030",
+   "chainage_mm": 45500011,
+   "lat": 31.213099,
+   "lon": 77.407859,
+   "weight_mm": 246489
+  },
+  {
+   "segment_id": "r1.s030",
+   "chainage_mm": 45746501,
+   "lat": 31.215222,
+   "lon": 77.408336,
+   "weight_mm": 246490
+  },
+  {
+   "segment_id": "r1.s031",
+   "chainage_mm": 45992235,
+   "lat": 31.216611,
+   "lon": 77.410088,
+   "weight_mm": 244978
+  },
+  {
+   "segment_id": "r1.s031",
+   "chainage_mm": 46237213,
+   "lat": 31.218023,
+   "lon": 77.411839,
+   "weight_mm": 244978
+  },
+  {
+   "segment_id": "r1.s031",
+   "chainage_mm": 46482191,
+   "lat": 31.217813,
+   "lon": 77.413305,
+   "weight_mm": 244978
+  },
+  {
+   "segment_id": "r1.s031",
+   "chainage_mm": 46727169,
+   "lat": 31.216558,
+   "lon": 77.414701,
+   "weight_mm": 244978
+  },
+  {
+   "segment_id": "r1.s031",
+   "chainage_mm": 46972147,
+   "lat": 31.214516,
+   "lon": 77.415077,
+   "weight_mm": 244978
+  },
+  {
+   "segment_id": "r1.s031",
+   "chainage_mm": 47217125,
+   "lat": 31.212932,
+   "lon": 77.414743,
+   "weight_mm": 244979
+  },
+  {
+   "segment_id": "r1.s032",
+   "chainage_mm": 47462569,
+   "lat": 31.211096,
+   "lon": 77.415679,
+   "weight_mm": 245909
+  },
+  {
+   "segment_id": "r1.s032",
+   "chainage_mm": 47708478,
+   "lat": 31.209159,
+   "lon": 77.416485,
+   "weight_mm": 245909
+  },
+  {
+   "segment_id": "r1.s032",
+   "chainage_mm": 47954387,
+   "lat": 31.208367,
+   "lon": 77.418309,
+   "weight_mm": 245909
+  },
+  {
+   "segment_id": "r1.s032",
+   "chainage_mm": 48200296,
+   "lat": 31.206563,
+   "lon": 77.419433,
+   "weight_mm": 245909
+  },
+  {
+   "segment_id": "r1.s032",
+   "chainage_mm": 48446205,
+   "lat": 31.204922,
+   "lon": 77.419836,
+   "weight_mm": 245909
+  },
+  {
+   "segment_id": "r1.s032",
+   "chainage_mm": 48692115,
+   "lat": 31.202889,
+   "lon": 77.420319,
+   "weight_mm": 245910
+  },
+  {
+   "segment_id": "r1.s033",
+   "chainage_mm": 48938422,
+   "lat": 31.202766,
+   "lon": 77.421886,
+   "weight_mm": 246704
+  },
+  {
+   "segment_id": "r1.s033",
+   "chainage_mm": 49185126,
+   "lat": 31.204493,
+   "lon": 77.423486,
+   "weight_mm": 246705
+  },
+  {
+   "segment_id": "r1.s033",
+   "chainage_mm": 49431831,
+   "lat": 31.205929,
+   "lon": 77.425283,
+   "weight_mm": 246704
+  },
+  {
+   "segment_id": "r1.s033",
+   "chainage_mm": 49678535,
+   "lat": 31.207726,
+   "lon": 77.426033,
+   "weight_mm": 246705
+  },
+  {
+   "segment_id": "r1.s033",
+   "chainage_mm": 49925240,
+   "lat": 31.208273,
+   "lon": 77.428294,
+   "weight_mm": 246704
+  },
+  {
+   "segment_id": "r1.s033",
+   "chainage_mm": 50171944,
+   "lat": 31.209962,
+   "lon": 77.428623,
+   "weight_mm": 246705
+  },
+  {
+   "segment_id": "r1.s034",
+   "chainage_mm": 50419245,
+   "lat": 31.211939,
+   "lon": 77.428684,
+   "weight_mm": 247896
+  },
+  {
+   "segment_id": "r1.s034",
+   "chainage_mm": 50667141,
+   "lat": 31.213544,
+   "lon": 77.429718,
+   "weight_mm": 247896
+  },
+  {
+   "segment_id": "r1.s034",
+   "chainage_mm": 50915037,
+   "lat": 31.214787,
+   "lon": 77.43144,
+   "weight_mm": 247896
+  },
+  {
+   "segment_id": "r1.s034",
+   "chainage_mm": 51162933,
+   "lat": 31.216246,
+   "lon": 77.432753,
+   "weight_mm": 247896
+  },
+  {
+   "segment_id": "r1.s034",
+   "chainage_mm": 51410829,
+   "lat": 31.218123,
+   "lon": 77.433887,
+   "weight_mm": 247896
+  },
+  {
+   "segment_id": "r1.s034",
+   "chainage_mm": 51658725,
+   "lat": 31.220239,
+   "lon": 77.434301,
+   "weight_mm": 247896
+  },
+  {
+   "segment_id": "r1.s035",
+   "chainage_mm": 51904272,
+   "lat": 31.22165,
+   "lon": 77.435799,
+   "weight_mm": 243198
+  },
+  {
+   "segment_id": "r1.s035",
+   "chainage_mm": 52147470,
+   "lat": 31.22357,
+   "lon": 77.435362,
+   "weight_mm": 243198
+  },
+  {
+   "segment_id": "r1.s035",
+   "chainage_mm": 52390668,
+   "lat": 31.225316,
+   "lon": 77.433931,
+   "weight_mm": 243198
+  },
+  {
+   "segment_id": "r1.s035",
+   "chainage_mm": 52633866,
+   "lat": 31.227014,
+   "lon": 77.432324,
+   "weight_mm": 243198
+  },
+  {
+   "segment_id": "r1.s035",
+   "chainage_mm": 52877064,
+   "lat": 31.22884,
+   "lon": 77.431397,
+   "weight_mm": 243198
+  },
+  {
+   "segment_id": "r1.s035",
+   "chainage_mm": 53120262,
+   "lat": 31.230107,
+   "lon": 77.429677,
+   "weight_mm": 243198
+  },
+  {
+   "segment_id": "r1.s036",
+   "chainage_mm": 53365253,
+   "lat": 31.231772,
+   "lon": 77.428599,
+   "weight_mm": 246784
+  },
+  {
+   "segment_id": "r1.s036",
+   "chainage_mm": 53612037,
+   "lat": 31.233339,
+   "lon": 77.427055,
+   "weight_mm": 246785
+  },
+  {
+   "segment_id": "r1.s036",
+   "chainage_mm": 53858822,
+   "lat": 31.234899,
+   "lon": 77.428435,
+   "weight_mm": 246785
+  },
+  {
+   "segment_id": "r1.s036",
+   "chainage_mm": 54105607,
+   "lat": 31.236882,
+   "lon": 77.42843,
+   "weight_mm": 246785
+  },
+  {
+   "segment_id": "r1.s036",
+   "chainage_mm": 54352392,
+   "lat": 31.238762,
+   "lon": 77.427348,
+   "weight_mm": 246785
+  },
+  {
+   "segment_id": "r1.s036",
+   "chainage_mm": 54599177,
+   "lat": 31.240512,
+   "lon": 77.427335,
+   "weight_mm": 246785
+  },
+  {
+   "segment_id": "r1.s037",
+   "chainage_mm": 54846783,
+   "lat": 31.241728,
+   "lon": 77.429177,
+   "weight_mm": 248427
+  },
+  {
+   "segment_id": "r1.s037",
+   "chainage_mm": 55095211,
+   "lat": 31.24051,
+   "lon": 77.431116,
+   "weight_mm": 248428
+  },
+  {
+   "segment_id": "r1.s037",
+   "chainage_mm": 55343638,
+   "lat": 31.241787,
+   "lon": 77.432607,
+   "weight_mm": 248427
+  },
+  {
+   "segment_id": "r1.s037",
+   "chainage_mm": 55592066,
+   "lat": 31.242717,
+   "lon": 77.433424,
+   "weight_mm": 248428
+  },
+  {
+   "segment_id": "r1.s037",
+   "chainage_mm": 55840493,
+   "lat": 31.240799,
+   "lon": 77.433611,
+   "weight_mm": 248427
+  },
+  {
+   "segment_id": "r1.s037",
+   "chainage_mm": 56088921,
+   "lat": 31.239869,
+   "lon": 77.435785,
+   "weight_mm": 248428
+  },
+  {
+   "segment_id": "r1.s038",
+   "chainage_mm": 56337246,
+   "lat": 31.238043,
+   "lon": 77.436025,
+   "weight_mm": 248223
+  },
+  {
+   "segment_id": "r1.s038",
+   "chainage_mm": 56585470,
+   "lat": 31.238889,
+   "lon": 77.437984,
+   "weight_mm": 248224
+  },
+  {
+   "segment_id": "r1.s038",
+   "chainage_mm": 56833694,
+   "lat": 31.240998,
+   "lon": 77.438026,
+   "weight_mm": 248224
+  },
+  {
+   "segment_id": "r1.s038",
+   "chainage_mm": 57081917,
+   "lat": 31.242519,
+   "lon": 77.439586,
+   "weight_mm": 248223
+  },
+  {
+   "segment_id": "r1.s038",
+   "chainage_mm": 57330141,
+   "lat": 31.243576,
+   "lon": 77.441346,
+   "weight_mm": 248224
+  },
+  {
+   "segment_id": "r1.s038",
+   "chainage_mm": 57578365,
+   "lat": 31.24378,
+   "lon": 77.443606,
+   "weight_mm": 248224
+  },
+  {
+   "segment_id": "r1.s039",
+   "chainage_mm": 57825417,
+   "lat": 31.24326,
+   "lon": 77.444851,
+   "weight_mm": 245880
+  },
+  {
+   "segment_id": "r1.s039",
+   "chainage_mm": 58071297,
+   "lat": 31.245462,
+   "lon": 77.445066,
+   "weight_mm": 245881
+  },
+  {
+   "segment_id": "r1.s039",
+   "chainage_mm": 58317178,
+   "lat": 31.246195,
+   "lon": 77.446736,
+   "weight_mm": 245880
+  },
+  {
+   "segment_id": "r1.s039",
+   "chainage_mm": 58563058,
+   "lat": 31.247626,
+   "lon": 77.447918,
+   "weight_mm": 245881
+  },
+  {
+   "segment_id": "r1.s039",
+   "chainage_mm": 58808939,
+   "lat": 31.24923,
+   "lon": 77.44938,
+   "weight_mm": 245880
+  },
+  {
+   "segment_id": "r1.s039",
+   "chainage_mm": 59054819,
+   "lat": 31.250278,
+   "lon": 77.450086,
+   "weight_mm": 245881
+  },
+  {
+   "segment_id": "r1.s040",
+   "chainage_mm": 59299581,
+   "lat": 31.252079,
+   "lon": 77.44999,
+   "weight_mm": 243643
+  },
+  {
+   "segment_id": "r1.s040",
+   "chainage_mm": 59543225,
+   "lat": 31.252426,
+   "lon": 77.452182,
+   "weight_mm": 243644
+  },
+  {
+   "segment_id": "r1.s040",
+   "chainage_mm": 59786869,
+   "lat": 31.254156,
+   "lon": 77.453373,
+   "weight_mm": 243644
+  },
+  {
+   "segment_id": "r1.s040",
+   "chainage_mm": 60030513,
+   "lat": 31.254291,
+   "lon": 77.455614,
+   "weight_mm": 243644
+  },
+  {
+   "segment_id": "r1.s040",
+   "chainage_mm": 60274157,
+   "lat": 31.255296,
+   "lon": 77.457834,
+   "weight_mm": 243644
+  },
+  {
+   "segment_id": "r1.s040",
+   "chainage_mm": 60517801,
+   "lat": 31.25573,
+   "lon": 77.46006,
+   "weight_mm": 243644
+  }
+ ]
+}

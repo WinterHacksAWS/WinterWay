@@ -1,0 +1,116 @@
+{
+  "format": "ww.research-sources.v1",
+  "note": "Free sources usable without an account. Classes: OBSERVED (measured, including satellite retrievals and gauge-based grids) or MODELLED (reanalysis, analysis or forecast). SYNTHETIC never appears here.",
+  "seasons": {"first_winter_ending": 2017, "last_winter_ending": 2026, "months": [12, 1, 2]},
+  "holdout": {
+    "name": "January 2026 final test",
+    "start_utc": "2025-12-31T18:30:00Z",
+    "end_utc": "2026-01-31T18:30:00Z",
+    "rule": "No record whose time, or whose accumulation window, falls in January 2026 IST is fetched or kept."
+  },
+  "sources": {
+    "om_era5_points": {
+      "class": "MODELLED",
+      "title": "ERA5 hourly reanalysis at WinterWay's five weather points, with Open-Meteo's height adjustment (as used by the replay)",
+      "endpoint": "https://archive-api.open-meteo.com/v1/archive",
+      "model": "era5",
+      "elevation": "default",
+      "hourly": ["temperature_2m", "dew_point_2m", "relative_humidity_2m", "precipitation", "rain", "snowfall", "cloud_cover", "wind_speed_10m", "shortwave_radiation", "soil_temperature_0_to_7cm"],
+      "resolution": "0.25 degree grid (about 27 km), hourly; temperature adjusted by Open-Meteo to the point's height",
+      "licence": "CC BY 4.0, Open-Meteo. Contains modified Copernicus Climate Change Service information. Free API for non-commercial use only.",
+      "docs": "https://open-meteo.com/en/docs/historical-weather-api"
+    },
+    "om_era5_cells": {
+      "class": "MODELLED",
+      "title": "ERA5 hourly reanalysis at the same points without height adjustment (elevation=nan)",
+      "endpoint": "https://archive-api.open-meteo.com/v1/archive",
+      "model": "era5",
+      "elevation": "nan",
+      "hourly": ["temperature_2m", "dew_point_2m", "precipitation", "snowfall"],
+      "resolution": "0.25 degree grid cell, hourly, grid-cell height",
+      "licence": "CC BY 4.0, Open-Meteo. Contains modified Copernicus Climate Change Service information. Free API for non-commercial use only.",
+      "docs": "https://open-meteo.com/en/docs/historical-weather-api"
+    },
+    "om_era5_land": {
+      "class": "MODELLED",
+      "title": "ERA5-Land hourly at the 0.1 degree cells crossed by the 40 segments (elevation=nan)",
+      "endpoint": "https://archive-api.open-meteo.com/v1/archive",
+      "model": "era5_land",
+      "elevation": "nan",
+      "hourly": ["temperature_2m", "dew_point_2m", "soil_temperature_0_to_7cm", "snow_depth"],
+      "resolution": "0.1 degree grid (about 9 km), hourly",
+      "licence": "CC BY 4.0, Open-Meteo. Contains modified Copernicus Climate Change Service information. Free API for non-commercial use only.",
+      "docs": "https://open-meteo.com/en/docs/historical-weather-api",
+      "known_gaps": "Open-Meteo returns no precipitation, snowfall or skin temperature for era5_land (checked 18 December 2026)."
+    },
+    "om_ifs": {
+      "class": "MODELLED",
+      "title": "ECMWF IFS analysis archive at the five weather points",
+      "endpoint": "https://archive-api.open-meteo.com/v1/archive",
+      "model": "ecmwf_ifs",
+      "elevation": "default",
+      "hourly": ["temperature_2m", "dew_point_2m", "precipitation", "snowfall", "soil_temperature_0_to_7cm"],
+      "resolution": "about 9 km, hourly; Open-Meteo height adjustment",
+      "licence": "CC BY 4.0, Open-Meteo, from ECMWF open data. Free API for non-commercial use only.",
+      "docs": "https://open-meteo.com/en/docs/historical-weather-api"
+    },
+    "om_gfs_hist": {
+      "class": "MODELLED",
+      "title": "Archived GFS forecasts (the live model) at the five weather points",
+      "endpoint": "https://historical-forecast-api.open-meteo.com/v1/forecast",
+      "model": "gfs_global",
+      "elevation": "default",
+      "hourly": ["temperature_2m", "dew_point_2m", "precipitation", "snowfall"],
+      "resolution": "GFS 0.11 to 0.25 degree, hourly; short-lead forecasts stitched by Open-Meteo, not analyses",
+      "licence": "CC BY 4.0, Open-Meteo, from NOAA open data. Free API for non-commercial use only.",
+      "docs": "https://open-meteo.com/en/docs/historical-forecast-api"
+    },
+    "nasa_power": {
+      "class": "MODELLED",
+      "title": "NASA POWER daily values from MERRA-2 at the five weather points",
+      "endpoint": "https://power.larc.nasa.gov/api/temporal/daily/point",
+      "parameters": ["T2M", "T2M_MAX", "T2M_MIN", "T2MDEW", "PRECTOTCORR", "PRECSNOLAND", "SNODP", "TS"],
+      "resolution": "MERRA-2 0.5 x 0.625 degree; daily in local solar time (about UTC+5:09 here, IST is UTC+5:30)",
+      "licence": "NASA POWER: free and open, cite NASA Langley Research Center POWER Project.",
+      "docs": "https://power.larc.nasa.gov/docs/"
+    },
+    "imd_rf025": {
+      "class": "OBSERVED",
+      "title": "IMD daily gridded rainfall 0.25 degree (gauge-based interpolation, Pai et al. 2014)",
+      "endpoint": "https://imdpune.gov.in/cmpg/Griddata/rainfall.php",
+      "resolution": "0.25 degree, daily; 135 x 129 grid from 6.5N 66.5E",
+      "licence": "Free download from IMD Pune; cite Pai et al. (2014), MAUSAM 65(1):1-18. No explicit reuse licence found.",
+      "docs": "https://imdpune.gov.in/cmpg/Griddata/Rainfall_25_Bin.html",
+      "known_gaps": "Years up to 2025 only. The day-assignment convention is not stated on the download page."
+    },
+    "modis_snow": {
+      "class": "OBSERVED",
+      "title": "MODIS Terra and Aqua daily snow cover, collection 6.1 (MOD10A1, MYD10A1)",
+      "endpoint": "https://planetarycomputer.microsoft.com/api/stac/v1",
+      "collection": "modis-10A1-061",
+      "assets": ["NDSI_Snow_Cover", "NDSI_Snow_Cover_Basic_QA"],
+      "resolution": "500 m sinusoidal grid, one clear-sky daytime view per satellite per day",
+      "licence": "NASA EOSDIS data: no restrictions on use; cite the product DOI (10.5067/MODIS/MOD10A1.061, 10.5067/MODIS/MYD10A1.061). Accessed through Microsoft Planetary Computer.",
+      "docs": "https://planetarycomputer.microsoft.com/dataset/modis-10A1-061"
+    },
+    "modis_lst": {
+      "class": "OBSERVED",
+      "title": "MODIS Terra daily land surface temperature, collection 6.1 (MOD11A1)",
+      "endpoint": "https://planetarycomputer.microsoft.com/api/stac/v1",
+      "collection": "modis-11A1-061",
+      "platform": "terra",
+      "assets": ["LST_Day_1km", "LST_Night_1km", "QC_Day", "QC_Night", "Day_view_time", "Night_view_time"],
+      "resolution": "1 km sinusoidal grid, clear sky only, about 10:30 and 22:30 local solar time",
+      "licence": "NASA EOSDIS data: no restrictions on use; cite 10.5067/MODIS/MOD11A1.061. Accessed through Microsoft Planetary Computer.",
+      "docs": "https://planetarycomputer.microsoft.com/dataset/modis-11A1-061"
+    }
+  },
+  "not_used": {
+    "Copernicus CDS (ERA5, ERA5-Land direct)": "Needs a registered account and API key.",
+    "IMDAA (NCMRWF)": "Needs registration on the NCMRWF data portal.",
+    "IMD station observations": "Paid Data Supply Portal.",
+    "NASA Earthdata (IMERG, MODIS direct)": "Needs an Earthdata login.",
+    "GPM IMERG on Planetary Computer": "Ends May 2021 and is stored as Zarr, which needs new libraries. Not fetched.",
+    "NASA GIBS map images": "Transparent pixels mix cloud, night and no snow, so absence of snow cannot be read."
+  }
+}
