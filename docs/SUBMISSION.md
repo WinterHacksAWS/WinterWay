@@ -82,7 +82,7 @@ out of date from about 3:55 am on 19 December. Fetching a newer one needs the ow
 | Team registration, student verification, eligibility | **Owner** |
 | Built during the event, with real repository history | Done. History was rewritten once to remove co-author lines: see the [hash map](evidence/commit-hash-map.md) |
 | No secrets in the repository | A search of the files and the full history for common key formats found none. None are used or needed |
-| Public repository with setup, architecture, limitations and credits | Written. **Owner:** confirm it is public |
+| Public repository with setup, architecture, limitations and credits | Done: <https://github.com/WinterHacksAWS/WinterWay> is public |
 | Licence file | **Owner** must choose one (audit finding L15) |
 | Write-up | Drafted above. AWS part open |
 | AWS proof in the video | **Blocked:** nothing is deployed |

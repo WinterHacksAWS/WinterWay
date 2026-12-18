@@ -13,7 +13,7 @@ exist (decision D1), so every exposure classification is `UNKNOWN`. M3 is
 closed under an approved scope exception (E3), not as compliant with the PRD.
 The API and website run locally and everything that needs neither AWS nor an
 owner decision is built, up to the submission draft. Nothing is deployed to AWS;
-the public release gate is closed. Tested on Windows only.
+the public release gate is closed. Tested on Windows and Linux.
 
 | Read | For |
 |---|---|
