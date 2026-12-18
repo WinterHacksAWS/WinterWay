@@ -24,6 +24,7 @@ import pytest
 
 from scripts.build_lambda import STATIC_DATA, check_bundle
 from scripts.common import ROOT
+from tests.test_build_lambda import cache_files, run_from_bundle
 
 BUILD = ROOT / ".aws-sam" / "build"
 FUNCTIONS = ("ForecastIngestionFn", "CoreApiFn")
@@ -116,9 +117,9 @@ print(json.dumps({"points": len(points), "route_version": loaded.response["route
 
 
 def test_both_handlers_import_and_work_from_the_artifact(artifact, tmp_path):
-    done = subprocess.run([sys.executable, "-c", IMPORT_CHECK, str(artifact), str(tmp_path / "winterway")],
-                          cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
+    done = run_from_bundle(IMPORT_CHECK, str(artifact), str(tmp_path / "winterway"), cwd=tmp_path)
     assert done.returncode == 0, done.stderr
+    assert cache_files(artifact) == []  # Never leave bytecode in what sam deploy uploads.
     result = json.loads(done.stdout)
     assert result["points"] == 5 and result["route_version"].startswith("shimla-narkanda-r1-")
 
