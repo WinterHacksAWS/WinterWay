@@ -6,7 +6,7 @@ requires-python = ">=3.13"
 dependencies = ["jsonschema==4.26.0"]
 
 [project.optional-dependencies]
-dev = ["pytest==9.0.2", "hypothesis==6.151.9"]
+dev = ["pytest==9.0.2", "hypothesis==6.151.9", "fastapi==0.168.3", "uvicorn==0.58.0", "httpx2==2.18.1"]
 # Offline data preparation only. Never installed in Lambda.
 gis = ["numpy==2.5.5", "pandas==3.1.2", "pvlib==0.16.1", "pyproj==3.8.0", "rasterio==1.5.2"]
 
