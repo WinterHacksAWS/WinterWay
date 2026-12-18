@@ -40,7 +40,7 @@ whether a stretch is exposed. See section G.
 | jsonschema | Python validation of the contract | runtime dependency | Built |
 | TypeScript | Generated client types | `frontend/src/contract/ww.v1.ts` | Built (types only) |
 | Node 24+ | Type generation and frontend tests | `frontend/package.json` | Built (tested with Node 26.1) |
-| React, Vite | Web UI | `frontend/` | First version built, local only |
+| React, Vite | Web UI | `frontend/` | Built, local only |
 | MapLibre GL JS | Map | `frontend/src/RoadMap.tsx` | Draws the served road over OpenFreeMap; works without it |
 | FastAPI | Local HTTP API | `scripts/local_api.py` over `backend/api/handler.py` | Built (`dev` extra; not shipped) |
 | AWS Lambda, API Gateway HTTP API, S3, DynamoDB, EventBridge Scheduler, CloudWatch, SAM | Deployment and scheduled ingestion | `infra/README.md` (one line) | **Not started**; not authorised. Region decided: `ap-southeast-2` |
@@ -76,6 +76,7 @@ WinterWay/
 ├── frontend/                  the website, generated contract types, tests
 ├── scripts/                   offline data preparation, checks, live check and trip, research
 ├── tests/                     pytest suite and fixtures (never shipped)
+├── .github/workflows/         CI: written, never run
 ├── infra/                     placeholder for the SAM template
 └── docs/                      decisions, handoff, API reference, contributing, research, evidence
 ```
@@ -116,9 +117,11 @@ flowchart LR
     G[api/gates.py] -.-> CTX & B
   end
   R & T & RP & L & E --> CTX
-  subgraph Planned["Planned (not built)"]
-    API[FastAPI / Lambda handler] --> B & CTX
+  subgraph Local["Runs locally (built)"]
+    API[api/handler.py<br/>served by local_api] --> B & CTX
     UI[React + Vite + MapLibre] --> API
+  end
+  subgraph Planned["Planned (not built)"]
     SCH[EventBridge Scheduler] --> JOB[ingestion Lambda] --> S3[(S3 snapshots)]
   end
 ```
@@ -220,6 +223,8 @@ No environment variables or secrets are needed.
 | `npm run dev` / `npm run build` (in `frontend/`) | Serves the website on port 5173 / builds it into `frontend/dist/` | No |
 | `npm run generate` (in `frontend/`) | Regenerate TypeScript types after a schema edit | No |
 | `npm run test:e2e` (in `frontend/`) | Browser tests of the built site against the real API. Set `PYTHON` if `python` is not the project's. Uses Edge on Windows; elsewhere first run `npx playwright install chromium` | No |
+| `npm run screenshots` (in `frontend/`) | Retakes the pictures in `docs/evidence/screenshots/` | Map background only |
+| `python -m scripts.measure_api` | Times the API on this computer | No |
 | `python -m scripts.refresh_forecast` | Stores a new live forecast (3 requests) and switches the app to it | **Yes, needs owner approval** |
 | `python -m scripts.live_check` | Fetches a live forecast (3 requests) | **Yes, needs owner approval** |
 
@@ -227,7 +232,8 @@ No environment variables or secrets are needed.
 
 - **Frameworks:** pytest with hypothesis (Python); `node:test` with ajv
   (TypeScript).
-- **Results on 18 December 2026 (Windows):** Python 3.14 with the `gis`
+- **Latest results:** [M6 test report](evidence/m6-test-report.md).
+- **Earlier results, before M4 (Windows):** Python 3.14 with the `gis`
   extra: 1,878 passed, 0 skipped. Python 3.13 without it: 1,826 passed, 19
   skipped (terrain, route builder, solar reference and research tests that
   need the `gis` libraries). Frontend: 9 of 9.
@@ -282,20 +288,24 @@ Future development should start from the `main` branch. The frozen Master PRD 3.
    no AWS without approval, the PRD is frozen.
 8. Start the next task below.
 
-## M. Next task: M4, Public Core
+## M. Where M4 to M6 stand
 
-Build the first working end-to-end application under E2:
+Everything that needs neither AWS, an outside source nor an owner decision is
+built. [The submission pack](SUBMISSION.md) lists what is left and who it waits for.
 
 1. **Done.** An HTTP layer: FastAPI locally exposing `GET /v1/context` and
    `POST /v1/assess` by calling `context_public` and `assess_public`, mapping
    unexpected errors to a contract error response.
-2. **First version built.** A React + Vite + MapLibre UI: the real route, date and departure, stay,
+2. **Done.** A React + Vite + MapLibre UI: the real route, date and departure, stay,
    outbound and return timing, official access, and the
    **exposure-not-assessed disclosure displayed prominently with every result**
    (use `frontend/src/disclosure.ts`).
 3. Component tests prove the disclosure is shown (`frontend/test/app.test.tsx`).
-   Browser tests do too (`frontend/e2e/`); next the owner decides whether to
-   open the gate.
+   Browser tests do too (`frontend/e2e/`).
+4. **Done (M5).** Model values per stretch, full official notices, a printed plan,
+   patterns as well as colours, and accessibility checks.
+5. **Waiting for the owner:** the release gate, AWS, a licence, and the first push,
+   which also runs CI on Linux for the first time.
 
 Details, acceptance criteria and order:
 [MVP readiness and execution plan](evidence/mvp-readiness-and-execution-plan.md).
