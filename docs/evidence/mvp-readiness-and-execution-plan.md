@@ -30,9 +30,9 @@ the matrix, and the historical replay.
 | Round-trip timing per stretch | Complete (backend), hand-checked on real data |
 | Official access logic | Complete (backend); no source connected |
 | Not-assessed responses, disclosure, withheld fields | Complete (backend, contract, TS helper) |
-| Context and assessment as Python functions | Complete; **no HTTP layer** |
+| Context and assessment as Python functions | Complete; served locally over HTTP |
 | Live forecast fetch | One manual fetch; **no scheduled ingestion** |
-| Web UI, map | Missing |
+| Web UI, map | First version built, local only |
 | AWS deployment | Missing; not authorised |
 | Exposure assessment | Externally blocked (no scientific basis, D1) |
 | Official road data | Externally blocked (no public source) |
@@ -42,16 +42,16 @@ the matrix, and the historical replay.
 
 | Workstream | Work | Acceptance |
 |---|---|---|
-| C1 HTTP API (P0) | FastAPI app: `GET /v1/context?mode=LIVE`, `POST /v1/assess`, calling `context_public`/`assess_public`; map `ApiError` to `ErrorResponse`; map unexpected errors (including the not-assessed guard) to a generic error without detail leakage; CORS for local dev | Contract-valid responses; error codes as in the schema; tests through the HTTP client; replay returns `REPLAY_UNAVAILABLE` |
-| C2 App shell (P0) | React + Vite + TypeScript using the generated types | `npm run build` passes; typecheck clean |
-| C3 Map (P0) | MapLibre with the 40 segments from `ContextResponse.segments` | Route drawn from served geometry, waypoints labelled; tile provider and its attribution chosen and documented (owner) |
-| C4 Planner (P0) | Date limited to `local_dates`, departure time, stay | Past and out-of-coverage choices impossible or shown as refused by the server |
-| C5 Timing (P0) | Outbound and return per stretch, arrival, return departure, home arrival, in IST | Values match the API exactly; IST labels including :30 |
-| C6 Disclosure (P0) | `exposure_notice` shown prominently with every result; exposure shown only as "not assessed"; withheld values shown as "not available", never 0 | Component and end-to-end tests fail if the notice is missing or a withheld value renders as a number |
-| C7 Official access (P0) | Per-stretch access and evidence quality, labelled separately from exposure | `UNKNOWN` access reads "unverified"; a closure (test fixture) shows `NOT_ADVISABLE_OFFICIAL` |
-| C8 States (P0) | Loading, unavailable (503 codes), validation errors, stale context (`CONTEXT_CHANGED`), out-of-order responses | Each state reachable in tests; the latest request wins |
-| C9 Responsive (P1) | Phone and desktop | Readable at 375 px width |
-| C10 End-to-end tests (P0) | Browser tests against the local API with stored data | Run in CI or locally from a clean clone |
+| C1 HTTP API (P0), **built 18 December**; a contract code for unexpected errors awaits the owner | FastAPI app: `GET /v1/context?mode=LIVE`, `POST /v1/assess`, calling `context_public`/`assess_public`; map `ApiError` to `ErrorResponse`; map unexpected errors (including the not-assessed guard) to a generic error without detail leakage; CORS for local dev | Contract-valid responses; error codes as in the schema; tests through the HTTP client; replay returns `REPLAY_UNAVAILABLE` |
+| C2 App shell (P0), **built** | React + Vite + TypeScript using the generated types | `npm run build` passes; typecheck clean |
+| C3 Map (P0), **built** over OpenFreeMap (owner decision) | MapLibre with the 40 segments from `ContextResponse.segments` | Route drawn from served geometry, waypoints labelled; tile provider and its attribution chosen and documented (owner) |
+| C4 Planner (P0), **built** | Date limited to `local_dates`, departure time, stay | Past and out-of-coverage choices impossible or shown as refused by the server |
+| C5 Timing (P0), **built** | Outbound and return per stretch, arrival, return departure, home arrival, in IST | Values match the API exactly; IST labels including :30 |
+| C6 Disclosure (P0), **built**, component and browser tests pass | `exposure_notice` shown prominently with every result; exposure shown only as "not assessed"; withheld values shown as "not available", never 0 | Component and end-to-end tests fail if the notice is missing or a withheld value renders as a number |
+| C7 Official access (P0), **built** | Per-stretch access and evidence quality, labelled separately from exposure | `UNKNOWN` access reads "unverified"; a closure (test fixture) shows `NOT_ADVISABLE_OFFICIAL` |
+| C8 States (P0), **built** | Loading, unavailable (503 codes), validation errors, stale context (`CONTEXT_CHANGED`), out-of-order responses | Each state reachable in tests; the latest request wins |
+| C9 Responsive (P1), **built**, checked at 375 px and 1366 px | Phone and desktop | Readable at 375 px width |
+| C10 End-to-end tests (P0), **built** (`frontend/e2e/`), Windows only so far | Browser tests against the local API with stored data | Run in CI or locally from a clean clone |
 | C11 Gate (P0, owner) | After C6 and C10 pass, the owner decides whether to open `config/release_gates.json` | Recorded decision; until then the public API refuses |
 
 ## D. M5 — Priority extras
@@ -80,7 +80,7 @@ the matrix, and the historical replay.
 | Dependency | Purpose | Status | Owner | Cost | Credentials | Work continues without it? |
 |---|---|---|---|---|---|---|
 | Open-Meteo forecast | Live weather | Works (free, non-commercial) | Project | Free | None | Yes, using `data/live` |
-| Map tiles | Base map | Provider not chosen (§4.1) | Owner decision | Free tiers exist | Maybe a key | Yes, route can render without tiles in dev |
+| Map tiles | Base map | OpenFreeMap public instance (owner, 18 December) | Project | Free | None | Yes, route can render without tiles in dev |
 | AWS account (`ap-southeast-2`) | Deployment, scheduled ingestion | Not authorised | Owner | Low, not zero | Owner's AWS credentials (never in the repo) | Yes, until M6 |
 | Official NH-5 road status | R10 evidence, D1 revisit | None public | External | — | — | Yes, access stays "unverified" |
 | Exposure science | R06 and everything after | Not available (D1) | External | — | — | Yes, under E2 |
@@ -104,7 +104,7 @@ This Git integration milestone does not change the product's technical readiness
 
 ## G. Owner approvals still needed
 
-1. Map tile provider and attribution.
+1. ~~Map tile provider and attribution.~~ Decided: OpenFreeMap.
 2. Opening the public release gate after M4's disclosure tests pass.
 3. AWS authorisation (resources, budget, account) for M6.
 4. Whether to submit with exposure not assessed, and how the demo states it.

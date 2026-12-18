@@ -42,7 +42,7 @@ Before every pull request:
 ```powershell
 python -m pytest
 python -m scripts.check_package
-cd frontend; npm test
+cd frontend; npm test; npm run test:e2e
 ```
 
 Do not delete or weaken tests to make a run pass. Report tests that could not

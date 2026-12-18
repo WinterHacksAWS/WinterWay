@@ -40,9 +40,9 @@ whether a stretch is exposed. See section G.
 | jsonschema | Python validation of the contract | runtime dependency | Built |
 | TypeScript | Generated client types | `frontend/src/contract/ww.v1.ts` | Built (types only) |
 | Node 24+ | Type generation and frontend tests | `frontend/package.json` | Built (tested with Node 26.1) |
-| React, Vite | Web UI | — | **Not started** (M4) |
-| MapLibre GL JS | Map | — | **Not started** (M4; tile provider undecided) |
-| FastAPI | Local HTTP API | — | **Not started** (M4) |
+| React, Vite | Web UI | `frontend/` | First version built, local only |
+| MapLibre GL JS | Map | `frontend/src/RoadMap.tsx` | Draws the served road over OpenFreeMap; works without it |
+| FastAPI | Local HTTP API | `scripts/local_api.py` over `backend/api/handler.py` | Built (`dev` extra; not shipped) |
 | AWS Lambda, API Gateway HTTP API, S3, DynamoDB, EventBridge Scheduler, CloudWatch, SAM | Deployment and scheduled ingestion | `infra/README.md` (one line) | **Not started**; not authorised. Region decided: `ap-southeast-2` |
 | AWS Amplify | Hosting the UI | — | **Not started** |
 | OpenStreetMap | Route geometry | `data/route/`, `scripts/build_route.py` | Built |
@@ -61,7 +61,7 @@ WinterWay/
 ├── backend/                   the Python engine (ships as the package)
 │   ├── domain/                pure logic: timing, trip, comparisons, access, c1, assess, solar, shade, weather, freshness, outlook, models
 │   ├── io/                    loading and checking stored route, terrain, weather, replay and official records
-│   ├── api/                   boundary (request validation), context (building contexts), contract, gates (release gate)
+│   ├── api/                   boundary (request validation), context (building contexts), contract, handler (HTTP operations), gates (release gate)
 │   └── jobs/                  empty placeholder for scheduled ingestion
 ├── config/                    corridor, weather source, rules file, approved list, release gates (packaged)
 ├── contracts/                 ww.v1.schema.json and the TypeScript generator
@@ -73,7 +73,7 @@ WinterWay/
 │   ├── live/                  the stored live forecast used by the genuine trip
 │   ├── research/              ten-winter research dataset (processed, manifests)
 │   └── raw/                   local downloads, git-ignored
-├── frontend/                  generated contract types, disclosure helper, Node tests (no UI yet)
+├── frontend/                  the website, generated contract types, tests
 ├── scripts/                   offline data preparation, checks, live check and trip, research
 ├── tests/                     pytest suite and fixtures (never shipped)
 ├── infra/                     placeholder for the SAM template
@@ -132,7 +132,7 @@ flowchart LR
   and microsecond boundaries; the return is the reversed route after the stay.
 - **C3 official access** (`access.py`): closures, restrictions and openings
   against each traversal interval, independent of exposure.
-- **API.** Two operations exist as Python functions, not HTTP endpoints:
+- **API.** Two operations, served over HTTP by `handler.py`:
   `context_public` (GET `/v1/context`) and `assess_public` (POST `/v1/assess`).
   See [API reference](API_REFERENCE.md).
 - **AWS.** Planned only; nothing exists in `infra/`.
@@ -206,18 +206,21 @@ npm ci
 npm test
 ```
 
-No environment variables or secrets are needed. There is no server to run
-yet: the engine is exercised through tests and scripts.
+No environment variables or secrets are needed.
 
 | Command | Does | Network |
 |---|---|---|
 | `python -m pytest` | Full test suite | No |
+| `python -m scripts.local_api` | Serves the API on this computer for frontend work | No |
 | `python -m scripts.check_package` | Builds the wheel, installs it in a clean venv, smoke-tests it | pip install of `jsonschema` |
 | `python -m scripts.rule_review` | Rule review evidence for the packaged rules | No |
 | `python -m scripts.live_trip --ids-only <departure UTC> <evaluated UTC>` | Recomputes the recorded genuine trip's IDs offline | No |
 | `python -m scripts.research.build` / `audit` | Rebuild and audit the research dataset (needs `data/raw/research`) | No |
 | `python -m tests.update_golden` | Rewrite golden responses after an intended change; review the diff | No |
+| `npm run dev` / `npm run build` (in `frontend/`) | Serves the website on port 5173 / builds it into `frontend/dist/` | No |
 | `npm run generate` (in `frontend/`) | Regenerate TypeScript types after a schema edit | No |
+| `npm run test:e2e` (in `frontend/`) | Browser tests of the built site against the real API. Set `PYTHON` if `python` is not the project's. Uses Edge on Windows; elsewhere first run `npx playwright install chromium` | No |
+| `python -m scripts.refresh_forecast` | Stores a new live forecast (3 requests) and switches the app to it | **Yes, needs owner approval** |
 | `python -m scripts.live_check` | Fetches a live forecast (3 requests) | **Yes, needs owner approval** |
 
 ## I. Testing
@@ -232,8 +235,8 @@ yet: the engine is exercised through tests and scripts.
   and `two_segment.not_assessed.response.json` (E2 mode) are read by both the
   Python and TypeScript tests.
 - **Known gaps:** never run on Linux; terrain rebuild tests need the raw
-  GLO-30 tiles in `data/raw/` (local only); no coverage measurement; no
-  end-to-end or browser tests (no UI).
+  GLO-30 tiles in `data/raw/` (local only); no coverage measurement;
+  browser tests run in Edge (Chromium) only.
 
 ## J. AWS
 
@@ -271,8 +274,8 @@ Future development should start from the `main` branch. The frozen Master PRD 3.
    [`README.md`](../README.md).
 2. Skim [`docs/decisions.md`](decisions.md), especially D1, E2 and E3.
 3. Create the virtual environment and install `.[dev]` (section H).
-4. There is no backend server yet; run `python -m pytest`.
-5. There is no frontend app yet; run `npm ci` and `npm test` in `frontend/`.
+4. Run `python -m pytest`, then `python -m scripts.local_api` to serve the API.
+5. In `frontend/`, run `npm ci`, `npm test`, then `npm run dev` with the API running.
 6. Read [`docs/API_REFERENCE.md`](API_REFERENCE.md) and the golden
    not-assessed response.
 7. Understand the constraints: exposure stays `UNKNOWN`, the gate stays closed,
@@ -283,14 +286,15 @@ Future development should start from the `main` branch. The frozen Master PRD 3.
 
 Build the first working end-to-end application under E2:
 
-1. An HTTP layer: FastAPI locally exposing `GET /v1/context` and
+1. **Done.** An HTTP layer: FastAPI locally exposing `GET /v1/context` and
    `POST /v1/assess` by calling `context_public` and `assess_public`, mapping
    unexpected errors to a contract error response.
-2. A React + Vite + MapLibre UI: the real route, date and departure, stay,
+2. **First version built.** A React + Vite + MapLibre UI: the real route, date and departure, stay,
    outbound and return timing, official access, and the
    **exposure-not-assessed disclosure displayed prominently with every result**
    (use `frontend/src/disclosure.ts`).
-3. Tests proving the disclosure is shown; then the owner decides whether to
+3. Component tests prove the disclosure is shown (`frontend/test/app.test.tsx`).
+   Browser tests do too (`frontend/e2e/`); next the owner decides whether to
    open the gate.
 
 Details, acceptance criteria and order:
