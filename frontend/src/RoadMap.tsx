@@ -1,6 +1,6 @@
 // The road as served by the API, over an OpenFreeMap background (owner decision,
 // 18 December 2026). Without the background the road is still drawn.
-import { type GeoJSONSource, LngLatBounds, Map as MapView, Marker, NavigationControl, setWorkerUrl, type StyleSpecification } from "maplibre-gl";
+import { type GeoJSONSource, LngLatBounds, type PositionAnchor, Map as MapView, Marker, NavigationControl, setWorkerUrl, type StyleSpecification } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
@@ -18,6 +18,7 @@ export interface RoadMapProps {
   onSelect: (segmentId: string) => void;
 }
 
+const LABELS: Record<string, [PositionAnchor, [number, number]]> = { DHALLI: ["bottom", [0, -9]], NARKANDA: ["bottom-right", [-9, -5]] };
 const COLOUR = ["match", ["get", "access"], "CLOSED", "#b3201f", "RESTRICTED", "#c25a00", "OPEN", "#1667b0", "UNKNOWN", "#47545e", "#a9b8c2"];
 
 const road = ({ context, access, selected }: RoadMapProps) => ({
@@ -65,7 +66,7 @@ export default function RoadMap(props: RoadMapProps) {
     let view: MapView;
     try {
       view = new MapView({
-        container: box.current!, bounds, maxBounds: [[sw.lng - 0.5, sw.lat - 0.5], [ne.lng + 0.5, ne.lat + 0.5]], fitBoundsOptions: { padding: { top: 40, bottom: 48, left: 30, right: 90 } },
+        container: box.current!, bounds, maxBounds: [[sw.lng - 0.5, sw.lat - 0.5], [ne.lng + 0.5, ne.lat + 0.5]], fitBoundsOptions: { padding: { top: 40, bottom: 75, left: 40, right: 40 } },
         cooperativeGestures: true, dragRotate: false, attributionControl: {
           compact: false, customAttribution: 'Road © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
         },
@@ -83,8 +84,9 @@ export default function RoadMap(props: RoadMapProps) {
       const label = document.createElement("span");
       label.className = "town";
       label.textContent = w.name;
-      const above = w.waypoint_id === "DHALLI"; // Below the road it would run into Shimla and Kufri on a phone.
-      new Marker({ element: label, anchor: above ? "bottom" : "top-left", offset: above ? [0, -9] : [9, 5] }).setLngLat(place).addTo(view);
+      // Below the road, except where that would be cut off or run into another name on a phone.
+      const [anchor, offset] = LABELS[w.waypoint_id] ?? ["top-left", [9, 5]];
+      new Marker({ element: label, anchor, offset }).setLngLat(place).addTo(view);
     }
     view.on("load", () => {
       view.addSource("road", { type: "geojson", data: road(latest.current) });

@@ -84,11 +84,11 @@ test("the road is drawn and can be picked on the map, without the background", a
   await expect(page.locator(".stretch .fine")).toContainText("Stretch 1 of 40");
   const map = page.locator(".map");
   await map.scrollIntoViewIfNeeded();
-  // The label sits 9 px right of and 5 px below its town.
+  // This label sits 9 px left of and 5 px above its town.
   const town = page.locator(".town", { hasText: "Narkanda" });
   await expect(async () => {
     const label = (await town.boundingBox())!;
-    await page.mouse.click(label.x - 9, label.y - 5);
+    await page.mouse.click(label.x + label.width + 9, label.y + label.height + 5);
     await expect(page.locator(".stretch .fine")).toContainText("Stretch 40 of 40", { timeout: 500 });
   }).toPass();
 });
@@ -118,5 +118,14 @@ test("a departure in the past is refused and the old times go", async ({ page })
 test("nothing is cut off sideways", async ({ page }) => {
   await open(page, PORTS.live);
   await expect(times(page)).toHaveCount(4);
+  await expect(page.locator(".town")).toHaveCount(7);
+  const map = (await page.locator(".map").boundingBox())!;
+  const credits = (await page.locator(".maplibregl-ctrl-attrib").boundingBox())!;
+  for (const town of await page.locator(".town").all()) {
+    const label = (await town.boundingBox())!;
+    expect(label.x).toBeGreaterThanOrEqual(map.x);
+    expect(label.x + label.width).toBeLessThanOrEqual(map.x + map.width);
+    expect(label.y + label.height).toBeLessThanOrEqual(credits.y);
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });
