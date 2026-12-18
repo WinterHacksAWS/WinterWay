@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run typecheck && vite build",
-    "test": "npm run check:generated && npm run typecheck && node --test test/contract.test.ts",
+    "test": "npm run check:generated && npm run typecheck && node --test test/contract.test.ts && vitest run",
     "typecheck": "tsc --noEmit",
     "generate": "node ../contracts/generate-types.mjs",
     "check:generated": "node ../contracts/generate-types.mjs --check"
