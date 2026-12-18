@@ -1,0 +1,34 @@
+// Browser tests: the built site against the real API with stored data.
+// PYTHON names the interpreter that has the project installed (default: python).
+import { defineConfig, devices } from "@playwright/test";
+
+const python = process.env.PYTHON ?? "python";
+export const PORTS = { live: 5181, closed: 5182, public: 5183 };
+
+// Windows already has Edge. Elsewhere, first run: npx playwright install chromium
+const browser = process.platform === "win32" ? { channel: "msedge" } : {};
+
+export default defineConfig({
+  testDir: "e2e",
+  forbidOnly: true,
+  reporter: "list",
+  timeout: 30_000,
+  use: { ...browser, locale: "en-IN", timezoneId: "America/New_York" }, // Not India, to prove times are.
+  projects: [
+    { name: "desktop", use: { ...devices["Desktop Chrome"], ...browser } },
+    { name: "phone", use: { viewport: { width: 375, height: 812 }, hasTouch: true } },
+  ],
+  // The three sites share one build, so Vite is told that several previews are meant.
+  webServer: Object.entries(PORTS).flatMap(([scenario, port]) => [
+    {
+      command: `"${python}" -m tests.e2e_server ${scenario} ${port + 1000}`, cwd: "..",
+      url: `http://127.0.0.1:${port + 1000}/v1/context?mode=LIVE`, reuseExistingServer: false, timeout: 60_000,
+      // The public API answers 503 while the gate is closed, so only its port is awaited.
+      ...(scenario === "public" && { url: undefined, port: port + 1000 }),
+    },
+    {
+      command: `npx vite preview --host 127.0.0.1 --port ${port} --strictPort --bypass-lock`, env: { WINTERWAY_API: `http://127.0.0.1:${port + 1000}` },
+      url: `http://127.0.0.1:${port}/`, reuseExistingServer: false,
+    },
+  ]),
+});

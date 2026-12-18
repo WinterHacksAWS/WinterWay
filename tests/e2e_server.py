@@ -1,0 +1,41 @@
+"""The real local API for the browser tests: python -m tests.e2e_server <live|closed|public> <port>
+
+Uses the stored forecast with the clock fixed half an hour after it was fetched,
+so the tests give the same answer on any day. `closed` adds a made-up closure to
+a temporary copy of the data. `public` answers as the public API, gate included.
+Never shipped.
+"""
+
+import shutil
+import sys
+import tempfile
+from datetime import timedelta
+from pathlib import Path
+
+import uvicorn
+
+from backend.api.context import load_context, packaged_rules
+from backend.domain.timing import iso_utc
+from scripts.common import ROOT
+from scripts.local_api import create_app
+from scripts.publish_records import publish
+from tests.test_context_build import encode, notice, segment_ids
+
+
+def main(scenario: str, port: int) -> None:
+    with tempfile.TemporaryDirectory(prefix="winterway-e2e-") as name:
+        data = Path(name)
+        for part in ("route", "terrain", "evidence", "replay", "live"):
+            shutil.copytree(ROOT / "data" / part, data / part)
+        fetched = load_context(data, "LIVE", packaged_rules()).context.forecast_fetched
+        if scenario == "closed":
+            record = notice(data, provenance="REAL")
+            start = iso_utc(fetched)
+            record.update(start_utc=start, end_utc=iso_utc(fetched + timedelta(days=3)), published_utc=start, confirmed_utc=start, ingested_utc=start)
+            publish(encode(record), data / "evidence", segment_ids(data))
+        app = create_app(data, preview=scenario != "public", clock=lambda: fetched + timedelta(minutes=30))
+        uvicorn.run(app, host="127.0.0.1", port=port, proxy_headers=False, log_level="warning")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], int(sys.argv[2]))
