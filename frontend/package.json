@@ -10,7 +10,8 @@
     "test:e2e": "npm run build && playwright test",
     "typecheck": "tsc --noEmit",
     "generate": "node ../contracts/generate-types.mjs",
-    "check:generated": "node ../contracts/generate-types.mjs --check"
+    "check:generated": "node ../contracts/generate-types.mjs --check",
+    "screenshots": "npm run build && node -e \"process.env.SCREENSHOTS='1';process.exit(require('child_process').spawnSync('npx playwright test screenshots',{stdio:'inherit',shell:true}).status)\""
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
