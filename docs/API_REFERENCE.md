@@ -6,9 +6,11 @@ summarises it and states what is implemented.
 
 ## Implementation status
 
-`backend/api/handler.py` answers the HTTP operations without a web framework,
-so the future Lambda handler can reuse it. `scripts/local_api.py` serves it
-locally with FastAPI. Nothing is deployed.
+`backend/api/handler.py` answers the HTTP operations without a web framework. Two things use it:
+
+- `scripts/local_api.py` serves it on your computer with FastAPI.
+- `backend/api/lambda_entry.py` serves it on AWS Lambda, behind the HTTP API in
+  `infra/template.yaml`. It is tested with stand-ins for AWS. **Nothing is deployed.**
 
 | Command | Serves |
 |---|---|
@@ -27,8 +29,10 @@ refused until a new one is stored.
 
 **Today every public call is refused** with `503 RULES_NOT_PUBLISHABLE`: the
 packaged rules are the rule-free `EXPOSURE_NOT_ASSESSED` release and the
-release gate (`config/release_gates.json`) is closed until M4 shows the
-disclosure prominently. Replay is refused with `REPLAY_UNAVAILABLE` even when
+release gate (`config/release_gates.json`) is closed. Its condition, a website that
+shows the disclosure prominently and is tested, is met by the browser tests.
+Opening it is the owner's decision; see [NEXT_STEPS](NEXT_STEPS.md#step-4-open-the-release-gate).
+Replay is refused with `REPLAY_UNAVAILABLE` even when
 the gate is open, because no replay is accepted. The private path
 `load_context` is used by tests, `scripts/live_trip.py` and the local preview.
 
@@ -38,7 +42,8 @@ Returns `ContextResponse`: `context_id` (content-derived), versions of route,
 terrain, mapping, ruleset, evidence and snapshot, provider and model, data
 window (`data_start_utc`, `data_end_utc`, `local_dates`, `gap_flags`),
 waypoints, the 40 segments with geometry, the five weather points,
-`live_pipeline_health` (`UNAVAILABLE`: no scheduled ingestion),
+`live_pipeline_health` (always `UNAVAILABLE` until
+[Task 5](NEXT_STEPS.md#task-5-show-real-update-status) is done),
 `historical_manifest` (replay only), `capabilities` (matrix and outlook both
 false), and `exposure_assessment` with `exposure_notice`.
 
@@ -110,3 +115,15 @@ unexpected failure (500). Those bodies hold only `message` and
 `correlation_id`, so a client must not assume a `code`. The details of a 500
 are logged under its `correlation_id` and never sent. Adding a code is a
 contract change for the owner.
+
+## Differences on AWS
+
+By design and tested locally, not yet seen on AWS:
+
+- Each answer also carries `X-Correlation-Id` and `Cache-Control: no-store`.
+- API Gateway itself answers paths and methods it doesn't know, so `GET /v1/assess` gives 404, not 405.
+- A browser on another address is allowed only if it is listed in the `AllowedOrigins` parameter.
+- The live forecast comes only from S3. With no forecast stored there, LIVE answers
+  `503 WEATHER_UNAVAILABLE`, but only once the gate is open. Before that it is `RULES_NOT_PUBLISHABLE`.
+- Requests are limited to 10 a second, with bursts of 20.
+- A trip answer is about 223 KB. Neither the function nor the template compresses it.

@@ -5,26 +5,40 @@ exposure on the same stretch going out and coming back. Official road access is
 reported separately. WinterWay does not detect ice, measure road conditions or
 certify that travel is safe.
 
-**Status (18 December 2026):** the engine (round-trip timing, official
-access, traces, sun and terrain shade, freshness, coverage) works on the real
-road, terrain and stored forecast, and one genuine live trip has been recorded.
-**Winter exposure is not assessed:** no scientifically defensible thresholds
-exist (decision D1), so every exposure classification is `UNKNOWN`. M3 is
-closed under an approved scope exception (E3), not as compliant with the PRD.
-The API and website run locally and everything that needs neither AWS nor an
-owner decision is built, up to the submission draft. Nothing is deployed to AWS;
-the public release gate is closed. Tested on Windows and Linux.
+**Status (19 December 2026, commit `eddef5c`):**
+
+- **Works on your own computer:** the engine, the API and the website, with the
+  real road, terrain and a stored forecast.
+- **Winter exposure is not assessed.** No scientifically defensible thresholds
+  exist (decision D1), so every exposure grade is `UNKNOWN`. M3 is closed under an
+  approved exception (E3), not as compliant with the PRD.
+- **AWS code is written and tested with stand-ins for AWS. Nothing is deployed.**
+- **The public release gate is closed**, so the public API refuses every trip.
+- **The fog camera** (`fog-camera/`) is a separate experimental page. It is not in
+  the PRD, never changes a trip result and is not linked from the website.
+
+New here? Read [PROJECT_HANDOFF](docs/PROJECT_HANDOFF.md), then
+[NEXT_STEPS](docs/NEXT_STEPS.md).
 
 | Read | For |
 |---|---|
-| [docs/PROJECT_HANDOFF.md](docs/PROJECT_HANDOFF.md) | Onboarding: architecture, data, commands, next task |
+| [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md) | **What to do next**, in order, and which steps need the owner |
+| [docs/CHECKS_AND_AUDITS.md](docs/CHECKS_AND_AUDITS.md) | Checks to run before a pull request, a deployment and the submission |
+| [docs/PROJECT_HANDOFF.md](docs/PROJECT_HANDOFF.md) | Onboarding: architecture, data and commands |
+| [docs/AWS_TEAM_HANDOVER.md](docs/AWS_TEAM_HANDOVER.md) | The AWS work: what is built, what is unproven |
+| [infra/README.md](infra/README.md) | Commands to build, deploy, roll back and clean up on AWS |
+| [docs/AWS_INGESTION_HANDOFF.md](docs/AWS_INGESTION_HANDOFF.md) | The detailed AWS design |
+| [fog-camera/README.md](fog-camera/README.md) | The fog camera: how to run it, what was measured, its limits |
 | [docs/evidence/project-status-and-prd-gap-audit.md](docs/evidence/project-status-and-prd-gap-audit.md) | Every PRD requirement and its status |
-| [docs/evidence/mvp-readiness-and-execution-plan.md](docs/evidence/mvp-readiness-and-execution-plan.md) | What remains for the MVP (M4–M6) |
 | [docs/decisions.md](docs/decisions.md) | Decisions and owner exceptions D1, E1, E2, E3 |
 | [docs/SUBMISSION.md](docs/SUBMISSION.md) | Write-up, video script and checklist |
 | [docs/evidence/m6-test-report.md](docs/evidence/m6-test-report.md) | What was tested, and what was not |
 | [docs/API_REFERENCE.md](docs/API_REFERENCE.md) | The `ww.v1` contract and what is implemented |
 | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | Branching, commits, ground rules |
+
+Older plans and audits are kept as records. If one disagrees with the documents above, trust the ones above:
+[first implementation audit](docs/WINTERWAY_IMPLEMENTATION_AUDIT.md) and
+[MVP plan of 18 December](docs/evidence/mvp-readiness-and-execution-plan.md).
 
 ## Layout
 
@@ -32,10 +46,13 @@ the public release gate is closed. Tested on Windows and Linux.
 |---|---|
 | `contracts/` | `ww.v1.schema.json`, the one definition of the API, and the type generator |
 | `backend/domain/` | The engine: timing, trips, comparisons, weather lookups, official access |
-| `backend/io/` | Loading and checking route, weather and replay data |
-| `backend/api/` | Request validation, context building, the public boundary and release gate |
-| `frontend/src/` | The website (React, Vite, MapLibre) and the TypeScript types generated from the schema |
-| `scripts/` | Offline data preparation, source checks, the live check and trip, research (`scripts/research/`) |
+| `backend/io/` | Loading and checking route, weather and replay data; the S3 and DynamoDB store |
+| `backend/api/` | Request validation, context building, the release gate, and the Lambda entry point of the API |
+| `backend/jobs/` | Scheduled forecast fetch and its Lambda entry point. Never run on AWS |
+| `infra/` | The AWS SAM template and deployment guide. Not deployed |
+| `frontend/` | The website (React, Vite, MapLibre), the TypeScript types generated from the schema, and browser tests |
+| `fog-camera/` | The fog camera, a separate page with its own packages and tests |
+| `scripts/` | Offline data preparation, source checks, the local API, the Lambda bundle, research (`scripts/research/`) |
 | `config/` | Corridor, weather source, the approved rule-free rules file, approved hashes, release gates |
 | `data/` | Versioned route, terrain, replay, official notices, the live forecast and the research dataset. Downloads go to `data/raw/`, which is ignored |
 | `tests/` | Tests and the artificial journey, never shipped |
@@ -43,7 +60,8 @@ the public release gate is closed. Tested on Windows and Linux.
 
 ## Run the tests
 
-Needs Python 3.13+ and Node 24+. Tested with Python 3.13 and 3.14 and Node 26.
+Needs Python 3.13 or newer (3.12 is refused) and Node 24 or newer. GitHub runs the tests
+on Python 3.13 and 3.14, Linux and Windows.
 
 ```
 python -m venv .venv
@@ -57,6 +75,11 @@ npm test
 
 To use the website, run `python -m scripts.local_api` in one terminal and
 `npm run dev` (in `frontend/`) in another, then open <http://localhost:5173>.
+The stored forecast has been out of date since about 3:55 am on 19 December, and covers
+departures only until 20 December, 20:30 India time. The site says so.
+
+To use the fog camera, run `npm ci`, `npm run models` and `npm run dev` in `fog-camera/`,
+then open <http://localhost:5190>.
 
 Without the `gis` extra the route builder and terrain tests are skipped. The
 engine, stored data and everything that will run in Lambda do not need it.
@@ -85,4 +108,6 @@ the diff. To change the route, see [docs/route-versioning.md](docs/route-version
   programme by law or by delegation do not incur any liability for any use of the
   Copernicus WorldDEM-30.
 - Reanalysis comparison: NASA POWER (MERRA-2).
+- Fog camera: YOLOX models (Megvii, Apache 2.0) and ONNX Runtime Web (Microsoft, MIT).
+  Details in [its README](fog-camera/README.md#credits).
 - Elevation comparison: NASA SRTM through [OpenTopoData](https://www.opentopodata.org/).

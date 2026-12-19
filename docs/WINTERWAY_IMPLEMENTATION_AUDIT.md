@@ -1,5 +1,8 @@
 # WinterWay — Implementation Audit
 
+> **Record of commit `8a36cdc`.** The AWS code and the fog camera were merged afterwards, so "nothing
+> exists" for AWS is no longer true. Current state: [PROJECT_HANDOFF](PROJECT_HANDOFF.md). Next work: [NEXT_STEPS](NEXT_STEPS.md).
+
 **Audited:** 19 December 2026 (IST) · **Repository revision:** `main` @ `8a36cdc` (clean working tree) · **Auditor:** Claude Code, for a new contributor
 **Acceptance baseline:** WinterWay Master PRD 3.0 (17 Dec 2026). The Final Project Documentation v1.0 (16 Dec 2026) is used as provenance only. Where the two conflict, PRD 3.0 wins (PRD §0.1).
 
