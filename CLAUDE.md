@@ -14,6 +14,11 @@ The single source of truth is:
 
 **WinterWay Master PRD 3.0 — 17 December 2026.**
 
+- File: `docs/WinterWay_Master_Project_Context_PRD.md`
+- SHA-256: `95dd977171466aace004c4f11008bccc0a9cdc9aa1168a7694bf2d55ac394f90`
+- Use only this file, not copies from anywhere else. Do not modify it.
+- Read it together with `docs/decisions.md`, which records the owner's later decisions and exceptions. They take precedence (PRD §0.1).
+
 Read the complete PRD before implementation. Follow its requirements R01–R16, tests T01–T21, API contracts, architecture and construction plan.
 
 Do not redesign the product, introduce competing specifications or revive superseded ideas.
@@ -91,17 +96,23 @@ Avoid unnecessary AWS services and infrastructure costs.
 
 ## 8. Current project status
 
-We are starting implementation fresh with Claude Code. Antigravity-generated implementation is not to be preserved or integrated.
+Antigravity-generated implementation is not to be preserved or integrated.
 
-Status on 18 December 2026:
-- M1 (engine) and the pre-M3 remediation are done and tested on Windows.
-- M0 is complete except for proof that AWS resources can be created.
-- M2 source data is checked. Its first scheduled AWS run and live health data are deferred by the owner, so M2 is not complete.
-- Terrain shading, exposure rules, ingestion, the user interface and the deployment do not exist yet.
+Status on 19 December 2026 (`81a8090`):
+- M0 is not complete: there is no proof yet that AWS resources can be created.
+- M1 is done and tested.
+- M2 source data is checked. There has been no scheduled AWS run and no live health data, so M2 is not complete.
+- M3 is closed under owner exception E3, not as compliant with the PRD. Every exposure grade is UNKNOWN (D1). R05, R06, R09, R14, R16 and real tier distances are deferred.
+- M4 is partial. The HTTP API and website work locally. Historical replay is not in the product. Live update status is served by the Lambda API only and has never run on AWS.
+- M6 is partial. Nothing has been submitted.
+- AWS ingestion, the Lambda functions and the SAM template are written and tested with stand-ins. Nothing is deployed.
+- The public release gate is closed. Only the owner opens it.
+- `fog-camera/` is an experimental addition outside the PRD. It never affects trip results.
+- The stored forecast is out of date and covers departures only until 20 December, 20:30 IST.
 
-M3 has not started. Do not start it until the project owner approves.
+Feature freeze: 19 December, 18:00 IST (PRD §16.3). After it, only fixes, checks, deployment, proof and documents, unless the owner says otherwise.
 
-Before working on M3, read `docs/evidence/audit-findings.md` for the unresolved findings and `docs/decisions.md` for the owner's decisions. No real segment may be classified until the owner approves the numeric exposure thresholds.
+Read `docs/NEXT_STEPS.md` for the current plan, `docs/CHECKS_AND_AUDITS.md` for the checks, `docs/decisions.md` for the owner's decisions and `docs/evidence/audit-findings.md` for open findings. No real segment may be classified until the owner approves numeric exposure thresholds.
 
 The user wants practical, step-by-step execution guidance and simple explanations of what has been built.
 

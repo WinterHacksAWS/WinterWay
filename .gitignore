@@ -38,6 +38,7 @@ samconfig.toml
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+.claude/worktrees/
 
 # Logs and temporary files
 *.log
