@@ -70,6 +70,12 @@ One manual invocation, approved in chat, slot `2026-12-19T18:00:00Z`.
 - The missing-run alarm was created. All three alarms `OK` at 02:33 IST.
 - Still to check: the first scheduled run (expected about 05:30 IST) logs `PUBLISHED` and moves the pointer on.
 
+## Failure alerts by email (runbook section 3a)
+
+- SNS topic `arn:aws:sns:ap-southeast-2:795161838952:winterway-alerts`, one email subscription (the account holder's address, not recorded here). Confirmation pending when set up.
+- Backend redeployed with `AlarmTopicArn` set, keeping `ScheduleState=ENABLED` and `AllowedOrigins`. All three alarms now notify the topic; all `OK`; schedule still `ENABLED`.
+- Every later deploy must pass all three: `ScheduleState`, `AllowedOrigins` and `AlarmTopicArn`. A parameter left out returns to its default.
+
 ## Full test suite after these changes
 
 2169 passed (12 min 9 s; the machine was also deploying).
