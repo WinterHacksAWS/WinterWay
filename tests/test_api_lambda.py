@@ -6,11 +6,14 @@ No real AWS, no network, no provider call.
 """
 
 import base64
+import gzip
 import json
 import logging
 import socket
 import urllib.request
 import uuid
+from dataclasses import replace
+from datetime import timedelta
 
 import pytest
 
@@ -20,7 +23,7 @@ from backend.api import gates, lambda_entry  # noqa: E402
 from backend.api.contract import validator  # noqa: E402
 from backend.api.handler import MAX_BODY_BYTES, handle  # noqa: E402
 from backend.io.aws_store import S3DynamoStore  # noqa: E402
-from backend.io.store import Pointer, StoreError  # noqa: E402
+from backend.io.store import AttemptStatus, Pointer, StoreError  # noqa: E402
 from backend.jobs import ingest as job  # noqa: E402
 from backend.jobs.ingest import object_keys  # noqa: E402
 from scripts.common import ROOT  # noqa: E402
@@ -146,6 +149,9 @@ def test_the_lambda_answers_exactly_as_handle_on_the_same_data(store, tmp_path, 
         status, body = answer(call(evt))
         expected_status, expected = handle(*args, local, now=FETCHED)
         body.pop("correlation_id", None), expected.pop("correlation_id", None)
+        if evt is LIVE_CONTEXT:  # The one thing the Lambda adds (T5a).
+            assert body.pop("live_pipeline_health")["status"] == "OK"
+            assert expected.pop("live_pipeline_health")["status"] == "UNAVAILABLE"
         assert (status, body) == (expected_status, expected)
     context_id = answer(call(LIVE_CONTEXT))[1]["context_id"]
     request = json.dumps(trip(context_id)).encode()
@@ -251,6 +257,71 @@ def test_every_answer_is_no_store(store, tmp_path, open_gate):
         assert call(evt)["headers"]["Cache-Control"] == "no-store"
 
 
+# --- Compression (PRD 10.3) -----------------------------------------------------------------
+
+
+def accepting(evt, value):
+    return evt | {"headers": evt["headers"] | {"accept-encoding": value}}
+
+
+def respond(evt):
+    return lambda_entry.respond(evt, None, now=FETCHED)
+
+
+def unzipped(response) -> bytes:
+    assert response["isBase64Encoded"] is True and response["headers"]["Content-Encoding"] == "gzip"
+    return gzip.decompress(base64.b64decode(response["body"], validate=True))
+
+
+def test_context_and_assessment_survive_a_gzip_round_trip(store, tmp_path, open_gate):
+    publish(store, tmp_path)
+    context_id = answer(call(LIVE_CONTEXT))[1]["context_id"]
+    for evt in (LIVE_CONTEXT, assess_event(context_id)):
+        plain, packed = call(evt), respond(accepting(evt, "gzip, deflate, br"))
+        assert unzipped(packed) == plain["body"].encode()  # The very same JSON.
+        sent = base64.b64decode(packed["body"])  # What goes on the wire.
+        assert packed["statusCode"] == 200 and len(sent) < len(plain["body"].encode()) / 3
+        added = {"Content-Encoding": "gzip", "Vary": "Accept-Encoding"}
+        assert packed["headers"] == plain["headers"] | added
+        assert respond(accepting(evt, "gzip"))["body"] == packed["body"]  # Deterministic.
+        assert base64.b64decode(packed["body"])[4:8] == bytes(4)  # No time stamp in the gzip header.
+
+
+def test_compression_keeps_the_cors_headers(store, tmp_path, open_gate, monkeypatch):
+    monkeypatch.setenv("WW_ALLOWED_ORIGINS", ORIGIN)
+    publish(store, tmp_path)
+    headers = respond(accepting(event(query={"mode": "LIVE"}, origin=ORIGIN), "gzip"))["headers"]
+    assert headers["Access-Control-Allow-Origin"] == ORIGIN and headers["Vary"] == "Origin, Accept-Encoding"
+    assert headers["Content-Type"] == "application/json" and headers["Cache-Control"] == "no-store"
+
+
+@pytest.mark.parametrize("value", ["gzip", "GZIP", "br, gzip;q=0.5", "*", "deflate, *;q=0.1"])
+def test_gzip_is_used_when_the_request_allows_it(store, tmp_path, open_gate, value):
+    publish(store, tmp_path)
+    assert json.loads(unzipped(respond(accepting(LIVE_CONTEXT, value))))["mode"] == "LIVE"
+
+
+@pytest.mark.parametrize("value", [
+    None, "", "identity", "br", "gzip;q=0", "gzip; q=0.000", "*;q=0", "gzip;q=0, *", "gzip;q=high", "x-gzip-not",
+])
+def test_no_compression_when_gzip_is_absent_or_refused(store, tmp_path, open_gate, value):
+    publish(store, tmp_path)
+    response = call(LIVE_CONTEXT if value is None else accepting(LIVE_CONTEXT, value))  # call() wants plain text.
+    assert response["statusCode"] == 200
+    assert "Content-Encoding" not in response["headers"] and "Vary" not in response["headers"]
+
+
+def test_errors_preflight_and_small_replies_are_never_compressed(store, tmp_path, monkeypatch):
+    publish(store, tmp_path)
+    for evt in (LIVE_CONTEXT, event(path="/nope"), event("POST", "/v1/assess", body="{"),
+                event("OPTIONS", "/v1/assess")):  # 503 while the gate is closed, 404, 400, 204.
+        response = call(accepting(evt, "gzip"))
+        assert response["statusCode"] != 200 or evt["requestContext"]["http"]["method"] == "OPTIONS"
+        assert "Content-Encoding" not in response["headers"]
+    monkeypatch.setattr(lambda_entry, "handle", lambda *a, **k: (200, {"small": True}))
+    assert answer(call(accepting(LIVE_CONTEXT, "gzip"))) == (200, {"small": True})
+
+
 # --- The active snapshot ------------------------------------------------------------------
 
 
@@ -307,6 +378,21 @@ def test_a_pointer_that_is_not_a_live_snapshot_is_refused(store, tmp_path, open_
     assert (status, body["code"]) == (503, "WEATHER_UNAVAILABLE") and "get_object" not in bad.calls
 
 
+@pytest.mark.parametrize("folder", [None, {"NULL": True}, {"N": "7"}, {"S": ""}])
+def test_a_stored_pointer_with_no_usable_folder_withdraws_live(store, tmp_path, open_gate, env, folder):
+    publish(store, tmp_path)
+    assert answer(call(LIVE_CONTEXT))[0] == 200  # Warm, with a snapshot cached.
+    item = env[1].get_item(TableName=TABLE, Key={"pk": {"S": "LIVE#POINTER"}})["Item"]
+    if folder is None:
+        del item["folder"]
+    else:
+        item["folder"] = folder
+    env[1].put_item(TableName=TABLE, Item=item)
+    status, body = answer(call(LIVE_CONTEXT))
+    assert (status, body["code"]) == (503, "WEATHER_UNAVAILABLE")
+    assert not (tmp_path / "cache" / "data" / "live" / "current.json").exists()
+
+
 def test_a_store_failure_is_unavailable_and_says_nothing_of_aws(env, open_gate, caplog):
     class Down:
         def read_pointer(self):
@@ -327,11 +413,12 @@ def test_the_warm_cache_reads_the_pointer_but_not_the_objects_again(store, tmp_p
     publish(store, tmp_path)
     counting = Counting(store)
     call(LIVE_CONTEXT, store=counting)
-    assert counting.calls == ["read_pointer", "get_object", "get_object"]
+    status_reads = ["read_pointer", "read_status"]  # The live update status (T5a).
+    assert counting.calls == ["read_pointer", "get_object", "get_object", *status_reads]
     counting.calls.clear()
     for _ in range(3):
         assert answer(call(LIVE_CONTEXT, store=counting))[0] == 200
-    assert counting.calls == ["read_pointer"] * 3  # Rechecked every request; downloaded once.
+    assert counting.calls == ["read_pointer", *status_reads] * 3  # Rechecked every request; downloaded once.
 
 
 def test_the_newest_pointer_wins_on_a_warm_container(store, tmp_path, open_gate):
@@ -369,6 +456,155 @@ def test_the_cache_matches_the_local_snapshot_layout(store, tmp_path, open_gate)
     call(LIVE_CONTEXT)
     manifest, _ = current_snapshot(tmp_path / "cache" / "data" / "live")
     assert manifest["snapshot_id"] == pointer.snapshot_id
+
+
+# --- Live update status (T5a) -------------------------------------------------------------
+
+
+UNAVAILABLE = {
+    "status": "UNAVAILABLE", "last_attempt_utc": None, "last_attempt_status": None,
+    "last_successful_ingestion_utc": None, "source_issue_utc": None, "model_id": None, "coverage_start_utc": None,
+    "coverage_end_utc": None, "snapshot_id": None, "updated_at": None, "correlation_id": None,
+}
+
+
+def attempt(store, status="SUCCEEDED", slot="2026-01-01T00:00:00Z", utc="2026-01-01T02:00:00Z"):
+    assert store.record_attempt(AttemptStatus(slot, status, utc, "inv-2", "corr-2"))
+
+
+def live_context(tmp_path, now=FETCHED, **options):
+    """The LIVE context through the entry point, checked to differ from handle()'s in the status block only."""
+    response = lambda_entry.respond(LIVE_CONTEXT, None, now=now, **options)
+    status, body = answer(response)
+    assert status == 200
+    validator("ContextResponse").validate(body)
+    _, plain = handle("GET", "/v1/context", {"mode": "LIVE"}, b"", tmp_path / "cache" / "data", now=now)
+    assert plain["live_pipeline_health"] == UNAVAILABLE
+    assert body | {"live_pipeline_health": UNAVAILABLE} == plain  # context_id included.
+    return body
+
+
+def test_a_successful_update_is_reported_ok(store, tmp_path, open_gate):
+    pointer = publish(store, tmp_path)
+    attempt(store)
+    health = live_context(tmp_path)["live_pipeline_health"]
+    assert health == {
+        "status": "OK", "last_attempt_utc": "2026-01-01T02:00:00Z", "last_attempt_status": "SUCCEEDED",
+        "last_successful_ingestion_utc": pointer.fetched_utc, "source_issue_utc": pointer.model_run_started_utc,
+        "model_id": "gfs_global", "coverage_start_utc": pointer.coverage_start_utc,
+        "coverage_end_utc": pointer.coverage_end_utc, "snapshot_id": pointer.snapshot_id,
+        "updated_at": "2026-01-01T02:00:00Z", "correlation_id": "corr-2",
+    }
+
+
+def test_a_failed_later_update_is_reported_degraded(store, tmp_path, open_gate):
+    pointer = publish(store, tmp_path)
+    attempt(store)
+    before = live_context(tmp_path)
+    attempt(store, "FAILED", slot="2026-01-01T03:00:00Z", utc="2026-01-01T03:00:05Z")
+    after = live_context(tmp_path)  # The same warm container: the status is read on every request.
+    assert after["live_pipeline_health"]["status"] == "DEGRADED"
+    assert after["live_pipeline_health"]["last_attempt_status"] == "FAILED"
+    assert after["live_pipeline_health"]["snapshot_id"] == pointer.snapshot_id
+    assert (after["context_id"], after["snapshot_id"]) == (before["context_id"], before["snapshot_id"])
+
+
+def test_an_abandoned_later_update_is_reported_degraded(store, tmp_path, open_gate):
+    publish(store, tmp_path)
+    attempt(store, "IN_PROGRESS", slot="2026-01-01T03:00:00Z", utc="2026-01-01T03:00:05Z")
+    health = live_context(tmp_path, now=FETCHED + timedelta(hours=2))["live_pipeline_health"]
+    assert (health["status"], health["last_attempt_status"]) == ("DEGRADED", "IN_PROGRESS")
+
+
+def test_a_status_naming_another_snapshot_stays_unavailable(store, tmp_path, open_gate, caplog):
+    """A publish landing between the snapshot read and the status read."""
+    pointer = publish(store, tmp_path)
+    raced, reads = Counting(store), iter([pointer, replace(pointer, snapshot_id="gfs_global-newer")])
+    raced.read_pointer = lambda: next(reads)
+    with caplog.at_level(logging.WARNING, logger="winterway"):
+        body = live_context(tmp_path, store=raced)
+    assert body["live_pipeline_health"] == UNAVAILABLE and body["snapshot_id"] == pointer.snapshot_id
+    assert '"code": "SNAPSHOT_MISMATCH"' in caplog.text
+
+
+def test_a_forecast_not_updated_in_time_is_reported_stale(store, tmp_path, open_gate):
+    publish(store, tmp_path)
+    health = live_context(tmp_path, now=FETCHED + timedelta(hours=8))["live_pipeline_health"]
+    assert health["status"] == "STALE" and health["last_successful_ingestion_utc"] == "2026-01-01T02:00:00Z"
+
+
+@pytest.mark.parametrize("failing, after, code", [
+    ("read_status", 0, "STATUS_CORRUPT"),
+    ("read_status", 0, "DYNAMODB_ERROR"),
+    ("read_pointer", 1, "AWS_UNAVAILABLE"),  # The snapshot loads; the second read, for the status, fails.
+])
+def test_a_status_that_cannot_be_read_stays_unavailable(store, tmp_path, open_gate, caplog, failing, after, code):
+    publish(store, tmp_path)
+    broken, real, seen = Counting(store), getattr(store, failing), []
+
+    def fail(*args):
+        seen.append(None)
+        if len(seen) > after:
+            raise StoreError(code)
+        return real(*args)
+
+    setattr(broken, failing, fail)
+    with caplog.at_level(logging.WARNING, logger="winterway"):
+        body = live_context(tmp_path, store=broken)
+    assert body["live_pipeline_health"] == UNAVAILABLE
+    assert f'{{"event": "live_health_unavailable", "code": "{code}"}}' in caplog.text
+
+
+def test_a_damaged_status_item_in_the_table_stays_unavailable(store, tmp_path, open_gate, env):
+    publish(store, tmp_path)
+    env[1].put_item(TableName=TABLE, Item={"pk": {"S": "LIVE#ATTEMPT"}, "slot_id": {"N": "1"}})
+    assert live_context(tmp_path)["live_pipeline_health"] == UNAVAILABLE
+
+
+@pytest.mark.parametrize("attempted, pointed", [
+    ({"status": "SECRET-VALUE"}, {}),  # Readable, but not a status the contract allows.
+    ({"utc": "SECRET-VALUE"}, {}),
+    (None, {"fetched_utc": "SECRET-VALUE"}),  # Not a time: live_health itself raises.
+    (None, {"fetched_utc": "2026-01-01T02:00:00"}),  # No time zone.
+    (None, {"fetched_utc": None}),
+    (None, {"published_utc": "SECRET-VALUE"}),
+])
+def test_an_unexpected_stored_value_never_fails_the_request(
+    store, tmp_path, open_gate, caplog, attempted, pointed
+):
+    pointer = publish(store, tmp_path)
+    if pointed:
+        assert store.publish_pointer_if_newer(replace(pointer, slot_id="2026-01-01T03:00:00Z", **pointed))
+    if attempted:
+        attempt(store, **attempted)
+    with caplog.at_level(logging.DEBUG, logger="winterway"):
+        body = live_context(tmp_path)
+    assert body["live_pipeline_health"] == UNAVAILABLE
+    assert "live_health_unavailable" in caplog.text and "SECRET-VALUE" not in caplog.text
+
+
+def test_only_a_successful_live_context_is_given_a_status(store, tmp_path, open_gate, monkeypatch):
+    publish(store, tmp_path)
+    context_id = answer(call(LIVE_CONTEXT))[1]["context_id"]
+    asked = []
+    monkeypatch.setattr(lambda_entry, "live_health", lambda *args: asked.append(args))
+    assert answer(call(assess_event(context_id)))[0] == 200
+    assert answer(call(assess_event("not-the-context")))[0] == 409
+    assert answer(call(event(query={"mode": "HISTORICAL_REPLAY"})))[1]["code"] == "REPLAY_UNAVAILABLE"
+    assert answer(call(event(query={"mode": "SIMULATED"})))[0] == 400
+    assert answer(call(event("POST", "/v1/context", body={})))[0] == 405
+    closed = {"exposure_not_assessed_public": {"open": False, "frontend_disclosure_verified": False}}
+    monkeypatch.setattr(gates, "load_json", lambda *a: closed)  # The release gate closed again.
+    assert answer(call(LIVE_CONTEXT))[1]["code"] == "RULES_NOT_PUBLISHABLE"
+    assert asked == []
+
+
+def test_a_replay_context_is_passed_through_as_it_is(store, tmp_path, open_gate, monkeypatch):
+    """No replay is accepted yet, so handle() is stood in for to give a successful one."""
+    publish(store, tmp_path)
+    replay = {"mode": "HISTORICAL_REPLAY", "live_pipeline_health": UNAVAILABLE}
+    monkeypatch.setattr(lambda_entry, "handle", lambda *a, **k: (200, dict(replay)))
+    assert answer(call(event(query={"mode": "HISTORICAL_REPLAY"}))) == (200, replay)
 
 
 # --- Assessment never calls the weather provider -----------------------------------------
