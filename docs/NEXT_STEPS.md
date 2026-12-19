@@ -58,6 +58,8 @@ These four can be done at the same time by different people. They touch differen
 
 ### Task 5: show real update status
 
+**Done 19 December, not yet deployed or committed.** See [the approach](evidence/t5-live-status-approach.md). The text below is the original task.
+
 The API always says the update status is unavailable. The code that works it out exists
 (`live_health` in `backend/jobs/ingest.py`) but nothing calls it. This is feature work, so finish it before the freeze.
 
@@ -140,8 +142,8 @@ Run [CHECKS](CHECKS_AND_AUDITS.md), sections 2, 4 and 6, against the public addr
 
 ### Step 6: turn on the schedule
 
-Needs decision 5, and [Task 5](#task-5-show-real-update-status) deployed first. Otherwise the website would keep
-saying that updates are not running.
+Needs decision 5, and [Task 5](#task-5-show-real-update-status) deployed first. Without it the website could not
+say what the last update did.
 
 **Done when:** one run that nobody started by hand has published a forecast, and the website shows the same forecast. Save the proof.
 
@@ -171,7 +173,7 @@ the website on your own computer, and say in the video and the write-up that it 
 | Exposure grades, shorter-stay suggestion, delays, day outlook, matrix, replay | They need records of what the road was really like (D1). Official daily NH-5 status would be a start |
 | An official road-status source | None is public |
 | How rules treat weak terrain data (D4) and tunnels (D5) | Nothing uses shade until there are rules |
-| Make trip answers smaller | About 223 KB each, uncompressed. Measure on a slow phone connection first |
+| Make trip answers smaller | About 223 KB each. The Lambda API now compresses them to about 20 KB (not yet tried on AWS). Still measure on a slow phone connection |
 | Lint and type checks for Python, pinned indirect packages | Audit findings L16 and L12 |
 | Error codes for 404, 405 and 500 | A contract change, for the owner |
 | Confirm the readings in [decisions.md](decisions.md) marked "to be confirmed by the owner" | For the owner |
