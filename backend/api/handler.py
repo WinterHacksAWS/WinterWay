@@ -45,7 +45,9 @@ def handle(
             return 200, service.load(data, query.get("mode"), query.get("replay_preset_id")).response
         request = _parse(body)
         loaded = service.load(data, request.get("mode"), request.get("replay_preset_id"))
-        return 200, service.assess(request, loaded.context, now)
+        reply = service.assess(request, loaded.context, now)
+        _log_missing_traces(reply)
+        return 200, reply
     except ApiError as error:
         # No request data in the log, only what matches it to the client's copy.
         log.warning("%s %s %s", error.status, error.body["code"], error.body["correlation_id"])
@@ -54,6 +56,15 @@ def handle(
         status, reply = _outside_contract(500, "Something went wrong. Try again later.")
         log.exception("unexpected error %s", reply["correlation_id"])
         return status, reply
+
+
+def _log_missing_traces(reply: dict) -> None:
+    """PRD 11.3: a traversal without its trace is logged. The supported status is still served."""
+    known = {trace["trace_id"] for trace in reply["traces"]}
+    legs = (reply["outbound"], reply["return"])
+    missing = sorted({t["trace_id"] for leg in legs for t in leg["traversals"]} - known)
+    if missing:
+        log.error("decision trace unavailable for plan %s: %d missing, first %s", reply["plan_id"], len(missing), missing[0])
 
 
 def _parse(body: bytes) -> dict:

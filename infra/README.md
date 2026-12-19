@@ -9,12 +9,12 @@ Design and decisions: [`docs/AWS_INGESTION_HANDOFF.md`](../docs/AWS_INGESTION_HA
 
 | Resource | What | Notes |
 |---|---|---|
-| `SnapshotBucket` | Private S3 bucket for `live/<snapshot>/<fetched>/{payload,manifest}.json` | Generated name, SSE-S3, Block Public Access, BucketOwnerEnforced, HTTPS only, no versioning, **retained** on stack deletion |
-| `MetaTable` | DynamoDB `WinterWayMeta` (parameter), key `pk` (String), on demand | Holds `LIVE#POINTER` and `LIVE#ATTEMPT`. **Retained** on stack deletion. |
+| `SnapshotBucket` | Private S3 bucket for `live/<snapshot>/<fetched>/{payload,manifest}.json` | Generated name, SSE-S3, Block Public Access, BucketOwnerEnforced, HTTPS only, no versioning, **retained** on stack deletion (and on replacement; a failed first create is rolled back) |
+| `MetaTable` | DynamoDB `WinterWayMeta` (parameter), key `pk` (String), on demand | Holds `LIVE#POINTER` and `LIVE#ATTEMPT`. **Retained** on stack deletion (and on replacement; a failed first create is rolled back). |
 | `ForecastIngestionFn` | `backend.jobs.handler.lambda_handler`, Python 3.13, x86_64, 360 s, 256 MB | Async retries 0 |
-| `IngestionSchedule` | EventBridge Scheduler `rate(3 hours)` | **DISABLED** by default, retries 0, input `{"scheduled_time": "<aws.scheduler.scheduled-time>"}` |
-| `CoreApiFn` | `backend.api.lambda_entry.lambda_handler`, Python 3.13, x86_64, 15 s, 512 MB | Read-only. Caches the active snapshot in `/tmp/winterway`. |
-| `HttpApi` | HTTP API, payload 2.0: `GET /v1/context`, `POST /v1/assess`, `OPTIONS /{proxy+}` | 10 req/s, burst 20. **No API Gateway CORS**: the function answers CORS from `AllowedOrigins`. |
+| `Every3Hours` (a `ScheduleV2` event on `ForecastIngestionFn`) | EventBridge Scheduler `rate(3 hours)`. SAM makes the resource `ForecastIngestionFnEvery3Hours`, unnamed, using `IngestionSchedulerRole`. | **DISABLED** by default, retries 0, input `{"scheduled_time": "<aws.scheduler.scheduled-time>"}` |
+| `CoreApiFn` | `backend.api.lambda_entry.lambda_handler`, Python 3.13, x86_64, 15 s, 1024 MB | Read-only. Caches the active snapshot in `/tmp/winterway`. |
+| `HttpApi` | HTTP API, payload 2.0: `GET /v1/context`, `POST /v1/assess`, `OPTIONS /{proxy+}` | 5 req/s, burst 10 (parameters; 0 blocks all requests). **No API Gateway CORS**: the function answers CORS from `AllowedOrigins`. |
 | 3 log groups | `/winterway/<stack>/forecast-ingestion`, `/core-api`, `/http-api-access` | 14-day retention (parameter). Deleted with the stack. |
 | 2 metric filters | `WinterWay/IngestionFailures` | One counts `"outcome": "FAILED"`, the other counts `"event": "invocation_refused"` |
 | 3 IAM roles | One per function, plus one for the scheduler | Least privilege; see the matrix in the handoff, §17.4 |
@@ -31,10 +31,13 @@ The template refuses any region other than `ap-southeast-2` (a `Rules` assertion
 | `AllowedOrigins` | empty | Comma-separated exact browser origins, such as the Amplify URL. Empty means no CORS. |
 | `LogLevel` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR` |
 | `LogRetentionDays` | `14` | CloudWatch retention for all three log groups |
+| `ApiRateLimit` | `5` | Requests per second the HTTP API accepts. `0` blocks every request (a kill switch). |
+| `ApiBurstLimit` | `10` | Burst size. `0` blocks every request. |
+| `AlarmTopicArn` | empty | Existing SNS topic for the ingestion alarms: a failed or refused run, a timeout or crash and, with the schedule enabled, no run for 4 hours. Empty means they notify nobody. |
 
 ### Outputs
 
-`SnapshotBucketName`, `MetaTableName`, `ApiUrl`, `ForecastIngestionFunctionName`, `CoreApiFunctionName`, `IngestionScheduleName`, `IngestionScheduleState`, `IngestionLogGroupName`, `CoreApiLogGroupName`, `HttpApiAccessLogGroupName` and `IngestionFailureMetric`.
+`SnapshotBucketName`, `MetaTableName`, `ApiUrl`, `ForecastIngestionFunctionName`, `CoreApiFunctionName`, `IngestionScheduleName`, `IngestionScheduleState`, `IngestionLogGroupName`, `CoreApiLogGroupName`, `HttpApiAccessLogGroupName`, `IngestionFailureMetric` and `HttpApiId`.
 
 ## Prerequisites
 
@@ -68,7 +71,7 @@ AWS's own Windows installer is an MSI. This project keeps a pinned copy in its o
    aws configure set region ap-southeast-2 --profile winterway
    ```
 
-3. The deploying identity needs to create and update CloudFormation stacks using the services in "What it creates" above: CloudFormation, IAM (create, pass and delete roles), Lambda, API Gateway v2, S3, DynamoDB, CloudWatch Logs and EventBridge Scheduler. It also needs S3 access to the SAM artifact bucket (`--resolve-s3` creates the `aws-sam-cli-managed-default` stack once). Use a deployment role scoped to these services, not the root user.
+3. The deploying identity needs to create and update CloudFormation stacks using the services in "What it creates" above: CloudFormation, IAM (create, pass and delete roles), Lambda, API Gateway v2, S3, DynamoDB, CloudWatch Logs and alarms, and EventBridge Scheduler. It also needs S3 access to the SAM artifact bucket (`--resolve-s3` creates the `aws-sam-cli-managed-default` stack once). Use a deployment role scoped to these services, not the root user.
 
 ## Build and validate (local, no AWS account)
 
@@ -155,7 +158,7 @@ To stop it, run the same command with `ScheduleState=DISABLED`.
 
 `sam delete --stack-name winterway --region ap-southeast-2 --profile winterway` removes the functions, API, schedule, roles, log groups (and their logs) and metric filters.
 
-**The bucket and table are retained** (`DeletionPolicy: Retain`), so the run evidence survives. Deleting them is permanent:
+**The bucket and table are retained** (`DeletionPolicy: RetainExceptOnCreate`), so the run evidence survives. Deleting them is permanent:
 
 ```powershell
 aws s3 rm s3://<SnapshotBucketName> --recursive --profile winterway
@@ -167,9 +170,9 @@ aws dynamodb delete-table --table-name WinterWayMeta --profile winterway
 
 ## Cost
 
-The rough monthly cost is **well under US$1** at hackathon scale. Assumptions: 240 ingestion runs (every 3 h) at about 10 s and 256 MB, 10,000 API requests at about 200 ms and 512 MB, about 15 MB of logs, and about 12 MB of new snapshots a month. Most of that is the one custom metric (about US$0.30 if outside the free tier). Lambda, HTTP API, DynamoDB on-demand, S3 and Scheduler each cost cents or less at these volumes.
+The rough monthly cost is **well under US$1** at hackathon scale. Assumptions: 240 ingestion runs (every 3 h) at about 10 s and 256 MB, 10,000 API requests at about 200 ms and 1024 MB, about 15 MB of logs, and about 12 MB of new snapshots a month. The one custom metric and the alarms fit CloudWatch's always-free allowance unless other work in the account already uses it. Lambda, HTTP API, DynamoDB on-demand, S3 and Scheduler each cost cents or less at these volumes.
 
-The throttle caps abuse at 10 req/s. Even if someone sustained that all month (about 26 million requests), it would cost on the order of US$100. Set an **AWS Budget with an alert** before going public.
+The default throttle (5 req/s, burst 10, per route) limits abuse but does not cap spending. With the release gate closed, a month of sustained abuse costs roughly US$35 to 70. With the gate open and uncompressed answers it can reach about US$13 to 18 a day, mostly data transfer. `ApiRateLimit=0` stops it at once. Sydney prices, assumptions and controls: [aws-deployment-architecture-review.md](../docs/evidence/aws-deployment-architecture-review.md). Create a budget that **excludes credits** before deploying.
 
 These are approximate list prices; check them in the AWS Pricing Calculator for `ap-southeast-2`.
 
