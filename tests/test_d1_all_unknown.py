@@ -44,6 +44,6 @@ def test_access_stays_separate_from_exposure(data):
     assert {s["accessibility"] for s in segments} == {"UNKNOWN"}
 
 
-def test_the_public_api_serves_nothing_without_approved_rules(data):
+def test_the_public_api_serves_nothing_without_approved_rules(data, closed_gate):
     assert refused(lambda: load_public(data, "LIVE")) == (503, "RULES_NOT_PUBLISHABLE")
     assert refused(lambda: load_public(data, "HISTORICAL_REPLAY")) == (503, "RULES_NOT_PUBLISHABLE")
