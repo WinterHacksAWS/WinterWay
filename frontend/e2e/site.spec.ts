@@ -194,6 +194,8 @@ test("the fog camera is one click away, and the trip is still there afterwards",
 });
 
 test("the home page is the front door and its buttons open the real features", async ({ page }) => {
+  // The home page is 3.8 MB and is loaded again after each of the five features: on CI that took more than 30 seconds.
+  test.setTimeout(120_000);
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
   await page.context().route(/^https:/, (route) => route.abort());
