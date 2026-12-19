@@ -50,8 +50,7 @@ comparisons, the day outlook, the historical replay, an official road-status
 source and cloud hosting. Scheduled forecast updates are written but have never run on AWS. The
 reasons are in the [gap audit](evidence/project-status-and-prd-gap-audit.md).
 
-**Fog camera.** *Owner: decide whether to mention it. It is not linked from the website.* A separate
-experimental page that clears some fog from a photo or camera picture and marks vehicles and people, all inside
+**Fog camera.** The website's second page, and an experiment. It clears some fog from a photo or camera picture and marks vehicles and people, all inside
 the browser. It is not in the original specification, it misses things, and it must not be used to
 decide that a road is clear. Say that wherever it is mentioned.
 

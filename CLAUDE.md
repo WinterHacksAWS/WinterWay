@@ -107,7 +107,7 @@ Status on 19 December 2026 (`81a8090`):
 - M6 is partial. Nothing has been submitted.
 - AWS ingestion, the Lambda functions and the SAM template are written and tested with stand-ins. Nothing is deployed.
 - The public release gate is closed. Only the owner opens it.
-- `fog-camera/` is an experimental addition outside the PRD. It never affects trip results.
+- The fog camera (`frontend/fog-camera/`) is the website's second page: an experimental addition outside the PRD. It never affects trip results.
 - The stored forecast is out of date and covers departures only until 20 December, 20:30 IST.
 
 Feature freeze: 19 December, 18:00 IST (PRD §16.3). After it, only fixes, checks, deployment, proof and documents, unless the owner says otherwise.

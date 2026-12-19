@@ -53,11 +53,7 @@ python -m scripts.check_package
 cd frontend; npm test; npm run test:e2e; cd ..
 ```
 
-If you changed `fog-camera/`, run its tests too. **GitHub doesn't run these yet:**
-
-```powershell
-cd fog-camera; npm ci; npm run models; npm test; npm run test:e2e; cd ..
-```
+The website's commands cover the fog camera (`frontend/fog-camera/`) too.
 
 What to expect from each command, and the checks for a deployment and the submission, are in
 [CHECKS_AND_AUDITS](CHECKS_AND_AUDITS.md).

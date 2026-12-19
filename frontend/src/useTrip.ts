@@ -42,11 +42,26 @@ export function firstPlan(context: ContextResponse, now = Date.now()): Plan {
   };
 }
 
+// The trip stays for this tab only, so a visit to the fog camera doesn't lose it.
+const KEPT = "winterway.trip";
+
+/** The trip chosen earlier in this tab, unless its departure has passed. */
+function recall(): Plan | null {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(KEPT)!) as Plan;
+    return Date.parse(`${kept.date}T${kept.time}:00+05:30`) > Date.now() ? kept : null;
+  } catch { return null; } // Nothing kept, or storage is blocked.
+}
+
+function keep(plan: Plan) {
+  try { sessionStorage.setItem(KEPT, JSON.stringify(plan)); } catch { /* Then the trip starts afresh. */ }
+}
+
 const asFailure = (error: unknown) => (error instanceof Failure ? error : new Failure("Something went wrong. Try again later."));
 
 export function useTrip() {
   const [context, setContext] = useState<ContextResponse | null>(null);
-  const [plan, setPlan] = useState<Plan | null>(null);
+  const [plan, setPlan] = useState<Plan | null>(recall);
   const [result, setResult] = useState<AssessResponse | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [busy, setBusy] = useState(true);
@@ -112,7 +127,7 @@ export function useTrip() {
     return () => { clearTimeout(timer); cancel.abort(); };
   }, [context, plan, load]);
 
-  const change = useCallback((next: Plan) => { setRechecked(false); setPlan(next); }, []);
+  const change = useCallback((next: Plan) => { setRechecked(false); keep(next); setPlan(next); }, []);
 
   return { context, plan, setPlan: change, result, failure, busy, load, rechecked };
 }

@@ -31,7 +31,14 @@ export function App() {
   return (
     <div className="page">
       <header>
-        <h1>WinterWay</h1>
+        <div className="top">
+          <h1>WinterWay</h1>
+          {/* The fog camera is its own page (fog-camera/index.html): the headers it needs could block this page's map. */}
+          <nav aria-label="WinterWay">
+            <a href="/" aria-current="page">Trip planner</a>
+            <a href="/fog-camera/">Fog camera</a>
+          </nav>
+        </div>
         <p>Plan a round trip on the Shimla–Narkanda road, with estimated times and official road access.</p>
         {context && plan && !over && <Planner context={context} plan={plan} onChange={setPlan} />}
       </header>

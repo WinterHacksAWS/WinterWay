@@ -1,5 +1,6 @@
 # Every test, on the Python the project supports and on Linux, which Lambda uses.
-# Uses no secrets, deploys nothing and calls no weather or map service.
+# Uses no secrets, deploys nothing and calls no weather or map service. The website's build
+# downloads the fog camera's two models from GitHub and checks them.
 name: CI
 
 on:
