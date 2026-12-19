@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="An experiment: clears some fog from a camera picture and marks vehicles and people it recognises. Nothing is uploaded." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23103a52'/%3E%3Cpath d='M7 11h18M7 16h12M7 21h18' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <title>Fog camera | WinterWay</title>
+  </head>
+  <body>
+    <p class="caution"><strong>Experimental. Don't drive by this picture.</strong> An empty picture does not mean the road is clear.</p>
+    <p id="problem" role="alert"></p>
+
+    <main id="start">
+      <p class="brand">WinterWay</p>
+      <h1>Fog camera</h1>
+      <p class="lead">Clears some of the fog from your camera's picture and marks the vehicles and people it recognises.</p>
+      <div class="begin">
+        <button type="button" class="main" data-do="camera">Start camera</button>
+        <button type="button" data-do="photo">Choose a photo</button>
+      </div>
+      <p class="fine">It misses vehicles and people, above all in thick fog. It is for passengers: the driver must not hold or watch the screen. It does not replace fog lights, low speed or a long gap to the vehicle ahead.</p>
+      <p class="fine">Pictures stay on this device. This page is separate from WinterWay's trip planner and does not affect any trip result.</p>
+    </main>
+
+    <main id="stage" hidden>
+      <h1 class="unseen">Fog camera</h1>
+      <div class="tools">
+        <div class="row" id="presets" role="group" aria-label="Look"></div>
+        <div class="row" role="group" aria-label="Tools">
+          <button type="button" id="marking">Mark objects</button>
+          <button type="button" id="compare" aria-pressed="false">Compare</button>
+          <button type="button" id="tune" aria-pressed="false">Tune</button>
+          <button type="button" id="full">Full screen</button>
+          <button type="button" data-do="photo">Photo</button>
+          <button type="button" id="camera" data-do="camera">Camera</button>
+        </div>
+      </div>
+      <section class="panel" id="panel" aria-label="Tune" tabindex="0" hidden>
+        <label class="pick">Object recognition <select id="model"></select></label>
+        <p class="fine">Fast suits the live camera. Careful finds more, makes more mistakes and takes longer. Automatic uses Fast for the camera and Careful for photos. The look you choose does not change what is recognised.</p>
+        <div id="sliders"></div>
+      </section>
+      <div class="picture">
+        <canvas id="look" role="img" aria-label="The picture with the chosen look"></canvas>
+        <canvas id="original" role="img" aria-label="The original picture" hidden></canvas>
+        <canvas id="marks" aria-hidden="true"></canvas>
+        <input type="range" id="split" min="0" max="100" step="0.5" aria-label="Where the original picture ends" hidden />
+      </div>
+      <dl class="reading">
+        <div><dt>Fog (rough guess)</dt><dd id="fog"></dd></div>
+        <div><dt>Recognised</dt><dd id="found" aria-live="polite"></dd></div>
+        <div id="speed" hidden><dt>Frames a second</dt><dd id="fps"></dd></div>
+      </dl>
+    </main>
+
+    <input type="file" id="file" accept="image/*" hidden />
+    <video id="video" playsinline muted hidden></video>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
