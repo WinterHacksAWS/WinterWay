@@ -178,12 +178,13 @@ test("the fog camera is one click away, and the trip is still there afterwards",
 
   await page.getByRole("link", { name: "Fog camera" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Fog camera" })).toBeVisible();
-  await expect(page.getByText("An empty picture does not mean the road is clear.")).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole("link", { name: "Fog camera" })).toHaveAttribute("aria-current", "page");
+  await expect(page.locator("#front .safety")).toContainText("An empty picture does not mean the road is clear.");
+  await expect(page.locator("#front .safety")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#front nav a[href="/fog-camera/"]').first()).toHaveAttribute("aria-current", "page");
   expect(await page.evaluate(() => crossOriginIsolated)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 
-  await page.getByRole("link", { name: "Trip planner" }).click();
+  await fogLink(page, "Trip planner");
   await expect(page.getByRole("heading", { name: /^Kufri to Narkanda and back/ })).toBeVisible();
   await expect(page.getByRole("slider", { name: /^Stay in/ })).toHaveValue("45");
   await expect(page.getByRole("heading", { name: "Winter exposure not assessed" })).toBeInViewport({ ratio: 1 });
@@ -222,10 +223,18 @@ test("the home page is the front door and its buttons open the real features", a
   await page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Fog camera" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Fog camera" })).toBeVisible();
   expect(await page.evaluate(() => crossOriginIsolated)).toBe(true);
-  await page.getByRole("link", { name: "Home" }).click();
+  await fogLink(page, "Home");
   await expect(page).toHaveURL(/\/home\.html$/);
   expect(problems).toEqual([]);
 });
+
+/** The fog camera's links are in its header, or in its menu on a narrow screen. */
+async function fogLink(page: Page, name: string) {
+  const header = page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name, exact: true });
+  if (await header.isVisible()) return header.click();
+  await page.getByLabel("Menu", { exact: true }).click();
+  await page.getByRole("navigation", { name: "Menu" }).getByRole("link", { name, exact: true }).click();
+}
 
 test("a departure in the past is refused and the old times go", async ({ page }) => {
   const { context } = await open(page, PORTS.live);

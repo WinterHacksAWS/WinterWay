@@ -89,15 +89,22 @@ test("the warning comes first, nothing is called safe, and no accessibility rule
   await page.goto("./");
   await page.setInputFiles("#file", PHOTO);
   await expect(found(page)).toContainText("cars", { timeout: 40_000 });
-  const warning = (await page.locator(".caution").boundingBox())!, picture = (await page.locator("#stage").boundingBox())!;
+  const warning = (await page.locator(".caution").boundingBox())!, picture = (await page.locator(".well").boundingBox())!;
   expect(warning.y + warning.height).toBeLessThanOrEqual(picture.y);
   await expect(page.locator(".caution")).toContainText("does not mean the road is clear");
-  await page.getByRole("button", { name: "Tune" }).click();
   await page.getByRole("button", { name: "Compare" }).click();
   expect(await page.locator("body").innerText()).not.toMatch(/\bsafe\b|road clear\b|guarantee/i);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target.join(" "))])).toEqual([]);
+  const rules = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+  const broken = async () => (await new AxeBuilder({ page }).withTags(rules).analyze()).violations.map((v) => [v.id, v.nodes.map((n) => n.target.join(" "))]);
+  expect(await broken()).toEqual([]);
+  await page.getByRole("button", { name: "Tune" }).click();
+  await expect(page.getByRole("dialog", { name: "Tune" })).toBeVisible();
+  expect(await broken()).toEqual([]);
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Close the viewer" }).click();
+  await expect(page.getByRole("button", { name: "Try a sample photo" })).toBeVisible();
+  expect(await broken()).toEqual([]); // The front page too.
   await page.screenshot({ path: info.outputPath("page.png"), fullPage: true });
 });
 
@@ -119,6 +126,7 @@ test("every look differs, sliders work, and the choice is still there after a re
   await page.getByRole("slider", { name: "Exposure" }).fill("2");
   expect((await look(page)).change).toBeGreaterThan(20);
   await page.getByLabel("Object recognition").selectOption("Fast");
+  await page.getByRole("button", { name: "Done" }).click();
   await page.reload();
   await page.setInputFiles("#file", PHOTO);
   await page.getByRole("button", { name: "Tune" }).click();
@@ -136,14 +144,20 @@ test("comparing, hiding the controls and turning marks off", async ({ page }) =>
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 4, y, { steps: 4 });
   await page.mouse.up();
-  expect(Math.abs(Number(await page.locator("#split").inputValue()) - 25)).toBeLessThan(3);
-  expect(await page.locator("#original").evaluate((c) => c.style.clipPath)).toMatch(/inset\(0px 7[3-7]/);
+  const at = async () => Number(await page.locator("#split").getAttribute("aria-valuenow"));
+  expect(Math.abs((await at()) - 25)).toBeLessThan(3);
+  // The original shows only left of the handle.
+  expect(await page.locator("#picture").evaluate((p) => p.style.getPropertyValue("--cut"))).toBe(`${await at()}%`);
+  expect(await page.locator("#original").evaluate((c) => getComputedStyle(c).clipPath)).toMatch(/^inset\(/);
+  const before = await at();
+  await page.locator("#split").press("ArrowRight");
+  expect(await at()).toBe(before + 2);
 
   await page.mouse.click(box.x + box.width * 0.7, y);
-  await expect(page.locator(".tools")).toHaveCSS("opacity", "0");
+  await expect(page.locator(".deck")).toBeHidden(); // The picture gets the room.
   await expect(page.locator(".caution")).toBeVisible(); // The warning never goes away.
   await page.mouse.click(box.x + box.width * 0.7, y);
-  await expect(page.locator(".tools")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".deck")).toBeVisible();
 
   await page.getByRole("button", { name: "Mark objects" }).click();
   await expect(found(page)).toHaveText("Turned off");
@@ -151,19 +165,38 @@ test("comparing, hiding the controls and turning marks off", async ({ page }) =>
   if (await page.getByRole("button", { name: "Full screen" }).isVisible()) {
     await page.getByRole("button", { name: "Full screen" }).click();
     await expect(page.getByRole("button", { name: "Leave full screen" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Trip planner" })).toBeHidden(); // The picture gets the room.
+    await expect(page.locator(".studioTop")).toBeHidden(); // The picture gets the room.
     await expect(page.locator(".caution")).toBeVisible();
+    await page.getByRole("button", { name: "Leave full screen" }).click();
+    await expect(page.locator(".studioTop")).toBeVisible();
   }
 });
 
-test("on a phone held sideways the links make way for the picture, and the warning stays", async ({ page }) => {
+test("on a phone held sideways the picture and the warning fit, and the menu still leads everywhere", async ({ page }) => {
   await page.setViewportSize({ width: 812, height: 375 });
   await page.goto("./");
-  await expect(page.getByRole("link", { name: "Trip planner" })).toBeVisible();
+  await page.getByLabel("Menu", { exact: true }).click();
+  await expect(page.getByRole("navigation", { name: "Menu" }).getByRole("link", { name: "Trip planner" })).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.setInputFiles("#file", PHOTO);
-  await expect(page.locator("#stage")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Trip planner" })).toBeHidden();
+  await expect(page.locator(".well")).toBeInViewport();
   await expect(page.locator(".caution")).toBeInViewport({ ratio: 1 });
+});
+
+test("the front page: the sample photo, the passenger warning and the illustrative handle", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.getByRole("heading", { level: 1, name: "Fog camera" })).toBeVisible();
+  await page.locator("#demoSplit").press("Home");
+  await expect(page.locator("#demoSplit")).toHaveAttribute("aria-valuenow", "15");
+  await page.locator("#front .safety").click();
+  await expect(page.getByRole("dialog", { name: "For passengers only" })).toContainText("does not mean the road is clear");
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Try a sample photo" }).click();
+  await expect(page.locator("#source")).toHaveText("Sample photo");
+  await expect(found(page)).not.toHaveText("Looking…", { timeout: 40_000 });
+  expect((await look(page)).change).toBeGreaterThan(5);
+  await page.getByRole("button", { name: "Close the viewer" }).click();
+  await expect(page.getByRole("button", { name: "Start camera" })).toBeFocused();
 });
 
 test("if the engine's extra threads never start, it begins again with one", async ({ page }) => {
