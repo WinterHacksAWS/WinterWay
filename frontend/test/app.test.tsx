@@ -53,7 +53,7 @@ beforeEach(() => {
     return onAssess(request);
   });
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); sessionStorage.clear(); vi.unstubAllGlobals(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
 const shown = async () => { render(<App />); await screen.findByText("Winter exposure not assessed"); };
 
@@ -532,6 +532,35 @@ test("new data is fetched once when the context has changed, keeping the plan", 
   fireEvent.change(screen.getByRole("slider", { name: /Stay in/ }), { target: { value: "15" } });
   await screen.findByText("The data has just been updated");
   expect(asked.length - before).toBe(2); // No endless loop.
+});
+
+// --- One website with the fog camera -------------------------------------------
+
+test("the trip survives a visit to another page, until its departure has passed", async () => {
+  await shown();
+  fireEvent.change(screen.getByLabelText("Go to"), { target: { value: "DHALLI" } });
+  fireEvent.change(screen.getByRole("slider", { name: /Stay in/ }), { target: { value: "45" } });
+  cleanup();
+  await shown();
+  await waitFor(() => expect(asked.at(-1)).toMatchObject({ destination_waypoint_id: "DHALLI", stay_minutes: 45 }));
+  cleanup();
+  vi.setSystemTime(new Date("2026-12-19T04:00:00Z")); // 9:30 am in India. The trip left at 9.
+  await shown();
+  await waitFor(() => expect(asked.at(-1)).toMatchObject({ destination_waypoint_id: "NARKANDA", stay_minutes: 120 }));
+});
+
+test.each(["{", "null", "{}", '"x"'])("a kept trip that can't be read is ignored (%s)", async (kept) => {
+  sessionStorage.setItem("winterway.trip", kept);
+  await shown();
+  expect(asked.at(-1)).toMatchObject({ destination_waypoint_id: "NARKANDA", stay_minutes: 120 });
+});
+
+test("the trip still works where the browser blocks storage", async () => {
+  vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new DOMException("", "SecurityError"); });
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("", "SecurityError"); });
+  await shown();
+  fireEvent.change(screen.getByRole("slider", { name: /Stay in/ }), { target: { value: "45" } });
+  await waitFor(() => expect(asked.at(-1)).toMatchObject({ stay_minutes: 45 }));
 });
 
 test.each([

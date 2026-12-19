@@ -2,6 +2,9 @@
 #
 # In the Amplify console choose "monorepo" with app root frontend (it sets AMPLIFY_MONOREPO_APP_ROOT=frontend).
 # Also set VITE_API_BASE to the stack's ApiUrl without a trailing slash. It is read at build time.
+#
+# The build makes both pages: the trip planner, and the fog camera in dist/fog-camera/. It downloads the camera's
+# two models from GitHub and checks them. customHttp.yml holds the camera's headers.
 version: 1
 applications:
   - appRoot: frontend

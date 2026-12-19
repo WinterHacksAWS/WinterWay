@@ -1,0 +1,15 @@
+# Response headers for Amplify Hosting, which reads this file from the root of the repository. Not used yet: nothing is hosted.
+#
+# With these two headers a browser gives the fog camera several cores. Without them it still works,
+# about three times slower. They must never cover the trip planner: they could block its map.
+# AWS doesn't document whether the pattern also covers the address /fog-camera/ itself. Check it after
+# deploying: docs/CHECKS_AND_AUDITS.md, 8.8.
+applications:
+  - appRoot: frontend
+    customHeaders:
+      - pattern: "/fog-camera/**"
+        headers:
+          - key: "Cross-Origin-Opener-Policy"
+            value: "same-origin"
+          - key: "Cross-Origin-Embedder-Policy"
+            value: "require-corp"

@@ -17,7 +17,12 @@ button { cursor: pointer; }
 
 .page { display: grid; grid-template-columns: 320px minmax(0, 1fr); min-height: 100vh; }
 header { background: var(--deep); color: #fff; padding: 32px 24px; }
-header > p { margin: 10px 0 28px; }
+header > p { margin: 14px 0 28px; }
+.top { display: grid; gap: 16px; }
+nav { display: flex; gap: 6px; }
+nav a { flex: auto; display: grid; place-items: center; min-height: 44px; padding: 4px 10px 0; border: 1.5px solid #6f8fa3; border-radius: 4px; color: #fff; font-weight: 650; text-decoration: none; white-space: nowrap; }
+nav a:hover { border-color: #fff; }
+nav a[aria-current] { background: #fff; border-color: #fff; color: var(--deep); }
 header :focus-visible { outline-color: var(--sign); }
 .planner { position: sticky; top: 24px; display: grid; gap: 18px; }
 .hours { font-size: 14px; line-height: 1.3; }
@@ -113,14 +118,18 @@ h3 { margin: 0; font-size: 18px; line-height: 1.3; }
   .page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   header { padding: 22px clamp(16px, 3vw, 44px); }
   header > p { margin: 6px 0 18px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  nav a { flex: none; }
   .planner { position: static; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
   .wide { grid-column: 1 / -1; }
 }
 @media (max-width: 720px) {
   /* A short phone (375 by 667) must show the whole exposure notice without scrolling: the planner gives up the room, the notice doesn't. */
   header { padding-block: 12px; }
-  h1 { font-size: 26px; }
-  header > p { margin: 2px 0 10px; font-size: 15px; line-height: 1.35; }
+  h1 { font-size: 24px; }
+  header > p { margin: 5px 0 10px; font-size: 15px; line-height: 1.35; }
+  .top { gap: 6px 8px; }
+  nav a { min-height: 34px; padding-inline: 6px; font-size: 15px; }
   .planner { gap: 8px; }
   .planner label { gap: 2px; }
   .planner select, .planner input[type="time"] { height: 44px; }
@@ -138,7 +147,7 @@ h3 { margin: 0; font-size: 18px; line-height: 1.3; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .page { display: block; }
   header { background: none; color: var(--ink); padding: 0 0 8px; }
-  header > p, .planner, .status, .print, .map, .map-leg, .map-missing, .map-note, .step, .stretch { display: none; }
+  header > p, nav, .planner, .status, .print, .map, .map-leg, .map-missing, .map-note, .step, .stretch { display: none; }
   .printed { display: block; margin-top: 8px; }
   main { padding: 0; gap: 18px; }
   .road { display: block; }
