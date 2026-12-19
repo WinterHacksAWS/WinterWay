@@ -1,0 +1,113 @@
+/* The home page's look (public/home.html), shared by the trip planner and the fog camera:
+   its fonts, navy and gold, and its header. The fonts were copied out of home.html: public/fonts/LICENSES.txt. */
+@font-face {
+  font-family: DM;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/DM.woff2") format("woff2");
+}
+@font-face {
+  font-family: Editorial;
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/Editorial.woff2") format("woff2");
+}
+@font-face {
+  font-family: Mono;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/Mono.woff2") format("woff2");
+}
+html {
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--gold);
+  color: var(--navy);
+}
+em {
+  font: italic 400 1.05em/1 Editorial, serif;
+  letter-spacing: -0.02em;
+  color: #c2d8ea;
+}
+
+/* The header, as on the home page: the mark and name in gold and white, plain links, the current one underlined in gold. */
+.bar {
+  min-height: var(--bar);
+  background: var(--navy);
+  border-bottom: 1px solid #ffffff24;
+}
+.bar .brandLink,
+.bar .brand a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 22px;
+  font-weight: 720;
+  letter-spacing: -1.2px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.bar .mark {
+  width: 32px;
+  height: 24px;
+  color: var(--gold);
+  flex: none;
+}
+.bar .corridor,
+.fog .corridor {
+  font: 400 12px Mono, monospace;
+  color: var(--muted);
+}
+.bar .pages {
+  display: flex;
+  gap: clamp(14px, 2.4vw, 36px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.bar .pages a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #d8dfe7;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bar .pages a:hover {
+  color: var(--gold);
+}
+.bar .pages a[aria-current="page"] {
+  background: none;
+  box-shadow: none;
+  color: #fff;
+}
+.bar .pages a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 2px;
+  background: var(--gold);
+}
+@media print {
+  .bar {
+    background: none;
+  }
+  .bar .mark {
+    color: inherit;
+  }
+}

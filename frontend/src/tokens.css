@@ -1,23 +1,28 @@
+/* The home page's palette (public/home.html): navy and gold, day and night alike.
+   The 3D map still follows the time of day. data-light only tells the page whether it is day or night there. */
 :root {
-  --paper: #f6f5f1;
-  --ink: #16202a;
-  --input: #fff;
-  --soft: #16202a0d;
-  --accent: #004eff;
-  --line: #c0c4c3;
-  --button: #16202a;
-  --btnText: #fff;
-  --playmark: #fff;
-  --rule: #dcd9d2;
-  --muted: #535f6a;
+  color-scheme: dark;
+  --navy: #071222;
+  --gold: #ffb630;
+  --paper: #071222;
+  --ink: #f2f4f4;
+  --input: #0d1d31;
+  --soft: #ffffff0d;
+  --accent: #ffb630;
+  --line: #ccdeff52;
+  --button: #ffb630;
+  --btnText: #151308;
+  --playmark: #071222;
+  --rule: #ffffff24;
+  --muted: #bdc8d4;
   --warning: #ffd21f;
   --noticeInk: #16202a;
   /* Official road access. Unverified keeps the route colour, so the map reads as it always has. */
-  --open: #1d7a46;
-  --restricted: #b85400;
-  --closed: #b3201f;
-  --control: 6px;
-  --surface: 10px;
+  --open: #5fd39a;
+  --restricted: #ffa45c;
+  --closed: #ff7b73;
+  --control: 8px;
+  --surface: 12px;
   --tiny: 12px;
   --small: 14px;
   --normal: 16px;
@@ -27,24 +32,8 @@
   --heading: 27px;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --gap: 20px;
-  --bar: 54px;
-}
-:root[data-light="dark"] {
-  color-scheme: dark;
-  --paper: #101f32;
-  --ink: #f1f5fa;
-  --rule: #36475c;
-  --muted: #bdccdc;
-  --line: #455770;
-  --button: #dcedff;
-  --btnText: #101f32;
-  --input: #182b40;
-  --accent: #49d5ff;
-  --soft: #e4f2ff14;
-  --playmark: #0e1b2d;
-  --open: #5fd39a;
-  --restricted: #ffa45c;
-  --closed: #ff7b73;
+  --bar: 64px;
+  --font: DM, "Overpass Variable", Arial, sans-serif;
 }
 @media (max-width: 1100px) {
   :root {
@@ -53,26 +42,6 @@
 }
 @media (max-width: 760px) {
   :root {
-    --bar: 48px;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-light]) {
-    color-scheme: dark;
-    --paper: #101f32;
-    --ink: #f1f5fa;
-    --rule: #36475c;
-    --muted: #bdccdc;
-    --line: #455770;
-    --button: #dcedff;
-    --btnText: #101f32;
-    --input: #182b40;
-    --accent: #49d5ff;
-    --soft: #e4f2ff14;
-    --playmark: #0e1b2d;
-    --open: #5fd39a;
-    --restricted: #ffa45c;
-    --closed: #ff7b73;
+    --bar: 54px;
   }
 }

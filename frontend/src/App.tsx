@@ -29,6 +29,10 @@ export function App() {
       <header className="bar">
         <h1>
           <a className="brandLink" href="/home.html">
+            <svg className="mark" viewBox="0 0 44 32" aria-hidden="true">
+              <path fill="currentColor" d="M0 3h7l9 17 5-9 3.7 6.8L16 32zm15 0h7l9 17L40 3h4L31 32z" />
+              <path fill="currentColor" d="m27 3 3 6.3L33.5 3Z" />
+            </svg>
             WinterWay
           </a>
         </h1>

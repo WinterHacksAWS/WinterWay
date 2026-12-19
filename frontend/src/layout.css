@@ -1,4 +1,5 @@
 @import "./tokens.css";
+@import "./brand.css";
 * {
   box-sizing: border-box;
 }
@@ -7,7 +8,7 @@ body {
   color: var(--ink);
   background: var(--paper);
   font:
-    400 var(--normal)/1.4 "Overpass Variable",
+    400 var(--normal)/1.4 var(--font),
     sans-serif;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -297,7 +298,7 @@ dt {
 .map .town {
   color: var(--ink);
   font:
-    600 var(--small)/1.2 "Overpass Variable",
+    600 var(--small)/1.2 var(--font),
     sans-serif;
   background: var(--paper);
   border-radius: var(--control);
@@ -307,7 +308,7 @@ dt {
 }
 .map .maplibregl-ctrl-attrib {
   font:
-    400 var(--tiny)/1.5 "Overpass Variable",
+    400 var(--tiny)/1.5 var(--font),
     sans-serif;
   background: var(--paper);
   color: var(--ink);
@@ -884,40 +885,6 @@ main:focus {
   white-space: nowrap;
 }
 
-/* The name in the bar links to the home page. */
-.bar .brandLink {
-  display: inline;
-  min-height: 0;
-  font-size: inherit;
-  font-weight: inherit;
-  color: inherit;
-  text-decoration: none;
-}
-/* Pages: the trip planner and the fog camera are one website. */
-.bar .pages {
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--rule);
-  border-radius: calc(var(--control) + 3px);
-  background: var(--soft);
-}
-.bar .pages a {
-  min-height: 32px;
-  padding: 0 12px;
-  border-radius: var(--control);
-  text-decoration: none;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.bar .pages a:hover {
-  color: var(--ink);
-}
-.bar .pages a[aria-current="page"] {
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 1px 2px #0002;
-}
 @media print {
   .bar .pages {
     display: none;

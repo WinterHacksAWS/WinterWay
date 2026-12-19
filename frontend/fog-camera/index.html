@@ -2,65 +2,129 @@
 <html lang="en-IN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071222" />
     <meta name="description" content="An experiment: clears some fog from a camera picture and marks vehicles and people it recognises. Nothing is uploaded." />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316202a'/%3E%3Cpath d='M7 11h18M7 16h12M7 21h18' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 32'%3E%3Cpath fill='%23ffb630' d='M0 3h7l9 17 5-9 3.7 6.8L16 32zm15 0h7l9 17L40 3h4L31 32z'/%3E%3Cpath fill='%23ffb630' d='m27 3 3 6.3L33.5 3Z'/%3E%3C/svg%3E" />
     <title>Fog camera | WinterWay</title>
   </head>
   <body>
-    <header class="bar">
-      <p class="brand"><a href="/home.html">WinterWay</a></p>
-      <span class="corridor">Shimla–Narkanda road</span>
-      <nav class="pages" aria-label="Pages">
-        <a href="/home.html">Home</a>
-        <a href="/#/plan">Trip planner</a>
-        <a href="/fog-camera/" aria-current="page">Fog camera</a>
-      </nav>
-    </header>
-    <p class="caution"><strong>Experimental. Don't drive by this picture.</strong> An empty picture does not mean the road is clear.</p>
-    <p id="problem" role="alert"></p>
+    <!-- The look is the owner's design (WinterWay_Fog_Camera.html). The engine underneath is this project's. -->
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute"><defs>
+      <symbol id="mark" viewBox="0 0 44 32"><path fill="currentColor" stroke="none" d="M0 3h7l9 17 5-9 3.7 6.8L16 32zm15 0h7l9 17L40 3h4L31 32z"/><path fill="currentColor" stroke="none" d="m27 3 3 6.3L33.5 3Z"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20m-7-7 7 7-7 7"/></symbol>
+      <symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+      <symbol id="swap" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></symbol>
+      <symbol id="photo" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><circle cx="8.5" cy="9" r="1.6"/><path d="m4 19 5-5 3 2 5-6 4.5 6"/></symbol>
+      <symbol id="video" viewBox="0 0 24 24"><rect x="2" y="5.5" width="14" height="13" rx="2.5"/><path d="m16 10 6-3v10l-6-3Z"/></symbol>
+      <symbol id="lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/></symbol>
+      <symbol id="warn" viewBox="0 0 24 24"><path d="M10.3 4a2 2 0 0 1 3.4 0l8.2 14a2 2 0 0 1-1.7 3H3.8a2 2 0 0 1-1.7-3Z M12 9v4.5m0 3.3v.1"/></symbol>
+      <symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+      <symbol id="target" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4v4H7zM14 11h4v5h-4z"/></symbol>
+      <symbol id="adjust" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+      <symbol id="duo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 2v20M15 8v8m3-8v8"/></symbol>
+      <symbol id="loop" viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-4l2 2m0-5v5h-5M20 13a8 8 0 0 1-14 4l-2-2m0 5v-5h5"/></symbol>
+    </defs></svg>
 
-    <main id="start">
-      <h1>Fog camera</h1>
-      <p class="lead">Clears some of the fog from your camera's picture and marks the vehicles and people it recognises.</p>
-      <div class="begin">
-        <button type="button" class="main" data-do="camera">Start camera</button>
-        <button type="button" data-do="photo">Choose a photo</button>
+    <section id="front" aria-label="Fog camera">
+      <div class="mountains" aria-hidden="true">
+        <img class="plate" id="heroImage" src="./src/hero.jpg" alt="" />
+        <div class="mist"></div>
+        <div class="veil"></div>
       </div>
-      <p class="fine">It misses vehicles and people, above all in thick fog. It is for passengers: the driver must not hold or watch the screen. It does not replace fog lights, low speed or a long gap to the vehicle ahead.</p>
-      <p class="fine">Pictures stay on this device. The fog camera is separate from the trip planner and does not affect any trip result.</p>
-    </main>
-
-    <main id="stage" hidden>
-      <h1 class="unseen">Fog camera</h1>
-      <div class="tools">
-        <div class="row" id="presets" role="group" aria-label="Look"></div>
-        <div class="row" role="group" aria-label="Tools">
-          <button type="button" id="marking">Mark objects</button>
-          <button type="button" id="compare" aria-pressed="false">Compare</button>
-          <button type="button" id="tune" aria-pressed="false">Tune</button>
-          <button type="button" id="full">Full screen</button>
-          <button type="button" data-do="photo">Photo</button>
-          <button type="button" id="camera" data-do="camera">Camera</button>
+      <header>
+        <a href="/home.html" class="brand"><svg><use href="#mark" /></svg>WinterWay</a>
+        <nav aria-label="Pages">
+          <a href="/home.html">Home</a>
+          <a href="/#/plan">Trip planner</a>
+          <a href="/fog-camera/" class="here" aria-current="page">Fog camera</a>
+          <a href="/#/notices">Road notices</a>
+        </nav>
+        <div class="util">
+          <span id="watch"></span>
+          <details class="menu">
+            <summary aria-label="Menu"><svg viewBox="0 0 26 26"><path d="M1 10h24M1 16h24" /></svg></summary>
+            <nav aria-label="Menu">
+              <a href="/home.html">Home</a>
+              <a href="/#/plan">Trip planner</a>
+              <a href="/fog-camera/" aria-current="page">Fog camera</a>
+              <a href="/#/notices">Road notices</a>
+              <a href="/#/data">Data &amp; sources</a>
+            </nav>
+          </details>
         </div>
+      </header>
+      <main class="copy">
+        <div class="eyeline">Experimental</div>
+        <h1>Fog <em>camera</em></h1>
+        <p>Clears some of the haze from your camera's picture or a photo, and marks the vehicles and people it recognises. Slide between the original and the filtered view to see what changed.</p>
+        <div class="launch">
+          <button type="button" class="cta" data-do="camera">Start camera <svg><use href="#arrow" /></svg></button>
+          <button type="button" class="choose" data-do="photo"><svg><use href="#photo" /></svg>Choose a photo</button>
+        </div>
+        <div class="privacy"><svg><use href="#lock" /></svg>Photos and video stay on this device.</div>
+        <p id="problem" role="alert"></p>
+      </main>
+      <div id="demoSplit" class="splitter" tabindex="0" role="slider" aria-label="Illustrative fog comparison" aria-valuemin="15" aria-valuemax="90"><div class="divider"><span>Original</span><i><svg><use href="#swap" /></svg></i><span>Filtered</span></div></div>
+      <div class="footline">
+        <button type="button" class="safety" data-info><svg><use href="#warn" /></svg><span><strong>For passengers only.</strong> Never drive by this picture. An empty picture does not mean the road is clear.</span></button>
+        <button type="button" id="sample">Try a sample photo <svg><use href="#arrow" /></svg></button>
       </div>
-      <section class="panel" id="panel" aria-label="Tune" tabindex="0" hidden>
+    </section>
+
+    <section id="stage" hidden aria-label="Fog camera viewer" tabindex="-1">
+      <div class="studioTop">
+        <a href="/home.html" class="brand"><svg><use href="#mark" /></svg>WinterWay</a>
+        <h1 class="studioTitle">Fog <em>camera</em></h1>
+        <button type="button" data-do="photo" class="utility"><svg><use href="#photo" /></svg><span>Photo</span></button>
+        <button type="button" id="camera" data-do="camera" class="utility"><svg><use href="#video" /></svg>Start camera</button>
+        <button type="button" id="quit" class="closeCam" aria-label="Close the viewer"><svg><use href="#x" /></svg></button>
+      </div>
+      <button type="button" class="caution safety" data-info><svg><use href="#warn" /></svg><span><strong>Experimental.</strong> Never drive by this picture. An empty picture does not mean the road is clear.</span></button>
+      <div class="room">
+        <div class="monitor">
+          <div class="well">
+            <div class="picture" id="picture">
+              <canvas id="look" role="img" aria-label="The picture with the chosen look"></canvas>
+              <canvas id="original" role="img" aria-label="The original picture" hidden></canvas>
+              <canvas id="marks" aria-hidden="true"></canvas>
+              <div class="splitter" id="split" hidden role="slider" tabindex="0" aria-label="Where the original picture ends" aria-valuemin="0" aria-valuemax="100"><div class="divider"><span>Original</span><i><svg><use href="#swap" /></svg></i><span>Filtered</span></div></div>
+            </div>
+            <div class="source" id="source"></div>
+            <button type="button" class="expand" id="full" aria-label="Full screen" title="Full screen"><svg><use href="#full" /></svg></button>
+          </div>
+          <dl class="readings">
+            <div><dt>Fog (rough guess)</dt><dd id="fog">—</dd></div>
+            <div><dt>Recognised</dt><dd id="found" aria-live="polite"></dd></div>
+            <div><dt>Look</dt><dd id="seen"></dd></div>
+            <div id="speed" hidden><dt>Frames a second</dt><dd id="fps">—</dd></div>
+          </dl>
+        </div>
+        <aside class="deck" aria-label="Looks and tools">
+          <div class="deckhead"><h2>Looks</h2><button type="button" id="tune" class="utility" aria-haspopup="dialog"><svg><use href="#adjust" /></svg>Tune</button></div>
+          <div id="presets" role="group" aria-label="Look"></div>
+          <div class="options">
+            <button type="button" id="compare" aria-pressed="false"><svg><use href="#duo" /></svg>Compare<span class="toggle"></span></button>
+            <button type="button" id="marking" aria-pressed="true"><svg><use href="#target" /></svg>Mark objects<span class="toggle"></span></button>
+          </div>
+        </aside>
+      </div>
+      <p id="feedback" role="alert"></p>
+      <dialog id="panel" aria-labelledby="tuneTitle">
+        <div class="deckhead"><h2 id="tuneTitle">Tune</h2><button type="button" class="closeCam" aria-label="Close Tune"><svg><use href="#x" /></svg></button></div>
         <label class="pick">Object recognition <select id="model"></select></label>
         <p class="fine">Fast suits the live camera. Careful finds more, makes more mistakes and takes longer. Automatic uses Fast for the camera and Careful for photos. The look you choose does not change what is recognised.</p>
         <div id="sliders"></div>
-      </section>
-      <div class="picture">
-        <canvas id="look" role="img" aria-label="The picture with the chosen look"></canvas>
-        <canvas id="original" role="img" aria-label="The original picture" hidden></canvas>
-        <canvas id="marks" aria-hidden="true"></canvas>
-        <input type="range" id="split" min="0" max="100" step="0.5" aria-label="Where the original picture ends" hidden />
-      </div>
-      <dl class="reading">
-        <div><dt>Fog (rough guess)</dt><dd id="fog"></dd></div>
-        <div><dt>Recognised</dt><dd id="found" aria-live="polite"></dd></div>
-        <div id="speed" hidden><dt>Frames a second</dt><dd id="fps"></dd></div>
-      </dl>
-    </main>
+        <div class="done"><button type="button" id="reset"><svg><use href="#loop" /></svg>Back to Dense fog</button><button type="button" class="cta" id="done">Done</button></div>
+      </dialog>
+    </section>
+
+    <dialog id="help" aria-labelledby="helpTitle">
+      <button type="button" class="closeCam" aria-label="Close"><svg><use href="#x" /></svg></button>
+      <h2 id="helpTitle">For passengers only</h2>
+      <p>Don't hold or watch the screen while driving. It misses vehicles and people, above all in thick fog, and filters can hide details. An empty picture does not mean the road is clear. It does not replace fog lights, low speed or a long gap to the vehicle ahead.</p>
+      <p>Pictures stay on this device. The fog camera is separate from the trip planner and does not affect any trip result. The opening comparison and the sample photo are an illustrative scene with simulated haze.</p>
+    </dialog>
 
     <input type="file" id="file" accept="image/*" hidden />
     <video id="video" playsinline muted hidden></video>
