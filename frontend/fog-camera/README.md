@@ -1,23 +1,27 @@
 # Fog camera (experimental)
 
-A page that clears some fog from a photo or live camera, says roughly how foggy
+The website's second page, at `/fog-camera/`. It clears some fog from a photo or live camera, says roughly how foggy
 the picture is, and marks people, bicycles, cars, motorbikes, buses and trucks.
 Everything runs in the browser and no picture is uploaded.
 
-It stands alone: nothing here reads or changes WinterWay's trip results. It is not
-in PRD 3.0; the project owner asked for it on 19 December 2026 as an addition.
+Nothing here reads or changes WinterWay's trip results. It is not in PRD 3.0: the project
+owner asked for it on 19 December 2026, and the same day made it part of the website.
 **It misses vehicles and people, and must never be used to decide that a road is clear.**
 
 ## Run it
 
 ```
-cd fog-camera
+cd frontend
 npm ci
-npm run models     # downloads the two models and checks their fingerprints
-npm run dev        # http://localhost:5190
-npm test
-npm run test:e2e   # the built page in a real browser, with a simulated camera
+npm run dev        # http://localhost:5173/fog-camera/
+npm test           # both pages
+npm run test:e2e   # both pages, built, in a real browser. The camera is simulated
 ```
+
+The first start or build downloads the two models and checks their fingerprints (`npm run models`).
+The trip planner also needs the local API: see the [main README](../../README.md#run-the-tests).
+To run only this page's browser tests, build first, then
+`npx playwright test --config playwright.fog.config.ts`.
 
 A camera works only on `localhost` or over HTTPS.
 
@@ -93,10 +97,12 @@ Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
 ```
 
-Don't add them to the trip planner page: they could block its map background.
+Don't send them for the trip planner: they could block its map background. That is why this page is
+built apart, into `dist/fog-camera/`. `vite.config.ts` sends them on your own computer, and
+`customHttp.yml` is meant to on Amplify Hosting. That has not been tried.
 Some browsers, such as the one inside the Claude desktop app, accept the headers but
 never start the extra threads. After 10 seconds the page then switches to one core by itself.
-Run `npm run models` before the build. `public/models/` is not in Git.
+The models are not in Git. `npm run build` fetches them.
 
 ## Credits
 
