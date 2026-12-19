@@ -1,0 +1,41 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+# WinterWay website (trip planner and fog camera) served over HTTPS by a Lambda function URL.
+# Used because this account may not create CloudFront distributions or Amplify apps until AWS verifies it
+# (docs/evidence/aws-deploy-2026-12-20.md). When it is verified, infra/web.yaml (S3 and CloudFront) can replace it.
+#
+#   python -m scripts.build_web_lambda
+#   sam deploy --template-file infra/web-lambda.yaml --stack-name winterway-web --region ap-southeast-2 \
+#     --capabilities CAPABILITY_IAM --resolve-s3
+# Then add the SiteUrl output, without the trailing slash, to the backend's AllowedOrigins.
+Description: WinterWay website served from a Lambda function URL.
+
+Resources:
+  WebsiteLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/winterway/${AWS::StackName}/website"
+      RetentionInDays: 14
+
+  WebsiteFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Serves the built website files. GET and HEAD only.
+      CodeUri: ../build/web
+      Handler: handler.handler
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 60
+      LoggingConfig:
+        LogGroup: !Ref WebsiteLogGroup
+      FunctionUrlConfig:
+        AuthType: NONE
+        InvokeMode: RESPONSE_STREAM
+
+Outputs:
+  SiteUrl:
+    Description: The website's address.
+    Value: !GetAtt WebsiteFnUrl.FunctionUrl
+  WebsiteFunctionName:
+    Value: !Ref WebsiteFn
