@@ -62,7 +62,7 @@ export function Journey({
     return (
       <section className="problem" role="alert">
         <h2>This stretch isn’t on your trip</h2>
-        <a href="#/">Choose your trip</a>
+        <a href="#/plan">Choose your trip</a>
       </section>
     );
   const selected = linked ?? picked ?? trip.critical_segment?.segment_id ?? ids[0]!;

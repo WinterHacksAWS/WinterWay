@@ -17,7 +17,7 @@ function readPlan(query: string): Plan | undefined {
 }
 function readPage() {
   const hash = location.hash || "#/";
-  if (hash === "#/") return { name: "home" } as const;
+  if (hash === "#/" || hash === "#/plan") return { name: "home" } as const; // The trip planner. The home page is /home.html.
   if (hash === "#/data") return { name: "data" } as const;
   if (hash === "#/about") return { name: "about" } as const;
   if (hash === "#/notices") return { name: "notices" } as const;

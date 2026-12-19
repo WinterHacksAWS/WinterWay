@@ -18,7 +18,7 @@ async function open(page: Page, port: number) {
   await page.context().route(/^https:/, (route) => route.abort());
   const context = await page.request.get(`${at(PORTS.live)}v1/context?mode=LIVE`).then((r) => r.json()) as ContextResponse;
   await page.clock.setFixedTime(Date.parse(context.reference_time_utc) + HOUR / 2);
-  await page.goto(at(port));
+  await page.goto(at(port) + "#/plan"); // The home screen is at "/".
   return { context, problems };
 }
 
@@ -192,6 +192,41 @@ test("the fog camera is one click away, and the trip is still there afterwards",
   expect(problems).toEqual([]);
 });
 
+test("the home page is the front door and its buttons open the real features", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (error) => problems.push(error.message));
+  await page.context().route(/^https:/, (route) => route.abort());
+  const assessed: string[] = [];
+  page.on("request", (r) => { if (r.url().endsWith("/v1/assess")) assessed.push(r.url()); });
+  for (const door of ["", "#/"]) {
+    await page.goto(at(PORTS.live) + door);
+    await expect(page).toHaveURL(/\/home\.html$/);
+  }
+  await expect(page.getByRole("heading", { level: 1, name: /Shimla\s*to\s*Narkanda/ })).toBeVisible();
+  await expect(page.locator("#links [data-open]")).toHaveCount(6);
+  expect(assessed).toEqual([]); // Nothing is assessed until the planner is opened.
+
+  // Each of the page's own previews is replaced by the real feature.
+  for (const [button, address] of [["planner", /\/#\/plan$/], ["weather", /\/#\/plan$/], ["notices", /\/#\/notices$/], ["sources", /\/#\/data$/], ["fog", /\/fog-camera\/$/]] as const) {
+    await page.locator(`#links [data-open="${button}"]`).click();
+    await expect(page).toHaveURL(address);
+    await expect(page.locator("#sheet[open]")).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/home\.html$/);
+  }
+
+  await page.goto(at(PORTS.live) + "home.html"); // Back at the top: further down, the page makes its opening buttons inert.
+  await page.locator(".cta").click(); // Plan a trip
+  await expect(page.getByRole("heading", { name: "Winter exposure not assessed" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Trip planner" })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Fog camera" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Fog camera" })).toBeVisible();
+  expect(await page.evaluate(() => crossOriginIsolated)).toBe(true);
+  await page.getByRole("link", { name: "Home" }).click();
+  await expect(page).toHaveURL(/\/home\.html$/);
+  expect(problems).toEqual([]);
+});
+
 test("a departure in the past is refused and the old times go", async ({ page }) => {
   const { context } = await open(page, PORTS.live);
   await expect(times(page)).toHaveCount(4);
@@ -275,6 +310,14 @@ for (const scenario of ["live", "closed", "public"] as const) {
   });
 }
 
+test("no accessibility rule is broken (home page)", async ({ page }) => {
+  await page.context().route(/^https:/, (route) => route.abort());
+  await page.goto(at(PORTS.live) + "home.html");
+  await expect(page.locator("#links [data-open]")).toHaveCount(6);
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target.join(" "))])).toEqual([]);
+});
+
 test("the trip can be planned and explored with the keyboard alone", async ({ page }) => {
   await open(page, PORTS.live);
   await expect(times(page)).toHaveCount(4);
@@ -344,7 +387,7 @@ test("sources explain real data and preserve the disclosure, About also works be
  await page.locator("summary",{hasText:"Licences"}).click();
  await expect(page.locator("article")).toContainText("Copernicus WorldDEM-30");
  await expect(page.locator("article")).toContainText("Mapzen Terrarium via AWS Open Data");
- await page.goto(at(PORTS.public));
+ await page.goto(at(PORTS.public)+"#/plan");
  await page.getByRole("alert").getByText("About WinterWay").click();
  await expect(page.locator("article")).toContainText("Shimla–Narkanda");
  await expect(times(page)).toHaveCount(0);

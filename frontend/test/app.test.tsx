@@ -42,6 +42,7 @@ let onAssess: (request: AssessRequest) => Response | Promise<Response>;
 const asked: AssessRequest[] = [];
 
 beforeEach(() => {
+  history.replaceState(null, "", "#/plan"); // The trip planner. The home screen is at #/.
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-18T09:00:00Z") });
   asked.length = 0;
   onContext = () => json(context);
@@ -607,6 +608,7 @@ test("the trip planner and the fog camera are one website", async () => {
   const pages = screen.getByRole("navigation", { name: "Pages" });
   expect(within(pages).getByRole("link", { name: "Trip planner" }).getAttribute("aria-current")).toBe("page");
   expect(within(pages).getByRole("link", { name: "Fog camera" }).getAttribute("href")).toBe("/fog-camera/");
+  expect(within(pages).getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/home.html");
 });
 
 test("the notices page keeps the exposure notice above every record", async () => {

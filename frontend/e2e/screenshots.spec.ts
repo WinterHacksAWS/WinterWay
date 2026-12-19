@@ -11,7 +11,7 @@ test.skip(!process.env.SCREENSHOTS, "only for npm run screenshots");
 async function open(page: Page, port: number) {
   const context = await page.request.get(`http://127.0.0.1:${PORTS.live}/v1/context?mode=LIVE`).then((r) => r.json()) as ContextResponse;
   await page.clock.setFixedTime(Date.parse(context.reference_time_utc) + 1_800_000);
-  await page.goto(`http://127.0.0.1:${port}/`);
+  await page.goto(`http://127.0.0.1:${port}/#/plan`);
 }
 
 test("pictures", async ({ page }, { project }) => {

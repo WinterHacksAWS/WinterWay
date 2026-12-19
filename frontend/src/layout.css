@@ -884,6 +884,15 @@ main:focus {
   white-space: nowrap;
 }
 
+/* The name in the bar links to the home page. */
+.bar .brandLink {
+  display: inline;
+  min-height: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  text-decoration: none;
+}
 /* Pages: the trip planner and the fog camera are one website. */
 .bar .pages {
   display: flex;

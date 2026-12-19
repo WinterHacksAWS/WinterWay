@@ -9,7 +9,7 @@ import { Problem } from "./Problem.tsx";
 
 export function App() {
   const page = usePage();
-  const home = page.name === "home";
+  const home = page.name === "home"; // The trip planner. The home page is /home.html, outside this app.
   const linked = page.name === "stretch" ? page.plan : undefined;
   const [started, start] = useState(false);
   const active = home || !!linked;
@@ -27,11 +27,18 @@ export function App() {
   return (
     <div className={editing ? "app editing" : "app"}>
       <header className="bar">
-        <h1>WinterWay</h1>
+        <h1>
+          <a className="brandLink" href="/home.html">
+            WinterWay
+          </a>
+        </h1>
         <span className="corridor">Shimla–Narkanda road</span>
         {/* The fog camera is its own page (fog-camera/index.html): the headers it needs could block this page's map. */}
         <nav className="pages" aria-label="Pages">
-          <a href="#/" aria-current={home ? "page" : undefined}>
+          <a href="/home.html">
+            Home
+          </a>
+          <a href="#/plan" aria-current={home ? "page" : undefined}>
             Trip planner
           </a>
           <a href="/fog-camera/">Fog camera</a>
@@ -86,13 +93,13 @@ export function App() {
           <section role="alert" className="problem">
             <h2>This trip link is unavailable</h2>
             <p>Choose towns and a day from the current forecast.</p>
-            <a href="#/">Choose your trip</a>
+            <a href="#/plan">Choose your trip</a>
           </section>
         ) : pause && (page.name === "notices" || page.name === "stretch") ? (
           <section className="problem">
             <h2>Choose a trip first</h2>
             <p>This view depends on the towns, day and time you choose.</p>
-            <a href="#/">Choose your trip</a>
+            <a href="#/plan">Choose your trip</a>
           </section>
         ) : page.name === "about" &&
           (!result || busy || failure || !result.exposure_notice?.trim()) ? (
@@ -102,7 +109,7 @@ export function App() {
         ) : page.name === "missing" ? (
           <section className="problem">
             <h2>Page not found</h2>
-            <a href="#/">Return to your trip</a>
+            <a href="#/plan">Return to your trip</a>
           </section>
         ) : busy ? (
           <p className="loading" role="status">
