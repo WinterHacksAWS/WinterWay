@@ -1,0 +1,24 @@
+# AWS Amplify Hosting build for the website in frontend/. Nothing is hosted yet (docs/NEXT_STEPS.md, step 3).
+#
+# In the Amplify console choose "monorepo" with app root frontend (it sets AMPLIFY_MONOREPO_APP_ROOT=frontend).
+# Also set VITE_API_BASE to the stack's ApiUrl without a trailing slash. It is read at build time.
+version: 1
+applications:
+  - appRoot: frontend
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - nvm install 24
+            - nvm use 24
+            - npm ci
+        build:
+          commands:
+            - npm run build
+      artifacts:
+        baseDirectory: dist
+        files:
+          - "**/*"
+      cache:
+        paths:
+          - node_modules/**/*

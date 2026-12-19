@@ -5,8 +5,11 @@ const india = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("
 const TIME = india({ hour: "numeric", minute: "2-digit", hour12: true });
 const DAY = india({ weekday: "short", day: "numeric", month: "short" });
 
-export const time = (utc: string) => TIME.format(new Date(utc));
+/** The time never breaks from its am or pm at the end of a line. */
+export const time = (utc: string) => TIME.format(new Date(utc)).replace(/\s/g, "\u00a0");
 export const day = (utc: string) => DAY.format(new Date(utc));
+/** The time, with its date when that is not the day the trip starts in India (PRD 4). */
+export const timeOn = (utc: string, start: string) => (day(utc) === day(start) ? time(utc) : `${time(utc)}, ${day(utc)}`);
 /** A calendar date such as 2026-12-19, read as a day in India. */
 export const dateLabel = (date: string) => day(`${date}T12:00:00+05:30`);
 export const km = (metres: number) => (metres / 1000).toFixed(1);

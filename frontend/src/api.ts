@@ -8,16 +8,18 @@ export class Failure extends Error {
   /** A contract code, or null for a network problem or an error outside the contract. */
   readonly code: ErrorResponse["code"] | null;
   readonly reference: string | null;
+  readonly title: string | null;
 
-  constructor(message: string, body: Partial<ErrorResponse> = {}) {
+  constructor(message: string, body: Partial<ErrorResponse> = {}, title: string | null = null) {
     super(message);
     this.code = body.code ?? null;
     this.reference = body.correlation_id ?? null;
+    this.title = title;
   }
 }
 
 async function call<T extends { schema_version: string }>(path: string, signal: AbortSignal, body?: AssessRequest): Promise<T> {
-  let response: Response;
+  let response: Response | undefined;
   let answer: unknown;
   try {
     response = await fetch(BASE + path, {
@@ -26,9 +28,11 @@ async function call<T extends { schema_version: string }>(path: string, signal: 
     });
     answer = await response.json();
   } catch {
-    throw new Failure("WinterWay's server can't be reached. Check your connection and try again.");
+    if (response?.status !== 429) throw new Failure("WinterWay's server can't be reached. Check your connection and try again.");
   }
-  if (!response.ok) {
+  // The gateway's own limit: its body isn't ours. Nothing is retried until the traveller asks.
+  if (response!.status === 429) throw new Failure("Wait a minute, then press Try again.", {}, "Too many requests");
+  if (!response!.ok) {
     const error = (answer ?? {}) as Partial<ErrorResponse>;
     throw new Failure(error.message ?? "Something went wrong. Try again later.", error);
   }
