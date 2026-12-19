@@ -24,13 +24,17 @@ async function call<T extends { schema_version: string }>(path: string, signal: 
       signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
       ...(body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
     });
-    answer = await response.json();
+
   } catch {
     throw new Failure("WinterWay's server can't be reached. Check your connection and try again.");
   }
+  try { answer = await response.json(); } catch { answer = null; }
   if (!response.ok) {
     const error = (answer ?? {}) as Partial<ErrorResponse>;
-    throw new Failure(error.message ?? "Something went wrong. Try again later.", error);
+    const fallback = response.status === 404 ? "The requested service couldn't be found." :
+      response.status === 405 ? "The server couldn't accept this request." :
+        "The server couldn't complete the request. Try again later.";
+    throw new Failure(error.code && error.message ? error.message : fallback, error);
   }
   if ((answer as T | null)?.schema_version !== "ww.v1") throw new Failure("This page is out of date. Reload it.");
   return answer as T;

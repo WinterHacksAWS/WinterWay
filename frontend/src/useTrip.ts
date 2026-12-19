@@ -25,7 +25,7 @@ export function firstPlan(context: ContextResponse, now = Date.now()): Plan {
 
 const asFailure = (error: unknown) => (error instanceof Failure ? error : new Failure("Something went wrong. Try again later."));
 
-export function useTrip() {
+export function useTrip(linked?: Plan, pause = false) {
   const [context, setContext] = useState<ContextResponse | null>(null);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [result, setResult] = useState<AssessResponse | null>(null);
@@ -33,6 +33,16 @@ export function useTrip() {
   const [busy, setBusy] = useState(true);
   const [attempt, setAttempt] = useState(0);
   const reloaded = useRef(false);
+
+  // A fragment may request a different trip. Check only choices offered by
+  // this context. The server still decides time coverage and validity.
+  const invalidLink = !!(linked && context && (
+    !context.local_dates.includes(linked.date) ||
+    ![linked.from, linked.to].every(id => context.waypoints.some(w => w.waypoint_id === id))
+  ));
+  const replacement = context && linked && !invalidLink && (!plan || linked.from !== plan.from ||
+    linked.to !== plan.to || linked.date !== plan.date || linked.time !== plan.time ||
+    linked.stay !== plan.stay) ? linked : null;
 
   const load = useCallback(() => { setFailure(null); setBusy(true); setAttempt((n) => n + 1); }, []);
 
@@ -59,6 +69,10 @@ export function useTrip() {
 
   useEffect(() => {
     if (!context || !plan) return;
+    if (pause || invalidLink) { setResult(null); setBusy(false); return; }
+    if (replacement) {
+      setResult(null); setFailure(null); setBusy(true); setPlan(replacement); return;
+    }
     if (!plan.time) { setResult(null); setFailure(null); setBusy(false); return; }
     const cancel = new AbortController(); // A newer plan cancels this one, so a late answer is never shown.
     setBusy(true);
@@ -88,7 +102,7 @@ export function useTrip() {
       );
     }, SETTLE_MS);
     return () => { clearTimeout(timer); cancel.abort(); };
-  }, [context, plan, load]);
+  }, [context, plan, load, replacement, invalidLink, pause]);
 
-  return { context, plan, setPlan, result, failure, busy, load };
+  return { context, plan, setPlan, result, failure, busy: busy || !!replacement, load, invalidLink };
 }
