@@ -74,14 +74,14 @@ def test_an_official_closure_is_served(data):  # noqa: F811
 # --- The gate -------------------------------------------------------------------
 
 
-def test_the_public_api_is_closed_while_the_gate_is(data):  # noqa: F811
+def test_the_public_api_is_closed_while_the_gate_is(data, closed_gate):  # noqa: F811
     known = context_id(client(data))
     public = client(data, preview=False)
     assert refusal(public.get("/v1/context?mode=LIVE")) == (503, "RULES_NOT_PUBLISHABLE")
     assert refusal(public.post("/v1/assess", json=trip(known))) == (503, "RULES_NOT_PUBLISHABLE")
 
 
-def test_the_app_and_the_handler_are_public_unless_told_otherwise(data):  # noqa: F811
+def test_the_app_and_the_handler_are_public_unless_told_otherwise(data, closed_gate):  # noqa: F811
     default = TestClient(create_app(data), **LOCAL)
     assert refusal(default.get("/v1/context?mode=LIVE")) == (503, "RULES_NOT_PUBLISHABLE")
     status, body = handler.handle("GET", "/v1/context", {"mode": "LIVE"}, b"", data)

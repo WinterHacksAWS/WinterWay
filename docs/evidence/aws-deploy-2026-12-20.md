@@ -76,6 +76,14 @@ One manual invocation, approved in chat, slot `2026-12-19T18:00:00Z`.
 - Backend redeployed with `AlarmTopicArn` set, keeping `ScheduleState=ENABLED` and `AllowedOrigins`. All three alarms now notify the topic; all `OK`; schedule still `ENABLED`.
 - Every later deploy must pass all three: `ScheduleState`, `AllowedOrigins` and `AlarmTopicArn`. A parameter left out returns to its default.
 
+## Public release gate opened (decision E5, runbook section 10)
+
+- Owner approval in chat on 20 December 2026. Gate change in commit `4acef83` on branch `release/open-public-gate`.
+- Tests: all Python tests pass except the two "artifact is not stale" checks, which failed only until the rebuild; after it the 84 packaging and template tests pass. Browser tests: 44 passed, 2 skipped.
+- Backend rebuilt from `4acef83` and redeployed with `ScheduleState=ENABLED`, `AllowedOrigins` and `AlarmTopicArn`. Schedule still `ENABLED`, alarms `OK`.
+- `GET /v1/context?mode=LIVE`: 200 (19.6 KB gzip) instead of 503.
+- Live website, not signed in: Shimla to Narkanda and back on Mon 21 Dec, 09:00, 2 h stay. The yellow "Winter exposure not assessed" notice comes first, then the times (back 3:19 pm), "Official road access: unverified", and "Weather forecast fetched Sun, 20 Dec, 1:41 am".
+
 ## Full test suite after these changes
 
 2169 passed (12 min 9 s; the machine was also deploying).

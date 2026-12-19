@@ -109,7 +109,7 @@ def assess_event(context_id, **changes):
 # --- Translation and the public path ----------------------------------------------------
 
 
-def test_the_closed_gate_still_closes_the_lambda(store, tmp_path):
+def test_the_closed_gate_still_closes_the_lambda(store, tmp_path, closed_gate):
     publish(store, tmp_path)
     response = call(LIVE_CONTEXT)
     status, body = answer(response)
@@ -311,7 +311,7 @@ def test_no_compression_when_gzip_is_absent_or_refused(store, tmp_path, open_gat
     assert "Content-Encoding" not in response["headers"] and "Vary" not in response["headers"]
 
 
-def test_errors_preflight_and_small_replies_are_never_compressed(store, tmp_path, monkeypatch):
+def test_errors_preflight_and_small_replies_are_never_compressed(store, tmp_path, monkeypatch, closed_gate):
     publish(store, tmp_path)
     for evt in (LIVE_CONTEXT, event(path="/nope"), event("POST", "/v1/assess", body="{"),
                 event("OPTIONS", "/v1/assess")):  # 503 while the gate is closed, 404, 400, 204.

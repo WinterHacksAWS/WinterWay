@@ -2,8 +2,9 @@
 
 Uses the stored forecast with the clock fixed half an hour after it was fetched,
 so the tests give the same answer on any day. `closed` adds a made-up closure and
-a made-up restriction to a temporary copy of the data. `public` answers as the public API, gate included.
-Never shipped.
+a made-up restriction to a temporary copy of the data. `public` answers as the public API with the release gate
+closed, whatever config/release_gates.json says: the owner opened it on 20 December 2026 (decision E5), and the
+closed case must stay tested. Never shipped.
 """
 
 import shutil
@@ -14,6 +15,7 @@ from pathlib import Path
 
 import uvicorn
 
+from backend.api import gates
 from backend.api.context import load_context, packaged_rules
 from backend.domain.timing import iso_utc
 from scripts.common import ROOT
@@ -34,6 +36,9 @@ def main(scenario: str, port: int) -> None:
             closure = notice(data, "test-closure") | times
             restriction = notice(data, "test-restriction") | times | {"kind": "RESTRICTED", "segment_ids": ["r1.s030"], "text": "TEST restriction"}
             publish(encode(closure, restriction), data / "evidence", segment_ids(data))
+        if scenario == "public":
+            closed = {"exposure_not_assessed_public": {"open": False, "frontend_disclosure_verified": False}}
+            gates.load_json = lambda *a: closed
         app = create_app(data, preview=scenario != "public", clock=lambda: fetched + timedelta(minutes=30))
         uvicorn.run(app, host="127.0.0.1", port=port, proxy_headers=False, log_level="warning")
 
