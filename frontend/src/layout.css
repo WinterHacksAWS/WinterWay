@@ -173,7 +173,7 @@ dt {
   grid-template-columns: 1fr auto;
   align-items: center;
 }
-.stay span {
+.stay output {
   font-weight: 600;
   color: var(--ink);
 }
@@ -199,7 +199,8 @@ dt {
 }
 .notice p {
   margin-top: 7px;
-  font-size: var(--small);
+  /* Large enough to read at a glance on a phone (owner condition E2). */
+  font-size: 17px;
   line-height: 1.32;
 }
 .block,
@@ -317,7 +318,8 @@ dt {
 .stretch {
   border-top: 1px solid var(--rule);
   padding: 16px var(--gap) 10px;
-  max-height: 52%;
+  /* The comparison makes the panel long, so it scrolls and the map keeps the larger share. */
+  max-height: 40%;
   overflow: auto;
   scrollbar-gutter: stable;
 }
@@ -353,16 +355,16 @@ dt {
 .grade dd {
   text-align: left;
 }
-.strip {
+.track {
   grid-area: 1/2;
   display: flex;
   height: 9px;
   gap: 1px;
 }
-.strip i {
+.track i {
   background: var(--line);
 }
-.strip .picked {
+.track .picked {
   background: var(--accent);
   outline: 1px solid var(--accent);
 }
@@ -379,6 +381,8 @@ table {
   border-collapse: collapse;
   font-size: var(--small);
   margin-top: 10px;
+  /* Columns size to whole words, so a time never splits from its am or pm. */
+  overflow-wrap: break-word;
 }
 td,
 th {
@@ -495,8 +499,16 @@ th:first-child {
   .planner,
   .atlas,
   button,
-  .bar nav {
+  .bar nav,
+  .bar .pages,
+  .about .dataLink {
     display: none;
+  }
+  .strip button {
+    display: block;
+  }
+  .strip button[data-selected] {
+    box-shadow: none;
   }
   .notice {
     margin-top: 16px;
@@ -860,4 +872,410 @@ main:focus {
   min-height: 44px;
   font-size: var(--tiny);
   justify-self: end;
+}
+
+/* ---- Ported from the earlier planner: the same facts, in the Daylight language ---- */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Pages: the trip planner and the fog camera are one website. */
+.bar .pages {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: calc(var(--control) + 3px);
+  background: var(--soft);
+}
+.bar .pages a {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--control);
+  text-decoration: none;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.bar .pages a:hover {
+  color: var(--ink);
+}
+.bar .pages a[aria-current="page"] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 2px #0002;
+}
+@media print {
+  .bar .pages {
+    display: none;
+  }
+}
+
+/* Departure hours under the time, and a time outside them. */
+.hours {
+  grid-column: span 2;
+  min-height: 1.3em;
+  font-size: var(--small);
+  line-height: 1.3;
+  color: var(--muted);
+}
+.hours strong {
+  color: var(--closed);
+}
+.planner input[aria-invalid="true"] {
+  border-color: var(--closed);
+  box-shadow: inset 0 0 0 1px var(--closed);
+}
+
+.updated {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--accent);
+  border-radius: var(--control);
+  background: var(--soft);
+  font-size: var(--small);
+}
+.caution {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--warning);
+  background: var(--soft);
+  border-radius: var(--control);
+  font-size: var(--small);
+}
+
+/* What the API warns about, leg by leg. */
+.warnings {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ink);
+  border-radius: var(--surface);
+  display: grid;
+  gap: 8px;
+  font-size: var(--small);
+}
+.warnings h2 {
+  font-size: var(--normal);
+}
+.warnings ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.warnings li + li {
+  margin-top: 2px;
+}
+
+/* Official access colours: the strips, the keys and the map share them. */
+:is(.strip button, .key i, .legAccess i).UNKNOWN {
+  background: repeating-linear-gradient(135deg, var(--accent) 0 3px, color-mix(in srgb, var(--accent) 45%, var(--paper)) 3px 6px);
+}
+:is(.strip button, .key i, .legAccess i).OPEN {
+  background: var(--open);
+}
+:is(.strip button, .key i, .legAccess i).RESTRICTED {
+  background: repeating-linear-gradient(0deg, var(--restricted) 0 3px, color-mix(in srgb, var(--restricted) 55%, var(--paper)) 3px 5px);
+}
+:is(.strip button, .key i, .legAccess i).CLOSED {
+  background: var(--closed);
+}
+
+/* When you pass each town: both directions on one axis from Shimla. */
+.passing {
+  padding: 18px 0 16px;
+  border-top: 1px solid var(--rule);
+  margin-top: 18px;
+}
+.strips {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+.leg > span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--small);
+  font-weight: 600;
+}
+.leg.leftwards > span {
+  text-align: right;
+}
+.strip {
+  position: relative;
+  height: 22px;
+  border-radius: 4px;
+  overflow: visible;
+}
+.strip button {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--paper);
+  border-radius: 0;
+}
+.strip button:hover {
+  filter: brightness(1.15);
+}
+.strip button[data-selected] {
+  z-index: 1;
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 0 0 5px var(--ink);
+}
+.axis {
+  position: relative;
+  height: 72px;
+  border-top: 2px solid var(--ink);
+}
+.axis span {
+  position: absolute;
+  top: 6px;
+  transform: translateX(-50%);
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font-size: var(--tiny);
+  line-height: 1;
+  color: var(--muted);
+}
+.axis span:first-child {
+  transform: none;
+}
+.axis span:last-child {
+  transform: translateX(-100%);
+}
+.townTimes th:first-child {
+  width: auto;
+}
+.townTimes thead th {
+  color: var(--muted);
+  font-weight: 400;
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 12px 0 4px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--small);
+}
+.key li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.key i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+/* About this data, beside the trip. */
+.about {
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+  font-size: var(--small);
+}
+.about ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+.about li + li {
+  margin-top: 4px;
+}
+.about .dataLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--small);
+  font-weight: 600;
+}
+
+/* The direction the map colours show, over the map. */
+.mapLeg {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 4px 8px;
+  max-width: calc(100% - 80px);
+  padding: 5px 8px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--control);
+  box-shadow: 0 1px 2px #0002;
+  font-size: var(--tiny);
+}
+.mapLeg > span {
+  color: var(--muted);
+  font-weight: 600;
+}
+.mapLeg .key {
+  grid-column: 1 / -1;
+  margin: 0;
+  gap: 0 9px;
+  font-size: var(--tiny);
+  color: var(--muted);
+}
+.mapLeg .key i {
+  width: 10px;
+  height: 10px;
+}
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--control);
+  background: var(--soft);
+}
+.mapLeg .segmented button {
+  height: 24px;
+  min-height: 24px;
+  font-size: var(--tiny);
+}
+.segmented button {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font-size: var(--small);
+  color: var(--muted);
+}
+.segmented button[aria-pressed="true"] {
+  background: var(--button);
+  color: var(--btnText);
+}
+.mapNote {
+  position: absolute;
+  left: 12px;
+  bottom: 30px;
+  z-index: 2;
+  max-width: calc(100% - 24px);
+  padding: 4px 8px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--control);
+  font-size: var(--tiny);
+  color: var(--muted);
+}
+
+/* The selected stretch: official access each way, and both passages compared. */
+.legAccess {
+  display: grid;
+  gap: 2px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--small);
+  color: var(--muted);
+}
+.legAccess span {
+  color: var(--ink);
+  font-weight: 600;
+}
+.legAccess i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 4px 0 2px;
+  border-radius: 2px;
+}
+.step button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+.step button[aria-disabled="true"]:hover {
+  color: inherit;
+}
+.compare {
+  margin-top: 12px;
+}
+.compare table {
+  margin-top: 6px;
+}
+.compare caption {
+  text-align: left;
+  font-size: var(--normal);
+  font-weight: 600;
+  padding-bottom: 2px;
+}
+.compare th:first-child {
+  width: 36%;
+  font-weight: 400;
+  color: var(--muted);
+}
+.compare td {
+  vertical-align: top;
+}
+.compare small {
+  display: block;
+  font-size: var(--tiny);
+  color: var(--muted);
+}
+.compare .difference td {
+  border-top: 0;
+  padding-top: 0;
+  font-weight: 600;
+  color: var(--accent);
+}
+.compare > p {
+  margin-top: 8px;
+  font-size: var(--small);
+}
+.why table th:first-child {
+  width: 34%;
+}
+.why td {
+  vertical-align: top;
+}
+.why > p {
+  margin-top: 8px;
+}
+@media (max-width: 760px) {
+  /* The page switch gets a row of its own under the name, so nothing in the bar wraps. */
+  .bar {
+    gap: 0 12px;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--bar);
+    padding-bottom: 8px;
+  }
+  .bar h1,
+  .bar summary,
+  .bar button {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+  .bar .pages {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .bar .pages a {
+    flex: 1;
+    justify-content: center;
+    min-height: 36px;
+  }
+  .mapLeg .key {
+    display: none;
+  }
+  .hours {
+    font-size: var(--tiny);
+  }
+}
+@media (max-width: 420px) {
+  .bar h1 {
+    font-size: var(--normal);
+  }
 }

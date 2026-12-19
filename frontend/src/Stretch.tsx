@@ -1,9 +1,10 @@
+import { Compare } from "./Compare.tsx";
 import { Evidence } from "./Evidence.tsx";
 import type { Plan } from "./useTrip.ts";
 import { stretchLink } from "./navigation.ts";
 import type { TripProps } from "./Journey.tsx";
-import type { Trace } from "./contract/ww.v1.ts";
-import { between, day, time, km, ACCESS, EVIDENCE } from "./format.ts";
+import { between, timeOn, km, ACCESS, EVIDENCE } from "./format.ts";
+import { Why } from "./Why.tsx";
 
 export type PickProps = {
   selected: string;
@@ -28,26 +29,31 @@ export function Stretch({
   const axis = [...trip.outbound.traversals].sort(
     (a, b) => a.start_chainage_m - b.start_chainage_m,
   );
-  const step = (n: number) => (
-    <button
-      type="button"
-      aria-label={n === 1 ? "Next stretch" : "Previous stretch"}
-      disabled={!ids[index + n]}
-      onClick={() => onSelect(ids[index + n]!)}
-    >
-      <svg viewBox="0 0 20 20" aria-hidden="true">
-        <path d={n === 1 ? "M7 4l6 6-6 6" : "M13 4l-6 6 6 6"} />
-      </svg>
-    </button>
-  );
+  const changed = trip.segment_pairs.some((p) => p.segment_id === selected && p.access_changed);
+  const step = (n: number) => {
+    const target = ids[index + n];
+    return (
+      // aria-disabled, not disabled: a disabled button would drop the keyboard focus at either end of the road.
+      <button
+        type="button"
+        aria-label={n === 1 ? "Next stretch" : "Previous stretch"}
+        aria-disabled={!target}
+        onClick={() => target && onSelect(target)}
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d={n === 1 ? "M7 4l6 6-6 6" : "M13 4l-6 6 6 6"} />
+        </svg>
+      </button>
+    );
+  };
   return (
-    <section className="stretch">
+    <section className="stretch" aria-labelledby="stretch-title">
       <div className="stretchHead">
         <div aria-live="polite">
-          <h2>{between(context.waypoints, out.start_chainage_m, out.end_chainage_m)}</h2>
+          <h2 id="stretch-title">{between(context.waypoints, out.start_chainage_m, out.end_chainage_m)}</h2>
           <p className="fine">
             Stretch {index + 1} of {ids.length}, {city ? "city road" : "NH-5"},{" "}
-            {km(out.start_chainage_m)}–{km(out.end_chainage_m)} km from Shimla
+            {km(out.start_chainage_m)}–{km(out.end_chainage_m)} km from {context.waypoints[0]!.name}
           </p>
         </div>
         <div className="step">
@@ -59,11 +65,8 @@ export function Stretch({
         {legs.map((v, i) => (
           <div key={v.leg}>
             <dt>{i ? "Coming back" : "Going out"}</dt>
-            <dd>
-              {time(v.passage_utc)}
-              {day(v.passage_utc) !== day(trip.outbound.departure_utc) && " " + day(v.passage_utc)}
-            </dd>
-            <dd aria-hidden="true" className="strip">
+            <dd>{timeOn(v.passage_utc, trip.outbound.departure_utc)}</dd>
+            <dd aria-hidden="true" className="track">
               {axis.map((s) => (
                 <i
                   className={s.segment_id === selected ? "picked" : ""}
@@ -79,49 +82,27 @@ export function Stretch({
           <dd>Not assessed</dd>
         </div>
       </dl>
+      <ul className="legAccess">
+        {legs.map((v, i) => (
+          <li key={v.leg}>
+            <span>{i ? "Coming back" : "Going out"}</span> official access:{" "}
+            <i className={v.accessibility} aria-hidden="true" />
+            {ACCESS[v.accessibility].toLowerCase()} ({EVIDENCE[v.evidence_quality]})
+          </li>
+        ))}
+      </ul>
+      {changed && (
+        <p className="caution">
+          <strong>Official access differs between going and coming back here.</strong>
+        </p>
+      )}
       {!detail && (
         <a className="more" href={stretchLink(selected, inputs)}>
           Stretch details
         </a>
       )}
-      <details className="why" open={detail}>
-        <summary>Why this stretch is not assessed</summary>
-        <p>
-          There are no approved exposure rules. Air conditions can differ from the road surface.
-          Zero snowfall here does not mean the road is clear.
-        </p>
-        {traces[0] && traces[1] ? (
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Model value</th>
-                <th scope="col">Going</th>
-                <th scope="col">Coming back</th>
-              </tr>
-            </thead>
-            <tbody>
-              {weatherRows.map(([label, read]) => (
-                <tr key={label}>
-                  <th scope="row">{label}</th>
-                  {traces.map((t) => (
-                    <td key={t!.leg}>{read(t!)}</td>
-                  ))}
-                </tr>
-              ))}
-              <tr>
-                <th scope="row">Official access</th>
-                {legs.map((t) => (
-                  <td key={t.leg}>
-                    {ACCESS[t.accessibility]}, {EVIDENCE[t.evidence_quality]}
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        ) : (
-          <p>Decision details unavailable.</p>
-        )}
-      </details>
+      <Compare result={trip} going={out} coming={back} />
+      <Why context={context} result={trip} going={out} coming={back} open={detail} />
       {detail && (
         <div className="evidence">
           {legs.map((v, i) => (
@@ -132,38 +113,3 @@ export function Stretch({
     </section>
   );
 }
-
-const na = "Not available";
-const measure = (name: string) => (t: Trace) => {
-  const x = t.inputs.find((v) => v.name === name);
-  return typeof x?.value === "number" ? x.value.toFixed(1) + " " + x.unit : na;
-};
-const weatherRows: [string, (v: Trace) => string][] = [
-  [
-    "Forecast intervals",
-    (t) =>
-      [
-        ...new Set(
-          t.inputs.map((x) =>
-            x.interval_start_utc && x.interval_end_utc
-              ? time(x.interval_start_utc) + " – " + time(x.interval_end_utc)
-              : na,
-          ),
-        ),
-      ].join(", ") || na,
-  ],
-  ["Air temperature", measure("temperature_2m")],
-  ["Dew point", measure("dew_point_2m")],
-  ["Precipitation in that hour", measure("precipitation")],
-  ["Snowfall in that hour", measure("snowfall")],
-  [
-    "Road in shade",
-    (t) =>
-      t.solar_terrain.light === "NIGHT"
-        ? "Night"
-        : t.solar_terrain.shade_fraction === null
-          ? na
-          : Math.round(100 * t.solar_terrain.shade_fraction) + "%",
-  ],
-  ["Exposure rules applied", (t) => t.triggered_rule_ids.join(", ") || "None exist"],
-];

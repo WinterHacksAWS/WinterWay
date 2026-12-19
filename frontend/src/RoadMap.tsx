@@ -8,7 +8,7 @@ import {
 } from "maplibre-gl";
 import worker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { ContextResponse } from "./contract/ww.v1.ts";
+import type { Accessibility, ContextResponse } from "./contract/ww.v1.ts";
 import type { PickProps } from "./Stretch.tsx";
 
 import { demCredit, demSources, demUrl, relief } from "./relief.ts";
@@ -41,8 +41,13 @@ function frame(view: MapLibre, bounds: LngLatBounds, pitch: number, animate = fa
   });
 }
 
-type Props = PickProps & { context: ContextResponse; frame?: Frame };
-function geometry({ context, ids, selected }: Props) {
+type Props = PickProps & {
+  context: ContextResponse;
+  frame?: Frame;
+  /** Official access of each stretch, in the direction picked above the map. */
+  access?: Record<string, Accessibility>;
+};
+function geometry({ context, ids, selected, access }: Props) {
   return {
     type: "FeatureCollection" as const,
     features: context.segments.map((s) => ({
@@ -51,6 +56,7 @@ function geometry({ context, ids, selected }: Props) {
         id: s.segment_id,
         used: ids.includes(s.segment_id),
         picked: selected === s.segment_id,
+        access: access?.[s.segment_id] ?? "UNKNOWN",
       },
       geometry: { type: "LineString" as const, coordinates: s.geometry_coordinates_lon_lat },
     })),
@@ -85,6 +91,7 @@ export default function RoadMap(props: Props) {
   const current = useRef(props);
   current.current = props;
   const [broken, setBroken] = useState(false);
+  const [bare, setBare] = useState(false); // No background map.
   const [flat, setFlat] = useState(false),
     [angled, setAngled] = useState(true);
   const refit = useRef(() => {}),
@@ -120,6 +127,18 @@ export default function RoadMap(props: Props) {
       return;
     }
     map.current = view;
+    setBare(false);
+    // One lost tile leaves a background on screen, so errors count only while no background tile has arrived.
+    let tiled = false;
+    const own = (id: unknown) => id === "road" || id === "towns";
+    view.on("error", (event) => {
+      if (!tiled && "sourceId" in event && !own(event.sourceId)) setBare(true);
+    });
+    view.on("sourcedata", (event) => {
+      if (!event.tile || own(event.sourceId)) return;
+      tiled = true;
+      setBare(false);
+    });
     frame(view, bounds, box.clientWidth < 570 ? 42 : 49);
     refit.current = () => frame(view, bounds, view.getPitch(), true);
     view.on("rotate", () => {
@@ -141,12 +160,29 @@ export default function RoadMap(props: Props) {
         id: "casing",
         paint: { "line-width": ["case", ["get", "picked"], 13, 7], "line-color": "#fff" },
       });
+      // A stretch with official evidence takes its access colour. Unverified ones keep the route colour.
+      const colour = (name: string) => getComputedStyle(box).getPropertyValue(name).trim();
       view.addLayer({
         ...line,
         id: "drive",
         paint: {
           "line-width": ["case", ["get", "picked"], 9, 4],
-          "line-color": ["case", ["get", "used"], accent, ink],
+          "line-color": [
+            "case",
+            ["!", ["get", "used"]],
+            ink,
+            [
+              "match",
+              ["get", "access"],
+              "OPEN",
+              colour("--open"),
+              "RESTRICTED",
+              colour("--restricted"),
+              "CLOSED",
+              colour("--closed"),
+              accent,
+            ],
+          ],
           "line-opacity": ["case", ["get", "used"], 1, 0.35],
         },
       });
@@ -211,7 +247,7 @@ export default function RoadMap(props: Props) {
   }, [props.context]);
   useEffect(() => {
     map.current?.getSource<GeoJSONSource>("road")?.setData(geometry(props));
-  }, [props.selected, props.ids]);
+  }, [props.selected, props.ids, props.access]);
   useEffect(() => {
     if (!props.frame || !dot.current || !map.current) return;
     dot.current.setLngLat(props.frame.position);
@@ -223,6 +259,11 @@ export default function RoadMap(props: Props) {
     <>
       <div className="map">
         <div className="canvasHost" ref={root} />
+        {bare && (
+          <p className="mapNote" role="status">
+            Map background unavailable. The road is still drawn.
+          </p>
+        )}
         <div className="maplibregl-ctrl-attrib">
           <div className="maplibregl-ctrl-attrib-inner">
             <a href={demUrl}>{demCredit}</a>

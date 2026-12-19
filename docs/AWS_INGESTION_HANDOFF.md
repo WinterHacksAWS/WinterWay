@@ -28,7 +28,7 @@ This document is for whoever continues the AWS work. Each section marks what is 
   - `infra/README.md` covers build, deploy, schedule, rollback, cleanup and cost.
   - There are 61 new tests. The full suite gives 2,094 passed, 1 skipped.
 - **AWS:** none of this needs AWS, credentials or the network to run or test (except pip downloads). Nothing has been deployed, and no AWS resource was accessed or created.
-- **What comes next:** deployment, once the owner approves (§17.9), then real health (Task 5). Neither the business logic nor the adapters need to change.
+- **What comes next:** deployment, once the owner approves (§17.9), then real health (Task 5). Neither the business logic nor the adapters need to change. *Update, 19 December: Task 5 is done in `lambda_entry.py`, not yet deployed. Passages below that call it unbuilt describe the earlier state; see [the approach](evidence/t5-live-status-approach.md).*
 - **Layout:** the object layout and pointer are **byte-compatible with the existing `data/live/` folder and `current.json`**. This is tested. The API can download the active snapshot to `/tmp` and reuse the existing context loader unchanged.
 - **Before deploying, decide:** see §15. Task 3 implemented the recommended defaults (marked *Implemented default* there); the owner still has to confirm them.
 
@@ -249,7 +249,7 @@ See `test_an_interrupted_write_never_becomes_active` (failing on the 1st and on 
   | `DEGRADED` | The latest attempt is a newer slot that FAILED ("showing the earlier forecast") |
   | `OK` | Otherwise |
 
-  It reads only the live pointer and status, so replay data cannot appear (tested). It is **not served yet**: that is Task 5.
+  It reads only the live pointer and status, so replay data cannot appear (tested). It is served in the LIVE context by `backend/api/lambda_entry.py` (Task 5, 19 December).
 
 ## 10. Running the tests locally
 
@@ -329,7 +329,7 @@ Done. §16 describes what was built, how it behaves and how to test it. Nothing 
 
 Done up to the deployment gate. §17 describes the template, packaging, permissions, validation results and the exact deployment steps. Deploying needs the owner's approval (§17.9).
 
-### Task 5: serve real health
+### Task 5: serve real health (done 19 December, in `lambda_entry.py` rather than `context.py`)
 
 In `backend/api/context.py`, replace the hard-coded `live_pipeline_health` block (around line 256) with `ingest.live_health(store, now)` when the context is LIVE. In Lambda, the store is the `S3DynamoStore` that `lambda_entry` already keeps per container (`_container.store`). `load_context` does not receive a store today, so passing one in is the design decision for Task 5. Keep `UNAVAILABLE` when the store is unreachable or empty, and never in replay mode. `live_health` already returns the exact contract shape and is validated in tests. **Coordinate with the engine owner before editing `context.py`.** The contract needs no change.
 
@@ -368,7 +368,7 @@ In `backend/api/context.py`, replace the hard-coded `live_pipeline_health` block
 | `S3DynamoStore`, both Lambda entry points, 85 tests | **IMPLEMENTED**: tested with moto (in-process fakes of S3 and DynamoDB) and botocore `Stubber` |
 | Bucket, table, functions, HTTP API, schedule, IAM roles, log groups | **REQUIRES DEPLOYMENT** (Task 4). None exist yet. |
 | Data bundle in the Lambda zip | **REQUIRES DEPLOYMENT**: a build step (§16.5) |
-| Real `live_pipeline_health` | **NOT IMPLEMENTED** (Task 5; `context.py` untouched) |
+| Real `live_pipeline_health` | **Built and tested with stand-ins** (19 December, `lambda_entry.py`; `context.py` untouched). Unproven on AWS |
 | Proof on real AWS (412 on S3, condition expressions, IAM) | **NOT VERIFIED**. moto's behaviour was checked; real AWS was not. |
 
 No existing file changed except `pyproject.toml` (the two dev pins). `backend/api/handler.py`, `context.py`, `backend/domain/**`, the config, the contracts and the frontend are unchanged.
@@ -513,12 +513,12 @@ No code in `backend/`, the contracts, the config, the release gate, the scientif
 |---|---|---|
 | 1–3 | Python 3.13, x86_64, `ap-southeast-2` | `Globals.Function`; a `Rules` assertion refuses any other region |
 | 4–5 | Ingestion: 360 s, 256 MB | `ForecastIngestionFn` |
-| 6–7 | API: 15 s, 512 MB | `CoreApiFn` |
-| 8–9 | `rate(3 hours)`, disabled by default | `IngestionSchedule`, `State: !Ref ScheduleState` (default `DISABLED`) |
+| 6–7 | API: 15 s, 1024 MB (19 December) | `CoreApiFn` |
+| 8–9 | `rate(3 hours)`, disabled by default | SAM `ScheduleV2` event `Every3Hours` on `ForecastIngestionFn` (19 December), `State: !Ref ScheduleState` (default `DISABLED`) |
 | 10–11 | Async retries 0, scheduler retries 0 | `EventInvokeConfig.MaximumRetryAttempts: 0`; `Target.RetryPolicy.MaximumRetryAttempts: 0` |
 | 12–17 | Generated bucket name, table `WinterWayMeta`, both retained, no versioning, abort multipart uploads, Block Public Access and HTTPS only | `SnapshotBucket`, `SnapshotBucketPolicy`, `MetaTable` |
-| 18 | DynamoDB limited to the two items | `dynamodb:LeadingKeys`: ingestion `LIVE#POINTER` and `LIVE#ATTEMPT`; API `LIVE#POINTER` only (the only item it reads today) |
-| 19 | 10 req/s, burst 20 | `HttpApi.DefaultRouteSettings` |
+| 18 | DynamoDB limited to the two items | `dynamodb:LeadingKeys`: ingestion `LIVE#POINTER` and `LIVE#ATTEMPT`; API `LIVE#POINTER` and `LIVE#ATTEMPT`, read only |
+| 19 | 5 req/s, burst 10, parameters `ApiRateLimit`, `ApiBurstLimit` (19 December) | `HttpApi.DefaultRouteSettings` |
 | 20 | 14-day retention, configurable | `LogRetentionDays` on all three log groups |
 | 21, 25 | No reserved concurrency, no X-Ray | Absent (a test checks) |
 | 22 | No HTTP API CORS | No `CorsConfiguration`; `WW_ALLOWED_ORIGINS` from `AllowedOrigins` |
@@ -554,7 +554,7 @@ Outputs: bucket, table, API URL, both function names, schedule name and state, t
 | | `dynamodb:GetItem`, `dynamodb:PutItem` | the table, keys `LIVE#POINTER` and `LIVE#ATTEMPT` only | Delete, Update, Query, Scan, other keys |
 | | `logs:CreateLogStream`, `logs:PutLogEvents` | its own log group | `logs:CreateLogGroup`, other groups |
 | `CoreApiRole` | `s3:GetObject` | `<bucket>/live/*` | any write, `s3:ListBucket` |
-| | `dynamodb:GetItem` | the table, key `LIVE#POINTER` only | any write, `LIVE#ATTEMPT` (Task 5 must add it for health) |
+| | `dynamodb:GetItem` | the table, keys `LIVE#POINTER` and `LIVE#ATTEMPT` only | any write |
 | | `logs:CreateLogStream`, `logs:PutLogEvents` | its own log group | other groups |
 | `IngestionSchedulerRole` | `lambda:InvokeFunction` | `ForecastIngestionFn` only | anything else. Trusted only by `scheduler.amazonaws.com` from this account (`aws:SourceAccount`). |
 | HTTP API | invoke `CoreApiFn` | the three routes (SAM-generated `AWS::Lambda::Permission`) | |
@@ -604,7 +604,7 @@ The real-Linux import check (Docker, `public.ecr.aws/lambda/python:3.13`) is in 
 ### 17.7 Decisions still open (need the owner)
 
 1. **AWS account and region.** Which account, and confirm `ap-southeast-2`. The template enforces that region.
-2. **Budget.** Set an AWS Budget and alert before deploying. The estimate is well under US$1/month at hackathon scale, and on the order of US$100 if the 10 req/s throttle were saturated all month (see `infra/README.md`, Cost).
+2. **Budget.** Set an AWS Budget and alert before deploying. The estimate is well under US$1/month at hackathon scale, and abuse costs are modelled in `docs/evidence/aws-deployment-architecture-review.md`. Exclude credits from the budget.
 3. **Deployment approval:** `sam deploy` with `ScheduleState=DISABLED`. That also creates SAM's artifact bucket stack (`--resolve-s3`).
 4. **First real forecast fetch.** One manual invoke after deployment (decision of 18 Dec: each live fetch needs approval).
 5. **Schedule activation.** `ScheduleState=ENABLED` is standing approval for 8 fetches a day.

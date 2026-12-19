@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
-const FOLDER = new URL("../public/models/", import.meta.url);
+const FOLDER = new URL("../../public/fog-camera/models/", import.meta.url);
 const RELEASE = "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/";
 const MODELS = {
   "yolox_nano.onnx": "c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d",
@@ -25,4 +25,5 @@ for (const [name, expected] of Object.entries(MODELS)) {
   writeFileSync(file, data);
   console.log(`${name} downloaded and checked`);
 }
-writeFileSync(new URL("LICENSE-YOLOX.txt", FOLDER), await download("https://raw.githubusercontent.com/Megvii-BaseDetection/YOLOX/0.3.0/LICENSE"));
+const licence = new URL("LICENSE-YOLOX.txt", FOLDER);
+if (!existsSync(licence)) writeFileSync(licence, await download("https://raw.githubusercontent.com/Megvii-BaseDetection/YOLOX/0.3.0/LICENSE"));

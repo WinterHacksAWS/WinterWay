@@ -26,7 +26,8 @@ export function Problem({ error, retry }: { error: Failure; retry: () => void })
   };
   return (
     <section role="alert" className="problem">
-      <h2>{(error.code && headings[error.code]) || "Something went wrong"}</h2>
+      {/* A title of its own (too many requests) comes first: the gateway's refusal has no code. */}
+      <h2>{error.title ?? ((error.code && headings[error.code]) || "Something went wrong")}</h2>
       <p>{(error.code && help[error.code]) || error.message}</p>
       {refused ? (
         <p>Change the day or departure time to check again.</p>
@@ -36,7 +37,7 @@ export function Problem({ error, retry }: { error: Failure; retry: () => void })
         </button>
       )}
       {error.code === "RULES_NOT_PUBLISHABLE" && <a href="#/about">About WinterWay</a>}
-      {error.reference && <p className="fine">Reference {error.reference}</p>}
+      {!refused && error.reference && <p className="fine">Reference {error.reference}</p>}
     </section>
   );
 }

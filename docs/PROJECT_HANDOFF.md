@@ -39,14 +39,14 @@ whether a stretch is exposed. See section G.
 | Python 3.13+ | Domain engine, data scripts, tests | `backend/`, `scripts/`, `tests/` | Built (tested on 3.13 and 3.14, Linux and Windows) |
 | JSON Schema `ww.v1` | The single API contract | `contracts/ww.v1.schema.json` | Built |
 | jsonschema | Python validation of the contract | runtime dependency | Built |
-| TypeScript | The website, the fog camera, and client types generated from the schema | `frontend/src/`, `fog-camera/src/` | Built |
-| Node 24+ | Builds and tests | `frontend/package.json`, `fog-camera/package.json` | Built (GitHub uses Node 24) |
+| TypeScript | The website, the fog camera, and client types generated from the schema | `frontend/src/`, `frontend/fog-camera/src/` | Built |
+| Node 24+ | Builds and tests | `frontend/package.json` | Built (GitHub uses Node 24) |
 | React, Vite | Web UI | `frontend/` | Built, local only |
 | MapLibre GL JS | Map | `frontend/src/RoadMap.tsx` | Draws the served road over OpenFreeMap; works without it |
 | FastAPI | Local HTTP API | `scripts/local_api.py` over `backend/api/handler.py` | Built (`dev` extra; not shipped) |
 | AWS Lambda, API Gateway HTTP API, S3, DynamoDB, EventBridge Scheduler, CloudWatch, SAM | Deployment and scheduled ingestion | `infra/template.yaml`, `backend/jobs/`, `backend/io/aws_store.py`, `backend/api/lambda_entry.py` | Built, tested with stand-ins for AWS. **Not deployed**, not authorised. Region: `ap-southeast-2` |
 | AWS Amplify | Hosting the website | — | **Not started** |
-| ONNX Runtime Web, YOLOX, WebGL2 | Fog camera | `fog-camera/` | Built, local only. Not in the PRD |
+| ONNX Runtime Web, YOLOX, WebGL2 | Fog camera | `frontend/fog-camera/` | Built, local only. Not in the PRD |
 | OpenStreetMap | Route geometry | `data/route/`, `scripts/build_route.py` | Built |
 | Copernicus DEM GLO-30 | Terrain horizons | `data/terrain/`, `scripts/build_terrain.py` | Built (raw tiles local only) |
 | Open-Meteo | Weather (`gfs_global` live, `era5` replay) | `backend/io/open_meteo.py`, `config/weather.json` | Built |
@@ -76,10 +76,10 @@ WinterWay/
 │   ├── research/              ten-winter research dataset (processed, manifests)
 │   └── raw/                   local downloads, git-ignored
 ├── frontend/                  the website, generated contract types, tests (test/) and browser tests (e2e/)
-├── fog-camera/                the fog camera: a separate page with its own packages, tests and README
+│   └── fog-camera/            its fog camera page, with its own tests and README
 ├── scripts/                   offline data preparation, checks, the local API, the Lambda bundle, research
 ├── tests/                     pytest suite and fixtures (never shipped)
-├── .github/workflows/         CI: engine and website tests on every push to main and every pull request. Not the fog camera
+├── .github/workflows/         CI: engine and website tests on every push to main and every pull request
 ├── infra/                     template.yaml (AWS SAM) and the deployment guide
 └── docs/                      next steps, checks, decisions, handoffs, API reference, contributing, research, evidence
 ```
@@ -126,7 +126,7 @@ flowchart LR
   subgraph Local["Runs locally (built)"]
     API[api/handler.py<br/>served by local_api] --> B & CTX
     UI[React + Vite + MapLibre] --> API
-    FOG[fog camera<br/>separate page, calls no API]
+    UI <-->|links only| FOG[fog camera page<br/>calls no API]
   end
   subgraph AWS["Built, not deployed (infra/template.yaml)"]
     SCH[EventBridge Scheduler<br/>off by default] --> JOB[jobs/handler.py<br/>ingestion Lambda] --> S3[(S3 forecasts)] & DDB[(DynamoDB<br/>active pointer, last attempt)]
@@ -152,7 +152,8 @@ flowchart LR
   3 hours, once switched on, a second function stores a new forecast in S3 and then moves a
   pointer in DynamoDB to it. Route, terrain, notices and replay travel inside the Lambda
   bundle; the live forecast never does. Section J.
-- **Fog camera.** It shares no code or data with the rest. Pictures stay in the browser.
+- **Fog camera.** The website's second page, at `/fog-camera/`. It shares no code or data with the trip planner, and pictures stay in the browser.
+  It is built apart (`vite.fog.config.ts`) because it needs two headers, COOP and COEP, that could block the planner's map.
 
 ## E. Data lifecycle
 
@@ -235,14 +236,13 @@ No environment variables or secrets are needed.
 | `python -m scripts.live_trip --ids-only <departure UTC> <evaluated UTC>` | Recomputes the recorded genuine trip's IDs offline | No |
 | `python -m scripts.research.build` / `audit` | Rebuild and audit the research dataset (needs `data/raw/research`) | No |
 | `python -m tests.update_golden` | Rewrite golden responses after an intended change; review the diff | No |
-| `npm run dev` / `npm run build` (in `frontend/`) | Serves the website on port 5173 / builds it into `frontend/dist/` | No |
+| `npm run dev` / `npm run build` (in `frontend/`) | Serves both pages on port 5173 / builds them into `frontend/dist/` | Only for missing fog camera models |
 | `npm run generate` (in `frontend/`) | Regenerate TypeScript types after a schema edit | No |
-| `npm run test:e2e` (in `frontend/`) | Browser tests of the built site against the real API. Set `PYTHON` if `python` is not the project's. Uses Edge on Windows; elsewhere first run `npx playwright install chromium` | No |
+| `npm run test:e2e` (in `frontend/`) | Browser tests of both pages, built, against the real API. Set `PYTHON` if `python` is not the project's. Uses Edge on Windows; elsewhere first run `npx playwright install chromium` | No |
 | `npm run screenshots` (in `frontend/`) | Retakes the pictures in `docs/evidence/screenshots/` | Map background only |
 | `python -m scripts.measure_api` | Times the API on this computer | No |
 | `python -m scripts.build_lambda`, then `sam build` | Builds the AWS bundle. Exact commands in [infra/README](../infra/README.md#build-and-validate-local-no-aws-account) | pip installs only |
-| `npm run models` (in `fog-camera/`) | Downloads the two recognition models once and checks them | Yes, GitHub |
-| `npm run dev` / `npm test` / `npm run test:e2e` (in `fog-camera/`) | Serves the fog camera on port 5190 / its tests / its browser tests | No |
+| `npm run models` (in `frontend/`) | Downloads the fog camera's two models once and checks them. `dev` and `build` run it | Yes, GitHub |
 | `python -m scripts.refresh_forecast` | Stores a new live forecast (3 requests) and switches the app to it | **Yes, needs owner approval** |
 | `python -m scripts.live_check` | Fetches a live forecast (3 requests) | **Yes, needs owner approval** |
 
@@ -258,8 +258,7 @@ No environment variables or secrets are needed.
   Python and TypeScript tests.
 - **Known gaps:** terrain rebuild tests need the raw
   GLO-30 tiles in `data/raw/` (local only); no coverage measurement;
-  browser tests run in Edge and Chromium only; the fog camera's tests don't run on
-  GitHub; nothing has been tested against real AWS or on a real phone.
+  browser tests run in Edge and Chromium only; nothing has been tested against real AWS or on a real phone.
 
 ## J. AWS
 
@@ -272,7 +271,7 @@ No environment variables or secrets are needed.
 | API on Lambda (`backend/api/lambda_entry.py`) | Built, tested with stand-ins |
 | SAM template, permissions, logs, failure metric (`infra/template.yaml`) | Built, passes `sam validate --lint` and `sam build` |
 | Anything on a real AWS account, or an import on real Linux Lambda | **Never run** |
-| Real update status in the API (Task 5) | **Not built** |
+| Real update status in the API (Task 5) | **Built** in the Lambda API, 19 December. Never run on AWS |
 | Website hosting (Amplify) and a public address | **Not built** |
 
 Start with the [AWS team handover](AWS_TEAM_HANDOVER.md). Commands are in
@@ -321,7 +320,7 @@ is in [NEXT_STEPS](NEXT_STEPS.md); the [submission pack](SUBMISSION.md) has the 
 4. **Done (M5).** Model values per stretch, full official notices, a printed plan,
    patterns as well as colours, and accessibility checks.
 5. **Done, not deployed (R12, R15):** forecast ingestion, the Lambda functions and the AWS template.
-6. **Not built:** real update status in the API (Task 5) and website hosting.
+6. **Not built:** website hosting. Real update status (Task 5) is built in the Lambda API but has never run on AWS.
 7. **Waiting for the owner:** AWS, the release gate and a licence.
 
 Acceptance criteria from 18 December:

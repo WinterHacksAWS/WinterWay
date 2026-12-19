@@ -34,13 +34,24 @@ class WeatherError(ValueError):
         self.code = code
 
 
+def unsupported_optional(source: dict) -> tuple[str, ...]:
+    """Optional variables this source says its model does not provide (PRD 6.1).
+
+    Only optional ones count: a required variable is always asked for, and a
+    model without it is refused.
+    """
+    declared = source.get("unsupported_optional", ())
+    return tuple(v for v in CONFIG["optional"] if v in declared)
+
+
 def request_url(source: dict, points: list[dict], **period) -> str:
     """One batch for all points, in order, from one named model."""
+    unsupported = unsupported_optional(source)
     query = {
         "latitude": ",".join(f"{p['lat']:.7f}" for p in points),
         "longitude": ",".join(f"{p['lon']:.7f}" for p in points),
         "models": source["model"],
-        "hourly": ",".join(UNITS),
+        "hourly": ",".join(v for v in UNITS if v not in unsupported),
         "timezone": "GMT",
         "timeformat": "unixtime",
         "temperature_unit": "celsius",
@@ -89,7 +100,9 @@ def _normalise(payload, points, source, period) -> dict:
     _check_times(times)
     if period and (times[0], times[-1]) != tuple(int(t.timestamp()) for t in period):
         raise WeatherError("WRONG_PERIOD", "the hours returned are not the hours requested")
-    absent = [v for v in CONFIG["optional"] if all(_is_absent(p, v) for p in payload)]
+    # A variable the source cannot provide is absent even if the answer holds numbers for it.
+    unsupported = unsupported_optional(source)
+    absent = [v for v in CONFIG["optional"] if v in unsupported or all(_is_absent(p, v) for p in payload)]
     units = {name: unit for name, unit in UNITS.items() if name not in absent}
 
     rows = []

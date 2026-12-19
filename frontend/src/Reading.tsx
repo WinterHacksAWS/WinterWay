@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { AssessResponse, ContextResponse } from "./contract/ww.v1.ts";
 import { isWithheld } from "./disclosure.ts";
 import { Rows, when, words, measurement } from "./Evidence.tsx";
-import { dateLabel, duration } from "./format.ts";
+import { dateLabel, day, duration, time } from "./format.ts";
 import { demCredit, demUrl, demSources } from "./relief.ts";
 
 export function About() {
@@ -35,12 +35,57 @@ export function About() {
   );
 }
 
-const status = {
-  OK: "The stored forecast is current.",
-  DEGRADED: "The latest refresh failed. The earlier forecast is still in use.",
-  STALE: "The stored forecast is out of date.",
-  UNAVAILABLE: "Update status is unavailable.",
-};
+/** What the last forecast update did. It can't tell whether the schedule is on, so it never says so. */
+export function updateStatus({
+  status,
+  last_successful_ingestion_utc: at,
+  last_attempt_utc: tried,
+}: ContextResponse["live_pipeline_health"]): string {
+  const last = at ? ` Last successful update: ${day(at)}, ${time(at)}.` : "";
+  switch (status) {
+    case "OK":
+      return at
+        ? `The last completed forecast update succeeded: ${day(at)}, ${time(at)}.`
+        : "The last completed forecast update succeeded.";
+    case "DEGRADED":
+      return `${tried ? `The update at ${day(tried)}, ${time(tried)} failed` : "The last forecast update failed"}. This is the earlier forecast.${last}`;
+    case "STALE":
+      return `The forecast has not been updated in time.${last}`;
+    case "UNAVAILABLE":
+      return "The forecast update status is not available.";
+  }
+}
+
+/** The short account of the data beside a trip. The full one is on the Data & sources page. */
+export function DataSummary({ context: c, trip }: { context: ContextResponse; trip: AssessResponse }) {
+  const gaps = c.gap_flags.filter((flag) => flag.startsWith("GAP:")).length;
+  return (
+    <section className="about" aria-labelledby="about-title">
+      <h2 id="about-title">About this data</h2>
+      <ul>
+        <li>
+          Weather forecast by{" "}
+          {c.provider === "open-meteo" ? <a href="https://open-meteo.com/">Open-Meteo.com</a> : c.provider} (CC BY
+          4.0), model {c.model_id}. It covers departures until {day(c.data_end_utc)}, {time(c.data_end_utc)}.
+        </li>
+        <li>{updateStatus(c.live_pipeline_health)}</li>
+        {gaps > 0 && (
+          <li>
+            The forecast is missing {gaps} hourly {gaps === 1 ? "value" : "values"}.
+          </li>
+        )}
+        {trip.source_limitations
+          .filter((text) => text.trim() !== trip.exposure_notice?.trim())
+          .map((text) => (
+            <li key={text}>{text}</li>
+          ))}
+      </ul>
+      <a className="dataLink" href="#/data">
+        Data &amp; sources
+      </a>
+    </section>
+  );
+}
 const na = "Not available";
 function Forecast({ c }: { c: ContextResponse }) {
   const [now, setNow] = useState(Date.now);
@@ -71,7 +116,7 @@ function Forecast({ c }: { c: ContextResponse }) {
         ]}
       />
       <h3>Forecast updates</h3>
-      <p>{status[h.status]}</p>
+      <p>{updateStatus(h)}</p>
       <details>
         <summary>Update details</summary>
         <Rows

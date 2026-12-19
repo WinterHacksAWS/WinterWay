@@ -38,7 +38,7 @@ This page says what exists, what does not, and what to do next. The specificatio
 
 **IAM** (matrix in handoff §17.4):
 - Ingestion: `s3:PutObject`/`GetObject` on `live/*`, and `dynamodb:GetItem`/`PutItem` on the two items.
-- API: `s3:GetObject` on `live/*`, and `dynamodb:GetItem` on `LIVE#POINTER` only.
+- API: `s3:GetObject` on `live/*`, and `dynamodb:GetItem` on `LIVE#POINTER` and `LIVE#ATTEMPT` only.
 - Scheduler: `lambda:InvokeFunction` on ingestion only.
 - Each role may log only to its own group. No deletes, no `s3:ListBucket`, no wildcards, no managed policies.
 
@@ -47,8 +47,8 @@ This page says what exists, what does not, and what to do next. The specificatio
 | Level | Items |
 |---|---|
 | **Implemented and tested locally** | Everything in §1. That covers ingestion logic, store, both handlers, packaging, template structure and IAM, all tested with moto, botocore Stubber and template parsing. `sam validate --lint` passes and `sam build` succeeds. Results are in §7. |
-| **Built but not verified against real AWS** | S3 conditional writes and DynamoDB condition expressions (moto only). IAM policies in practice. Metric filter patterns on CloudWatch. **boto3 in the deployed runtime:** it is not bundled, and AWS does not document the runtime's version. **The import on real Linux:** the Docker check was not run (§7). |
-| **Not implemented** | **Task 5:** `live_pipeline_health` in `backend/api/context.py` still returns `UNAVAILABLE`. Frontend hosting (Amplify) and a public URL. Historical replay is not public: the replay is `CANDIDATE`, there is no UI, and the API answers `REPLAY_UNAVAILABLE`. The delay (JRM) and shorter-stay comparisons work on the test fixture but are withheld on real data under E2, with no frontend controls. The Outlook route (R05) does not exist. |
+| **Built but not verified against real AWS** | Live update status (Task 5, done 19 December in `backend/api/lambda_entry.py`), including the API role reading `LIVE#ATTEMPT`. S3 conditional writes and DynamoDB condition expressions (moto only). IAM policies in practice. Metric filter patterns on CloudWatch. **boto3 in the deployed runtime:** it is not bundled, and AWS does not document the runtime's version. **The import on real Linux:** the Docker check was not run (§7). |
+| **Not implemented** | Frontend hosting (Amplify) and a public URL. Historical replay is not public: the replay is `CANDIDATE`, there is no UI, and the API answers `REPLAY_UNAVAILABLE`. The delay (JRM) and shorter-stay comparisons work on the test fixture but are withheld on real data under E2, with no frontend controls. The Outlook route (R05) does not exist. |
 | **Requires owner approval** | Deploying. The first real forecast fetch. Enabling the schedule. The CORS origin. Budget. Bundling boto3. Numeric exposure thresholds (D1: all exposure stays `UNKNOWN`). Opening the release gate: `config/release_gates.json` is closed, so the public API answers 503 `RULES_NOT_PUBLISHABLE`. |
 
 ## 3. Continuation plan for the teammate
@@ -97,7 +97,7 @@ Run everything from the repository root in PowerShell. Never put keys in the rep
    - `aws dynamodb get-item --table-name WinterWayMeta --key '{"pk":{"S":"LIVE#POINTER"}}' --profile winterway`
    - the two objects under `live/` in the bucket
    - a metric filter check: `aws logs test-metric-filter --filter-pattern '"\"outcome\": \"FAILED\""' --log-event-messages "<a logged line>"`
-10. **Task 5: live pipeline health.**
+10. **Task 5: live pipeline health. Done 19 December** in `backend/api/lambda_entry.py`; see [the approach](evidence/t5-live-status-approach.md). The notes below are the original task.
     - Wire `ingest.live_health(store, now)` into the LIVE context in `backend/api/context.py` (handoff §14).
     - Add `LIVE#ATTEMPT` to `CoreApiRole`'s `dynamodb:LeadingKeys` in `infra/template.yaml`, and update `test_the_api_is_read_only`.
     - Coordinate with the engine owner before editing `context.py`. The contract does not change.

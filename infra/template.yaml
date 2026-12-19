@@ -35,6 +35,24 @@ Parameters:
     Type: Number
     Default: 14
     AllowedValues: [1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365]
+  AlarmTopicArn:
+    Type: String
+    Default: ""
+    Description: ARN of an existing SNS topic to notify when ingestion fails. Empty means the alarm only changes state.
+  ApiRateLimit:
+    Type: Number
+    Default: 5
+    MinValue: 0
+    Description: Requests per second the HTTP API accepts. 0 blocks every request (a kill switch).
+  ApiBurstLimit:
+    Type: Number
+    Default: 10
+    MinValue: 0
+    Description: Burst size for the HTTP API. 0 blocks every request.
+
+Conditions:
+  HasAlarmTopic: !Not [!Equals [!Ref AlarmTopicArn, ""]]
+  ScheduleEnabled: !Equals [!Ref ScheduleState, ENABLED]
 
 Rules:
   SydneyOnly:
@@ -53,9 +71,11 @@ Globals:
 Resources:
   # --- Storage ---------------------------------------------------------------------------
 
+  # RetainExceptOnCreate: kept when the stack is deleted or the resource replaced, but a failed first
+  # create is rolled back, so no orphan with a fixed name blocks the retry.
   SnapshotBucket:
     Type: AWS::S3::Bucket
-    DeletionPolicy: Retain
+    DeletionPolicy: RetainExceptOnCreate
     UpdateReplacePolicy: Retain
     Properties:
       BucketEncryption:
@@ -102,7 +122,7 @@ Resources:
 
   MetaTable:
     Type: AWS::DynamoDB::Table
-    DeletionPolicy: Retain
+    DeletionPolicy: RetainExceptOnCreate
     UpdateReplacePolicy: Retain
     Properties:
       TableName: !Ref TableName
@@ -161,6 +181,58 @@ Resources:
           MetricValue: "1"
           DefaultValue: 0
 
+  IngestionFailureAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: A forecast ingestion run failed or was refused.
+      Namespace: WinterWay
+      MetricName: IngestionFailures
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+
+  # A run that times out or crashes writes no FAILED line, so the filters above miss it.
+  IngestionErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: A forecast ingestion run timed out or crashed.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ForecastIngestionFn
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+
+  # Runs are 3 hours apart, so 4 empty hours in a row means one did not start. Only with the schedule
+  # on: without it, having no runs is normal.
+  IngestionMissingAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: ScheduleEnabled
+    Properties:
+      AlarmDescription: No forecast ingestion run started in 4 hours.
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ForecastIngestionFn
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 4
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+
   # --- Roles (explicit, so nothing is broader than listed here) -----------------------------
 
   ForecastIngestionRole:
@@ -213,13 +285,13 @@ Resources:
                 Effect: Allow
                 Action: s3:GetObject
                 Resource: !Sub "${SnapshotBucket.Arn}/live/*"
-              - Sid: ReadPointerOnly
+              - Sid: ReadPointerAndAttempt
                 Effect: Allow
                 Action: dynamodb:GetItem
                 Resource: !GetAtt MetaTable.Arn
                 Condition:
                   ForAllValues:StringEquals:
-                    dynamodb:LeadingKeys: ["LIVE#POINTER"]
+                    dynamodb:LeadingKeys: ["LIVE#POINTER", "LIVE#ATTEMPT"]
               - Sid: OwnLogGroupOnly
                 Effect: Allow
                 Action: [logs:CreateLogStream, logs:PutLogEvents]
@@ -270,6 +342,23 @@ Resources:
           WW_STATIC_DATA: /var/task/data
           WW_FETCH_ATTEMPTS: !Ref FetchAttempts
           WW_LOG_LEVEL: !Ref LogLevel
+      Events:
+        # SAM turns this into an AWS::Scheduler::Schedule named ForecastIngestionFnEvery3Hours (PRD 10: ScheduleV2).
+        # RoleArn is ours, so SAM makes no role. OmitName lets CloudFormation name it, so a second stack can coexist.
+        Every3Hours:
+          Type: ScheduleV2
+          Properties:
+            Description: Forecast ingestion every 3 hours. rate() counts from when the schedule is created; the handler floors each run to its 3-hour slot.
+            ScheduleExpression: rate(3 hours)
+            State: !Ref ScheduleState
+            FlexibleTimeWindow:
+              Mode: "OFF"
+            Input: '{"scheduled_time": "<aws.scheduler.scheduled-time>"}'
+            RoleArn: !GetAtt IngestionSchedulerRole.Arn
+            RetryPolicy:
+              MaximumRetryAttempts: 0
+              MaximumEventAgeInSeconds: 3600
+            OmitName: true
 
   CoreApiFn:
     Type: AWS::Serverless::Function
@@ -278,7 +367,7 @@ Resources:
       Handler: backend.api.lambda_entry.lambda_handler
       Role: !GetAtt CoreApiRole.Arn
       Timeout: 15
-      MemorySize: 512
+      MemorySize: 1024  # CPU-bound: more memory means more CPU, so a request is faster for about the same cost.
       LoggingConfig:
         LogFormat: Text
         LogGroup: !Ref CoreApiLogGroup
@@ -321,29 +410,11 @@ Resources:
       # No CorsConfiguration: backend/api/lambda_entry.py owns CORS (WW_ALLOWED_ORIGINS).
       FailOnWarnings: true
       DefaultRouteSettings:
-        ThrottlingRateLimit: 10
-        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: !Ref ApiRateLimit
+        ThrottlingBurstLimit: !Ref ApiBurstLimit
       AccessLogSettings:
         DestinationArn: !GetAtt HttpApiAccessLogGroup.Arn
         Format: '{"requestId":"$context.requestId","time":"$context.requestTime","method":"$context.httpMethod","path":"$context.path","status":"$context.status","latencyMs":"$context.responseLatency","integrationStatus":"$context.integrationStatus","integrationError":"$context.integrationErrorMessage"}'
-
-  # --- Schedule -----------------------------------------------------------------------------
-
-  IngestionSchedule:
-    Type: AWS::Scheduler::Schedule
-    Properties:
-      Description: Forecast ingestion every 3 hours. rate() counts from when the schedule is created; the handler floors each run to its 3-hour slot.
-      ScheduleExpression: rate(3 hours)
-      State: !Ref ScheduleState
-      FlexibleTimeWindow:
-        Mode: "OFF"
-      Target:
-        Arn: !GetAtt ForecastIngestionFn.Arn
-        RoleArn: !GetAtt IngestionSchedulerRole.Arn
-        Input: '{"scheduled_time": "<aws.scheduler.scheduled-time>"}'
-        RetryPolicy:
-          MaximumRetryAttempts: 0
-          MaximumEventAgeInSeconds: 3600
 
 Outputs:
   SnapshotBucketName:
@@ -357,8 +428,11 @@ Outputs:
     Value: !Ref ForecastIngestionFn
   CoreApiFunctionName:
     Value: !Ref CoreApiFn
+  HttpApiId:
+    Value: !Ref HttpApi
   IngestionScheduleName:
-    Value: !Ref IngestionSchedule
+    Description: The schedule SAM makes from the Every3Hours event on ForecastIngestionFn.
+    Value: !Ref ForecastIngestionFnEvery3Hours
   IngestionScheduleState:
     Value: !Ref ScheduleState
   IngestionLogGroupName:

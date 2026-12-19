@@ -20,10 +20,10 @@ from backend.api.boundary import parse_request
 from backend.api.context import load_context, packaged_rules
 from backend.api.contract import validator
 from backend.domain.assess import assess
-from backend.domain.timing import IST
+from backend.domain.timing import IST, iso_utc
 from backend.io.open_meteo import CONFIG
 from backend.io.snapshot import current_snapshot, write_snapshot
-from backend.io.store import MemoryStore, ObjectConflict, Pointer, StoreError, is_newer
+from backend.io.store import AttemptStatus, MemoryStore, ObjectConflict, Pointer, StoreError, is_newer
 from backend.jobs import ingest as job
 from backend.jobs.ingest import (
     DUPLICATE_SLOT,
@@ -332,6 +332,32 @@ def test_a_failed_newer_run_reports_degraded_and_keeps_the_earlier_forecast():
     assert health["last_successful_ingestion_utc"] == good.pointer.fetched_utc
     assert health["snapshot_id"] == good.snapshot_id
     assert health["correlation_id"] == failed.correlation_id
+
+
+@pytest.mark.parametrize("running_for, expected", [
+    (timedelta(seconds=360), "OK"),  # Still within the function's timeout.
+    (job.ATTEMPT_ABANDONED_AFTER, "OK"),
+    (job.ATTEMPT_ABANDONED_AFTER + timedelta(seconds=1), "DEGRADED"),
+])
+def test_a_newer_run_left_in_progress_reports_degraded_once_abandoned(running_for, expected):
+    store = MemoryStore()
+    good = run(store)[0]
+    now = SLOT_15 + timedelta(hours=3) + LAG
+    assert store.record_attempt(AttemptStatus(
+        "2026-01-01T18:00:00Z", "IN_PROGRESS", iso_utc(now - running_for), "inv-2", "corr-2"))
+    health = live_health(store, now)
+    HEALTH.validate(health)
+    assert (health["status"], health["last_attempt_status"]) == (expected, "IN_PROGRESS")
+    assert health["snapshot_id"] == good.snapshot_id
+    assert live_health(store, SLOT_15 + LAG + timedelta(hours=8))["status"] == "STALE"  # STALE still wins.
+
+
+def test_an_old_in_progress_record_of_the_published_slot_is_not_a_failure():
+    store = MemoryStore()
+    good = run(store)[0]
+    assert store.record_attempt(AttemptStatus(
+        good.slot_id, "IN_PROGRESS", "2026-01-01T15:00:00Z", "inv-2", "corr-2"))
+    assert live_health(store, SLOT_15 + LAG)["status"] == "OK"
 
 
 def test_health_is_ok_after_success_and_stale_once_too_old():

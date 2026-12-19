@@ -5,6 +5,18 @@ Translates an API Gateway HTTP API (payload format 2.0) event into the existing
 response. Every request goes through the same public path as the local API,
 release gate included. No calculation happens here.
 
+It adds one thing to that answer: in a successful LIVE context, the
+`live_pipeline_health` block is replaced by the pipeline's real status
+(`backend.jobs.ingest.live_health`, PRD 10.2), read from the same store. No
+other field changes, `context_id` included. If the status cannot be read, does
+not fit the contract or names another snapshot than the reply, the UNAVAILABLE
+block stays and the request still succeeds.
+Replays, assessments and error replies are passed through as they are.
+
+A successful reply is gzipped when the request's Accept-Encoding allows it (PRD
+10.3: an assessment is about 223 KB). The JSON inside is the same; errors and
+preflight answers are never compressed.
+
 Data. `handle()` reads one data folder laid out like the repository's `data/`.
 This module builds that folder in the Lambda's writable /tmp:
 
@@ -34,6 +46,7 @@ Environment:
 
 import base64
 import binascii
+import gzip
 import hashlib
 import json
 import logging
@@ -42,14 +55,15 @@ import re
 import shutil
 import uuid
 from collections.abc import Mapping
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from backend.io.aws_store import S3DynamoStore
 from backend.io.open_meteo import CONFIG
 from backend.io.store import IngestionStore, Pointer, StoreError
-from backend.jobs.ingest import object_keys
+from backend.jobs.ingest import live_health, object_keys
 
+from .contract import validator
 from .handler import MAX_BODY_BYTES, handle
 
 DEFAULT_STATIC_DATA = "/var/task/data"
@@ -57,6 +71,8 @@ DEFAULT_CACHE_DIR = "/tmp/winterway"
 STATIC_FOLDERS = ("route", "terrain", "evidence", "replay")  # Never "live".
 _FOLDER = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
 _HEADERS = {"Content-Type": "application/json", "Cache-Control": "no-store"}
+_HEALTH = validator("LivePipelineHealth")
+MIN_GZIP_BYTES = 1024  # Smaller replies fit in one packet; compressing them gains nothing.
 
 log = logging.getLogger("winterway.api")
 
@@ -107,6 +123,8 @@ def respond(
             root = prepare_data(environ, store)
             query = event.get("queryStringParameters") or {}
             status, reply = handle(method, path, query if isinstance(query, Mapping) else {}, body, root, now=now)
+            if path == "/v1/context" and status == 200 and reply.get("mode") == "LIVE":
+                reply = _with_live_health(reply, _container.store, now or datetime.now(UTC))
     except Exception as error:  # Anything unexpected in the adapter itself: same safe shape as handle()'s 500.
         # The type only: an exception's text could carry AWS or request details.
         log.error(json.dumps({"event": "adapter_error", "request_id": request_id, "error": type(error).__name__}))
@@ -115,7 +133,28 @@ def respond(
     correlation = reply.get("correlation_id") or request_id
     log.info(json.dumps({"event": "request", "request_id": request_id, "correlation_id": correlation,
                          "status": status, "path": _safe_path(event)}, sort_keys=True))
-    return _proxy(status, headers | {"X-Correlation-Id": correlation}, reply)
+    response = _proxy(status, headers | {"X-Correlation-Id": correlation}, reply)
+    return _gzipped(response) if status == 200 and _accepts_gzip(event) else response
+
+
+def _with_live_health(reply: dict, store: IngestionStore, now: datetime) -> dict:
+    """The LIVE context with the pipeline's real status, or exactly as it was.
+
+    The status is extra information about a context that is already good, so no
+    failure here may fail the request.
+    """
+    try:
+        health = live_health(store, now)
+        _HEALTH.validate(health)  # A bad stored value must not reach the client either.
+    except Exception as error:  # A code or type only: the text could carry stored values or AWS details.
+        code = error.code if isinstance(error, StoreError) else type(error).__name__
+        log.warning(json.dumps({"event": "live_health_unavailable", "code": code}))
+        return reply
+    # The status is a second read. A publish can land between the two (PRD 3.1: one context per view).
+    if health["snapshot_id"] != reply.get("snapshot_id"):
+        log.warning(json.dumps({"event": "live_health_unavailable", "code": "SNAPSHOT_MISMATCH"}))
+        return reply
+    return reply | {"live_pipeline_health": health}
 
 
 # --- Data bundle ------------------------------------------------------------------
@@ -136,7 +175,9 @@ def prepare_data(environ: Mapping[str, str], store: IngestionStore | None = None
         pointer = store.read_pointer()
         if pointer is None:
             return _withdraw(state, "NO_ACTIVE_SNAPSHOT")
-        if pointer.model_id != CONFIG["live"]["model"] or not _FOLDER.match(pointer.folder):
+        # A stored NULL reads back as None, so check the type before matching it.
+        if (pointer.model_id != CONFIG["live"]["model"] or not isinstance(pointer.folder, str)
+                or not _FOLDER.match(pointer.folder)):
             return _withdraw(state, "POINTER_NOT_LIVE")
         if pointer.manifest_sha256 == state.active_sha and (live / "current.json").is_file():
             return state.root  # Warm and unchanged: no S3 call.
@@ -227,6 +268,22 @@ def cors_headers(event: object, environ: Mapping[str, str]) -> dict:
     }
 
 
+def _accepts_gzip(event: object) -> bool:
+    """Whether Accept-Encoding allows gzip: named, or covered by `*`, with a weight above zero."""
+    weights = {}
+    for entry in (_header(event, "accept-encoding") or "").split(","):
+        coding, *parameters = (piece.strip().lower() for piece in entry.split(";"))
+        weights[coding] = 1.0
+        for parameter in parameters:
+            name, _, value = parameter.partition("=")
+            if name.strip() == "q":
+                try:
+                    weights[coding] = float(value)
+                except ValueError:
+                    weights[coding] = 0.0  # Unreadable: send it plain, which every client can read.
+    return weights.get("gzip", weights.get("*", 0.0)) > 0
+
+
 def _method_and_path(event: object) -> tuple[str, str]:
     http = event["requestContext"]["http"]
     path = event.get("rawPath") or http["path"]
@@ -285,4 +342,17 @@ def _proxy(status: int, headers: dict, reply: dict | None) -> dict:
         "headers": headers,
         "body": "" if reply is None else json.dumps(reply, ensure_ascii=False, allow_nan=False),
         "isBase64Encoded": False,
+    }
+
+
+def _gzipped(response: dict) -> dict:
+    """The same reply compressed, if it is big enough to gain. HTTP API sends the decoded bytes."""
+    data = response["body"].encode("utf-8")
+    if len(data) < MIN_GZIP_BYTES:
+        return response
+    vary = ", ".join(filter(None, (response["headers"].get("Vary"), "Accept-Encoding")))
+    return response | {
+        "headers": response["headers"] | {"Content-Encoding": "gzip", "Vary": vary},
+        "body": base64.b64encode(gzip.compress(data, compresslevel=6, mtime=0)).decode("ascii"),
+        "isBase64Encoded": True,
     }

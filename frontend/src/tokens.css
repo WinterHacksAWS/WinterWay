@@ -12,6 +12,10 @@
   --muted: #535f6a;
   --warning: #ffd21f;
   --noticeInk: #16202a;
+  /* Official road access. Unverified keeps the route colour, so the map reads as it always has. */
+  --open: #1d7a46;
+  --restricted: #b85400;
+  --closed: #b3201f;
   --control: 6px;
   --surface: 10px;
   --tiny: 12px;
@@ -38,6 +42,9 @@
   --accent: #49d5ff;
   --soft: #e4f2ff14;
   --playmark: #0e1b2d;
+  --open: #5fd39a;
+  --restricted: #ffa45c;
+  --closed: #ff7b73;
 }
 @media (max-width: 1100px) {
   :root {
@@ -64,5 +71,8 @@
     --accent: #49d5ff;
     --soft: #e4f2ff14;
     --playmark: #0e1b2d;
+    --open: #5fd39a;
+    --restricted: #ffa45c;
+    --closed: #ff7b73;
   }
 }

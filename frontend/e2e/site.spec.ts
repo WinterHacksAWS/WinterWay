@@ -14,7 +14,8 @@ const ist = (utc: string) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/
 async function open(page: Page, port: number) {
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
-  await page.context().route(/^https:/, (route) => route.abort()); // No outside services: the road must show without them.
+  // The context, not the page, so the map's workers can't reach outside services either. The road must show without them.
+  await page.context().route(/^https:/, (route) => route.abort());
   const context = await page.request.get(`${at(PORTS.live)}v1/context?mode=LIVE`).then((r) => r.json()) as ContextResponse;
   await page.clock.setFixedTime(Date.parse(context.reference_time_utc) + HOUR / 2);
   await page.goto(at(port));
@@ -42,6 +43,21 @@ test("the notice is on screen, large, and above every result", async ({ page }) 
   expect(noticeBox!.y + noticeBox!.height).toBeLessThan(timesBox!.y);
   expect(noticeBox!.width).toBeGreaterThanOrEqual(timesBox!.width - 1);
   expect(problems).toEqual([]);
+});
+
+test("the whole notice is on screen without scrolling on a short phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  const next = answer(page);
+  await open(page, PORTS.live);
+  const result = await next;
+  await expect(times(page)).toHaveCount(4);
+  await expect(page.locator(".notice p")).toHaveText(result.exposure_notice!);
+  await expect(page.locator(".notice")).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  const [box, timesBox] = [(await page.locator(".notice").boundingBox())!, (await page.locator(".times").boundingBox())!];
+  expect(box.y + box.height).toBeLessThanOrEqual(667);
+  expect(box.y + box.height).toBeLessThan(timesBox.y);
+  expect(await page.locator(".notice p").evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(17);
 });
 
 test("the notice stays with the result after every change of plan", async ({ page }) => {
@@ -94,6 +110,51 @@ test("the road is drawn and can be picked on the map, without the background", a
   }).toPass();
 });
 
+test("the two journey strips lie side by side on one axis", async ({ page }) => {
+  await open(page, PORTS.live);
+  await expect(times(page)).toHaveCount(4);
+  const [going, coming] = [page.locator(".strip").first(), page.locator(".strip").last()];
+  const [above, below] = [(await going.boundingBox())!, (await coming.boundingBox())!];
+  expect(above.y + above.height).toBeLessThan(below.y);
+  expect([below.x, below.width]).toEqual([above.x, above.width]);
+  await expect(page.locator(".strip [data-selected]")).toHaveCount(2);
+  const names = await page.locator(".axis span").all();
+  expect(names).toHaveLength(7);
+  let right = 0; // No town name runs into the one before it.
+  for (const name of names) {
+    const box = (await name.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(right);
+    right = box.x + box.width;
+  }
+  expect(right).toBeLessThanOrEqual(above.x + above.width + 1);
+  await page.locator(".map").scrollIntoViewIfNeeded();
+  await expect(page.getByText("Map background unavailable. The road is still drawn.")).toBeVisible(); // Outside requests are blocked.
+});
+
+// A made-up background: the map's vector source, served from a test host. The first few tiles can be lost, or all of them.
+// Its tiles are fetched by the map's workers, so the routes are on the browser context, and win over open()'s block.
+for (const [lost, words] of [[1, 0], [Infinity, 1]] as const) {
+  test(`the background is called unavailable only when no tile arrives (${lost} lost)`, async ({ page }) => {
+    let asked = 0, sent = 0;
+    const cors = { "access-control-allow-origin": "*" };
+    await open(page, PORTS.live);
+    await page.context().route("https://tiles.openfreemap.org/planet", (route) => route.fulfill({
+      headers: cors,
+      json: { tilejson: "3.0.0", tiles: ["https://tiles.test/{z}/{x}/{y}.pbf"], minzoom: 0, maxzoom: 14 },
+    }));
+    await page.context().route("https://tiles.test/**", (route) => {
+      if (asked++ < lost) return route.abort();
+      sent++;
+      return route.fulfill({ headers: cors, contentType: "application/x-protobuf", body: Buffer.alloc(0) }); // An empty tile is a valid one.
+    });
+    await page.reload();
+    await page.locator(".map").scrollIntoViewIfNeeded();
+    await expect.poll(() => (words ? asked : sent)).toBeGreaterThan(0);
+    await page.waitForTimeout(1000); // Let the map take in what arrived.
+    await expect(page.getByText("Map background unavailable. The road is still drawn.")).toHaveCount(words);
+  });
+}
+
 test("an official closure is shown apart from exposure, with the notice still there", async ({ page }) => {
   await open(page, PORTS.closed);
   await expect(page.getByRole("alert")).toContainText("An official notice blocks this trip");
@@ -105,6 +166,30 @@ test("while the gate is closed the public site shows no trip", async ({ page }) 
   await open(page, PORTS.public);
   await expect(page.getByRole("heading", { name: "WinterWay isn't open to the public yet" })).toBeVisible();
   await expect(times(page)).toHaveCount(0);
+});
+
+test("the fog camera is one click away, and the trip is still there afterwards", async ({ page }) => {
+  const { problems } = await open(page, PORTS.live);
+  await page.getByLabel("Leave from").selectOption("KUFRI");
+  await page.getByRole("slider", { name: /^Stay in/ }).fill("45");
+  await expect(page.getByRole("heading", { name: /^Kufri to Narkanda and back/ })).toBeVisible();
+  // The camera's headers give it several cores. Here they could block the map, so they must be there only.
+  expect(await page.evaluate(() => crossOriginIsolated)).toBe(false);
+
+  await page.getByRole("link", { name: "Fog camera" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Fog camera" })).toBeVisible();
+  await expect(page.getByText("An empty picture does not mean the road is clear.")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("link", { name: "Fog camera" })).toHaveAttribute("aria-current", "page");
+  expect(await page.evaluate(() => crossOriginIsolated)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+  await page.getByRole("link", { name: "Trip planner" }).click();
+  await expect(page.getByRole("heading", { name: /^Kufri to Narkanda and back/ })).toBeVisible();
+  await expect(page.getByRole("slider", { name: /^Stay in/ })).toHaveValue("45");
+  await expect(page.getByRole("heading", { name: "Winter exposure not assessed" })).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".town")).not.toHaveCount(0); // The map is drawn.
+  expect(await page.evaluate(() => crossOriginIsolated)).toBe(false);
+  expect(problems).toEqual([]);
 });
 
 test("a departure in the past is refused and the old times go", async ({ page }) => {
@@ -146,9 +231,25 @@ test("a stretch explains what the model said, without judging it", async ({ page
   await page.getByText("Why this stretch is not assessed").click();
   const why = page.locator(".why");
   const air = result.traces.find((t) => t.trace_id === result.outbound.traversals[0]!.trace_id)!.inputs.find((i) => i.name === "temperature_2m")!;
-  await expect(why.getByRole("row", { name: /Air temperature/ }).getByRole("cell").first()).toHaveText(`${(air.value as number).toFixed(1)} °C`);
+  const compared = page.getByRole("table", { name: "Going vs Coming back" });
+  await expect(compared).toBeVisible();
+  await expect(compared.getByRole("row", { name: /Air temperature/ }).getByRole("cell").first()).toHaveText(`${(air.value as number).toFixed(1)} °C`);
   await expect(why.getByRole("row", { name: /Exposure rules applied/ })).toContainText("None exist");
   await expect(why).toContainText("does not mean the road is clear");
+});
+
+test("the comparison is in sight and inside the page", async ({ page }, info) => {
+  await open(page, PORTS.live); // 1280 px wide on the desktop project, 375 px on the phone one.
+  const compared = page.getByRole("table", { name: "Going vs Coming back" });
+  await expect(compared).toBeVisible();
+  await expect(page.locator(".why")).not.toHaveAttribute("open");
+  await expect(compared.getByRole("rowheader")).toHaveText(["Estimated passage", "Air temperature", "Dew point", "Precipitation in that hour", "Snowfall in that hour", "Sun and shade"]);
+  const panel = (await page.locator(".stretch").boundingBox())!;
+  const table = (await compared.boundingBox())!;
+  expect(table.x).toBeGreaterThanOrEqual(panel.x);
+  expect(table.x + table.width).toBeLessThanOrEqual(panel.x + panel.width + 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  await page.locator(".compare").screenshot({ path: info.outputPath("compare.png") });
 });
 
 test("the printed plan carries the notice, its date and its versions", async ({ page }, info) => {
@@ -159,6 +260,7 @@ test("the printed plan carries the notice, its date and its versions", async ({ 
   await expect(page.getByText(/^Printed .* India time\.$/)).toBeVisible();
   await expect(page.getByText(context.context_id)).toBeVisible();
   await expect(page.locator(".planner")).toBeHidden();
+  for (const nav of await page.locator("nav").all()) await expect(nav).toBeHidden(); // The page switch and the menu.
   const pdf = await page.pdf({ format: "A4", path: info.outputPath("plan.pdf"), printBackground: true });
   expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)!.length).toBeLessThanOrEqual(2);
 });
@@ -204,7 +306,7 @@ test("illustrated return follows the API, with no reassessment or autoplay under
  const result=await next;
  const slider=page.getByRole("slider",{name:"Light along your drive"});
  await slider.press("End");
- await expect(slider).toHaveAttribute("aria-valuetext",new RegExp(ist(result.home_arrival_utc)+", Return"));
+ await expect(slider).toHaveAttribute("aria-valuetext",new RegExp(ist(result.home_arrival_utc).replace(/\s/g,"\\s")+", Return"));
  await slider.press("Home");
  await slider.press("Shift+ArrowRight");
  await expect(slider).toHaveValue("600000");

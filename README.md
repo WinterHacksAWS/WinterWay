@@ -1,8 +1,8 @@
 # WinterWay
 
-Plans a round trip on the Shimla–Narkanda road by comparing modelled winter
-exposure on the same stretch going out and coming back. Official road access is
-reported separately. WinterWay does not detect ice, measure road conditions or
+Plans a round trip on the Shimla–Narkanda road: when you pass each stretch going
+out and coming back. It is designed to compare modelled winter exposure too, but
+exposure is not assessed yet. Official road access is reported separately. WinterWay does not detect ice, measure road conditions or
 certify that travel is safe.
 
 **Status (19 December 2026, commit `eddef5c`):**
@@ -14,8 +14,8 @@ certify that travel is safe.
   approved exception (E3), not as compliant with the PRD.
 - **AWS code is written and tested with stand-ins for AWS. Nothing is deployed.**
 - **The public release gate is closed**, so the public API refuses every trip.
-- **The fog camera** (`fog-camera/`) is a separate experimental page. It is not in
-  the PRD, never changes a trip result and is not linked from the website.
+- **The fog camera** is the website's second page, at `/fog-camera/`. It is experimental,
+  not in the PRD, and never changes a trip result.
 
 New here? Read [PROJECT_HANDOFF](docs/PROJECT_HANDOFF.md), then
 [NEXT_STEPS](docs/NEXT_STEPS.md).
@@ -28,7 +28,7 @@ New here? Read [PROJECT_HANDOFF](docs/PROJECT_HANDOFF.md), then
 | [docs/AWS_TEAM_HANDOVER.md](docs/AWS_TEAM_HANDOVER.md) | The AWS work: what is built, what is unproven |
 | [infra/README.md](infra/README.md) | Commands to build, deploy, roll back and clean up on AWS |
 | [docs/AWS_INGESTION_HANDOFF.md](docs/AWS_INGESTION_HANDOFF.md) | The detailed AWS design |
-| [fog-camera/README.md](fog-camera/README.md) | The fog camera: how to run it, what was measured, its limits |
+| [frontend/fog-camera/README.md](frontend/fog-camera/README.md) | The fog camera: how to run it, what was measured, its limits |
 | [docs/evidence/project-status-and-prd-gap-audit.md](docs/evidence/project-status-and-prd-gap-audit.md) | Every PRD requirement and its status |
 | [docs/decisions.md](docs/decisions.md) | Decisions and owner exceptions D1, E1, E2, E3 |
 | [docs/SUBMISSION.md](docs/SUBMISSION.md) | Write-up, video script and checklist |
@@ -50,8 +50,8 @@ Older plans and audits are kept as records. If one disagrees with the documents 
 | `backend/api/` | Request validation, context building, the release gate, and the Lambda entry point of the API |
 | `backend/jobs/` | Scheduled forecast fetch and its Lambda entry point. Never run on AWS |
 | `infra/` | The AWS SAM template and deployment guide. Not deployed |
-| `frontend/` | The website (React, Vite, MapLibre), the TypeScript types generated from the schema, and browser tests |
-| `fog-camera/` | The fog camera, a separate page with its own packages and tests |
+| `frontend/` | The website: the trip planner (React, Vite, MapLibre), the TypeScript types generated from the schema, and browser tests |
+| `frontend/fog-camera/` | The website's fog camera page, with its tests |
 | `scripts/` | Offline data preparation, source checks, the local API, the Lambda bundle, research (`scripts/research/`) |
 | `config/` | Corridor, weather source, the approved rule-free rules file, approved hashes, release gates |
 | `data/` | Versioned route, terrain, replay, official notices, the live forecast and the research dataset. Downloads go to `data/raw/`, which is ignored |
@@ -74,12 +74,10 @@ npm test
 ```
 
 To use the website, run `python -m scripts.local_api` in one terminal and
-`npm run dev` (in `frontend/`) in another, then open <http://localhost:5173>.
+`npm run dev` (in `frontend/`) in another, then open <http://localhost:5173>. The links at the
+top lead to the trip planner and the fog camera. The first start downloads the camera's two models (24 MB).
 The stored forecast has been out of date since about 3:55 am on 19 December, and covers
 departures only until 20 December, 20:30 India time. The site says so.
-
-To use the fog camera, run `npm ci`, `npm run models` and `npm run dev` in `fog-camera/`,
-then open <http://localhost:5190>.
 
 Without the `gis` extra the route builder and terrain tests are skipped. The
 engine, stored data and everything that will run in Lambda do not need it.
@@ -109,5 +107,5 @@ the diff. To change the route, see [docs/route-versioning.md](docs/route-version
   Copernicus WorldDEM-30.
 - Reanalysis comparison: NASA POWER (MERRA-2).
 - Fog camera: YOLOX models (Megvii, Apache 2.0) and ONNX Runtime Web (Microsoft, MIT).
-  Details in [its README](fog-camera/README.md#credits).
+  Details in [its README](frontend/fog-camera/README.md#credits).
 - Elevation comparison: NASA SRTM through [OpenTopoData](https://www.opentopodata.org/).

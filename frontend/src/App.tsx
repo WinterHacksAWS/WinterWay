@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { usePage } from "./navigation.ts";
 import { About, Sources } from "./Reading.tsx";
 import { Guard } from "./Guard.tsx";
-import { useTrip } from "./useTrip.ts";
+import { offeredDays, useTrip } from "./useTrip.ts";
 import { PlanFields } from "./PlanFields.tsx";
 import { Journey } from "./Journey.tsx";
 import { Problem } from "./Problem.tsx";
@@ -17,18 +17,26 @@ export function App() {
     if (active) start(true);
   }, [active]);
   const pause = (!started && !active) || page.name === "invalid";
-  const { context, plan, result, setPlan, load, busy, failure, invalidLink } = useTrip(
+  const { context, plan, result, setPlan, load, busy, failure, invalidLink, rechecked } = useTrip(
     linked,
     pause,
   );
+  // Every day in the stored forecast has passed: there is nothing to plan, so nothing is asked.
+  const over = context !== null && offeredDays(context).length === 0;
   const [editing, edit] = useState(false);
   return (
     <div className={editing ? "app editing" : "app"}>
       <header className="bar">
         <h1>WinterWay</h1>
         <span className="corridor">Shimla–Narkanda road</span>
-        {!home && <a href="#/">Trip planner</a>}
-        {home && plan && result && !failure && (
+        {/* The fog camera is its own page (fog-camera/index.html): the headers it needs could block this page's map. */}
+        <nav className="pages" aria-label="Pages">
+          <a href="#/" aria-current={home ? "page" : undefined}>
+            Trip planner
+          </a>
+          <a href="/fog-camera/">Fog camera</a>
+        </nav>
+        {home && plan && result && !failure && !over && (
           <button className="mobile text" onClick={() => edit(!editing)}>
             {editing ? "View trip" : "Change trip"}
           </button>
@@ -62,9 +70,9 @@ export function App() {
       <main
         tabIndex={-1}
         aria-busy={busy}
-        className={!home ? "reading" : context && plan ? "workspace" : "standalone"}
+        className={!home ? "reading" : context && plan && !over ? "workspace" : "standalone"}
       >
-        {home && context && plan && (
+        {home && context && plan && !over && (
           <PlanFields
             context={context}
             plan={plan}
@@ -102,6 +110,14 @@ export function App() {
           </p>
         ) : failure ? (
           <Problem error={failure} retry={load} />
+        ) : over ? (
+          <section className="problem">
+            <h2>No day left to plan</h2>
+            <p>The stored forecast has no day left to plan. Try again later.</p>
+            <button className="primary" onClick={load}>
+              Try again
+            </button>
+          </section>
         ) : plan && !plan.time ? (
           <p className="loading">Enter a departure time to see your trip.</p>
         ) : (
@@ -128,6 +144,7 @@ export function App() {
                 key={result.plan_id}
                 context={context}
                 trip={result}
+                rechecked={rechecked}
               />
             </Guard>
           )

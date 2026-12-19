@@ -42,8 +42,8 @@ Returns `ContextResponse`: `context_id` (content-derived), versions of route,
 terrain, mapping, ruleset, evidence and snapshot, provider and model, data
 window (`data_start_utc`, `data_end_utc`, `local_dates`, `gap_flags`),
 waypoints, the 40 segments with geometry, the five weather points,
-`live_pipeline_health` (always `UNAVAILABLE` until
-[Task 5](NEXT_STEPS.md#task-5-show-real-update-status) is done),
+`live_pipeline_health` (the real status from the Lambda
+API in LIVE; always `UNAVAILABLE` from the local API, which has no pipeline),
 `historical_manifest` (replay only), `capabilities` (matrix and outlook both
 false), and `exposure_assessment` with `exposure_notice`.
 

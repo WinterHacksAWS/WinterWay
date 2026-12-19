@@ -24,8 +24,8 @@ const models = new Map<Model, Promise<ort.InferenceSession>>();
 function load(model: Model, single: boolean) {
   let session = models.get(model);
   if (!session) {
-    session = Promise.all([download(`${import.meta.env.BASE_URL}models/yolox_${model}.onnx`), ort.env.wasm.wasmBinary ?? download(wasm)]).then(([network, engine]) => {
-      // Browsers allow several threads only with the two headers in vite.config.ts. Without them it still works, slower.
+    session = Promise.all([download(`/fog-camera/models/yolox_${model}.onnx`), ort.env.wasm.wasmBinary ?? download(wasm)]).then(([network, engine]) => {
+      // Browsers allow several threads only with the two headers in vite.config.ts and customHttp.yml. Without them it still works, slower.
       ort.env.wasm.numThreads = self.crossOriginIsolated && !single ? Math.min(4, Math.ceil(navigator.hardwareConcurrency / 2)) : 1;
       ort.env.wasm.wasmBinary = engine;
       self.postMessage({ started: true } satisfies Answer);

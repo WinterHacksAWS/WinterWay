@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from backend.api import gates, handler
 from backend.api.contract import validator
 from backend.domain.models import EXPOSURE_NOT_ASSESSED_NOTICE
-from scripts.local_api import create_app
+from scripts.local_api import PREVIEW, create_app
 from scripts.publish_records import publish
 from tests.test_context_build import FETCHED, data, encode, notice, segment_ids  # noqa: F401
 
@@ -177,3 +177,22 @@ def test_an_unexpected_error_leaks_nothing_and_can_be_traced(preview, monkeypatc
     assert set(answer.json()) == {"message", "correlation_id"} and "secret" not in json.dumps(answer.json())
     assert answer.json()["correlation_id"] in caplog.text and "secret detail" in caplog.text
     assert "access-control-allow-origin" in answer.headers  # So the frontend can show the failure.
+
+
+def test_a_missing_trace_is_logged_and_the_status_still_served(data, caplog):  # noqa: F811
+    """PRD 11.3: the explanation is flagged and logged; the answer is not withheld."""
+    local = client(data)
+    request = trip(context_id(local))
+    with caplog.at_level(logging.ERROR, logger="winterway.api"):
+        complete = local.post("/v1/assess", json=request).json()
+    assert "decision trace unavailable" not in caplog.text
+
+    def without_one_trace(*args):
+        reply = PREVIEW.assess(*args)
+        return reply | {"traces": reply["traces"][1:]}
+
+    with caplog.at_level(logging.ERROR, logger="winterway.api"):
+        status, reply = handler.handle("POST", "/v1/assess", {}, json.dumps(request).encode(), data,
+                                       handler.Service(PREVIEW.load, without_one_trace), now=FETCHED)
+    assert (status, reply["status"]) == (200, complete["status"])
+    assert f"decision trace unavailable for plan {complete['plan_id']}: 1 missing" in caplog.text
