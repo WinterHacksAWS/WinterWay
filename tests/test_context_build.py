@@ -151,7 +151,7 @@ def test_each_segment_reads_its_own_weather_point_and_says_where_it_is(data):
     assert result["access_summary"] == "UNKNOWN"
 
 
-def test_the_public_path_refuses_rules_that_are_not_approved(data):
+def test_the_public_path_refuses_rules_that_are_not_approved(data, closed_gate):
     draft = sample_rules()  # a draft with rules, never approved
     assert not draft.publishable
     loaded = load_context(data, "LIVE", draft)
@@ -311,7 +311,7 @@ def test_each_mode_reads_only_its_own_data(data):
     assert refused(lambda: load_context(data, "HISTORICAL_REPLAY", packaged_rules())) == (503, "REPLAY_UNAVAILABLE")
 
 
-def test_the_stored_replay_with_draft_rules_classifies_nothing():
+def test_the_stored_replay_with_draft_rules_classifies_nothing(closed_gate):
     loaded = load_context(DATA, "HISTORICAL_REPLAY", packaged_rules())
     validator("ContextResponse").validate(loaded.response)
     assert loaded.response["historical_manifest"]["manifest_id"] == REPLAY_MANIFEST["replay_id"]
