@@ -6,7 +6,11 @@ requires-python = ">=3.13"
 dependencies = ["jsonschema==4.26.0"]
 
 [project.optional-dependencies]
-dev = ["pytest==9.0.3", "hypothesis==6.151.9", "fastapi==0.168.3", "uvicorn==0.58.0", "httpx2==2.18.1"]
+dev = ["pytest==9.0.3", "hypothesis==6.151.9", "fastapi==0.168.3", "uvicorn==0.58.0", "httpx2==2.18.1",
+       # Tests of the AWS adapters only. Never a runtime dependency: Lambda provides boto3.
+       "boto3==1.45.4", "moto[s3,dynamodb]==5.2.7",
+       # Reads infra/template.yaml in tests/test_infra_template.py.
+       "pyyaml==6.0.5"]
 # Offline data preparation only. Never installed in Lambda.
 gis = ["numpy==2.5.5", "pandas==3.1.2", "pvlib==0.16.1", "pyproj==3.8.0", "rasterio==1.5.2"]
 
