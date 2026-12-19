@@ -30,11 +30,11 @@ const road = ({ context, access, selected }: RoadMapProps) => ({
   })),
 });
 
-/** Puts the background under the road. Any failure leaves the plain ground. */
-async function addBackground(view: MapView, towns: string[], signal: AbortSignal) {
+/** Puts the background under the road. Any failure leaves the plain ground, and is reported. */
+async function addBackground(view: MapView, towns: string[], signal: AbortSignal, failed: () => void) {
   try {
     const answer = await fetch(BACKGROUND, { signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]) });
-    if (!answer.ok) return;
+    if (!answer.ok) return failed();
     const style = await answer.json() as StyleSpecification;
     if (signal.aborted) return;
     const layers = style.layers.filter((l) => !("source-layer" in l && l["source-layer"] === "boundary")).map((l) =>
@@ -47,7 +47,9 @@ async function addBackground(view: MapView, towns: string[], signal: AbortSignal
         layers: [...next.layers, ...plain!.layers.filter((l) => "source" in l && l.source === "road")],
       }),
     });
-  } catch { /* Offline or blocked. */ }
+  } catch { // Offline or blocked.
+    if (!signal.aborted) failed();
+  }
 }
 
 export default function RoadMap(props: RoadMapProps) {
@@ -57,6 +59,7 @@ export default function RoadMap(props: RoadMapProps) {
   const latest = useRef(props);
   latest.current = props;
   const [broken, setBroken] = useState(false);
+  const [bare, setBare] = useState(false); // No background map.
 
   useEffect(() => {
     const bounds = new LngLatBounds();
@@ -77,6 +80,17 @@ export default function RoadMap(props: RoadMapProps) {
       return;
     }
     map.current = view;
+    setBare(false);
+    // One lost tile leaves a background on screen, so tiles count only while none has arrived.
+    let tiled = false;
+    view.on("error", (event) => {
+      if (!tiled && "sourceId" in event && event.sourceId !== "road") setBare(true);
+    });
+    view.on("sourcedata", (event) => {
+      if (!event.tile || event.sourceId === "road") return;
+      tiled = true;
+      setBare(false);
+    });
     view.addControl(new NavigationControl({ showCompass: false }), "top-left");
     for (const w of context.waypoints) {
       const starts = context.segments.find((s) => s.start_chainage_m === w.chainage_m);
@@ -94,7 +108,7 @@ export default function RoadMap(props: RoadMapProps) {
       view.addLayer({ id: "selected", type: "line", source: "road", filter: ["==", ["get", "selected"], true], layout, paint: { "line-color": "#ffd21f", "line-width": 18 } });
       view.addLayer({ id: "edge", type: "line", source: "road", layout, paint: { "line-color": "#fff", "line-width": 9 } });
       view.addLayer({ id: "road", type: "line", source: "road", layout, paint: { "line-color": COLOUR as never, "line-width": 5 } });
-      void addBackground(view, context.waypoints.map((w) => w.name), gone.signal);
+      void addBackground(view, context.waypoints.map((w) => w.name), gone.signal, () => setBare(true));
       view.on("click", ({ point: { x, y } }) => {
         const near = view.queryRenderedFeatures([[x - 12, y - 12], [x + 12, y + 12]], { layers: ["road"] })[0];
         const id = near?.properties.id as string | undefined;
@@ -110,5 +124,10 @@ export default function RoadMap(props: RoadMapProps) {
 
   return broken
     ? <p className="map-missing">The map can't be drawn in this browser. The times still work.</p>
-    : <div ref={box} className="map" role="region" aria-label="Map of the road" />;
+    : (
+      <div>
+        <div ref={box} className="map" role="region" aria-label="Map of the road" />
+        {bare && <p className="fine map-note" role="status">Map background unavailable. The road is still drawn.</p>}
+      </div>
+    );
 }

@@ -27,7 +27,12 @@ test("pictures", async ({ page }, { project }) => {
   await page.screenshot({ path: `${FOLDER}/${project.name}-first-screen.png` });
   await page.getByText("Why this stretch is not assessed").click();
   await page.evaluate(() => scrollTo(0, 0));
-  await page.screenshot({ path: `${FOLDER}/${project.name}-whole-page.png`, fullPage: true });
+  // Not fullPage: while capturing that, headless Chromium reports a 1 by 1 window for a
+  // moment, and the picture catches the map redrawn small. A window as tall as the page doesn't.
+  const { width } = page.viewportSize()!;
+  await page.setViewportSize({ width, height: await page.evaluate(() => document.documentElement.scrollHeight) });
+  await page.waitForTimeout(1000);
+  await page.screenshot({ path: `${FOLDER}/${project.name}-whole-page.png` });
   if (project.name !== "desktop") return;
   await page.pdf({ path: `${FOLDER}/printed-plan.pdf`, format: "A4", printBackground: true });
   await open(page, PORTS.public);
