@@ -276,6 +276,22 @@ and ingestion, so many simultaneous visitors may see refusals. The fog camera's 
 
 Requested in chat on 20 December 2026 by the team member whose AWS account is used. To be confirmed by the Project Owner.
 
+### E5. Public release gate opened (20 December 2026)
+
+**Decision.** `config/release_gates.json` has `open` and `frontend_disclosure_verified` set to `true`, so the public
+API serves the rule-free `EXPOSURE_NOT_ASSESSED` release (E2, E3) to anyone.
+
+**Condition met.** E2 condition 5: the public website shows `exposure_notice` prominently with every journey result.
+It is implemented and covered by the browser tests, and checked on the deployed website after this change.
+
+**Unchanged.** Every exposure grade stays `UNKNOWN` (D1); no threshold is approved. Historical replay stays
+unavailable. Official road access stays separate from exposure.
+
+**Tests.** The closed gate stays tested: the `closed_gate` fixture in `tests/conftest.py`, and the `public` scenario
+of `tests/e2e_server.py`, close it whatever the file says.
+
+Approved in chat on 20 December 2026: "Owner approves, open it".
+
 ## Ownership
 
 Decided by the Project Owner on 17 December 2026.
@@ -285,7 +301,7 @@ Decided by the Project Owner on 17 December 2026.
 | Approving numeric C1 exposure thresholds (§7.1) | Project Owner |
 | The shared `ww.v1` API contract (§0.1) | Project Owner |
 
-Owning the approval does not approve any value. No C1 threshold is approved: on 18 December 2026 the owner decided that all exposure categories stay `UNKNOWN` (D1). The only approved rules file is the rule-free `EXPOSURE_NOT_ASSESSED` release (E2, E3).
+Owning the approval does not approve any value. No C1 threshold is approved: on 18 December 2026 the owner decided that all exposure categories stay `UNKNOWN` (D1). The only approved rules file is the rule-free `EXPOSURE_NOT_ASSESSED` release (E2, E3), public since 20 December 2026 (E5).
 
 ## Open
 
