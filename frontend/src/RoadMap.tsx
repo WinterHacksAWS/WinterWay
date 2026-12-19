@@ -1,114 +1,274 @@
-// The road as served by the API, over an OpenFreeMap background (owner decision,
-// 18 December 2026). Without the background the road is still drawn.
-import { type GeoJSONSource, LngLatBounds, type PositionAnchor, Map as MapView, Marker, NavigationControl, setWorkerUrl, type StyleSpecification } from "maplibre-gl";
-import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
-import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
-import type { Accessibility, ContextResponse } from "./contract/ww.v1.ts";
+import {
+  Map as MapLibre,
+  Marker,
+  LngLatBounds,
+  setWorkerUrl,
+  type GeoJSONSource,
+} from "maplibre-gl";
+import worker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import "maplibre-gl/dist/maplibre-gl.css";
+import type { ContextResponse } from "./contract/ww.v1.ts";
+import type { PickProps } from "./Stretch.tsx";
 
-setWorkerUrl(workerUrl);
-
-const BACKGROUND = "https://tiles.openfreemap.org/styles/positron";
-
-export interface RoadMapProps {
-  context: ContextResponse;
-  /** Official access per stretch. Stretches this trip does not use are missing. */
-  access: Record<string, Accessibility>;
-  selected: string;
-  onSelect: (segmentId: string) => void;
+import { demCredit, demSources, demUrl, relief } from "./relief.ts";
+import { RouteOutline } from "./RouteOutline.tsx";
+import { paintSun } from "./lighting.ts";
+import type { Frame } from "./drive.ts";
+setWorkerUrl(worker);
+function duration() {
+  return matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 480;
+}
+function frame(view: MapLibre, bounds: LngLatBounds, pitch: number, animate = false) {
+  const { clientWidth: w, clientHeight: h } = view.getContainer();
+  const small = w < 570;
+  const bearing = small ? 12 : -12;
+  const pad = {
+    left: small ? 34 : 62,
+    right: small ? 62 : 94,
+    top: Math.min(60, h * 0.12),
+    bottom: Math.min(small ? 104 : 82, h * 0.26),
+  };
+  const camera = view.cameraForBounds(bounds, { bearing, padding: pad, maxZoom: 15 });
+  if (camera?.zoom === undefined) return;
+  view.easeTo({
+    center: bounds.getCenter(),
+    zoom: camera.zoom - (small ? 0.04 : 0.09),
+    bearing,
+    pitch,
+    offset: [(pad.left - pad.right) / 2, (pad.top - pad.bottom) / 2],
+    duration: animate ? duration() : 0,
+  });
 }
 
-const LABELS: Record<string, [PositionAnchor, [number, number]]> = { DHALLI: ["bottom", [0, -9]], NARKANDA: ["bottom-right", [-9, -5]] };
-const COLOUR = ["match", ["get", "access"], "CLOSED", "#b3201f", "RESTRICTED", "#c25a00", "OPEN", "#1667b0", "UNKNOWN", "#47545e", "#a9b8c2"];
-
-const road = ({ context, access, selected }: RoadMapProps) => ({
-  type: "FeatureCollection" as const,
-  features: context.segments.map((s) => ({
-    type: "Feature" as const,
-    properties: { id: s.segment_id, access: access[s.segment_id] ?? "NOT_TRAVELLED", selected: s.segment_id === selected },
-    geometry: { type: "LineString" as const, coordinates: s.geometry_coordinates_lon_lat },
-  })),
-});
-
-/** Puts the background under the road. Any failure leaves the plain ground. */
-async function addBackground(view: MapView, towns: string[], signal: AbortSignal) {
-  try {
-    const answer = await fetch(BACKGROUND, { signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]) });
-    if (!answer.ok) return;
-    const style = await answer.json() as StyleSpecification;
-    if (signal.aborted) return;
-    const layers = style.layers.filter((l) => !("source-layer" in l && l["source-layer"] === "boundary")).map((l) =>
-      // The trip's towns have their own labels.
-      "source-layer" in l && l["source-layer"] === "place" && l.filter
-        ? { ...l, filter: ["all", l.filter, ["!", ["in", ["get", "name:latin"], ["literal", towns]]]] as never } : l);
-    view.setStyle({ ...style, layers }, {
-      transformStyle: (plain, next) => ({
-        ...next, sources: { ...next.sources, road: plain!.sources.road! },
-        layers: [...next.layers, ...plain!.layers.filter((l) => "source" in l && l.source === "road")],
-      }),
-    });
-  } catch { /* Offline or blocked. */ }
+type Props = PickProps & { context: ContextResponse; frame?: Frame };
+function geometry({ context, ids, selected }: Props) {
+  return {
+    type: "FeatureCollection" as const,
+    features: context.segments.map((s) => ({
+      type: "Feature" as const,
+      properties: {
+        id: s.segment_id,
+        used: ids.includes(s.segment_id),
+        picked: selected === s.segment_id,
+      },
+      geometry: { type: "LineString" as const, coordinates: s.geometry_coordinates_lon_lat },
+    })),
+  };
 }
 
-export default function RoadMap(props: RoadMapProps) {
-  const { context, access, selected } = props;
-  const box = useRef<HTMLDivElement>(null);
-  const map = useRef<MapView | null>(null);
-  const latest = useRef(props);
-  latest.current = props;
+function towns(view: MapLibre, c: ContextResponse) {
+  for (const w of c.waypoints) {
+    const start = c.segments.find((s) => s.start_chainage_m === w.chainage_m);
+    const point =
+      start?.geometry_coordinates_lon_lat[0] ??
+      c.segments.at(-1)!.geometry_coordinates_lon_lat.at(-1)!;
+    const element = document.createElement("span");
+    element.className = "town";
+    element.textContent = w.name;
+    const end = w.waypoint_id === "NARKANDA",
+      north = w.waypoint_id === "DHALLI";
+    new Marker({
+      element,
+      anchor: end ? "bottom-right" : north ? "bottom" : "top-left",
+      offset: end ? [-9, -5] : north ? [0, -9] : [9, 5],
+    })
+      .setLngLat(point)
+      .addTo(view);
+  }
+}
+
+export default function RoadMap(props: Props) {
+  const dot = useRef<Marker | null>(null);
+  const root = useRef<HTMLDivElement>(null),
+    map = useRef<MapLibre | null>(null);
+  const current = useRef(props);
+  current.current = props;
   const [broken, setBroken] = useState(false);
-
+  const [flat, setFlat] = useState(false),
+    [angled, setAngled] = useState(true);
+  const refit = useRef(() => {}),
+    needle = useRef<SVGSVGElement>(null);
+  const move = (action: (v: MapLibre) => void) => {
+    if (map.current) action(map.current);
+  };
   useEffect(() => {
+    const box = root.current!;
+    const ink = getComputedStyle(box).getPropertyValue("--ink").trim(),
+      accent = getComputedStyle(box).getPropertyValue("--accent").trim();
     const bounds = new LngLatBounds();
-    for (const s of context.segments) for (const point of s.geometry_coordinates_lon_lat) bounds.extend(point);
-    const { _sw: sw, _ne: ne } = bounds;
-    const gone = new AbortController();
-    let view: MapView;
+    for (const s of props.context.segments)
+      for (const p of s.geometry_coordinates_lon_lat) bounds.extend(p);
+    let view: MapLibre;
     try {
-      view = new MapView({
-        container: box.current!, bounds, maxBounds: [[sw.lng - 0.5, sw.lat - 0.5], [ne.lng + 0.5, ne.lat + 0.5]], fitBoundsOptions: { padding: { top: 40, bottom: 75, left: 40, right: 40 } },
-        cooperativeGestures: true, dragRotate: false, attributionControl: {
-          compact: false, customAttribution: 'Road © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+      view = new MapLibre({
+        container: box,
+        minZoom: 7,
+        maxZoom: 17,
+        maxPitch: 65,
+        attributionControl: false,
+        cooperativeGestures: box.clientWidth < 570,
+        style: {
+          version: 8,
+          transition: { duration: 0, delay: 0 },
+          sources: {},
+          layers: [{ id: "paper", type: "background", paint: { "background-color": "#e4e7d7" } }],
         },
-        style: { version: 8, sources: {}, layers: [{ id: "ground", type: "background", paint: { "background-color": "#dfe8ee" } }] },
       });
-    } catch { // No WebGL. The times do not depend on the map.
+    } catch {
       setBroken(true);
       return;
     }
     map.current = view;
-    view.addControl(new NavigationControl({ showCompass: false }), "top-left");
-    for (const w of context.waypoints) {
-      const starts = context.segments.find((s) => s.start_chainage_m === w.chainage_m);
-      const place = starts?.geometry_coordinates_lon_lat[0] ?? context.segments.at(-1)!.geometry_coordinates_lon_lat.at(-1)!;
-      const label = document.createElement("span");
-      label.className = "town";
-      label.textContent = w.name;
-      // Below the road, except where that would be cut off or run into another name on a phone.
-      const [anchor, offset] = LABELS[w.waypoint_id] ?? ["top-left", [9, 5]];
-      new Marker({ element: label, anchor, offset }).setLngLat(place).addTo(view);
-    }
-    view.on("load", () => {
-      view.addSource("road", { type: "geojson", data: road(latest.current) });
-      const layout = { "line-cap": "round", "line-join": "round" } as const;
-      view.addLayer({ id: "selected", type: "line", source: "road", filter: ["==", ["get", "selected"], true], layout, paint: { "line-color": "#ffd21f", "line-width": 18 } });
-      view.addLayer({ id: "edge", type: "line", source: "road", layout, paint: { "line-color": "#fff", "line-width": 9 } });
-      view.addLayer({ id: "road", type: "line", source: "road", layout, paint: { "line-color": COLOUR as never, "line-width": 5 } });
-      void addBackground(view, context.waypoints.map((w) => w.name), gone.signal);
+    frame(view, bounds, box.clientWidth < 570 ? 42 : 49);
+    refit.current = () => frame(view, bounds, view.getPitch(), true);
+    view.on("rotate", () => {
+      if (needle.current) needle.current.style.transform = "rotate(" + -view.getBearing() + "deg)";
+    });
+    view.on("pitchend", () => setAngled(view.getPitch() > 1));
+    const resize = new ResizeObserver(() => view.resize());
+    resize.observe(box);
+    towns(view, props.context);
+    view.once("load", () => {
+      view.addSource("road", { type: "geojson", tolerance: 0, data: geometry(current.current) });
+      const line = {
+        source: "road",
+        type: "line",
+        layout: { "line-join": "round", "line-cap": "round" },
+      } as const;
+      view.addLayer({
+        ...line,
+        id: "casing",
+        paint: { "line-width": ["case", ["get", "picked"], 13, 7], "line-color": "#fff" },
+      });
+      view.addLayer({
+        ...line,
+        id: "drive",
+        paint: {
+          "line-width": ["case", ["get", "picked"], 9, 4],
+          "line-color": ["case", ["get", "used"], accent, ink],
+          "line-opacity": ["case", ["get", "used"], 1, 0.35],
+        },
+      });
+      view.addSource("towns", {
+        type: "geojson",
+        data: {
+          type: "FeatureCollection",
+          features: props.context.waypoints.map((w) => {
+            const adjacent = props.context.segments.find(
+              (s) => s.start_chainage_m === w.chainage_m,
+            );
+            const coordinates =
+              adjacent?.geometry_coordinates_lon_lat[0] ??
+              props.context.segments.at(-1)!.geometry_coordinates_lon_lat.at(-1)!;
+            return { type: "Feature", properties: {}, geometry: { type: "Point", coordinates } };
+          }),
+        },
+      });
+      view.addLayer({
+        id: "via",
+        type: "circle",
+        source: "towns",
+        paint: {
+          "circle-radius": 4,
+          "circle-color": "#fff",
+          "circle-stroke-width": 2,
+          "circle-stroke-color": accent,
+        },
+      });
+      relief(view, () => {
+        setFlat(true);
+        setAngled(false);
+      });
+      const now = current.current.frame;
+      if (now) {
+        const element = document.createElement("div");
+        element.className = "position";
+        element.setAttribute("aria-hidden", "true");
+        dot.current = new Marker({ element }).setLngLat(now.position).addTo(view);
+        paintSun(view, now.solar);
+      }
       view.on("click", ({ point: { x, y } }) => {
-        const near = view.queryRenderedFeatures([[x - 12, y - 12], [x + 12, y + 12]], { layers: ["road"] })[0];
-        const id = near?.properties.id as string | undefined;
-        if (id && latest.current.access[id]) latest.current.onSelect(id);
+        const closest = view
+          .queryRenderedFeatures(
+            [
+              [x - 12, y - 12],
+              [x + 12, y + 12],
+            ],
+            { layers: ["drive"] },
+          )
+          .find((f) => f.properties.used);
+        if (closest) current.current.onSelect(closest.properties.id);
       });
     });
-    return () => { gone.abort(); map.current = null; view.remove(); };
-  }, [context]);
-
+    return () => {
+      dot.current?.remove();
+      dot.current = null;
+      resize.disconnect();
+      map.current = null;
+      view.remove();
+    };
+  }, [props.context]);
   useEffect(() => {
-    map.current?.getSource<GeoJSONSource>("road")?.setData(road(latest.current));
-  }, [access, selected]);
-
-  return broken
-    ? <p className="map-missing">The map can't be drawn in this browser. The times still work.</p>
-    : <div ref={box} className="map" role="region" aria-label="Map of the road" />;
+    map.current?.getSource<GeoJSONSource>("road")?.setData(geometry(props));
+  }, [props.selected, props.ids]);
+  useEffect(() => {
+    if (!props.frame || !dot.current || !map.current) return;
+    dot.current.setLngLat(props.frame.position);
+    paintSun(map.current, props.frame.solar);
+  }, [props.frame]);
+  return broken ? (
+    <RouteOutline {...props} />
+  ) : (
+    <>
+      <div className="map">
+        <div className="canvasHost" ref={root} />
+        <div className="maplibregl-ctrl-attrib">
+          <div className="maplibregl-ctrl-attrib-inner">
+            <a href={demUrl}>{demCredit}</a>
+            <a href={demSources}>Terrain sources</a>
+            <a href="https://openfreemap.org/">OpenFreeMap</a>
+            <a href="https://openmaptiles.org/">© OpenMapTiles</a>
+            <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+          </div>
+        </div>
+      </div>
+      <div className="mapTools" role="group" aria-label="Map controls">
+        <button
+          aria-label="Face north"
+          onClick={() => move((v) => v.resetNorth({ duration: duration() }))}
+        >
+          <svg viewBox="0 0 20 20" ref={needle} aria-hidden="true">
+            <path d="M10 2L4 18l6-3 6 3Z" />
+            <path fill="currentColor" d="M10 2v13l6 3Z" />
+          </svg>
+        </button>
+        {[1, -1].map((n) => (
+          <button
+            className="zoom"
+            key={n}
+            aria-label={n === 1 ? "Zoom in" : "Zoom out"}
+            onClick={() => move((v) => v.zoomTo(v.getZoom() + n, { duration: duration() }))}
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d={n === 1 ? "M3 10h14M10 3v14" : "M3 10h14"} />
+            </svg>
+          </button>
+        ))}
+        {!flat && (
+          <button
+            aria-label={angled ? "Switch to 2D" : "Switch to 3D"}
+            onClick={() => move((v) => v.easeTo({ pitch: angled ? 0 : 48, duration: duration() }))}
+          >
+            {angled ? "2D" : "3D"}
+          </button>
+        )}
+        <button aria-label="Fit the road" onClick={() => refit.current()}>
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5" />
+          </svg>
+        </button>
+      </div>
+    </>
+  );
 }

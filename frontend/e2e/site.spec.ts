@@ -14,7 +14,7 @@ const ist = (utc: string) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/
 async function open(page: Page, port: number) {
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
-  await page.route("https://**", (route) => route.abort()); // No outside services: the road must show without them.
+  await page.context().route(/^https:/, (route) => route.abort()); // No outside services: the road must show without them.
   const context = await page.request.get(`${at(PORTS.live)}v1/context?mode=LIVE`).then((r) => r.json()) as ContextResponse;
   await page.clock.setFixedTime(Date.parse(context.reference_time_utc) + HOUR / 2);
   await page.goto(at(port));
@@ -50,7 +50,7 @@ test("the notice stays with the result after every change of plan", async ({ pag
   for (const change of [
     () => page.getByLabel("Leave from").selectOption("KUFRI"),
     () => page.getByLabel("Departure").fill("10:30"),
-    () => page.getByRole("slider").fill("45"),
+    () => page.getByRole("slider", { name: /Stay in/ }).fill("45"),
   ]) {
     const next = answer(page);
     await change();
@@ -176,11 +176,119 @@ for (const scenario of ["live", "closed", "public"] as const) {
 test("the trip can be planned and explored with the keyboard alone", async ({ page }) => {
   await open(page, PORTS.live);
   await expect(times(page)).toHaveCount(4);
-  await page.getByRole("slider").focus();
+  await page.getByRole("slider", { name: /Stay in/ }).focus();
   const next = answer(page);
   await page.keyboard.press("ArrowRight");
   expect((await next).stay_minutes).toBe(135);
   await page.getByRole("button", { name: "Next stretch" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.locator(".stretch .fine").first()).toContainText("Stretch 2 of 40");
+});
+
+test("blocked external tiles leave the full road, attribution and flat map available", async ({page})=>{
+ const {problems}=await open(page,PORTS.live);
+ await expect(page.locator(".map .town")).toHaveCount(7);
+ await expect(page.locator(".maplibregl-ctrl-attrib")).toContainText("Mapzen Terrarium via AWS Open Data");
+ await expect(page.getByRole("button",{name:"Switch to 2D"})).toHaveCount(0);
+ await page.getByRole("button",{name:"Fit the road"}).click();
+ await expect(times(page)).toHaveCount(4);
+ expect(problems).toEqual([]);
+});
+
+test("illustrated return follows the API, with no reassessment or autoplay under reduced motion", async ({page})=>{
+ await page.emulateMedia({reducedMotion:"reduce"});
+ let calls=0;
+ page.on("request",r=>{if(r.url().endsWith("/v1/assess"))calls++});
+ const next=answer(page);
+ await open(page,PORTS.live);
+ const result=await next;
+ const slider=page.getByRole("slider",{name:"Light along your drive"});
+ await slider.press("End");
+ await expect(slider).toHaveAttribute("aria-valuetext",new RegExp(ist(result.home_arrival_utc)+", Return"));
+ await slider.press("Home");
+ await slider.press("Shift+ArrowRight");
+ await expect(slider).toHaveValue("600000");
+ await expect(page.getByRole("button",{name:"Play the drive"})).toHaveCount(0);
+ await expect(page.locator(".map .position")).toHaveCount(1);
+ expect(calls).toBe(1);
+});
+
+test("stretch links preserve selection and notices keep every record",async({page})=>{
+ const {problems}=await open(page,PORTS.closed);
+ await page.getByRole("button",{name:"Next stretch"}).click();
+ await page.getByRole("link",{name:"Stretch details"}).click();
+ await expect(page).toHaveURL(/#\/stretch\//);
+ await expect(page.locator(".evidence section")).toHaveCount(2);
+ await expect(page.locator(".notice")).toHaveCount(1);
+ await page.reload();
+ await expect(page.locator(".stretch .fine").first()).toContainText("Stretch 2");
+ await page.locator("main a[href='#/notices']").click();
+ await expect(page.locator(".notices > li")).toHaveCount(2);
+ await expect(page.locator(".notice")).toHaveCount(1);
+ await page.goBack();
+ await expect(page.locator(".evidence")).toBeVisible();
+ await page.goto(at(PORTS.closed)+"#/stretch/missing");
+ await expect(page.getByRole("alert")).toContainText("isn’t on your trip");
+ expect(problems).toEqual([]);
+});
+
+test("sources explain real data and preserve the disclosure, About also works behind the gate",async({page})=>{
+ const {context}=await open(page,PORTS.live);
+ await expect(times(page)).toHaveCount(4);
+ await page.locator('nav summary').click();
+ await page.locator('nav a[href="#/data"]').click();
+ await expect(page.locator("article")).toContainText(context.model_id);
+ await expect(page.locator(".notice")).toHaveCount(1);
+ await page.locator("summary",{hasText:"Licences"}).click();
+ await expect(page.locator("article")).toContainText("Copernicus WorldDEM-30");
+ await expect(page.locator("article")).toContainText("Mapzen Terrarium via AWS Open Data");
+ await page.goto(at(PORTS.public));
+ await page.getByRole("alert").getByText("About WinterWay").click();
+ await expect(page.locator("article")).toContainText("Shimla–Narkanda");
+ await expect(times(page)).toHaveCount(0);
+});
+
+test("no WebGL uses only the supplied geometry and keeps both times and stretch controls",async({page})=>{
+ await page.addInitScript(()=>{
+   const get=HTMLCanvasElement.prototype.getContext;
+   Object.defineProperty(HTMLCanvasElement.prototype,"getContext",{value:function(name:string,...args:unknown[]){
+     return name.includes("webgl")?null:Reflect.apply(get,this,[name,...args]);
+   }});
+ });
+ const {context,problems}=await open(page,PORTS.live);
+ const paths=page.locator(".outline svg path:not([stroke=transparent])");
+ await expect(paths).toHaveCount(context.segments.length);
+ expect(await paths.evaluateAll(ps=>ps.map(p=>p.getAttribute("d")!.split("L").length))).toEqual(context.segments.map(s=>s.geometry_coordinates_lon_lat.length));
+ await expect(times(page)).toHaveCount(4);
+ await page.getByRole("button",{name:"Next stretch"}).press("Enter");
+ await expect(page.locator(".stretch .fine").first()).toContainText("Stretch 2");
+ await expect(page.locator(".notice")).toHaveCount(1);
+ expect(problems).toEqual([]);
+});
+
+test("a saved stretch requests just its own trip and rejects an obsolete or malformed plan",async({page})=>{
+ const {problems}=await open(page,PORTS.live);
+ await expect(times(page)).toHaveCount(4);
+ await page.getByLabel("Leave from").selectOption("KUFRI");
+ await page.getByLabel("Departure",{exact:true}).fill("10:30");
+ await page.getByRole("slider",{name:/Stay in/}).fill("45");
+ await expect(page.locator(".schedule")).toContainText("45 min");
+ await page.locator(".more").click();
+ await expect(page.locator(".evidence")).toBeVisible();
+ const url=page.url();
+ expect(url).toContain("from=KUFRI");
+ const requests:unknown[]=[];
+ page.on("request",r=>{if(r.url().endsWith("/v1/assess"))requests.push(r.postDataJSON())});
+ await page.reload();
+ await expect(page.locator(".evidence")).toBeVisible();
+ expect(requests).toHaveLength(1);
+ expect(requests[0]).toMatchObject({origin_waypoint_id:"KUFRI",departure_time_local:"10:30",stay_minutes:45});
+ for(const bad of [url.replace("from=KUFRI","from=UNKNOWN"),url.replace("stay=45","stay=999"),url.replace(/date=[^&]+/,"date=2000-01-01")]){
+  await page.goto(bad);
+  await expect(page.getByRole("alert")).toContainText("trip link is unavailable");
+  await page.waitForTimeout(350); // Longer than the assessment debounce.
+  await expect(page.locator(".notice")).toHaveCount(0);
+ }
+ expect(requests).toHaveLength(1);
+ expect(problems).toEqual([]);
 });

@@ -230,3 +230,17 @@ test.each([
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   await screen.findByText("Winter exposure not assessed");
 });
+
+test.each([
+  ["OK", "The stored forecast is current."],
+  ["DEGRADED", "The latest refresh failed. The earlier forecast is still in use."],
+  ["STALE", "The stored forecast is out of date."],
+  ["UNAVAILABLE", "Update status is unavailable."],
+] as const)("sources report server health %s without guessing from age", async (status, sentence) => {
+  const { Sources } = await import("../src/Reading.tsx");
+  const health = { ...context.live_pipeline_health, status };
+  render(<Sources context={{ ...context, live_pipeline_health: health }} trip={trip} />);
+  expect(screen.getByText(sentence)).toBeTruthy();
+  expect(screen.queryByText(NOTICE)).toBeNull(); // The shared guard owns the only notice.
+  expect(screen.getByText(/Your departure must be inside/)).toBeTruthy();
+});
