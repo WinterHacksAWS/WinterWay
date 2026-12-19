@@ -272,7 +272,7 @@ No environment variables or secrets are needed.
 | API on Lambda (`backend/api/lambda_entry.py`) | Built, tested with stand-ins |
 | SAM template, permissions, logs, failure metric (`infra/template.yaml`) | Built, passes `sam validate --lint` and `sam build` |
 | Anything on a real AWS account, or an import on real Linux Lambda | **Never run** |
-| Real update status in the API (Task 5) | **Not built** |
+| Real update status in the API (Task 5) | **Built** in the Lambda API, 19 December. Never run on AWS |
 | Website hosting (Amplify) and a public address | **Not built** |
 
 Start with the [AWS team handover](AWS_TEAM_HANDOVER.md). Commands are in
@@ -321,7 +321,7 @@ is in [NEXT_STEPS](NEXT_STEPS.md); the [submission pack](SUBMISSION.md) has the 
 4. **Done (M5).** Model values per stretch, full official notices, a printed plan,
    patterns as well as colours, and accessibility checks.
 5. **Done, not deployed (R12, R15):** forecast ingestion, the Lambda functions and the AWS template.
-6. **Not built:** real update status in the API (Task 5) and website hosting.
+6. **Not built:** website hosting. Real update status (Task 5) is built in the Lambda API but has never run on AWS.
 7. **Waiting for the owner:** AWS, the release gate and a licence.
 
 Acceptance criteria from 18 December:

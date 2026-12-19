@@ -1,8 +1,8 @@
 # WinterWay
 
-Plans a round trip on the Shimla–Narkanda road by comparing modelled winter
-exposure on the same stretch going out and coming back. Official road access is
-reported separately. WinterWay does not detect ice, measure road conditions or
+Plans a round trip on the Shimla–Narkanda road: when you pass each stretch going
+out and coming back. It is designed to compare modelled winter exposure too, but
+exposure is not assessed yet. Official road access is reported separately. WinterWay does not detect ice, measure road conditions or
 certify that travel is safe.
 
 **Status (19 December 2026, commit `eddef5c`):**

@@ -3,6 +3,7 @@
 import json
 import shutil
 from datetime import UTC, date, datetime, timedelta
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -10,7 +11,16 @@ from backend.domain.assess import assess
 from backend.domain.models import Exposure, Tier, TripInputs
 from backend.domain.timing import IST, local_to_utc
 from backend.domain.weather import PointWeather, hours_in_local_day
-from backend.io.open_meteo import CONFIG, WeatherError, coverage, normalise, series, snapshot_id
+from backend.io.open_meteo import (
+    CONFIG,
+    WeatherError,
+    coverage,
+    normalise,
+    request_url,
+    series,
+    snapshot_id,
+    unsupported_optional,
+)
 from backend.io.replay import load_replay
 from backend.io.route_asset import current_route, load_mapping
 from scripts.common import ROOT, ROUTES
@@ -159,6 +169,53 @@ def test_unsupported_snowfall_is_recorded_not_replaced():
     assert snapshot["absent_optional"] == ["snowfall"]
     reading = series(snapshot)["KUFRI"].hour_total("snowfall", utc(5, day=23))
     assert reading.absence == "NOT_PROVIDED_BY_MODEL"
+
+
+NO_SNOWFALL = SOURCE | {"unsupported_optional": ["snowfall"]}
+
+
+def hourly_asked(url: str) -> list[str]:
+    return parse_qs(urlsplit(url).query)["hourly"][0].split(",")
+
+
+@pytest.mark.parametrize("folder", [FOLDER, *(ROOT / "data" / "live").glob("*/*")])
+def test_the_configured_sources_still_make_the_recorded_requests(folder):
+    """E11 changes nothing for the current models: the stored manifests say what was asked."""
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    source = CONFIG["replay" if folder == FOLDER else "live"]
+    names = ("start_date", "end_date") if folder == FOLDER else ("past_hours", "forecast_hours")
+    asked = parse_qs(urlsplit(manifest["request"]).query)
+    assert unsupported_optional(source) == ()
+    assert request_url(source, manifest["points"], **{n: asked[n][0] for n in names}) == manifest["request"]
+
+
+def test_an_unsupported_variable_is_left_out_of_the_request():
+    assert hourly_asked(request_url(SOURCE, POINTS)) == ["temperature_2m", "dew_point_2m", "precipitation", "snowfall"]
+    assert hourly_asked(request_url(NO_SNOWFALL, POINTS)) == ["temperature_2m", "dew_point_2m", "precipitation"]
+
+
+def test_an_answer_without_the_unsupported_variable_is_accepted_and_says_so():
+    def drop(payload):
+        for location in payload:
+            del location["hourly"]["snowfall"], location["hourly_units"]["snowfall"]
+
+    snapshot = normalise(edited(drop), POINTS, NO_SNOWFALL)
+    assert snapshot["absent_optional"] == ["snowfall"] and "snowfall" not in snapshot["units"]
+    assert series(snapshot)["KUFRI"].hour_total("snowfall", utc(5, day=23)).absence == "NOT_PROVIDED_BY_MODEL"
+
+
+def test_values_sent_for_an_unsupported_variable_are_not_used():
+    snapshot = normalise(PAYLOAD, POINTS, NO_SNOWFALL)
+    assert snapshot["absent_optional"] == ["snowfall"]
+    assert all("snowfall" not in point["values"] for point in snapshot["points"])
+
+
+def test_a_required_variable_cannot_be_declared_away():
+    source = SOURCE | {"unsupported_optional": ["precipitation"]}
+    assert unsupported_optional(source) == () and "precipitation" in hourly_asked(request_url(source, POINTS))
+    with pytest.raises(WeatherError) as caught:
+        normalise(edited(fill("precipitation", None)), POINTS, source)
+    assert caught.value.code == "MISSING_REQUIRED"
 
 
 def test_one_missing_value_stays_a_gap():

@@ -52,6 +52,9 @@ DEFAULT_ATTEMPTS = 3  # Per provider call. Bounded; see fetch_with_retries.
 BACKOFF_SECONDS = (2, 8)  # Waits between attempts 1-2 and 2-3. Short enough for a Lambda timeout.
 FETCH_TIMEOUT_SECONDS = 30
 USER_AGENT = "winterway-ingest/0.1"
+# A run still IN_PROGRESS this long after it started died without recording a result. Well above the
+# function's 360 s timeout (infra/template.yaml).
+ATTEMPT_ABANDONED_AFTER = timedelta(minutes=15)
 
 log = logging.getLogger("winterway.ingest")
 
@@ -348,14 +351,14 @@ def verify_stored(
     return manifest
 
 
-# --- Health (PRD 10.2), for Task 5 to serve in the context ------------------------
+# --- Health (PRD 10.2), served in the LIVE context by backend/api/lambda_entry.py --
 
 
 def live_health(store: IngestionStore, now: datetime) -> dict:
     """The contract's LivePipelineHealth, from the live pointer and attempt status only.
 
     Reads nothing under any other prefix, so replay data can never appear here.
-    Not yet served by backend/api/context.py (Task 5).
+    Only the Lambda API serves it. backend/api/context.py still says UNAVAILABLE.
     """
     pointer, attempt = store.read_pointer(), store.read_status()
     if pointer is not None and pointer.model_id != LIVE["model"]:
@@ -368,7 +371,7 @@ def live_health(store: IngestionStore, now: datetime) -> dict:
         run = _instant(pointer.model_run_started_utc) if pointer.model_run_started_utc else None
         if live_freshness(now, fetched, run) is not WeatherFreshness.FRESH:
             state = "STALE"
-        elif attempt is not None and attempt.status == "FAILED" and attempt.slot_id > pointer.slot_id:
+        elif attempt is not None and attempt.slot_id > pointer.slot_id and _did_not_publish(attempt, now):
             state = "DEGRADED"  # "Last refresh failed · showing the earlier forecast"
         else:
             state = "OK"
@@ -390,6 +393,13 @@ def live_health(store: IngestionStore, now: datetime) -> dict:
 
 
 # --- Helpers --------------------------------------------------------------------
+
+
+def _did_not_publish(attempt: AttemptStatus, now: datetime) -> bool:
+    """Failed, or abandoned: still IN_PROGRESS long after the function must have stopped."""
+    if attempt.status == "IN_PROGRESS":
+        return now - _instant(attempt.attempt_utc) > ATTEMPT_ABANDONED_AFTER
+    return attempt.status == "FAILED"
 
 
 def _log(event: str, context: dict, **fields) -> None:

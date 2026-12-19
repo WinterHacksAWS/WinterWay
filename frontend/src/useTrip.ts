@@ -8,9 +8,28 @@ export interface Plan { from: string; to: string; date: string; time: string; st
 const SETTLE_MS = 200; // Dragging the stay slider sends one request, not fifty.
 const HALF_HOUR = 30 * 60_000;
 
+const india = (at: number) => new Date(at + 330 * 60_000).toISOString(); // UTC+5:30 all year.
+
+const MINUTE = 60_000;
+
+/**
+ * The departures on one day in India that the stored forecast covers and that haven't passed (PRD 6.3), or null if none.
+ * `partial` means that isn't the whole day, or an hour in it is missing. A guide only: the server decides what is allowed.
+ */
+export function dayWindow(context: ContextResponse, date: string, now = Date.now()) {
+  const start = Date.parse(`${date}T00:00:00+05:30`), end = start + 24 * 60 * MINUTE - MINUTE;
+  const from = Math.max(start, Date.parse(context.data_start_utc), Math.ceil(now / MINUTE) * MINUTE);
+  const to = Math.min(end, Date.parse(context.data_end_utc));
+  if (from > to) return null;
+  const gaps = context.gap_flags.some((flag) => flag.startsWith("GAP:") && india(Date.parse(flag.split(":").slice(2).join(":"))).slice(0, 10) === date);
+  return { from, to, gaps, partial: gaps || from > start || to < end };
+}
+
+/** The days still worth offering: one with no departure left is not. */
+export const offeredDays = (context: ContextResponse, now = Date.now()) => context.local_dates.filter((d) => dayWindow(context, d, now) !== null);
+
 /** A starting point only: 9 am tomorrow, or the next half hour if the forecast ends before that. The server decides what is allowed. */
 export function firstPlan(context: ContextResponse, now = Date.now()): Plan {
-  const india = (at: number) => new Date(at + 330 * 60_000).toISOString(); // UTC+5:30 all year.
   let date = india(now + 86_400_000).slice(0, 10), time = "09:00";
   if (Date.parse(`${date}T09:00:00+05:30`) > Date.parse(context.data_end_utc)) {
     const next = india(Math.ceil((now + 1) / HALF_HOUR) * HALF_HOUR);
@@ -33,6 +52,7 @@ export function useTrip() {
   const [busy, setBusy] = useState(true);
   const [attempt, setAttempt] = useState(0);
   const reloaded = useRef(false);
+  const [rechecked, setRechecked] = useState(false); // The data changed under the traveller.
 
   const load = useCallback(() => { setFailure(null); setBusy(true); setAttempt((n) => n + 1); }, []);
 
@@ -44,7 +64,7 @@ export function useTrip() {
         setContext(loaded);
         setPlan((old) => {
           if (!old) return firstPlan(loaded);
-          if (loaded.local_dates.includes(old.date)) return old;
+          if (offeredDays(loaded).includes(old.date)) return old;
           const { date, time } = firstPlan(loaded); // The chosen day is no longer offered.
           return { ...old, date, time };
         });
@@ -59,7 +79,7 @@ export function useTrip() {
 
   useEffect(() => {
     if (!context || !plan) return;
-    if (!plan.time) { setResult(null); setFailure(null); setBusy(false); return; }
+    if (!plan.time || offeredDays(context).length === 0) { setResult(null); setFailure(null); setBusy(false); return; }
     const cancel = new AbortController(); // A newer plan cancels this one, so a late answer is never shown.
     setBusy(true);
     const timer = setTimeout(() => {
@@ -79,6 +99,8 @@ export function useTrip() {
           const why = asFailure(error);
           if (why.code === "CONTEXT_CHANGED" && !reloaded.current) {
             reloaded.current = true; // New data since this page loaded: fetch it and ask again, once.
+            setResult(null); // Answers from the old data are not shown as current.
+            setRechecked(true);
             load();
             return;
           }
@@ -90,5 +112,7 @@ export function useTrip() {
     return () => { clearTimeout(timer); cancel.abort(); };
   }, [context, plan, load]);
 
-  return { context, plan, setPlan, result, failure, busy, load };
+  const change = useCallback((next: Plan) => { setRechecked(false); setPlan(next); }, []);
+
+  return { context, plan, setPlan: change, result, failure, busy, load, rechecked };
 }
