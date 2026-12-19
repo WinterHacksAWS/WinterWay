@@ -43,8 +43,8 @@ from backend.api.context import packaged_rules
 packaged = packaged_rules()
 assert packaged.rules == () and packaged.exposure_assessment == "EXPOSURE_NOT_ASSESSED", "the packaged rules must hold no rule (D1)"
 from backend.api.context import public_not_assessed_allowed
-assert public_not_assessed_allowed() is False, "the exposure-not-assessed release must stay closed to the public"
-print(f"{len(names)} modules import, bad input is refused, a synthetic trip is assessed, the rule-free release is packaged and closed to the public")
+assert public_not_assessed_allowed() is True, "the owner opened the exposure-not-assessed release to the public (E5)"
+print(f"{len(names)} modules import, bad input is refused, a synthetic trip is assessed, the rule-free release is packaged and open to the public (E5)")
 '''
 
 
