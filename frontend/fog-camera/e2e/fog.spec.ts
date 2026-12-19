@@ -175,7 +175,7 @@ test("comparing, hiding the controls and turning marks off", async ({ page }) =>
 test("on a phone held sideways the picture and the warning fit, and the menu still leads everywhere", async ({ page }) => {
   await page.setViewportSize({ width: 812, height: 375 });
   await page.goto("./");
-  await page.getByLabel("Menu", { exact: true }).click();
+  await page.locator(".menu summary").click();
   await expect(page.getByRole("navigation", { name: "Menu" }).getByRole("link", { name: "Trip planner" })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.setInputFiles("#file", PHOTO);

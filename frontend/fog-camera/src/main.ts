@@ -171,7 +171,7 @@ function begin(): number {
   stream = null;
   video.srcObject = null;
   const camera = get("camera");
-  camera.innerHTML = '<svg><use href="#video" /></svg>Start camera';
+  camera.innerHTML = '<svg><use href="#i-video" /></svg>Start camera';
   camera.classList.remove("stopLive");
   get("speed").hidden = true;
   void awake?.release();

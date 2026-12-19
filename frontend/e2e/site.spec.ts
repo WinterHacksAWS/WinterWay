@@ -232,7 +232,7 @@ test("the home page is the front door and its buttons open the real features", a
 async function fogLink(page: Page, name: string) {
   const header = page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name, exact: true });
   if (await header.isVisible()) return header.click();
-  await page.getByLabel("Menu", { exact: true }).click();
+  await page.locator(".menu summary").click();
   await page.getByRole("navigation", { name: "Menu" }).getByRole("link", { name, exact: true }).click();
 }
 
