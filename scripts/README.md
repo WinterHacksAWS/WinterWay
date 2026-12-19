@@ -16,6 +16,8 @@ installed. GIS libraries stay here, never in Lambda.
 | `python -m scripts.local_api` | Serves the API on this computer (needs the `dev` extra, not `gis`). See `docs/API_REFERENCE.md` |
 | `python -m scripts.measure_api` | Times the API on this computer and records answer sizes. Fails if it tries to use the network |
 | `python -m scripts.check_package` | Proves the packaged backend starts on its own |
+| `python -m scripts.build_lambda` | Builds and checks the AWS Lambda bundle in `build/lambda/`. Creates nothing on AWS. Needs the internet for pip. See `infra/README.md` |
+| `python -m scripts.build_lambda --check-built <folder>` | Checks a folder made by `sam build` |
 | `python -m scripts.rule_review [file] [--out report.md]` | PRD 7.1 review evidence for a C1 rules file: for every rule, a case that fires, one just past each boundary, one per missing input, and one without shade. Exits 1 if a rule misbehaves. Holds no thresholds |
 
 ## Historical winter research dataset
