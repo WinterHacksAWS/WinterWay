@@ -215,12 +215,13 @@ def test_an_assessed_response_cannot_carry_the_notice_or_withhold(unassessed_res
 # --- The public gate -----------------------------------------------------------------------
 
 
-def test_the_release_gate_is_closed_in_the_repository():
-    assert gates.public_not_assessed_allowed() is False
+def test_the_release_gate_is_open_in_the_repository():
+    # Opened by the owner on 20 December 2026 (decision E5). Closed cases use the closed_gate fixture.
+    assert gates.public_not_assessed_allowed() is True
 
 
 @pytest.mark.parametrize("mode", ["LIVE", "HISTORICAL_REPLAY"])
-def test_a_closed_gate_keeps_the_release_private(data, mode):
+def test_a_closed_gate_keeps_the_release_private(data, mode, closed_gate):
     assert refused(lambda: load_public(data, mode, rules=NOT_ASSESSED)) == (503, "RULES_NOT_PUBLISHABLE")
     loaded = load_context(data, mode, NOT_ASSESSED)
     day = "2026-01-01" if mode == "LIVE" else "2026-01-23"

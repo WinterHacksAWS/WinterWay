@@ -259,6 +259,39 @@ is withdrawn for them.
 
 Approved by the Project Owner on 18 December 2026 (checklist A1 to A8). Readings recorded at stages 3 and 5 to 8 stay unconfirmed (A6). Release record: `config/approved_rulesets.json`.
 
+### E4. Website served by a Lambda function URL, not Amplify (20 December 2026)
+
+**Departs from** the stack in `CLAUDE.md` §3: "Hosting: AWS Amplify".
+
+**Decision.** The website (trip planner and fog camera) is served over HTTPS from a Lambda function URL in stack
+`winterway-web` (`infra/web-lambda.yaml`, server `infra/web-lambda/handler.mjs`, packaging
+`scripts/build_web_lambda.py`). The backend's `AllowedOrigins` holds that address.
+
+**Rationale.** The deployment account refuses Amplify Hosting ("maximum number of apps" with none created) and
+CloudFront ("Your account must be verified before you can add new CloudFront resources"). Everything stays on AWS.
+`infra/web.yaml` (S3 and CloudFront) is ready for when AWS verifies the account.
+
+**Limits.** No CDN, so every file comes from Sydney. Lambda concurrency in this account is 10, shared with the API
+and ingestion, so many simultaneous visitors may see refusals. The fog camera's headers are sent by the server.
+
+Requested in chat on 20 December 2026 by the team member whose AWS account is used. To be confirmed by the Project Owner.
+
+### E5. Public release gate opened (20 December 2026)
+
+**Decision.** `config/release_gates.json` has `open` and `frontend_disclosure_verified` set to `true`, so the public
+API serves the rule-free `EXPOSURE_NOT_ASSESSED` release (E2, E3) to anyone.
+
+**Condition met.** E2 condition 5: the public website shows `exposure_notice` prominently with every journey result.
+It is implemented and covered by the browser tests, and checked on the deployed website after this change.
+
+**Unchanged.** Every exposure grade stays `UNKNOWN` (D1); no threshold is approved. Historical replay stays
+unavailable. Official road access stays separate from exposure.
+
+**Tests.** The closed gate stays tested: the `closed_gate` fixture in `tests/conftest.py`, and the `public` scenario
+of `tests/e2e_server.py`, close it whatever the file says.
+
+Approved in chat on 20 December 2026: "Owner approves, open it".
+
 ## Ownership
 
 Decided by the Project Owner on 17 December 2026.
@@ -268,7 +301,7 @@ Decided by the Project Owner on 17 December 2026.
 | Approving numeric C1 exposure thresholds (§7.1) | Project Owner |
 | The shared `ww.v1` API contract (§0.1) | Project Owner |
 
-Owning the approval does not approve any value. No C1 threshold is approved: on 18 December 2026 the owner decided that all exposure categories stay `UNKNOWN` (D1). The only approved rules file is the rule-free `EXPOSURE_NOT_ASSESSED` release (E2, E3).
+Owning the approval does not approve any value. No C1 threshold is approved: on 18 December 2026 the owner decided that all exposure categories stay `UNKNOWN` (D1). The only approved rules file is the rule-free `EXPOSURE_NOT_ASSESSED` release (E2, E3), public since 20 December 2026 (E5).
 
 ## Open
 
