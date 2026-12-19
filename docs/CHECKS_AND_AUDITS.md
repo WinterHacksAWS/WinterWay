@@ -33,7 +33,7 @@ Shimla–Narkanda road, going and coming back, and whether an official source sa
 | [5. Before deploying to AWS](#5-before-deploying-to-aws) | Before every deployment | The person deploying |
 | [6. After deploying to AWS](#6-after-deploying-to-aws) | After every deployment | A second person |
 | [7. Security and privacy](#7-security-and-privacy) | Now, and before submitting | Anyone |
-| [8. Fog camera](#8-fog-camera) | Before anyone links to it or shows it | Someone with an Android phone and an iPhone |
+| [8. Fog camera](#8-fog-camera) | Now, and on the public website | Someone with an Android phone and an iPhone |
 | [9. Submission](#9-submission) | Before sending the form | The owner and one more person |
 
 ## Set up
@@ -70,12 +70,12 @@ Run from the repository root with the virtual environment on.
 | 1.1 Engine tests | `python -m pytest -rs` | No failures. Allowed skips: one test that needs the raw terrain files, and the tests in `test_lambda_artifact.py` if you haven't run `sam build` |
 | 1.2 Package starts by itself | `python -m scripts.check_package` | Ends without an error |
 | 1.3 Website tests | `cd frontend; npm test; cd ..` | "Generated types match the schema" and no failures |
-| 1.4 Browser tests | `cd frontend; npm run test:e2e; cd ..` | No failures. Two skipped (they only take screenshots) |
+| 1.4 Browser tests | `cd frontend; npm run test:e2e; cd ..` | Two runs, one for each page, with no failures. Two skipped (they only take screenshots) |
 | 1.5 Nothing protected changed | `git diff origin/main --stat -- config contracts data` | Nothing, unless the change is meant and the owner agreed |
 | 1.6 No secrets | The two searches in [7.1](#7-security-and-privacy) | Nothing |
 | 1.7 GitHub checks | The pull request page | All five are green |
 
-If you changed `fog-camera/`, also run the commands in [section 8](#8-fog-camera). GitHub doesn't run them.
+Checks 1.3 and 1.4 cover both pages of the website, the fog camera included.
 
 **The reviewer asks:**
 
@@ -245,7 +245,7 @@ They find only common key formats. If a key was ever pushed, deleting it isn't e
 
 | Check | How | Pass looks like |
 |---|---|---|
-| 7.2 Website packages | `npm audit` in `frontend/` and in `fog-camera/` | 0 vulnerabilities, as on 19 December |
+| 7.2 Website packages | `npm audit` in `frontend/` | 0 vulnerabilities, as on 19 December |
 | 7.3 Python packages | `python -m pip install pip-audit`, then `python -m pip_audit` | Nothing except perhaps `pip` itself, as on 19 December. Update that with `python -m pip install --upgrade pip` |
 | 7.4 Bad requests | Send `/v1/assess` text that isn't JSON, a body over 16 KB, and a stay of 9999 minutes | 400 with a short message. No file paths or code |
 | 7.5 Who the website talks to | The browser's Network tab while planning a trip | Only our own address and `tiles.openfreemap.org` |
@@ -255,17 +255,14 @@ They find only common key formats. If a key was ever pushed, deleting it isn't e
 
 ## 8. Fog camera
 
-A separate experimental page. It must never affect a trip or tell anyone that a road is clear.
+The website's second page, at `/fog-camera/`. It is experimental, and must never affect a trip or tell anyone that a
+road is clear. The release gate does not cover it, because it shows no trip: once the website is hosted, anyone can open it.
 
-```powershell
-cd fog-camera; npm ci; npm run models; npm test; npm run test:e2e; cd ..
-```
-
-All must pass. `npm run models` downloads two model files and refuses them if they differ from the ones we tested.
-To try it, run `npm run dev` in `fog-camera/` and open <http://localhost:5190>.
+The website's own commands (1.3 and 1.4) test it. The first build downloads two model files and refuses them if they
+differ from the ones we tested. To try it, [run the website](#set-up) and choose "Fog camera" at the top.
 
 **On an Android phone:** a camera needs HTTPS or `localhost`. Connect the phone by USB, open `chrome://inspect` on the
-computer, forward port 5190, and open `http://localhost:5190` on the phone. An iPhone needs a real HTTPS address.
+computer, forward port 5173, and open `http://localhost:5173/fog-camera/` on the phone. An iPhone needs a real HTTPS address.
 
 | Check | How | Pass looks like |
 |---|---|---|
@@ -276,7 +273,8 @@ computer, forward port 5190, and open `http://localhost:5190` on the phone. An i
 | 8.5 Real phones | Android Chrome and iPhone Safari, for ten minutes | Runs without freezing. Write down detections per second, heat and battery use |
 | 8.6 Other browsers | Firefox and Safari | Works, or says what is missing |
 | 8.7 Real Indian roads | Photos of trucks, buses, auto-rickshaws and walkers in fog. Use your own or openly licensed ones | Write down what it finds and misses. The model doesn't know auto-rickshaws |
-| 8.8 Online speed | If it is put online: `curl.exe -sI <address>` for the page and one script | Both `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` are there. They must **not** be on the trip planner, because they could block its map |
+| 8.8 Online speed | On the public website: `curl.exe -sI <address>/fog-camera/`, the same for one script in its `assets/` folder, then for `<address>/` | The first two carry both `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy`. The trip planner must **not**, because they could block its map. If the first two don't, correct the pattern in `customHttp.yml`. Until then the camera works about three times slower |
+| 8.9 Back to the trip | Choose a trip, open the fog camera, then go back with the link at the top | The same trip is still there |
 
 Only a passenger should use it. Never test it while driving.
 
@@ -310,7 +308,6 @@ No need to report these again.
 | No licence file | L15 |
 | 404, 405 and 500 answers have no `code` | Contract, for the owner |
 | The update alarms notify nobody unless `AlarmTopicArn` is set, and have never fired on AWS | `infra/template.yaml` |
-| The fog camera's tests don't run on GitHub | On hold by the owner |
 
 ## Report form
 

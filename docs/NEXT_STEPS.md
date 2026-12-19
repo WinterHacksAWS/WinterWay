@@ -16,7 +16,7 @@ Update it when a step is finished, and put a link to the proof next to the step.
 | Public release gate | **Closed.** The public API refuses every trip |
 | Winter exposure grades | Not possible now. No evidence for any threshold (decision D1). Every result says so |
 | Stored forecast | **Out of date** since about 3:55 am on 19 December, so the website shows trip times but no temperature, rain or snowfall. After 20 December, 20:30 it refuses every departure |
-| Fog camera | Works on its own page. Not linked from the website |
+| Fog camera | Part of the website since 19 December, at `/fog-camera/`. Never tried on a real phone |
 
 ## Deadlines (India time, from the PRD)
 
@@ -80,10 +80,10 @@ Run the [checks](CHECKS_AND_AUDITS.md), sections 2 to 4 and 7. The person who ch
 
 **Done when:** each result table is filled in, with every failure reported or fixed.
 
-### Task C: finish the fog camera (optional)
+### Task C: try the fog camera on real devices
 
-The owner has put linking it from the website and adding its tests to GitHub on hold. Trying it on a real phone,
-in Safari and in Firefox needs no decision. See [CHECKS, section 8](CHECKS_AND_AUDITS.md#8-fog-camera).
+It is now the website's second page, and the website's tests on GitHub cover it. Nobody has tried it on a real phone,
+in Safari or in Firefox. Do this before showing it to anyone. See [CHECKS, section 8](CHECKS_AND_AUDITS.md#8-fog-camera).
 
 ## After the owner approves: in this order
 
@@ -111,7 +111,8 @@ Needs decision 3. Create the Amplify app for the `frontend` folder:
 | Setting | Value |
 |---|---|
 | Build | `npm ci` and `npm run build`, with Node 24 |
-| Output folder | `frontend/dist` |
+| Output folder | `frontend/dist`. It holds both pages |
+| Headers | `customHttp.yml` in the repository root. AWS documents it for Amplify **Hosting** and says the newer "AWS Amplify" ignores it. Run check 8.8 |
 | `VITE_API_BASE` | The stack's `ApiUrl`, without a slash at the end. It is read when the site is built, so rebuild after changing it |
 
 Then deploy the stack again with `AllowedOrigins=https://<the Amplify address>`. Without that, browsers block the API.
@@ -157,7 +158,7 @@ say what the last update did.
 
 ## If time runs out
 
-Give up the fog camera first, then step 6 together with Task 5. Keep steps 1 to 4, the checks and the video.
+Give up trying the fog camera on real devices (Task C) first, then step 6 together with Task 5. Keep steps 1 to 4, the checks and the video.
 
 Without step 6, say that updates are not automatic. Somebody must then fetch a forecast by hand, with the owner's
 approval, at least every two days until judging ends. Otherwise the public website refuses every trip.
@@ -196,7 +197,7 @@ Status on 19 December 2026 (`eddef5c`):
 - The engine, the API and the website work locally. Every exposure grade is UNKNOWN (D1).
 - AWS ingestion, the Lambda functions and the SAM template are written and tested with stand-ins. Nothing is deployed, so M0 and M2 are not complete.
 - The public release gate is closed. Only the owner opens it.
-- `fog-camera/` is an experimental addition outside the PRD. It never affects trip results.
+- The fog camera (`frontend/fog-camera/`) is the website's second page: an experimental addition outside the PRD. It never affects trip results.
 
 Read `docs/NEXT_STEPS.md` for the current plan, `docs/CHECKS_AND_AUDITS.md` for the checks, `docs/decisions.md` for the owner's decisions and `docs/evidence/audit-findings.md` for open findings.
 ```

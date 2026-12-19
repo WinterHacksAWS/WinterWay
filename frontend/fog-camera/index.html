@@ -8,11 +8,17 @@
     <title>Fog camera | WinterWay</title>
   </head>
   <body>
+    <header>
+      <p class="brand">WinterWay</p>
+      <nav aria-label="WinterWay">
+        <a href="/">Trip planner</a>
+        <a href="/fog-camera/" aria-current="page">Fog camera</a>
+      </nav>
+    </header>
     <p class="caution"><strong>Experimental. Don't drive by this picture.</strong> An empty picture does not mean the road is clear.</p>
     <p id="problem" role="alert"></p>
 
     <main id="start">
-      <p class="brand">WinterWay</p>
       <h1>Fog camera</h1>
       <p class="lead">Clears some of the fog from your camera's picture and marks the vehicles and people it recognises.</p>
       <div class="begin">
@@ -20,7 +26,7 @@
         <button type="button" data-do="photo">Choose a photo</button>
       </div>
       <p class="fine">It misses vehicles and people, above all in thick fog. It is for passengers: the driver must not hold or watch the screen. It does not replace fog lights, low speed or a long gap to the vehicle ahead.</p>
-      <p class="fine">Pictures stay on this device. This page is separate from WinterWay's trip planner and does not affect any trip result.</p>
+      <p class="fine">Pictures stay on this device. The fog camera is separate from the trip planner and does not affect any trip result.</p>
     </main>
 
     <main id="stage" hidden>
@@ -56,6 +62,6 @@
 
     <input type="file" id="file" accept="image/*" hidden />
     <video id="video" playsinline muted hidden></video>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

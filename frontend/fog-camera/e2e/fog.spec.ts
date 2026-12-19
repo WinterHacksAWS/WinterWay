@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-const PHOTO = "e2e/cars-in-fog.jpg";
+const PHOTO = "fog-camera/e2e/cars-in-fog.jpg";
 const found = (page: Page) => page.locator("#found");
 /** How much two canvases differ, and how much of the mark layer is drawn on. */
 const look = (page: Page) => page.evaluate(() => {
@@ -21,7 +21,7 @@ const look = (page: Page) => page.evaluate(() => {
 test("a real foggy photo is cleared and its cars are marked", async ({ page }) => {
   const outside: string[] = [];
   page.on("request", (r) => { if (!/^(data|blob):|^http:\/\/127\.0\.0\.1:5191\//.test(r.url()) || r.method() !== "GET") outside.push(r.url()); });
-  await page.goto("/");
+  await page.goto("./");
   await page.setInputFiles("#file", PHOTO);
   await expect(found(page)).toContainText("cars", { timeout: 40_000 });
   await expect(page.locator("#fog")).toHaveText("Some");
@@ -36,7 +36,7 @@ test("a real foggy photo is cleared and its cars are marked", async ({ page }) =
 });
 
 test("the live camera runs, keeps detecting and stops", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Start camera" }).click();
   await expect(found(page)).toContainText("car", { timeout: 30_000 });
   const seen = await look(page);
@@ -53,7 +53,7 @@ test("the live camera runs, keeps detecting and stops", async ({ page }) => {
 });
 
 test("a late answer never lands on a newer picture", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.setInputFiles("#file", PHOTO);
   await expect(found(page)).toHaveText("Looking…");
   const plain = await page.evaluate(() => {
@@ -69,7 +69,7 @@ test("a late answer never lands on a newer picture", async ({ page }) => {
 
 test("without the model the fog is still cleared and the page says what is missing", async ({ page }) => {
   await page.route("**/*.onnx", (route) => route.abort());
-  await page.goto("/");
+  await page.goto("./");
   await page.setInputFiles("#file", PHOTO);
   await expect(page.getByRole("alert")).toContainText("can't be marked", { timeout: 30_000 });
   await expect(found(page)).toHaveText("Not working");
@@ -78,7 +78,7 @@ test("without the model the fog is still cleared and the page says what is missi
 
 test("a file that isn't a picture is refused, and so is a blocked camera", async ({ page }) => {
   await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("", "NotAllowedError")); });
-  await page.goto("/");
+  await page.goto("./");
   await page.setInputFiles("#file", { name: "x.jpg", mimeType: "image/jpeg", buffer: Buffer.from("no") });
   await expect(page.getByRole("alert")).toContainText("can't be opened");
   await page.getByRole("button", { name: "Start camera" }).click();
@@ -86,7 +86,7 @@ test("a file that isn't a picture is refused, and so is a blocked camera", async
 });
 
 test("the warning comes first, nothing is called safe, and no accessibility rule is broken", async ({ page }, info) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.setInputFiles("#file", PHOTO);
   await expect(found(page)).toContainText("cars", { timeout: 40_000 });
   const warning = (await page.locator(".caution").boundingBox())!, picture = (await page.locator("#stage").boundingBox())!;
@@ -102,7 +102,7 @@ test("the warning comes first, nothing is called safe, and no accessibility rule
 });
 
 test("every look differs, sliders work, and the choice is still there after a reload", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.setInputFiles("#file", PHOTO);
   await expect(found(page)).toContainText("cars", { timeout: 40_000 });
   const marked = await found(page).textContent(), seen = new Set<number>();
@@ -127,7 +127,7 @@ test("every look differs, sliders work, and the choice is still there after a re
 });
 
 test("comparing, hiding the controls and turning marks off", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.setInputFiles("#file", PHOTO);
   await expect(found(page)).toContainText("cars", { timeout: 40_000 });
   await page.getByRole("button", { name: "Compare" }).click();
@@ -151,12 +151,24 @@ test("comparing, hiding the controls and turning marks off", async ({ page }) =>
   if (await page.getByRole("button", { name: "Full screen" }).isVisible()) {
     await page.getByRole("button", { name: "Full screen" }).click();
     await expect(page.getByRole("button", { name: "Leave full screen" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Trip planner" })).toBeHidden(); // The picture gets the room.
+    await expect(page.locator(".caution")).toBeVisible();
   }
+});
+
+test("on a phone held sideways the links make way for the picture, and the warning stays", async ({ page }) => {
+  await page.setViewportSize({ width: 812, height: 375 });
+  await page.goto("./");
+  await expect(page.getByRole("link", { name: "Trip planner" })).toBeVisible();
+  await page.setInputFiles("#file", PHOTO);
+  await expect(page.locator("#stage")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Trip planner" })).toBeHidden();
+  await expect(page.locator(".caution")).toBeInViewport({ ratio: 1 });
 });
 
 test("if the engine's extra threads never start, it begins again with one", async ({ page }) => {
   await page.context().route("**/ort-wasm*.mjs", (route) => route.fulfill({ contentType: "text/javascript", body: "export default () => new Promise(() => {});" }), { times: 1 });
-  await page.goto("/");
+  await page.goto("./");
   await page.setInputFiles("#file", PHOTO);
   await expect(found(page)).toContainText("cars", { timeout: 50_000 });
   expect(await page.evaluate(() => Object.keys(sessionStorage))).toEqual(["winterway.fog-camera.one-thread"]);

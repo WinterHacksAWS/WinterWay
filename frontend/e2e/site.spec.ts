@@ -167,6 +167,30 @@ test("while the gate is closed the public site shows no trip", async ({ page }) 
   await expect(times(page)).toHaveCount(0);
 });
 
+test("the fog camera is one click away, and the trip is still there afterwards", async ({ page }) => {
+  const { problems } = await open(page, PORTS.live);
+  await page.getByLabel("Leave from").selectOption("KUFRI");
+  await page.getByRole("slider").fill("45");
+  await expect(page.getByRole("heading", { name: /^Kufri to Narkanda and back/ })).toBeVisible();
+  // The camera's headers give it several cores. Here they could block the map, so they must be there only.
+  expect(await page.evaluate(() => crossOriginIsolated)).toBe(false);
+
+  await page.getByRole("link", { name: "Fog camera" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Fog camera" })).toBeVisible();
+  await expect(page.getByText("An empty picture does not mean the road is clear.")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("link", { name: "Fog camera" })).toHaveAttribute("aria-current", "page");
+  expect(await page.evaluate(() => crossOriginIsolated)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+  await page.getByRole("link", { name: "Trip planner" }).click();
+  await expect(page.getByRole("heading", { name: /^Kufri to Narkanda and back/ })).toBeVisible();
+  await expect(page.getByRole("slider")).toHaveValue("45");
+  await expect(page.getByRole("heading", { name: "Winter exposure not assessed" })).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".town")).not.toHaveCount(0); // The map is drawn.
+  expect(await page.evaluate(() => crossOriginIsolated)).toBe(false);
+  expect(problems).toEqual([]);
+});
+
 test("a departure in the past is refused and the old times go", async ({ page }) => {
   const { context } = await open(page, PORTS.live);
   await expect(times(page)).toHaveCount(4);
@@ -235,6 +259,7 @@ test("the printed plan carries the notice, its date and its versions", async ({ 
   await expect(page.getByText(/^Printed .* India time\.$/)).toBeVisible();
   await expect(page.getByText(context.context_id)).toBeVisible();
   await expect(page.locator(".planner")).toBeHidden();
+  await expect(page.locator("nav")).toBeHidden();
   const pdf = await page.pdf({ format: "A4", path: info.outputPath("plan.pdf"), printBackground: true });
   expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)!.length).toBeLessThanOrEqual(2);
 });
