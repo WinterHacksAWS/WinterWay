@@ -4,8 +4,8 @@ Draft for PRD §17, updated 19 December 2026. It describes only what exists toda
 **WinterWay is not deployed**, so the parts that need AWS are marked and must not
 be filled in until there is a real deployment to point to.
 
-PRD §16.3 sets the feature freeze at Saturday 19 December, 18:00 IST, and the
-internal submission target at Sunday 20 December, 20:30 IST. Check the event form for the real closing time.
+PRD §16.3 set the feature freeze at Saturday 19 December, 18:00 IST (the owner lifted it
+that evening), and sets the internal submission target at Sunday 20 December, 20:30 IST. Check the event form for the real closing time.
 
 ## Write-up
 
@@ -17,10 +17,13 @@ traveller controls two things: when to leave and how long to stay.
 (60.6 km each way, 40 stretches). Pick a day, a departure time and a stay, and it
 shows:
 
-- when you pass each town and stretch, going out and coming back;
+- when you pass each town and stretch, going out and coming back, on two strips
+  and a map;
 - official road access for each stretch, kept apart from the weather;
-- what the weather model said for the hour of each passage, with the estimated
-  shade from the surrounding hills;
+- the same stretch side by side, going and coming back: what the weather model said
+  for the hour of each passage and the estimated shade from the surrounding hills,
+  with what differs;
+- warnings about missing data, and which departure times the forecast covers;
 - a one-click printed plan that carries the same warnings and its print time.
 
 **What it refuses to do.** WinterWay does not grade winter exposure. We looked for
@@ -53,7 +56,8 @@ the browser. It is not in the original specification, it misses things, and it m
 decide that a road is clear. Say that wherever it is mentioned.
 
 **Evidence.** [Test report](evidence/m6-test-report.md),
-[screenshots](evidence/screenshots/) and
+[end-to-end status](evidence/END_TO_END_PROJECT_STATUS.md), [screenshots](evidence/screenshots/),
+[sensitivity and timing](evidence/e10-sensitivity-and-timing.md) and
 [local measurements](evidence/m6-local-measurements.json).
 
 ## Video script for what exists today
@@ -67,9 +71,9 @@ while recording, because they change with the forecast.
 |---|---|---|
 | 0:00–0:15 | First screen | "We want two hours in Narkanda. When will we be on each part of this road on the way home?" |
 | 0:15–0:35 | The yellow notice | "First, what it doesn't know. There are no tested rules for winter exposure, so WinterWay doesn't grade it, and says so before anything else." |
-| 0:35–1:00 | Four times, then the two strips | "These are the same stretches going out and coming back, with the time we pass each one." |
+| 0:35–1:00 | Four times, then the two strips | "These are the same stretches going out and coming back, on one road axis, with the time we pass each town." |
 | 1:00–1:20 | Drag the stay slider | "Staying longer moves every return time. The outward trip doesn't change." |
-| 1:20–1:50 | Select a stretch near Matiana, open "Why this stretch is not assessed" | "For this stretch, here is the model's temperature for each passage, and the estimated shade from the hills. It describes the air, not the road surface." |
+| 1:20–1:50 | Select a stretch near Matiana, read "Going vs Coming back" | "Same stretch, two times of day. Here is what the model says for each passage and what differs. It describes the air, not the road surface." |
 | 1:50–2:05 | Official road access line | "Road access is separate. No official source is connected, so it says unverified, not open." |
 | 2:05–2:15 | Print this plan | "The printed plan keeps the warnings and the time it was printed. Plan the visit with the journey home in view." |
 | +0:30 | *AWS proof* | *Only with a real scheduled run and the matching forecast on screen. Hide secrets.* |
@@ -78,7 +82,7 @@ To record locally, start the site as the README describes. Say in the video that
 it runs on your own computer, because nothing on the screen says so.
 
 The stored forecast has been out of date since about 3:55 am on 19 December. The site says so and shows no
-temperatures, so the 1:20 part of the script can't be recorded with it. Record within 7 hours of a fetch.
+temperatures, so the 1:20 comparison would show "Not available". Record within 7 hours of a fetch.
 After **20 December, 20:30 IST** the site refuses every departure. Fetch a newer one before recording,
 with the owner's approval: `python -m scripts.refresh_forecast`.
 
