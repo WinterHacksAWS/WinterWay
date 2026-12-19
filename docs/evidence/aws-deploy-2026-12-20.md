@@ -1,0 +1,79 @@
+# AWS deployment evidence, 20 December 2026 (IST)
+
+Runbook sections 2 to 4. Code at `4fa0345`. Deployed with `ScheduleState=DISABLED`; no weather has been fetched.
+
+## Outputs
+
+| Item | Value |
+|---|---|
+| AWS account ID | `795161838952` |
+| Stack | `winterway`, `ap-southeast-2`, `CREATE_COMPLETE` |
+| `ApiUrl` | `https://b5iwp03pi5.execute-api.ap-southeast-2.amazonaws.com` |
+| `SnapshotBucketName` | `winterway-snapshotbucket-scubjzpeb6go` |
+| `MetaTableName` | `WinterWayMeta` |
+| `ForecastIngestionFunctionName` | `winterway-ForecastIngestionFn-05QWVrIYiXXz` |
+| `CoreApiFunctionName` | `winterway-CoreApiFn-dQNMdvarO1C0` |
+| Ingestion log group | `/winterway/winterway/forecast-ingestion` |
+| API log group | `/winterway/winterway/core-api` |
+| Access log group | `/winterway/winterway/http-api-access` |
+| Alarm email topic | none; alarms change state and nobody is told |
+
+## Checks
+
+- Before deploying: template valid, build succeeded, 2169 tests and the package check passed.
+- Bucket: all four Block Public Access settings on, AES256 encryption, no objects.
+- Table: `ACTIVE`, on demand.
+- Functions: Python 3.13. Ingestion 360 s / 256 MB, API 15 s / 1024 MB.
+- Schedule: `DISABLED`, `rate(3 hours)`.
+- Alarms: failure and error, both `OK`. The missing-run alarm is only created when the schedule is on.
+- `GET /v1/context?mode=LIVE` at 2026-12-20T01:40 IST: 503 `RULES_NOT_PUBLISHABLE`, correlation id `err-bbcb368a9e444bb09e294d9094f761d7` (expected while the release gate is closed).
+
+## Problem met
+
+The first two change-set attempts for SAM's upload bucket failed with "The security token included in the request is invalid". After a fresh `aws login` it worked.
+
+## First real ingestion (runbook sections 5 and 6)
+
+One manual invocation, approved in chat, slot `2026-12-19T18:00:00Z`.
+
+- Result: `PUBLISHED`, 3 provider calls, 7.0 s, 100 MB of 256 MB used.
+- Invocation id `7f7180c3-a5e8-4b04-a1ee-8f243222fc39`, correlation id `ingest-20261219T180000Z-7f7180c3-a5e`.
+- Snapshot `gfs_global-20261219T16Z-edecf1a15f71`, model run started 2026-12-19T12:00Z, coverage 2026-12-19T16:00Z to 2026-12-21T21:00Z.
+- Log lines `started`, `published` and `finished` are present.
+- `LIVE#POINTER`: published 2026-12-19T20:11:35Z, folder `gfs_global-20261219T16Z-edecf1a15f71/2026-12-19T201132Z`, manifest SHA-256 `80256327861cc7aab6fc29b2731b8f4d304cf96c588be597aef8f9aeeadffe7f`.
+- Objects under that folder in `live/`: `manifest.json` (1710 bytes), `payload.json` (10111 bytes).
+- Metric filter tested with sample lines: the failure filter matched only the `FAILED` line. A second filter matches `invocation_refused` events.
+- Alarms afterwards: both `OK`.
+- API at 2026-12-20T01:41 IST: 503 `RULES_NOT_PUBLISHABLE`, correlation id `err-6fb841d3ad3f4398856b06d8c12900b5`.
+
+## Website hosting attempts (runbook section 7)
+
+- Amplify Hosting, Sydney: the console refused to create the app with "You've reached the maximum number of apps for your account", although the account has no Amplify apps and the quota is 25. The organisation's service control policy also denies Amplify in `us-east-1` and `ap-south-1`.
+- CloudFront and S3 (`infra/web.yaml`, stack `winterway-web`), approved by the owner in chat as a replacement: the distribution was refused with "Your account must be verified before you can add new CloudFront resources. To verify your account, please contact AWS Support", request id `69ca9ad3-4295-430a-a96f-bc942c0797b3`. The stack rolled back and its record was deleted. Its empty bucket `winterway-web-sitebucket-aofewid5tzgu` was kept by its retain policy.
+- Likely the same cause for both: Amplify Hosting serves through CloudFront. Not confirmed.
+
+## Website on a Lambda function URL (decision E4)
+
+- Stack `winterway-web` (`infra/web-lambda.yaml`), Node.js 22 on arm64, function `winterway-web-WebsiteFn-U9pRgwofFanM`.
+- Address: `https://j4wjg4iosnitsibmcuhe53rus40asuxl.lambda-url.ap-southeast-2.on.aws/`
+- Built from `4fa0345` with `VITE_API_BASE=https://b5iwp03pi5.execute-api.ap-southeast-2.amazonaws.com`.
+- Local routing test before deploying: both pages 200, `/fog-camera` redirects, path escapes 404, POST 405.
+- Live: `/` and `/fog-camera/` 200 with gzip; camera headers only on `/fog-camera/`; the 20.2 MB model downloaded in full (6.4 s).
+- Backend redeployed with `AllowedOrigins` set to that address and `ScheduleState=DISABLED`. The API answered with `access-control-allow-origin` for it.
+- In a browser: the trip planner shows "WinterWay isn't open to the public yet"; the only console error is the expected 503; no CORS error. The fog camera page loads with `crossOriginIsolated` true and `isSecureContext` true (check 8.8). Camera not tried on a phone.
+
+## Schedule turned on (runbook section 9)
+
+- Approved in chat on 20 December 2026, with the default `rate(3 hours)`, 360 s timeout, 3 fetch attempts and 0 retries.
+- Backend redeployed at about 02:29 IST with `ScheduleState=ENABLED` and the same `AllowedOrigins`.
+- `IngestionScheduleState` output and the schedule itself: `ENABLED`, `rate(3 hours)`.
+- The missing-run alarm was created. All three alarms `OK` at 02:33 IST.
+- Still to check: the first scheduled run (expected about 05:30 IST) logs `PUBLISHED` and moves the pointer on.
+
+## Full test suite after these changes
+
+2169 passed (12 min 9 s; the machine was also deploying).
+
+## Not done
+
+Docker import check, runtime boto3 version check, first scheduled run, release gate, fog camera on a real phone.

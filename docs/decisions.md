@@ -259,6 +259,23 @@ is withdrawn for them.
 
 Approved by the Project Owner on 18 December 2026 (checklist A1 to A8). Readings recorded at stages 3 and 5 to 8 stay unconfirmed (A6). Release record: `config/approved_rulesets.json`.
 
+### E4. Website served by a Lambda function URL, not Amplify (20 December 2026)
+
+**Departs from** the stack in `CLAUDE.md` §3: "Hosting: AWS Amplify".
+
+**Decision.** The website (trip planner and fog camera) is served over HTTPS from a Lambda function URL in stack
+`winterway-web` (`infra/web-lambda.yaml`, server `infra/web-lambda/handler.mjs`, packaging
+`scripts/build_web_lambda.py`). The backend's `AllowedOrigins` holds that address.
+
+**Rationale.** The deployment account refuses Amplify Hosting ("maximum number of apps" with none created) and
+CloudFront ("Your account must be verified before you can add new CloudFront resources"). Everything stays on AWS.
+`infra/web.yaml` (S3 and CloudFront) is ready for when AWS verifies the account.
+
+**Limits.** No CDN, so every file comes from Sydney. Lambda concurrency in this account is 10, shared with the API
+and ingestion, so many simultaneous visitors may see refusals. The fog camera's headers are sent by the server.
+
+Requested in chat on 20 December 2026 by the team member whose AWS account is used. To be confirmed by the Project Owner.
+
 ## Ownership
 
 Decided by the Project Owner on 17 December 2026.
