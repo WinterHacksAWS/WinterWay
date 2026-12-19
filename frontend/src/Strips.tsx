@@ -1,9 +1,9 @@
 // Both directions against the same road, so one place is at one distance across, going and coming back (PRD 5.3).
 import type { ContextResponse, Leg } from "./contract/ww.v1.ts";
-import { ACCESS, km, time, timeOn } from "./format.ts";
+import { ACCESS, time } from "./format.ts";
 
 /** When a leg is at a town, read from the API's own stretch boundaries. */
-function timeAt(leg: Leg, chainage: number): string | null {
+export function timeAt(leg: Leg, chainage: number): string | null {
   for (const t of leg.traversals) {
     const [entry, exit] =
       t.direction === "INCREASING_CHAINAGE" ? [t.start_chainage_m, t.end_chainage_m] : [t.end_chainage_m, t.start_chainage_m];
@@ -27,7 +27,7 @@ export function Strips({ context, outbound, back, selected, onSelect }: Props) {
   const at = (chainage: number) => `${((chainage - low) / outbound.length_m) * 100}%`;
   const towns = context.waypoints.filter((w) => timeAt(outbound, w.chainage_m) && timeAt(back, w.chainage_m));
   const origin = context.waypoints[0]!.name;
-  // The strips are for mouse and touch. The stretch panel and the table give the same facts to everyone.
+  // The strips are for mouse and touch. The stretch panel and the itinerary give the same facts to everyone.
   const strip = (leg: Leg, label: string, rightwards: boolean) => (
     <div className={rightwards ? "leg" : "leg leftwards"} aria-hidden="true">
       <span>{rightwards ? `${label} →` : `← ${label}`}</span>
@@ -50,7 +50,7 @@ export function Strips({ context, outbound, back, selected, onSelect }: Props) {
   );
   return (
     <section className="passing" aria-labelledby="strips-title">
-      <h2 id="strips-title">When you pass each town</h2>
+      <h2 id="strips-title">Official access along the road</h2>
       <div className="strips">
         {strip(outbound, "Going", forward)}
         {strip(back, "Coming back", !forward)}
@@ -63,27 +63,6 @@ export function Strips({ context, outbound, back, selected, onSelect }: Props) {
         </div>
         <p className="fine">Distance along the road from {origin}, left to right.</p>
       </div>
-      <table className="townTimes">
-        <caption className="sr">Times at each town</caption>
-        <thead>
-          <tr>
-            <th scope="col">Town</th>
-            <th scope="col">km from {origin}</th>
-            <th scope="col">Going</th>
-            <th scope="col">Coming back</th>
-          </tr>
-        </thead>
-        <tbody>
-          {(forward ? towns : [...towns].reverse()).map((w) => (
-            <tr key={w.waypoint_id}>
-              <th scope="row">{w.name}</th>
-              <td>{km(w.chainage_m)}</td>
-              <td>{timeOn(timeAt(outbound, w.chainage_m)!, outbound.departure_utc)}</td>
-              <td>{timeOn(timeAt(back, w.chainage_m)!, outbound.departure_utc)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
       <AccessKey />
       <p className="fine">Colours show official road access only, not snow or ice.</p>
     </section>

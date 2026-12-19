@@ -1,13 +1,13 @@
-import { lazy, useMemo, useLayoutEffect, Suspense, useEffect, useState } from "react";
+import { lazy, useMemo, useLayoutEffect, Suspense, useEffect, useState, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import type { Accessibility, AssessResponse, ContextResponse } from "./contract/ww.v1.ts";
 import { exposureDisclosure } from "./disclosure.ts";
 import { About, DataSummary, Sources } from "./Reading.tsx";
 import { Guard } from "./Guard.tsx";
-import { ACCESS, day, duration, time, km } from "./format.ts";
+import { ACCESS, between, day, duration, time, timeOn, km } from "./format.ts";
 import { Records } from "./Records.tsx";
-import { Stretch } from "./Stretch.tsx";
-import { AccessKey, Strips } from "./Strips.tsx";
+import { Inspector, Stretch, StretchWeather } from "./Stretch.tsx";
+import { AccessKey, Strips, timeAt } from "./Strips.tsx";
 import { Warnings } from "./Warnings.tsx";
 
 import type { Plan } from "./useTrip.ts";
@@ -20,6 +20,25 @@ const MAP_LEGS = [
   ["outbound", "Going"],
   ["return", "Coming back"],
 ] as const;
+export type Tab = "map" | "time" | "wx" | "road";
+// The map has its own tab on a phone only. On a wider screen it is always beside the tabs.
+const TABS: [Tab, string][] = [
+  ["map", "Map"],
+  ["time", "Itinerary"],
+  ["wx", "Weather"],
+  ["road", "Road access"],
+];
+const PHONE = "(max-width:800px)";
+function useNarrow() {
+  const [narrow, set] = useState(() => window.matchMedia?.(PHONE).matches ?? false);
+  useEffect(() => {
+    const m = window.matchMedia?.(PHONE);
+    const change = () => set(!!m?.matches);
+    m?.addEventListener("change", change);
+    return () => m?.removeEventListener("change", change);
+  }, []);
+  return narrow;
+}
 export type TripProps = { context: ContextResponse; trip: AssessResponse };
 export function Journey({
   context,
@@ -27,11 +46,23 @@ export function Journey({
   page,
   inputs,
   rechecked = false,
-}: TripProps & { page: Page; inputs: Plan; rechecked?: boolean }) {
+  tab = "time",
+  setTab = () => {},
+  onEdit = () => {},
+}: TripProps & {
+  page: Page;
+  inputs: Plan;
+  rechecked?: boolean;
+  tab?: Tab;
+  setTab?: (t: Tab) => void;
+  onEdit?: () => void;
+}) {
   const [selection, bump] = useState(0);
   const [picked, pick] = useState<string>();
   const plan = useMemo(() => drive(context, trip), [context, trip]);
   const [offset, seek] = useState(0);
+  const narrow = useNarrow();
+  const shown: Tab = !narrow && tab === "map" ? "time" : tab;
   // The road on the map has one line, so it shows the official access of the direction picked (PRD 5.3).
   const [mapLeg, setMapLeg] = useState<"outbound" | "return">("outbound");
   const access = useMemo(
@@ -78,12 +109,23 @@ export function Journey({
     const t = leg.traversals.find((v) => v.segment_id === id);
     if (t) seek(Date.parse(t.passage_utc) - plan.start);
   }
+  /** From the itinerary: the drive is moved to that time, and on a phone the map is shown. */
+  function goTo(utc: string) {
+    if (!plan) return;
+    bump((x) => x + 1);
+    scrub(Math.max(0, Math.min(Date.parse(utc) - plan.start, plan.length)));
+    if (narrow) setTab("map");
+  }
   const fallback = (
     <RouteOutline frame={frame} context={context} ids={ids} selected={selected} onSelect={select} />
   );
   const warning = (
     <>
       <section className="notice" aria-labelledby="notice-title">
+        <svg className="sign" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3.5 2.8 19.5h18.4L12 3.5Z" />
+          <path d="M12 10v4.4M12 16.9v.2" />
+        </svg>
         <h2 id="notice-title">Winter exposure not assessed</h2>
         <p>{trip.exposure_notice}</p>
       </section>
@@ -137,72 +179,191 @@ export function Journey({
           ids={ids}
           selected={selected}
           onSelect={(id) => (location.hash = stretchLink(id, inputs))}
-          detail
         />
         <a href="#/notices">Official notices</a>
       </>
     );
+  const out = trip.outbound.traversals[ids.indexOf(selected)]!;
+  function arrows(e: KeyboardEvent<HTMLDivElement>) {
+    const offered = TABS.filter(([t]) => narrow || t !== "map").map(([t]) => t);
+    const at = offered.indexOf(shown);
+    const next =
+      e.key === "ArrowRight" ? offered[(at + 1) % offered.length] :
+      e.key === "ArrowLeft" ? offered[(at + offered.length - 1) % offered.length] :
+      e.key === "Home" ? offered[0] : e.key === "End" ? offered.at(-1) : undefined;
+    if (!next) return;
+    e.preventDefault();
+    setTab(next);
+    document.getElementById(`tab-${next}`)?.focus();
+  }
+  const panel = (t: Tab) => ({
+    role: "tabpanel",
+    id: `panel-${t}`,
+    "aria-labelledby": `tab-${t}`,
+    className: shown === t ? "panel on" : "panel",
+  });
   return (
-    <>
-      <section className="journey">
-        {warning}
-        <Warnings result={trip} />
-        <Timetable trip={trip} context={context} />
-        <Strips
-          context={context}
-          outbound={trip.outbound}
-          back={trip.return}
-          selected={selected}
-          onSelect={select}
-        />
-        <Records trip={trip} context={context} />
-        <DataSummary context={context} trip={trip} />
-        <PrintInfo trip={trip} context={context} />
-      </section>
-      <section className="atlas" aria-label="Journey map and passages">
-        <div className="viewport">
-          <Guard instead={fallback}>
-            <Suspense fallback={<p className="loading">Loading the map…</p>}>
-              <RoadMap
-                frame={frame}
-                context={context}
-                ids={ids}
-                selected={selected}
-                onSelect={select}
-                access={access}
-              />
-            </Suspense>
-          </Guard>
-          <div className="mapLeg" role="group" aria-label="Direction the map colours show">
-            <span>Map colours</span>
-            <div className="segmented">
-              {MAP_LEGS.map(([leg, label]) => (
-                <button key={leg} type="button" aria-pressed={mapLeg === leg} onClick={() => setMapLeg(leg)}>
-                  {label}
+    <div className="plannerView" data-page={shown}>
+      <div className="alerts">{warning}</div>
+      <div className="workbench">
+        <div className="leftPlan">
+          <TripIntro trip={trip} context={context} onEdit={onEdit} />
+          <div className="tabRail">
+            <div className="tabList" role="tablist" aria-label="Your trip" onKeyDown={arrows}>
+              {TABS.map(([t, name]) => (
+                <button
+                  key={t}
+                  type="button"
+                  role="tab"
+                  id={`tab-${t}`}
+                  className={t === "map" ? "mapTab" : undefined}
+                  aria-selected={shown === t}
+                  aria-controls={t === "map" ? "atlas" : `panel-${t}`}
+                  tabIndex={shown === t ? 0 : -1}
+                  onClick={() => setTab(t)}
+                >
+                  {name}
                 </button>
               ))}
             </div>
-            <AccessKey label="Map colours for official road access" />
           </div>
+          <div className="panelHost">
+            <div {...panel("time")}>
+              <Warnings result={trip} />
+              <Timetable trip={trip} context={context} goTo={goTo} />
+            </div>
+            <div {...panel("wx")}>
+              <h2 className="panelTitle">
+                {between(context.waypoints, out.start_chainage_m, out.end_chainage_m)}
+              </h2>
+              <p className="fine">The model's weather when you pass, going and coming back.</p>
+              <StretchWeather context={context} trip={trip} ids={ids} selected={selected} />
+            </div>
+            <div {...panel("road")}>
+              <Strips
+                context={context}
+                outbound={trip.outbound}
+                back={trip.return}
+                selected={selected}
+                onSelect={select}
+              />
+              <Records trip={trip} context={context} />
+              <DataSummary context={context} trip={trip} />
+            </div>
+          </div>
+          <RailFoot trip={trip} onAccess={() => setTab("road")} />
         </div>
-        {plan && <Daylight key={selection} plan={plan} offset={offset} seek={scrub} />}
-        <Stretch
-          inputs={inputs}
-          context={context}
-          trip={trip}
-          selected={selected}
-          onSelect={select}
-          ids={ids}
-        />
-      </section>
-    </>
+        <section className="atlas" id="atlas" aria-label="Journey map">
+          <div className="viewport">
+            <Guard instead={fallback}>
+              <Suspense fallback={<p className="loading">Loading the map…</p>}>
+                <RoadMap
+                  frame={frame}
+                  context={context}
+                  ids={ids}
+                  selected={selected}
+                  onSelect={select}
+                  access={access}
+                />
+              </Suspense>
+            </Guard>
+            <div className="mapLeg" role="group" aria-label="Direction the map colours show">
+              <span>Map colours</span>
+              <div className="segmented">
+                {MAP_LEGS.map(([leg, label]) => (
+                  <button key={leg} type="button" aria-pressed={mapLeg === leg} onClick={() => setMapLeg(leg)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <AccessKey label="Map colours for official road access" />
+            </div>
+          </div>
+        </section>
+        <div className="dock">
+          {plan && <Daylight key={selection} plan={plan} offset={offset} seek={scrub} />}
+          <Inspector inputs={inputs} context={context} trip={trip} selected={selected} onSelect={select} ids={ids} />
+        </div>
+      </div>
+      <PrintInfo trip={trip} context={context} />
+    </div>
   );
 }
 
-function Timetable({ trip: t, context: c }: TripProps) {
-  const name = (id: string) => c.waypoints.find((w) => w.waypoint_id === id)?.name ?? id;
-  const from = name(t.normalized_inputs.origin_waypoint_id),
-    to = name(t.normalized_inputs.destination_waypoint_id);
+const nameOf = (c: ContextResponse, id: string) => c.waypoints.find((w) => w.waypoint_id === id)?.name ?? id;
+
+/** The trip at a glance: the day, the towns, when you leave and when you are back. */
+function TripIntro({ trip: t, context: c, onEdit }: TripProps & { onEdit: () => void }) {
+  const from = nameOf(c, t.normalized_inputs.origin_waypoint_id),
+    to = nameOf(c, t.normalized_inputs.destination_waypoint_id);
+  const start = t.outbound.departure_utc,
+    end = t.home_arrival_utc;
+  const total = Math.round((Date.parse(end) - Date.parse(start)) / 60_000);
+  return (
+    <div className="tripIntro">
+      <div className="headingRow">
+        <span className="period">{day(start)}</span>
+        <button type="button" id="editTrip" onClick={onEdit}>
+          Edit trip
+        </button>
+      </div>
+      <h1>
+        {from} <em>to</em> {to}
+      </h1>
+      <div className="bigTimes">
+        <div>
+          Leave <b>{time(start)}</b>
+        </div>
+        <div className="tripLength">{duration(total)}</div>
+        <div>
+          Back{" "}
+          <b>
+            {time(end)}
+            {day(end) !== day(start) && <small> {day(end)}</small>}
+          </b>
+        </div>
+      </div>
+      <p className="metaTrip">
+        <span>{km(t.outbound.length_m)} km each way</span>
+        <span>
+          {duration(t.stay_minutes)} in {to}
+        </span>
+      </p>
+    </div>
+  );
+}
+
+function RailFoot({ trip: t, onAccess }: { trip: AssessResponse; onAccess: () => void }) {
+  const freshness = [...t.outbound.traversals, ...t.return.traversals].map((v) => v.freshness);
+  const age = freshness.includes("STALE")
+    ? "Forecast out of date"
+    : freshness.some((f) => f !== "FRESH")
+      ? "Forecast age unconfirmed"
+      : "Forecast in date";
+  return (
+    <div className="railFoot">
+      <button type="button" id="limits" onClick={onAccess}>
+        <span>
+          <b>Road access {ACCESS[t.access_summary].toLowerCase()}</b>
+          <small>{age}</small>
+        </span>
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M7 4l6 6-6 6" />
+        </svg>
+      </button>
+      <div className="railTools">
+        <a href="#/data">Data &amp; sources</a>
+        <button type="button" className="text" onClick={() => window.print()}>
+          Print plan
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Timetable({ trip: t, context: c, goTo }: TripProps & { goTo: (utc: string) => void }) {
+  const from = nameOf(c, t.normalized_inputs.origin_waypoint_id),
+    to = nameOf(c, t.normalized_inputs.destination_waypoint_id);
   const start = t.outbound.departure_utc;
   const dates = [
     ["Leave " + from, start],
@@ -222,6 +383,10 @@ function Timetable({ trip: t, context: c }: TripProps) {
       t.missing.some((m) => m.leg === leg && m.reasons.some((r) => r.startsWith("OUTSIDE_DATA_COVERAGE"))),
     )
     .map((leg) => (leg === "OUTBOUND" ? "the way there" : "the way back"));
+  // Each town on the trip, in the order you reach it, at the times the API gives for its stretch ends.
+  const towns = c.waypoints.filter((w) => timeAt(t.outbound, w.chainage_m) && timeAt(t.return, w.chainage_m));
+  const ordered = t.outbound.direction === "INCREASING_CHAINAGE" ? towns : [...towns].reverse();
+  const origin = c.waypoints[0]!.name;
   return (
     <section className="schedule">
       <h2>
@@ -230,6 +395,40 @@ function Timetable({ trip: t, context: c }: TripProps) {
       <p className="fine">
         {day(start)} in India time <span>{km(t.outbound.length_m)} km each way</span>
       </p>
+      <table className="itinerary">
+        <caption className="sr">Times at each town. Choose a time to see that moment on the map.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Town</th>
+            <th scope="col">
+              <abbr title={`Kilometres from ${origin}`}>km</abbr>
+            </th>
+            <th scope="col">Out</th>
+            <th scope="col">Back</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ordered.map((w) => {
+            const [going, coming] = [timeAt(t.outbound, w.chainage_m)!, timeAt(t.return, w.chainage_m)!];
+            return (
+              <tr key={w.waypoint_id}>
+                <th scope="row">{w.name}</th>
+                <td>{km(w.chainage_m)}</td>
+                <td>
+                  <button type="button" className="text" onClick={() => goTo(going)}>
+                    {timeOn(going, start)}
+                  </button>
+                </td>
+                <td>
+                  <button type="button" className="text" onClick={() => goTo(coming)}>
+                    {timeOn(coming, start)}
+                  </button>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
       <dl className="times">
         {dates.map(([label, utc]) => (
           <div key={label}>
@@ -259,13 +458,10 @@ function Timetable({ trip: t, context: c }: TripProps) {
         Weather forecast fetched {day(c.reference_time_utc)}, {time(c.reference_time_utc)}.{" "}
         {age && <strong>{age} The times above don't depend on it.</strong>}
       </p>
-      <p className="fine">
+      <p className="fine basis">
         Estimated at a steady {t.pace_kmh} km/h without stops, with {duration(t.stay_minutes)} in {to}. All
-        times are India time.
+        times are India time. Town times are where the road passes each town, {km(0)} km being {origin}.
       </p>
-      <button className="text" onClick={() => window.print()}>
-        Print this plan
-      </button>
     </section>
   );
 }

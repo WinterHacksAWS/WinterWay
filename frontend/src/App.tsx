@@ -1,11 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { usePage } from "./navigation.ts";
 import { About, Sources } from "./Reading.tsx";
 import { Guard } from "./Guard.tsx";
 import { offeredDays, useTrip } from "./useTrip.ts";
 import { PlanFields } from "./PlanFields.tsx";
-import { Journey } from "./Journey.tsx";
+import { Journey, type Tab } from "./Journey.tsx";
 import { Problem } from "./Problem.tsx";
+import { SiteHeader, type Here } from "./SiteHeader.tsx";
+
+const narrow = () => window.matchMedia?.("(max-width:800px)").matches ?? false;
 
 export function App() {
   const page = usePage();
@@ -24,75 +27,55 @@ export function App() {
   // Every day in the stored forecast has passed: there is nothing to plan, so nothing is asked.
   const over = context !== null && offeredDays(context).length === 0;
   const [editing, edit] = useState(false);
+  // On a phone the planner opens on its map, as the design does; on a wider screen, on the itinerary.
+  const [tab, setTab] = useState<Tab>(() => (narrow() ? "map" : "time"));
+  const planning = home && !!context && !!plan && !over;
+  const shown = planning && !!result && !busy && !failure && !!plan?.time;
+  // Without a trip on screen there is nothing to go back to, so the fields stay open in the page.
+  const inline = planning && !busy && !shown;
+  const sheet = useRef<HTMLElement>(null);
+  function close() {
+    edit(false);
+    requestAnimationFrame(() => document.getElementById("editTrip")?.focus());
+  }
+  useEffect(() => {
+    if (editing && !inline) sheet.current?.querySelector<HTMLElement>("select, input")?.focus();
+  }, [editing]);
+  const here: Here = home || linked ? "plan" : page.name === "notices" || page.name === "data" || page.name === "about" ? page.name : null;
   return (
-    <div className={editing ? "app editing" : "app"}>
-      <header className="bar">
-        <h1>
-          <a className="brandLink" href="/home.html">
-            <svg className="mark" viewBox="0 0 44 32" aria-hidden="true">
-              <path fill="currentColor" d="M0 3h7l9 17 5-9 3.7 6.8L16 32zm15 0h7l9 17L40 3h4L31 32z" />
-              <path fill="currentColor" d="m27 3 3 6.3L33.5 3Z" />
-            </svg>
-            WinterWay
-          </a>
-        </h1>
-        <span className="corridor">Shimla–Narkanda road</span>
-        {/* The fog camera is its own page (fog-camera/index.html): the headers it needs could block this page's map. */}
-        <nav className="pages" aria-label="Pages">
-          <a href="/home.html">
-            Home
-          </a>
-          <a href="#/plan" aria-current={home ? "page" : undefined}>
-            Trip planner
-          </a>
-          <a href="/fog-camera/">Fog camera</a>
-        </nav>
-        {home && plan && result && !failure && !over && (
-          <button className="mobile text" onClick={() => edit(!editing)}>
-            {editing ? "View trip" : "Change trip"}
-          </button>
-        )}
-        <nav aria-label="WinterWay">
-          <details
-            key={location.hash}
+    <div className="app">
+      <SiteHeader here={here} />
+      <main tabIndex={-1} aria-busy={busy} className={shown ? "workspace" : !home ? "reading" : "standalone"}>
+        {planning && (
+          <section
+            ref={sheet}
+            id="change"
+            className={inline ? "editSheet inline" : editing ? "editSheet open" : "editSheet"}
+            aria-labelledby="change-title"
+            role={inline ? undefined : "dialog"}
             onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                e.currentTarget.open = false;
-                e.currentTarget.querySelector("summary")?.focus();
-              }
-            }}
-            onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false;
+              if (e.key === "Escape" && !inline) close();
             }}
           >
-            <summary>Menu</summary>
-            <div
-              onClick={(e) => {
-                e.currentTarget.parentElement?.removeAttribute("open");
-              }}
-            >
-              <a href="#/notices">Official notices</a>
-              <a href="#/data">Data &amp; sources</a>
-              <a href="#/about">About WinterWay</a>
+            <div className="pHead">
+              <h2 id="change-title">{inline ? "Plan your trip" : "Edit trip"}</h2>
+              {!inline && (
+                <button type="button" className="close" aria-label="Close" onClick={close}>
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M4 4l12 12M16 4 4 16" />
+                  </svg>
+                </button>
+              )}
             </div>
-          </details>
-        </nav>
-      </header>
-      <main
-        tabIndex={-1}
-        aria-busy={busy}
-        className={!home ? "reading" : context && plan && !over ? "workspace" : "standalone"}
-      >
-        {home && context && plan && !over && (
-          <PlanFields
-            context={context}
-            plan={plan}
-            update={(p) => {
-              if (matchMediaMobile()) edit(true);
-              setPlan(p);
-            }}
-          />
+            <PlanFields context={context!} plan={plan!} update={setPlan} />
+            {!inline && (
+              <button type="button" className="primary cta" onClick={close}>
+                Show my trip
+              </button>
+            )}
+          </section>
         )}
+        {planning && editing && !inline && <div className="scrim" aria-hidden="true" onClick={close} />}
         {invalidLink || page.name === "invalid" ? (
           <section role="alert" className="problem">
             <h2>This trip link is unavailable</h2>
@@ -156,6 +139,9 @@ export function App() {
                 context={context}
                 trip={result}
                 rechecked={rechecked}
+                tab={tab}
+                setTab={setTab}
+                onEdit={() => edit(true)}
               />
             </Guard>
           )
@@ -163,8 +149,4 @@ export function App() {
       </main>
     </div>
   );
-}
-
-function matchMediaMobile() {
-  return window.matchMedia?.("(max-width:760px)").matches;
 }

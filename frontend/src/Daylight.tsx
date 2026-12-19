@@ -77,20 +77,9 @@ export function Daylight({
   }
   return (
     <section className="sunDock" aria-label="Light along your drive">
-      <div className="sunTitle">
-        <h2>Light along your drive</h2>
-        <span>{date}</span>
-      </div>
-      <div className="sunTitle">
-        <div>
-          <strong>{stamp}</strong> {solar.phase}
-        </div>
-        <span>{stage}</span>
-      </div>
-      <div className="rail">
-        {!reduce && (
+      {!reduce && (
           <button
-            className="primary"
+            className="primary play"
             aria-label={playing ? "Pause the drive" : "Play the drive"}
             onClick={() => {
               if (offset >= plan.length) seek(0);
@@ -102,6 +91,23 @@ export function Daylight({
             </svg>
           </button>
         )}
+      <div className="stamp">
+        <strong>{stamp}</strong>
+        <span>{solar.phase}</span>
+      </div>
+      <div className="seek">
+        <div className="seekTop">
+          <span>
+            {stage} · {date}
+          </span>
+          <span className="events">
+            {plan.events.map((e) => (
+              <button key={e.at} type="button" className="text" onClick={() => jump(e.at)}>
+                {e.label} {time(show(e.at))}
+              </button>
+            ))}
+          </span>
+        </div>
         <div className="sunTrack">
           <svg viewBox="0 0 527 10" preserveAspectRatio="none" aria-hidden="true">
             {bands}
@@ -139,13 +145,11 @@ export function Daylight({
             }}
           />
         </div>
-        {plan.events.map((e) => (
-          <button key={e.at} className="text" onClick={() => jump(e.at)}>
-            {e.label} {time(show(e.at))}
-          </button>
-        ))}
       </div>
-      <p>Illustration only. Hills and weather can change the light you see.</p>
+      <details className="aboutLight">
+        <summary aria-label="About the light along your drive">i</summary>
+        <p>Light along your drive. Illustration only. Hills and weather can change the light you see.</p>
+      </details>
     </section>
   );
 }
