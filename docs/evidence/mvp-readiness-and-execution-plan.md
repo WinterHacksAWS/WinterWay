@@ -1,5 +1,8 @@
 # MVP readiness and execution plan
 
+> **Record of 18 December 2026.** Since then the AWS code and the fog camera were merged. The
+> current plan is [NEXT_STEPS](../NEXT_STEPS.md). The acceptance criteria in section C still hold.
+
 18 December 2026. What remains to deliver a working hackathon MVP under D1,
 E2 and E3. Status of everything else:
 [project status and PRD gap audit](project-status-and-prd-gap-audit.md).

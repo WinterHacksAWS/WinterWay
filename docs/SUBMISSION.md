@@ -1,6 +1,6 @@
 # Submission pack
 
-Draft of 18 December 2026 for PRD §17. It describes only what exists today.
+Draft for PRD §17, updated 19 December 2026. It describes only what exists today.
 **WinterWay is not deployed**, so the parts that need AWS are marked and must not
 be filled in until there is a real deployment to point to.
 
@@ -34,17 +34,23 @@ defines the API. The React and MapLibre website only displays what the API
 returns. Road data is from OpenStreetMap, terrain from Copernicus GLO-30 and
 weather from Open-Meteo (NOAA GFS). Full credits are in the [README](../README.md).
 
-**AWS.** *Not built. Replace this paragraph only after a real deployment.* The
-planned design is API Gateway, Lambda, S3, DynamoDB, EventBridge Scheduler,
-CloudWatch and Amplify in `ap-southeast-2`.
+**AWS.** *Not deployed. Replace this paragraph only after a real deployment.* The code and
+template are written for API Gateway, Lambda, S3, DynamoDB, EventBridge Scheduler and
+CloudWatch in `ap-southeast-2`. They pass their tests against stand-ins for AWS, and have never run on
+AWS. Hosting the website on Amplify is not set up.
 
 **AI tools.** Claude Code (Anthropic) wrote code, tests and documentation under the
 project owner's direction. *Owner: add any other AI tool the team used.*
 
 **Not built, and not claimed.** Exposure grades, the shorter-stay suggestion, delay
 comparisons, the day outlook, the historical replay, an official road-status
-source, scheduled forecast updates and cloud hosting. The reasons are in the
-[gap audit](evidence/project-status-and-prd-gap-audit.md).
+source and cloud hosting. Scheduled forecast updates are written but have never run on AWS. The
+reasons are in the [gap audit](evidence/project-status-and-prd-gap-audit.md).
+
+**Fog camera.** *Owner: decide whether to mention it. It is not linked from the website.* A separate
+experimental page that clears some fog from a photo or camera picture and marks vehicles and people, all inside
+the browser. It is not in the original specification, it misses things, and it must not be used to
+decide that a road is clear. Say that wherever it is mentioned.
 
 **Evidence.** [Test report](evidence/m6-test-report.md),
 [screenshots](evidence/screenshots/) and
@@ -71,9 +77,10 @@ while recording, because they change with the forecast.
 To record locally, start the site as the README describes. Say in the video that
 it runs on your own computer, because nothing on the screen says so.
 
-The stored forecast covers departures until **20 December, 20:30 IST**, and the site calls it
-out of date from about 3:55 am on 19 December. Fetching a newer one needs the owner's approval:
-`python -m scripts.refresh_forecast`.
+The stored forecast has been out of date since about 3:55 am on 19 December. The site says so and shows no
+temperatures, so the 1:20 part of the script can't be recorded with it. Record within 7 hours of a fetch.
+After **20 December, 20:30 IST** the site refuses every departure. Fetch a newer one before recording,
+with the owner's approval: `python -m scripts.refresh_forecast`.
 
 ## Checklist (PRD §17.2)
 
@@ -85,7 +92,7 @@ out of date from about 3:55 am on 19 December. Fetching a newer one needs the ow
 | Public repository with setup, architecture, limitations and credits | Done: <https://github.com/WinterHacksAWS/WinterWay> is public |
 | Licence file | **Owner** must choose one (audit finding L15) |
 | Write-up | Drafted above. AWS part open |
-| AWS proof in the video | **Blocked:** nothing is deployed |
+| AWS proof in the video | **Blocked:** nothing is deployed. [NEXT_STEPS](NEXT_STEPS.md), steps 1 to 7 |
 | Video under three minutes, checked signed out | **Owner** records it. Script above |
 | Test the deployment address and the one-click replay | **Blocked:** neither exists |
 | Expired forecast, missing source and no official evidence give the stated response | Tested locally |
@@ -93,8 +100,10 @@ out of date from about 3:55 am on 19 December. Fetching a newer one needs the ow
 
 ## Decisions that shape the submission
 
+The full list is in [NEXT_STEPS](NEXT_STEPS.md#decisions-the-owner-needs-to-make).
+
 1. Whether to deploy to AWS. "Built on AWS" is one of the five judging criteria
-   (PRD §17), and today there is nothing to show for it.
+   (PRD §17), and today there is code but nothing running to show for it.
 2. Whether to open the public release gate. Until then a public site would show
    only [this page](evidence/screenshots/release-gate-closed.png).
 3. Whether to submit with exposure not assessed.

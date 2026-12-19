@@ -6,6 +6,8 @@
 - [`../infra/README.md`](../infra/README.md): build, deploy and cleanup commands
 - [`decisions.md`](decisions.md): owner decisions
 - [`WINTERWAY_IMPLEMENTATION_AUDIT.md`](WINTERWAY_IMPLEMENTATION_AUDIT.md): R01–R16 status before this work
+- [`NEXT_STEPS.md`](NEXT_STEPS.md): where these AWS steps fit in the whole project's plan
+- [`CHECKS_AND_AUDITS.md`](CHECKS_AND_AUDITS.md): checks before and after deploying
 
 This page says what exists, what does not, and what to do next. The specification is still Master PRD 3.0 (§6.1, §10, §10.1, §10.2, §11.3).
 
@@ -99,11 +101,12 @@ Run everything from the repository root in PowerShell. Never put keys in the rep
     - Wire `ingest.live_health(store, now)` into the LIVE context in `backend/api/context.py` (handoff §14).
     - Add `LIVE#ATTEMPT` to `CoreApiRole`'s `dynamodb:LeadingKeys` in `infra/template.yaml`, and update `test_the_api_is_read_only`.
     - Coordinate with the engine owner before editing `context.py`. The contract does not change.
+    - Change the website's sentence with it. `frontend/src/Result.tsx` says "Automatic forecast updates are not running" for every status except `OK`. That would be wrong for `STALE` and `DEGRADED`, and `OK` hides it after one manual run even if the schedule is off.
 11. **Enable the schedule only after explicit approval.** Use a stack update: repeat step 6 with `ScheduleState=ENABLED`. Disable it the same way.
 12. **Frontend hosting and end-to-end:**
     - Host on Amplify.
     - Redeploy with `AllowedOrigins=https://<amplify-origin>`.
-    - Point the frontend at `ApiUrl`.
+    - Point the frontend at `ApiUrl`: set `VITE_API_BASE` when building, without a slash at the end.
     - Run the browser tests against the deployed site once the owner opens the release gate.
 
 Rollback, cleanup and troubleshooting are in `infra/README.md`. The bucket and table are retained after `sam delete` and must be deleted by hand.

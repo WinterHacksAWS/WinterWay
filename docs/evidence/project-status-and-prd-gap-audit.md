@@ -2,8 +2,9 @@
 
 ## Repository Status
 
-**Sections A to F were updated on 18 December for M4 to M6 work, now on
-`main` (`de69676` to `843f3c8`).** The facts below describe the earlier integration.
+**Sections A to F were updated on 19 December 2026 for `main` at `eddef5c`**, which adds the
+AWS code and the fog camera. What to do next: [NEXT_STEPS](../NEXT_STEPS.md).
+The facts below describe the first integration of 18 December.
 
 - Repository: https://github.com/WinterHacksAWS/WinterWay
 - Default branch: `main`
@@ -31,13 +32,17 @@ synthetic two-segment fixture prove logic, not a working product.
   route, terrain and weather data, a JSON Schema contract with generated
   TypeScript types, a ten-winter research dataset, one recorded genuine
   LIVE trip, a local HTTP API and a website with browser tests.
-- **What does not exist:** any AWS infrastructure (no SAM template, no Lambda
-  entry point), scheduled ingestion, a public address.
+- **Built but never run on AWS:** scheduled ingestion, the S3 and DynamoDB store, both Lambda
+  entry points and the SAM template. Tested with stand-ins for AWS only.
+- **What does not exist:** anything deployed, real update status in the API, website
+  hosting, a public address.
+- **Outside the PRD:** the fog camera (`fog-camera/`), an experimental separate page. It meets
+  no requirement below and changes none.
 - **Exposure:** not assessed. D1 keeps every exposure classification
   `UNKNOWN`; no threshold exists. Every trip is `INSUFFICIENT_DATA` unless an
   official closure blocks it.
 - **Milestones:** M0 partial (AWS proof), M1 complete, M2 partial (scheduled
-  AWS run), **M3 closed under the E3 scope exception — not compliant with the
+  AWS run, code ready), **M3 closed under the E3 scope exception — not compliant with the
   original M3 criteria**, M4–M6 partial: what needs neither AWS nor the owner is built.
 - **Current phase:** waiting for owner decisions before submission.
 - **Main limitations:** no exposure assessment (scientific), no official road
@@ -51,7 +56,7 @@ synthetic two-segment fixture prove logic, not a working product.
 |---|---|---|---|---|---|---|---|
 | R01 | Validated ordered NH-5 geometry, waypoints, measured distance | COMPLETE (route modified by owner decision) | `scripts/build_route.py`, `backend/io/route_asset.py`, `data/route/` | `tests/test_route_asset.py`, `tests/test_route_coordinates.py` | `docs/evidence/m2-summary.md`, `m2-route-crosscheck.json` | Route starts in Shimla city and labels the city approach separately (decision 17 Dec) | High |
 | R02 | Versioned GLO-30 elevation and daylight terrain-shadow estimates | PARTIAL | `scripts/build_terrain.py`, `backend/io/terrain_asset.py`, `backend/domain/solar.py`, `shade.py`, `data/terrain/` | `test_terrain*.py`, `test_sun_and_shade.py`, `test_solar_*.py` | `m2-terrain.json` | Computed and traced; D4 (weak terrain) and D5 (tunnels) undecided. Unused by any rule (D1) | Low under D1 |
-| R03 | One declared hourly model, five points, validated ingestion | PARTIAL | `backend/io/open_meteo.py`, `snapshot.py`, `scripts/probe_weather.py`, `scripts/live_check.py` | `test_weather.py`, `test_forecast_freshness.py`, `test_input_integrity.py` | `m2-weather-probe.json`, `m3-stage11-live-check.json` | No scheduled ingestion (`backend/jobs/` is empty) | High |
+| R03 | One declared hourly model, five points, validated ingestion | PARTIAL | `backend/io/open_meteo.py`, `snapshot.py`, `scripts/probe_weather.py`, `scripts/live_check.py` | `test_weather.py`, `test_forecast_freshness.py`, `test_input_integrity.py` | `m2-weather-probe.json`, `m3-stage11-live-check.json` | Scheduled ingestion is written (`backend/jobs/`, `test_ingest.py`) but has never run on AWS | High |
 | R04 | Real coverage, IST date/time selection, partial days, rollover | PARTIAL | `backend/api/boundary.py`, `context.py` | `test_context_build.py`, `test_context_isolation.py` | `m3-stage11-live-check.json` | Selection works in the website; scheduled data still missing | High |
 | R05 | Corridor Day Outlook data/API | DEFERRED (E3) | `backend/domain/outlook.py` (internal only) | `test_context_build.py` (outlook test) | `m3-outlook-response-proposal.md` | Response shape unapproved; every kilometre would be `UNKNOWN` | Out of MVP under D1 |
 | R06 | Reproducible qualitative exposure rules | DEFERRED (D1, E3) | `backend/domain/c1.py` (evaluator), `config/c1_ruleset.json` (rule-free) | `test_c1_rules.py`, `test_rule_review.py` | `d1-decision-package.md`, `d1-closure-records-report.md` | No defensible thresholds or outcome data | Not achievable now |
@@ -60,10 +65,10 @@ synthetic two-segment fixture prove logic, not a working product.
 | R09 | Initial delays and JRM | MODIFIED UNDER APPROVED EXCEPTION (withheld) | `backend/domain/comparisons.py` | `test_prd14_fixture.py` (fixture only) | — | Meaningful only with exposure rules; withheld under E2 | Deferred |
 | R10 | Independent official access, evidence quality, provenance | PARTIAL | `backend/domain/access.py`, `backend/io/records.py`, `scripts/publish_records.py` | `test_official_access.py`, `test_context_isolation.py`, `test_exposure_not_assessed.py` | empty published set `data/evidence/` | No official source connected; LIVE access is always `UNKNOWN` | High (honest "unverified" state) |
 | R11 | Backend Decision Trace | COMPLETE | `backend/domain/assess.py` (`_trace`) | `test_engine.py`, `test_stage1_contract.py` | genuine trip response traces | — | Medium |
-| R12 | Actual AWS deployment, scheduled ingestion, hosted UI | NOT STARTED (BLOCKED: no authorisation) | `infra/README.md` only | — | — | SAM template, Lambda handlers, Amplify | High for submission |
+| R12 | Actual AWS deployment, scheduled ingestion, hosted UI | PARTIAL (code only; deployment BLOCKED: no authorisation) | `infra/template.yaml`, `backend/jobs/`, `backend/io/aws_store.py`, `backend/api/lambda_entry.py`, `scripts/build_lambda.py` | `test_ingest*.py`, `test_aws_store.py`, `test_api_lambda.py`, `test_build_lambda.py`, `test_infra_template.py`, `test_lambda_artifact.py` | None from real AWS | Deploy, one real scheduled run, Amplify hosting | High for submission |
 | R13 | Automated checks, truthful failures, integrated demo | PARTIAL | `backend/api/boundary.py` (errors), test suite | all tests | — | Integrated locally, unexpected errors handled; no deployed demo | High |
 | R14 | Reproducible Historical Replay demo and reset | DEFERRED (E3; replay excluded) | `backend/io/replay.py`, `data/replay/` | `test_context_build.py` (private path) | — | Replay stays `CANDIDATE`; acceptance needs approved rules (§6.4) | Out under D1 |
-| R15 | Real cloud ingestion status | NOT STARTED | — | — | — | Needs R12 | Medium |
+| R15 | Real cloud ingestion status | PARTIAL (worked out, not served) | `live_health` in `backend/jobs/ingest.py` | `test_ingest.py` | — | `backend/api/context.py` still answers `UNAVAILABLE` (Task 5); then needs R12 | Medium |
 | R16 | Bounded stay comparison, recheck, overrun | MODIFIED UNDER APPROVED EXCEPTION (withheld) | `backend/domain/comparisons.py` | `test_prd14_fixture.py` (fixture only) | — | Needs exposure rules | Deferred |
 | A01 | Departure × Stay Matrix (P1) | NOT STARTED | — | — | — | Needs exposure rules to mean anything | Out |
 | A06 | Shared analytics panel (P1) | NOT STARTED | — | — | — | Needs R05 or A01 | Out |
@@ -74,7 +79,7 @@ synthetic two-segment fixture prove logic, not a working product.
 |---|---|---|
 | T01 | COMPLETE | `test_route_asset.py`, `test_route_coordinates.py` |
 | T02 | PARTIAL (D4, D5 open) | `test_sun_and_shade.py`, `test_terrain*.py`, `test_solar_*.py` |
-| T03 | COMPLETE for the provider checks; scheduled path not built | `test_weather.py`, `test_input_integrity.py`, `test_forecast_freshness.py` |
+| T03 | COMPLETE for the provider checks; scheduled path tested with stand-ins only | `test_weather.py`, `test_input_integrity.py`, `test_forecast_freshness.py`, `test_ingest.py` |
 | T04 | COMPLETE | `test_context_build.py`, `test_context_isolation.py`, `frontend/e2e/` |
 | T05 | DEFERRED | outlook calculation test only |
 | T06 | DEFERRED for real rules; evaluator boundaries tested with test values | `test_c1_rules.py` |
@@ -83,13 +88,13 @@ synthetic two-segment fixture prove logic, not a working product.
 | T09 | COMPLETE on the fixture only; withheld on real data | `test_prd14_fixture.py` |
 | T10 | COMPLETE (logic) | `test_official_access.py` |
 | T11 | COMPLETE | `test_engine.py`, `test_stage1_contract.py` |
-| T12 | NOT STARTED | — |
+| T12 | NOT STARTED (needs a deployment) | — |
 | T13 | PARTIAL: loading, selection, map, return, errors, missing tiles, stale requests, desktop and phone tested locally; delays withheld (E2) | `frontend/e2e/`, `frontend/test/` |
 | T14 | NOT APPLICABLE (A01 not shipped) | — |
 | T15 | PARTIAL: engine alignment tested on the fixture; the website shows both passages of a stretch but draws no comparison | `test_prd14_fixture.py` |
 | T16 | COMPLETE on the fixture; withheld on real data | `test_prd14_fixture.py` |
 | T17 | DEFERRED (replay excluded) | private-path tests only |
-| T18 | NOT STARTED | — |
+| T18 | PARTIAL: duplicate slot, late older run, interrupted publication and failed status tested with stand-ins. No real run | `test_ingest.py`, `test_aws_store.py`, `test_ingest_handler.py` |
 | T19 | PARTIAL | full suite; clean-checkout check via `scripts/check_package.py` |
 | T20 | NOT APPLICABLE (A06 not shipped) | — |
 | T21 | COMPLETE for the two operations built | `test_contract_and_isolation.py`, `test_http_api.py`, `frontend/test/` |
@@ -127,12 +132,13 @@ synthetic two-segment fixture prove logic, not a working product.
 - **API:** local only; a contract code for unexpected errors awaits the owner;
   outlook response unapproved.
 - **Frontend:** tested in Edge and Chromium only.
-- **Deployment:** no SAM template, Lambda, S3, DynamoDB, Scheduler or Amplify.
+- **Deployment:** SAM template and Lambda code ready, nothing deployed. No Amplify. The `boto3`
+  version in the Lambda runtime and the import on real Linux are unproven.
+- **Fog camera:** its tests don't run on GitHub; no real phone, Safari, Firefox or Indian road was tried.
 - **Testing:** terrain rebuild tests need local
   raw tiles; no coverage measurement.
 - **Repository:** `CLAUDE.md` §8 status is out of date (owner approval needed);
-  all 17 existing commits carry an AI co-author trailer (owner decision: remove
-  them locally, with a backup, before the first push).
+  no licence file; `main` is not protected on GitHub.
 
 ## F. Gaps blocking later milestones
 

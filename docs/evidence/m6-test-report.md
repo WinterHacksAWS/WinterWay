@@ -61,6 +61,20 @@ assessment calls no outside service (PRD §15.1).
 The state of every acceptance test is in the
 [gap audit](project-status-and-prd-gap-audit.md).
 
+## Since then
+
+19 December 2026, after the AWS code and the fog camera were merged (`eddef5c`):
+
+| Check | Result |
+|---|---|
+| [GitHub run on `main`](https://github.com/WinterHacksAWS/WinterWay/actions/runs/50419038778) | All five jobs passed: Python on Linux and Windows with 3.13 and 3.14, and the website |
+| Full Python suite, reported in [AWS_INGESTION_HANDOFF](../AWS_INGESTION_HANDOFF.md) §17.8 before the last merge | 2,094 passed, 1 skipped |
+| Fog camera from a fresh clone, Windows, Edge | 14 unit and 18 browser tests passed. These don't run on GitHub |
+| `npm audit` in `frontend/` and `fog-camera/` | 0 known vulnerabilities |
+| **Trial: release gate opened in a throwaway copy** (Python 3.12, without the two packaging test files) | Nine Python test cases and one browser test failed, all of which check that the gate is closed. Everything else passed. The gate in the repository stays closed |
+
+Still not run: anything on real AWS.
+
 ## Repeat it
 
 ```
