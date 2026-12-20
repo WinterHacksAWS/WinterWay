@@ -2,6 +2,8 @@
 
 > **Status, 20 December 2026: approved by the owner, then paused. Nothing here is built.** The owner chose to deploy the current `main` first.
 
+> **Update, 17:30 IST the same day: part of step 1 and step 2 now exists on `main` (`e0a5a9a`), built separately.** It grades with **one** rule: Moderate when snowfall is forecast, otherwise Lower. `decisions.md` records that as E7. This plan has **three** approved rules: High (≤ 0 °C and ≥ 1.0 mm), Medium (snowfall) and Medium (≤ 0 °C). The two approvals differ, and the owner has to choose. Until then, the rules on `main` are the ones in force. Reuse the new website parts (`Banner.tsx`, `Changes.tsx`, `exposure.ts`) instead of building them again, and don't use the number E7 for anything else.
+
 ## How to resume
 
 1. Read this file, [DATA_SOURCES](DATA_SOURCES.md), [RISK_RATING](RISK_RATING.md) (screens and wording) and [decisions](decisions.md).
