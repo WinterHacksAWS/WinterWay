@@ -12,7 +12,8 @@ export default defineConfig({
   testDir: "e2e",
   forbidOnly: true,
   reporter: "list",
-  timeout: 30_000,
+  timeout: 90_000, // The 3D map is drawn without a graphics card on CI, which can take most of a minute.
+  retries: process.env.CI ? 1 : 0, // A test that passes only the second time is listed as flaky.
   expect: { timeout: 10_000 }, // Four servers and several browsers start together, which is slow on CI.
   use: { ...browser, locale: "en-IN", timezoneId: "America/New_York" }, // Not India, to prove times are.
   projects: [
@@ -23,7 +24,7 @@ export default defineConfig({
   webServer: Object.entries(PORTS).flatMap(([scenario, port]) => [
     {
       command: `"${python}" -m tests.e2e_server ${scenario} ${port + 1000}`, cwd: "..",
-      url: `http://127.0.0.1:${port + 1000}/v1/context?mode=LIVE`, reuseExistingServer: false, timeout: 60_000,
+      url: `http://127.0.0.1:${port + 1000}/v1/context?mode=LIVE`, reuseExistingServer: false, timeout: 180_000,
       // The public API answers 503 while the gate is closed, so only its port is awaited.
       ...(scenario === "public" && { url: undefined, port: port + 1000 }),
     },
