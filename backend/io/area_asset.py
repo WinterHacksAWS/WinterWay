@@ -343,7 +343,8 @@ def write_area(
 ) -> str:
     """Write one version into `root/<version>/` and, if asked, pin it in `root/current.json`.
 
-    The same content always gives the same files and the same version. Returns the version.
+    The same content always gives the same version, and with the same zlib the same files: another zlib, such
+    as zlib-ng in Python 3.14 on Windows, packs the .gz files into other bytes. Returns the version.
     """
     content = {
         "network.json.gz": encode(network),

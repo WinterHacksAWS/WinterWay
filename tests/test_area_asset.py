@@ -62,7 +62,23 @@ def test_building_twice_from_the_same_files_gives_the_same_version(tmp_path):
         versions.append(version)
     assert versions[0] == versions[1] == tiny().version
     for name in area_asset.FILES + ("manifest.json",):
-        assert (tmp_path / "one" / versions[0] / name).read_bytes() == (FIXTURE / versions[0] / name).read_bytes(), name
+        one, two = ((tmp_path / run / versions[0] / name).read_bytes() for run in ("one", "two"))
+        assert one == two, name  # The same bytes on the same computer
+        assert unpacked(name, one) == unpacked(name, (FIXTURE / versions[0] / name).read_bytes()), name
+
+
+def unpacked(name: str, raw: bytes):
+    """What a stored file holds, whichever zlib packed it. Python 3.14 on Windows uses zlib-ng, which packs the
+    same content into other bytes; the version comes from the unpacked content, so it does not change."""
+    if name.endswith(".gz"):
+        return gzip.decompress(raw)
+    if name == "manifest.json":
+        manifest = json.loads(raw)
+        for file, entry in manifest["files"].items():
+            if file.endswith(".gz"):
+                del entry["bytes"], entry["sha256"]  # Of the packed bytes; content_sha256 stays
+        return manifest
+    return raw
 
 
 def test_a_changed_byte_is_refused(copy):
