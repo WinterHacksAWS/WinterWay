@@ -91,3 +91,28 @@ One manual invocation, approved in chat, slot `2026-12-19T18:00:00Z`.
 ## Not done
 
 Docker import check, runtime boto3 version check, first scheduled run, release gate, fog camera on a real phone.
+
+## Second deployment: redesigned website and any-route code (20 December 2026, 16:49–16:52 IST)
+
+- Owner approval in chat: "Deploy both now". Change sets were reviewed first, and the same change sets were then run.
+- Source: `main` at `c1d9aa2`, whose GitHub run passed. The build marker says "with uncommitted changes" because three new files in `docs/` were present; they are not in either package.
+- Backend stack `winterway`: 14 resources added, 7 changed, none removed or replaced. Kept `ScheduleState=ENABLED`, `AllowedOrigins` and `AlarmTopicArn`. New: `AreaScheduleState=DISABLED`.
+- Website stack `winterway-web`: only the function's code changed. Built with the same `VITE_API_BASE`.
+- E6 says the any-route code goes on AWS only after submission. The owner was told, and approved it with the feature switched off: the gate `any_route_public` is closed and its forecast schedule is off.
+
+### Checks
+
+- Local: 219 packaging, template and API tests passed. 5 could not run because `osmium` is not installed on this PC.
+- Live: `/`, `/home.html`, `/fog-camera/` and the 20.2 MB model answered 200. The API answered context and a trip with the right CORS header.
+- Browser, desktop and phone size: "Plan a trip" opens the planner, and the trip for 21 December, 09:00, 2 h shows home at 3:19 pm. The any-route controls are not shown. No console errors seen.
+- All five alarms `OK`. No errors in the API or website logs, apart from one refused request sent on purpose.
+- **Unattended scheduled runs:** `PUBLISHED` at 05:29, 08:29, 11:29 and 14:29 IST on 20 December.
+
+### Problems seen
+
+- The home page is 2.4 MB compressed. It took 14.4 s on the first request and 3.5 to 4.0 s afterwards.
+- On a first visit the planner's map stayed blank for about 10 s, without the road line. Map tiles started after 4.6 s on a later visit. Measured in an automated browser, not on a real phone.
+- The home page says "This preview uses archived forecasts", but the planner uses the live forecast.
+- The Road notices page offers a "Sample notices" switch with invented notices. They are labelled as fictional.
+
+Not checked: a real phone, the PDF download, the fog camera with a camera or photo, Firefox and Safari.
