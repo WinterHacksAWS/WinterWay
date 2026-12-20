@@ -68,6 +68,11 @@ def test_every_road_piece_has_a_forecast_point_and_a_height(index):
     assert all(area.terrain(c).height_cm is not None for c in range(0, area.network.cells, 97))
 
 
+def test_a_height_read_alone_is_the_record_s_height(index):
+    area = index.area
+    assert all(area.height_cm(c) == area.terrain(c).height_cm for c in range(0, area.network.cells, 53))
+
+
 def test_the_main_roads_inside_are_about_13300_km(index):
     """AT-06: the build stops if this is more than 5% off; the check is kept in the manifest."""
     check = next(c for c in index.area.manifest["checks"] if c["name"] == "main roads inside the area as expected")

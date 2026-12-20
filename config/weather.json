@@ -12,7 +12,7 @@
     "model": "gfs_global",
     "max_grid_offset_km": 25,
     "past_hours": 4,
-    "forecast_hours": 50,
+    "forecast_hours": 98,
     "run_metadata": [
       "https://api.open-meteo.com/data/ncep_gfs013/static/meta.json",
       "https://api.open-meteo.com/data/ncep_gfs025/static/meta.json"

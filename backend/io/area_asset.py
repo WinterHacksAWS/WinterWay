@@ -41,6 +41,7 @@ TERRAIN_MAGIC = b"WWAREAT1"
 DIRECTIONS = 72  # Every 5 degrees, clockwise from true north, as on the stored road.
 _HEADER = struct.Struct("<8sII")
 _RECORD = struct.Struct("<iiBB72h9s")
+_HEIGHT = struct.Struct("<i")  # The first field of a record
 NO_HEIGHT = -(2**31)  # Height or error unknown. Never zero.
 NO_ANGLE = -(2**15)  # A ray that crosses missing ground.
 
@@ -118,6 +119,11 @@ class Area:
     places: tuple[dict, ...]  # PLACE_COLUMNS as keys
     coverage: dict
 
+    def height_cm(self, cell: int) -> int | None:
+        """One cell's height alone. A road search asks for it up to 200,000 times, so nothing else is unpacked."""
+        (height,) = _HEIGHT.unpack_from(self.terrain_bytes, _HEADER.size + cell * _RECORD.size)
+        return None if height == NO_HEIGHT else height
+
     def terrain(self, cell: int) -> CellTerrain:
         """One cell's terrain. Unknown values are None, never zero."""
         values = _RECORD.unpack_from(self.terrain_bytes, _HEADER.size + cell * _RECORD.size)
@@ -130,6 +136,11 @@ class Area:
             filling, editing, known,
             tuple(bool(bits >> i & 1) for i in range(DIRECTIONS)),
         )
+
+    def heights_cm(self) -> list[int | None]:
+        """Every cell's height, as `terrain` gives it, read in one pass."""
+        records = _RECORD.iter_unpack(memoryview(self.terrain_bytes)[_HEADER.size:_HEADER.size + self.network.cells * _RECORD.size])
+        return [None if values[0] == NO_HEIGHT else values[0] for values in records]
 
     @property
     def settings(self) -> dict:

@@ -11,12 +11,16 @@ const metres = (m: number) => `${Math.round(m).toLocaleString("en-IN")} m`;
 
 /** "NH-5 (40.1 km), SH-13 (20.0 km)"; the longest names first, at most four. */
 export function roadNames(facts: Pick<RouteFacts, "roads">): string {
-  const named = facts.roads.filter((r) => r.label);
+  const named = facts.roads.filter((r) => r.label).sort((a, b) => b.length_m - a.length_m);
   const shown = named.slice(0, 4).map((r) => `${r.label} (${km(r.length_m)} km)`);
   const unnamed = facts.roads.filter((r) => !r.label).reduce((sum, r) => sum + r.length_m, 0);
   if (unnamed >= 1000) shown.push(`unnamed roads (${km(unnamed)} km)`);
   return shown.join(", ") || "roads without a mapped name";
 }
+
+/** The longest road with a name: what a sign for this trip would say. */
+export const mainRoad = (facts: Pick<RouteFacts, "roads">): string | null =>
+  facts.roads.filter((r) => r.label).sort((a, b) => b.length_m - a.length_m)[0]?.label ?? null;
 
 /** "Kasauli. The nearest main road is 290 m away." Over note_road_distance_m (AD-5) the server says it is far. */
 export function Placement({ spot, placement, end, limits }: { spot: Spot; placement: RoutePlacement; end: "start" | "end"; limits: Limits }) {

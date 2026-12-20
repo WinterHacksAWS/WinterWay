@@ -196,6 +196,26 @@ def test_a_piece_without_a_height_is_never_counted_as_a_lower_road():
 
     heights = {0: 250_000, 1: None, 2: 310_000, 3: None}
     tunnel = {0: False, 1: False, 2: False, 3: True}
-    area = SimpleNamespace(terrain=lambda c: SimpleNamespace(height_cm=heights[c]), network=SimpleNamespace(tunnel=tunnel))
+    area = SimpleNamespace(height_cm=lambda c: heights[c], network=SimpleNamespace(tunnel=tunnel))
     blocked = high_cells(SimpleNamespace(limits={"high_road_m": 3000}, area=area))
     assert [blocked(c) for c in range(4)] == [False, True, True, False]
+
+
+def test_knowing_there_is_no_lower_road_never_changes_the_answer():
+    """The connected parts only save a search that would find nothing."""
+    import random
+    from pathlib import Path
+
+    from backend.io.area_route import high_cells, load_index
+
+    index = load_index(Path(__file__).parents[1] / "data" / "areas")
+    is_high = high_cells(index)
+    cells = random.Random(3).sample(range(index.area.network.cells), 2000)
+    assert all(index.low.blocked[c] == is_high(c) for c in cells)
+    nodes = [n for n in range(index.area.network.nodes) if index.graph.connected[n]]
+    pick, apart = random.Random(5), 0
+    for a, b in (pick.sample(nodes, 2) for _ in range(60)):
+        if not index.low.may_connect([a], [b]):
+            apart += 1
+            assert search(index.graph, {a: 0}, {b: 0}, index.low.blocked.__getitem__) is None
+    assert apart  # Otherwise this checked nothing.

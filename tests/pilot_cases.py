@@ -85,6 +85,13 @@ def without_e6_fields(kind: str, answer: dict) -> dict:
     return out
 
 
+# The same limitation in the words of E9.
+REWORDED = {
+    "No official road source is connected, so road access is unverified.":
+        "No road notice is on record for this road. Himachal Pradesh publishes no live feed of closures.",
+}
+
+
 def comparable(kind: str, answer: dict) -> dict:
     """An answer as the reference check compares it: without E6 fields, numbers to 9 decimal places, and
     each trace ID replaced by its order of appearance, so traversals must still point at the same traces.
@@ -103,7 +110,7 @@ def comparable(kind: str, answer: dict) -> dict:
             return [walk(v) for v in value]
         if key == "trace_id":
             return ids.setdefault(value, f"trace-{len(ids)}")
-        return value
+        return REWORDED.get(value, value) if isinstance(value, str) else value
 
     return walk(without_e6_fields(kind, answer))
 

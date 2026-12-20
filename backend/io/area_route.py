@@ -11,6 +11,7 @@ road by road type; `b` is the quickest that stays under the height limit, offere
 import math
 import re
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 
 from backend.domain.models import Route, Segment
@@ -54,6 +55,42 @@ class AreaIndex:
     @property
     def limits(self) -> dict:
         return self.settings["limits"]
+
+    @cached_property
+    def low(self) -> "LowRoads":
+        return low_roads(self)
+
+
+@dataclass(frozen=True)
+class LowRoads:
+    """The roads that stay under the height limit, worked out once per loaded area."""
+
+    blocked: list[bool]  # for each piece, whether it is above the limit or its height is unknown
+    part: list[int]  # for each cut point, the connected part it is in when the blocked pieces are left out
+
+    def may_connect(self, sources, targets) -> bool:
+        """False means no road under the limit joins them. One-way roads are left to the search."""
+        return not {self.part[n] for n in sources}.isdisjoint(self.part[n] for n in targets)
+
+
+def low_roads(index: "AreaIndex") -> LowRoads:
+    network, limit_cm = index.area.network, index.limits["high_road_m"] * 100
+    # The same rule as high_cells, for every piece at once.
+    blocked = [not tunnel and (height is None or height > limit_cm) for tunnel, height in zip(network.tunnel, index.area.heights_cm())]
+    part = list(range(network.nodes))
+
+    def root(node: int) -> int:
+        while part[node] != node:
+            part[node] = part[part[node]]
+            node = part[node]
+        return node
+
+    for cell, high in enumerate(blocked):
+        if not high:
+            a, b = root(network.a[cell]), root(network.b[cell])
+            if a != b:
+                part[max(a, b)] = min(a, b)
+    return LowRoads(blocked, [root(node) for node in range(network.nodes)])
 
 
 def built_as_configured(manifest: dict) -> bool:
@@ -147,7 +184,7 @@ def high_cells(index: AreaIndex):
     def blocked(cell: int) -> bool:
         # A lower road must be known to stay below the limit: a piece without a height is never counted
         # as low (review AP-21). The built Himachal area has none (docs/evidence/area-himachal-points.md).
-        height = area.terrain(cell).height_cm
+        height = area.height_cm(cell)
         return not area.network.tunnel[cell] and (height is None or height > limit_cm)
 
     return blocked
@@ -159,7 +196,7 @@ def key_of(index: AreaIndex, path: RoadPath, choice: str) -> str:
 
 def exact(index: AreaIndex, start: int, end: int, choice: str) -> RoadPath | None:
     """The road between two cut points, the same way every time. A key always comes back to this."""
-    return search(index.graph, {start: 0}, {end: 0}, high_cells(index) if choice == "b" else None)
+    return search(index.graph, {start: 0}, {end: 0}, index.low.blocked.__getitem__ if choice == "b" else None)
 
 
 def check_length(index: AreaIndex, path: RoadPath) -> None:
@@ -187,7 +224,11 @@ def find_routes(index: AreaIndex, origin: tuple[float, float], destination: tupl
     options = [("a", quickest)]
     facts_a = facts(index, quickest, "a")
     if facts_a["high_road"]:
-        lower = search(index.graph, there.sources, back.sources, high_cells(index))
+        # A place beyond a pass has no lower road. Knowing that first saves searching the whole area for one.
+        lower = (
+            search(index.graph, there.sources, back.sources, index.low.blocked.__getitem__)
+            if index.low.may_connect(there.sources, back.sources) else None
+        )
         if lower is not None:
             lower = exact(index, lower.nodes[0], lower.nodes[-1], "b")
         if lower is not None and lower.cells != quickest.cells:
@@ -293,7 +334,7 @@ def facts(index: AreaIndex, path: RoadPath, choice: str) -> dict:
     highest = None
     unknown = False
     for i, cell in enumerate(path.cells):
-        height = area.terrain(cell).height_cm
+        height = area.height_cm(cell)
         if network.tunnel[cell]:
             continue
         if height is None:
@@ -307,7 +348,7 @@ def facts(index: AreaIndex, path: RoadPath, choice: str) -> dict:
     passes = []
     for place, boundary, _ in sorted(on_road(index, path, LABEL_REACH_M, ("pass",)), key=lambda f: (f[1], f[0]["place_id"])):
         cell = path.cells[min(boundary, len(path.cells) - 1)] if path.cells else None
-        height = area.terrain(cell).height_cm if cell is not None else None
+        height = area.height_cm(cell) if cell is not None else None
         passes.append({"name": place["name"], "height_m": None if height is None else round(height / 100), "chainage_m": at[boundary] / 1000})
     highest_m = None if highest is None else round(highest[0] / 100)
     place = None
@@ -319,7 +360,7 @@ def facts(index: AreaIndex, path: RoadPath, choice: str) -> dict:
     high = highest is not None and highest[0] > index.limits["high_road_m"] * 100  # As high_cells: in cm
     notice = None
     if high:
-        notice = index.settings["high_road_notice"].format(height=f"{highest_m:,}", place=place or "its highest point")
+        notice = index.settings["high_road_notice"].format(height=f"{highest_m:,}", place=place or "its highest point").replace(" at Near ", " near ")
     return {
         "route_key": key_of(index, path, choice) if path.cells else f"{area.version}:{path.nodes[0]}:{path.nodes[-1]}:{choice}",
         "choice": choice,

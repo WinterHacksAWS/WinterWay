@@ -40,6 +40,9 @@ def replay_copy(tmp_path, edit):
     shutil.copy(REPLAYS / "current.json", tmp_path / "current.json")
     path = tmp_path / REPLAY_ID / "manifest.json"
     manifest = json.loads(path.read_text(encoding="utf-8"))
+    # These edits start from a candidate, as the replay was before the owner accepted it (E8).
+    manifest.pop("accepted", None)
+    manifest.update(status="CANDIDATE", not_accepted_because=["Test."])
     edit(manifest)
     path.write_text(json.dumps(manifest), encoding="utf-8")
     return tmp_path
@@ -103,8 +106,9 @@ def test_a_missing_pin_is_refused(tmp_path, pointer):
         current_replay(tmp_path)
 
 
-def test_the_stored_replay_is_still_a_candidate():
-    assert MANIFEST["status"] == "CANDIDATE"
+def test_the_stored_replay_is_accepted_by_the_owner():
+    """E8: shown publicly, only as a labelled historical example."""
+    assert MANIFEST["status"] == "ACCEPTED" and MANIFEST["accepted"]["by"] == "Project Owner"
 
 
 # --- F14: malformed weather answers ----------------------------------------------

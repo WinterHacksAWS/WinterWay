@@ -1,31 +1,50 @@
 {
   "format": "ww.rules.v1",
-  "ruleset_id": "winterway-c1-snowfall-prototype",
+  "ruleset_id": "winterway-c1-weather-levels",
   "release": "RULES",
   "publishable": true,
   "approval": {
     "approved_by": "Project Owner",
     "approved_utc": "2026-12-20",
-    "decisions": "D1 revisited on 20 December 2026: the snowfall owner prototype and P6 option (a), in docs/decisions.md"
+    "decisions": "E8 in docs/decisions.md: three winter weather levels, replacing the single snowfall rule of E7"
   },
-  "notes": "Owner prototype under PRD 7.1, chosen from docs/evidence/d1-decision-package.md section 3. One MODERATE rule on forecast snowfall. LOW means only that every required input was there and no snowfall was forecast for that hour (P6 option a). Never ELEVATED or HIGH (P5). Not a road-ice model and never validated. Cold and moisture, recent change and shade rules have no evidence behind any number, so they are left out. Replaces the EXPOSURE_NOT_ASSESSED release of 18 December 2026, kept as tests/fixtures/rules/exposure_not_assessed.json.",
+  "notes": "Owner prototype under PRD 7.1. The levels describe forecast weather, not proven road danger. HIGH goes beyond the advice in docs/evidence/d1-decision-package.md (P5), by the owner's decision. The numbers are the freezing point of water, any snowfall at all, and the published start of moderate snowfall. They were fixed before they were tried on any stored weather. Replaces the snowfall release of E7, kept as tests/fixtures/rules/snowfall_prototype.json.",
   "limitations": [
-    "Winter exposure comes from one owner-prototype rule: a stretch is Moderate when the forecast shows snowfall in the hour it is passed. Lower means only that no snowfall is forecast for that hour. Ice, frost, snow lying on the road and closures are not assessed."
+    "Levels describe forecast weather, not the road. High: 0 °C or colder with at least 1 mm of snow or rain in the hour you pass. Medium: snowfall, or 0 °C or colder. Low: neither is forecast. Ice, snow already lying on the road and closures are not assessed."
   ],
   "required_inputs": ["temperature_2m", "dew_point_2m", "precipitation"],
   "optional_inputs": ["snowfall"],
   "rules": [
     {
+      "rule_id": "C1-FREEZING-PRECIPITATION",
+      "tier": "HIGH",
+      "explanation": "Freezing air with at least 1 mm of snow or rain forecast in the hour of this passage.",
+      "when": [
+        {"input": "temperature_2m", "operator": "<=", "threshold": 0, "unit": "°C"},
+        {"input": "precipitation", "operator": ">=", "threshold": 1, "unit": "mm"}
+      ],
+      "rationale": "20 December 2026. 0 °C is the freezing point of water. 1.0 mm an hour of melted snow is where moderate snowfall begins in Rasmussen et al. (1999), read as quoted by NOAA staff; the original paper was not checked. The figure describes snowfall intensity, not road danger: giving it the HIGH level is the owner's product decision.",
+      "falsified_by": "Dated reports that traffic on the road was normally unaffected in such hours."
+    },
+    {
       "rule_id": "C1-SNOWFALL-FORECAST",
       "tier": "MODERATE",
       "explanation": "The forecast shows snowfall in the hour of this passage.",
       "when": [{"input": "snowfall", "operator": ">", "threshold": 0, "unit": "cm"}],
-      "rationale": "A reading of the weather model, true or false by definition: the forecast total for the source hour containing the passage (PRD 6.2) is above zero. It says nothing about snow or ice on the road. No amount cutoff is evidenced, so any forecast snowfall counts (decision package section 3, point 4). MODERATE is the PRD 7 tier for a winter indicator that merits attention without blocking a trip; no outcome evidence supports a stronger tier (P5).",
-      "falsified_by": "Repeated passages where independent observations with a time and place (IMD gauges, official road notices, dated photographs) show snow falling at the road while the forecast hour had none, or no snow while it had some. GFS gave about a tenth of ERA5's snowfall per millimetre of precipitation in the same cold hours, so missed snowfall is the expected failure."
+      "rationale": "20 December 2026. A reading of the weather model, true or false by definition: the forecast total for the source hour containing the passage (PRD 6.2) is above zero. No amount is evidenced, so any forecast snowfall counts.",
+      "falsified_by": "Independent observations with a time and place that show snow falling at the road while the forecast hour had none, or no snow while it had some."
+    },
+    {
+      "rule_id": "C1-FREEZING-AIR",
+      "tier": "MODERATE",
+      "explanation": "The air is forecast at 0 °C or colder at this passage.",
+      "when": [{"input": "temperature_2m", "operator": "<=", "threshold": 0, "unit": "°C"}],
+      "rationale": "20 December 2026. 0 °C is the freezing point of water, so water on the road can freeze. Air temperature is not road temperature, and nothing here says that the road is wet.",
+      "falsified_by": "Records showing no winter problems on the road in dry freezing hours."
     }
   ],
   "default": {
-    "rule_id": "C1-DEFAULT-NO-SNOWFALL",
-    "explanation": "Every required input was available and no snowfall is forecast in the hour of this passage. Only forecast snowfall is assessed: ice, frost and the road surface were not."
+    "rule_id": "C1-DEFAULT-NO-WARNING",
+    "explanation": "Every required input was available, and neither snowfall nor freezing air is forecast at this passage. Ice, snow already on the road and the road surface were not assessed."
   }
 }

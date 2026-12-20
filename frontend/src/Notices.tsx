@@ -4,19 +4,38 @@ import { useState, type ReactNode } from "react";
 import type { ContextResponse, OfficialRecord, RecordKind } from "./contract/ww.v1.ts";
 import type { TripProps } from "./Journey.tsx";
 import { day, timeOn } from "./format.ts";
+import { AlertList } from "./Alerts.tsx";
+import type { Plan } from "./useTrip.ts";
+import type { AlertsView } from "./useAlerts.ts";
+import { mainRoad } from "./RouteSummary.tsx";
 import { directionOf, provenanceNote, RecordDetail } from "./Records.tsx";
 
-export function NoticesHero() {
+/** Names the road the notices below are for: the stored road, or the one found between two places (E6). */
+export function NoticesHero({ context, chosen }: {
+  context: ContextResponse | null;
+  /** The two places chosen, so the page names them even while their road is being found or if that fails. */
+  chosen: { origin: { name: string }; destination: { name: string } } | null;
+}) {
+  const road = context?.route_summary && mainRoad(context.route_summary.facts);
+  const ends = chosen && [chosen.origin.name, chosen.destination.name];
   return (
     <div className="rnCover">
       <div className="rnHero">
         <div className="region">
-          <span className="shield">NH 5</span> Shimla–Narkanda road
+          {ends ? (
+            <>
+              {road && <span className="shield">{road}</span>} {ends[0]} to {ends[1]}
+            </>
+          ) : (
+            <>
+              <span className="shield">NH 5</span> Shimla–Narkanda road
+            </>
+          )}
         </div>
         <h1 id="rnTitle">
           Road <em>notices</em>
         </h1>
-        <p>Check for closures, restrictions and reopenings on both legs of your trip.</p>
+        <p>Government alerts and road notices for your trip, in one place.</p>
       </div>
     </div>
   );
@@ -42,7 +61,7 @@ function sectionsOf(r: OfficialRecord, c: ContextResponse) {
   return [...found].sort((a, b) => a - b);
 }
 
-export function RoadNotices({ trip, context: c, warning }: TripProps & { warning: ReactNode }) {
+export function RoadNotices({ trip, context: c, warning, alerts = null, route }: TripProps & { warning: ReactNode; alerts?: AlertsView; route?: Plan["route"] }) {
   const [section, setSection] = useState(-1);
   const [tips, setTips] = useState(false);
   const towns = c.waypoints;
@@ -56,14 +75,20 @@ export function RoadNotices({ trip, context: c, warning }: TripProps & { warning
   return (
     <div className="rnBody">
       {warning}
+      {trip.mode === "LIVE" && (
+        <section className="rnAlerts" aria-labelledby="rnAlerts">
+          <h2 id="rnAlerts">Government alerts</h2>
+          <AlertList view={alerts} />
+        </section>
+      )}
       <div className="rnHead">
-        <h2>Route overview</h2>
+        <h2>Notices along {route?.origin.name ?? towns[0]!.name} – {route?.destination.name ?? towns.at(-1)!.name}</h2>
       </div>
       <div className="rnLine" role="group" aria-label="Filter by stretch">
         {towns.map((w, i) => {
           const left = (i / (towns.length - 1)) * 100 + "%";
           const top = i < towns.length - 1 ? strongest(i) : undefined;
-          const label = i < towns.length - 1 && `${name(i)}, ${top ? SIGNAL[top.kind][1].toLowerCase() : "unverified"}`;
+          const label = i < towns.length - 1 && `${name(i)}, ${top ? SIGNAL[top.kind][1].toLowerCase() : "no notices"}`;
           return [
             <div className="rnTown" style={{ left }} key={w.waypoint_id}>
               <span>{w.name}</span>
@@ -113,8 +138,7 @@ export function RoadNotices({ trip, context: c, warning }: TripProps & { warning
           reopening only describes access. Snow, ice and visibility can still change.
         </p>
         <p>
-          Dashed lines mean access is unverified. Select a section of the line or use the stretch menu to narrow
-          the list.
+          A dashed line has no notice. Select a section of the line or use the stretch menu to narrow the list.
         </p>
       </div>
       <div id="rnResults" aria-live="polite">
@@ -154,11 +178,12 @@ export function RoadNotices({ trip, context: c, warning }: TripProps & { warning
               <path d="M16 12v7m0 4v.3" strokeWidth="2.4" />
             </svg>
             <div>
-              <h3>Road access unverified</h3>
+              <h3>No road notices right now</h3>
               <p>
                 {section >= 0 && items.length
-                  ? "No official notice covers this stretch, so its access is unverified."
-                  : "No official notices were supplied for this trip. Check with local authorities before you leave and again before you head back."}
+                  ? "No notice covers this stretch."
+                  : "None has been recorded for this trip."}{" "}
+                To ask whether the road is open, call the district helpline, <a href="tel:1077">1077</a>.
               </p>
             </div>
             {section >= 0 ? (

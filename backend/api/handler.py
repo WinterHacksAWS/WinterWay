@@ -13,15 +13,17 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from .alerts import alerts_public
 from .area_context import light_capability, load_area_public, routes_public
-from .boundary import ApiError, assess_public, parse_errors
+from .boundary import ApiError, assess_public, matrix_public, parse_errors
 from .context import Loaded, load_public
 from .contract import validator
 
 MAX_BODY_BYTES = 16 * 1024  # A real request is under 1 KB.
 # E6 adds POST /v1/context (a route key in) and POST /v1/routes (two positions in). POST, so that chosen
 # places never appear in a web address or an access log.
-ROUTES = {"/v1/context": ("GET", "POST"), "/v1/assess": ("POST",), "/v1/routes": ("POST",)}
+ROUTES = {"/v1/context": ("GET", "POST"), "/v1/assess": ("POST",), "/v1/routes": ("POST",),
+          "/v1/matrix": ("POST",), "/v1/alerts": ("POST",)}
 log = logging.getLogger("winterway.api")
 
 
@@ -34,6 +36,8 @@ class Service:
     load_area: Callable[..., Loaded] | None = None  # (data, mode, route_key); None: no other roads
     routes: Callable[..., dict] | None = None  # (data, request)
     capability: Callable[..., dict | None] | None = None  # (data): capabilities.any_route, or None
+    matrix: Callable[..., dict] = matrix_public  # (request, context, now)
+    alerts: Callable[..., dict] = alerts_public  # (request, load, now)
 
 
 PUBLIC = Service(load_public, assess_public, load_area_public, routes_public, light_capability)
@@ -69,13 +73,24 @@ def handle(
             if service.load_area is None:
                 raise _no_area()
             return 200, service.load_area(data, request["mode"], request["route_key"]).response
+        if path == "/v1/alerts":
+            def load(r: dict) -> Loaded:
+                if r.get("route_key") is None:
+                    return service.load(data, "LIVE", None)
+                if service.load_area is None:
+                    raise _no_area()
+                return service.load_area(data, "LIVE", r["route_key"])
+
+            return 200, service.alerts(request, load, now)
         if request.get("route_key") is not None:
-            parse_errors(request, validator("AssessRequest"))
+            parse_errors(request, validator("MatrixRequest" if path == "/v1/matrix" else "AssessRequest"))
             if service.load_area is None:
                 raise _no_area()
             loaded = service.load_area(data, request["mode"], request["route_key"])
         else:
             loaded = service.load(data, request.get("mode"), request.get("replay_preset_id"))
+        if path == "/v1/matrix":
+            return 200, service.matrix(request, loaded.context, now)
         reply = service.assess(request, loaded.context, now)
         _log_missing_traces(reply)
         return 200, reply

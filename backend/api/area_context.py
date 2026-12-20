@@ -34,6 +34,7 @@ KEPT_CONTEXTS = 8  # AP-12: at most 8 area contexts in memory
 _ROUTES = validator("RoutesRequest")
 _AREA_CONTEXT = validator("AreaContextRequest")
 _lock = Lock()
+_loading = Lock()
 _contexts: OrderedDict = OrderedDict()
 
 
@@ -51,7 +52,8 @@ def area_index(data: Path) -> AreaIndex:
     root = data / AREAS
     try:
         pin = json.loads((root / "current.json").read_text(encoding="utf-8"))["manifest_sha256"]
-        return _index(str(root), pin)
+        with _loading:  # Two first searches at once must not both load it: each would take twice as long.
+            return _index(str(root), pin)
     except (OSError, ValueError, KeyError, TypeError, AreaAssetError) as error:
         raise refused(unavailable()) from error
 

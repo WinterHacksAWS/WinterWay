@@ -1,11 +1,10 @@
-"""The packaged C1 rules: the owner's snowfall prototype (D1 revisited, 20 December 2026; T06).
+"""The packaged C1 rules: the owner's three winter weather levels (E8, 20 December 2026; T06).
 
-One rule: a stretch is MODERATE when the forecast shows snowfall (more than 0 cm) in the hour it is
-passed (PRD 6.2). Nothing is ever ELEVATED or HIGH (P5). With every required input present and no
-snowfall, the stretch is LOW, with the note that ice, frost and the road surface were not assessed
-(P6 option a). Missing data is UNKNOWN, never LOW.
+HIGH: 0 °C or colder with at least 1.0 mm of precipitation in the hour passed (PRD 6.2). MODERATE: any snowfall, or
+0 °C or colder. LOW: neither, with the note that ice and the road surface were not assessed. Missing required data is
+UNKNOWN, never LOW.
 
-The threshold is the owner's and is read from config/c1_ruleset.json. Every weather value here is
+The thresholds are the owner's and are read from config/c1_ruleset.json. Every weather value here is
 made up (see tests/test_context_build.py), so nothing in this file says anything about the road.
 """
 
@@ -31,32 +30,43 @@ def readings(**changes):
     return {n: Reading(v, T - timedelta(hours=1), T, None if v is not None else "MISSING_HOUR") for n, v in values.items()}
 
 
-def test_the_packaged_rule_is_the_owners_snowfall_prototype():
+def test_the_packaged_rules_are_the_owners_three_levels():
     rules = packaged_rules()
     assert rules.release == "RULES" and rules.publishable and rules.exposure_assessment == "ASSESSED"
-    (rule,) = rules.rules
-    assert (rule.rule_id, rule.tier) == ("C1-SNOWFALL-FORECAST", Tier.MODERATE)
-    assert [(c.input, c.operator, c.threshold, c.unit) for c in rule.when] == [("snowfall", ">", 0, "cm")]
-    assert rules.default_rule_id == "C1-DEFAULT-NO-SNOWFALL"
+    assert [(r.rule_id, r.tier, [(c.input, c.operator, c.threshold, c.unit) for c in r.when]) for r in rules.rules] == [
+        ("C1-FREEZING-PRECIPITATION", Tier.HIGH, [("temperature_2m", "<=", 0, "°C"), ("precipitation", ">=", 1, "mm")]),
+        ("C1-SNOWFALL-FORECAST", Tier.MODERATE, [("snowfall", ">", 0, "cm")]),
+        ("C1-FREEZING-AIR", Tier.MODERATE, [("temperature_2m", "<=", 0, "°C")]),
+    ]
+    assert rules.default_rule_id == "C1-DEFAULT-NO-WARNING"
     assert any("not assessed" in text for text in rules.limitations)
 
 
-@pytest.mark.parametrize("snowfall, tier, rule_id", [
-    (0.0, Tier.LOW, "C1-DEFAULT-NO-SNOWFALL"),
-    (0.01, Tier.MODERATE, "C1-SNOWFALL-FORECAST"),  # the smallest amount Open-Meteo reports
-    (12.0, Tier.MODERATE, "C1-SNOWFALL-FORECAST"),  # never more than MODERATE
+@pytest.mark.parametrize("temperature, precipitation, snowfall, tier", [
+    (0.0, 1.0, 0.0, Tier.HIGH),  # exactly at both limits
+    (0.1, 1.0, 0.0, Tier.LOW),  # a tenth of a degree warmer: rain
+    (0.0, 0.9, 0.0, Tier.MODERATE),  # a tenth of a millimetre less: freezing air only
+    (0.0, 0.0, 0.0, Tier.MODERATE),
+    (0.1, 0.0, 0.0, Tier.LOW),
+    (3.0, 5.0, 0.01, Tier.MODERATE),  # the smallest snowfall Open-Meteo reports, in warmer air
+    (-8.0, 6.7, 4.2, Tier.HIGH),  # the strongest rule wins
 ])
-def test_snowfall_in_the_hour_decides(snowfall, tier, rule_id):
-    exposure = evaluate(packaged_rules(), readings(snowfall=snowfall))
-    assert (exposure.tier, exposure.rule_ids) == (tier, (rule_id,))
-    (test,) = exposure.threshold_tests  # the reason is shown with its value, never only the verdict
-    assert (test["input"], test["value"], test["met"]) == ("snowfall", snowfall, tier is Tier.MODERATE)
+def test_each_level_starts_exactly_at_its_limit(temperature, precipitation, snowfall, tier):
+    exposure = evaluate(packaged_rules(), readings(temperature_2m=temperature, precipitation=precipitation, snowfall=snowfall))
+    assert exposure.tier is tier
+    assert len(exposure.threshold_tests) == 4  # every condition is shown with its value, never only the verdict
 
 
-@pytest.mark.parametrize("gone", ["snowfall", "temperature_2m", "dew_point_2m", "precipitation"])
-def test_missing_data_is_unknown_never_low(gone):
+@pytest.mark.parametrize("gone", ["temperature_2m", "dew_point_2m", "precipitation"])
+def test_missing_required_data_is_unknown_never_low(gone):
     exposure = evaluate(packaged_rules(), readings(**{gone: None}))
     assert exposure.tier is Tier.UNKNOWN and exposure.missing
+
+
+def test_missing_snowfall_switches_off_only_its_own_rule():
+    """PRD 7.1: snowfall is optional, and a rule that could not be checked is named."""
+    exposure = evaluate(packaged_rules(), readings(snowfall=None))
+    assert exposure.tier is Tier.MODERATE and exposure.omitted_rules == ("C1-SNOWFALL-FORECAST",)
 
 
 def test_a_dry_trip_is_lower_everywhere_and_passes_with_access_unverified(data):

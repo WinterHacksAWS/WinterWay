@@ -91,7 +91,86 @@
         "date_local": {"$ref": "#/$defs/LocalDate"},
         "origin_waypoint_id": {"$ref": "#/$defs/Id"},
         "destination_waypoint_id": {"$ref": "#/$defs/Id"},
-        "vehicle_class": {"$ref": "#/$defs/VehicleClass"}
+        "vehicle_class": {"$ref": "#/$defs/VehicleClass"},
+        "route_key": {"description": "E6. A road found by POST /v1/routes. Absent or null means the stored Shimla-Narkanda road.", "$ref": "#/$defs/NullableId"}
+      }
+    },
+    "MatrixCell": {
+      "description": "One tested trip. Every result is null when the departure can't be planned, and unavailable says why.",
+      "type": "object", "additionalProperties": false,
+      "required": ["departure_time_local", "stay_minutes", "unavailable", "level", "outbound_level", "return_level", "status", "complete", "departure_utc", "return_departure_utc", "home_arrival_utc", "distance_by_tier_m", "main_range"],
+      "properties": {
+        "departure_time_local": {"$ref": "#/$defs/LocalTime"},
+        "stay_minutes": {"$ref": "#/$defs/StayMinutes"},
+        "unavailable": {"enum": ["PAST", "OUTSIDE_FORECAST", null]},
+        "level": {"description": "The whole trip: HIGH on any stretch, else UNKNOWN on any, else the strongest grade.", "anyOf": [{"$ref": "#/$defs/ExposureTier"}, {"type": "null"}]},
+        "outbound_level": {"anyOf": [{"$ref": "#/$defs/ExposureTier"}, {"type": "null"}]},
+        "return_level": {"anyOf": [{"$ref": "#/$defs/ExposureTier"}, {"type": "null"}]},
+        "status": {"anyOf": [{"$ref": "#/$defs/TripStatus"}, {"type": "null"}]},
+        "complete": {"type": ["boolean", "null"]},
+        "departure_utc": {"$ref": "#/$defs/NullableUtc"},
+        "return_departure_utc": {"$ref": "#/$defs/NullableUtc"},
+        "home_arrival_utc": {"$ref": "#/$defs/NullableUtc"},
+        "distance_by_tier_m": {"anyOf": [{"$ref": "#/$defs/LegDistances"}, {"type": "null"}]},
+        "main_range": {"description": "The first stretch of road with the trip's level, unless that is LOW.", "anyOf": [{"$ref": "#/$defs/TierRange"}, {"type": "null"}]}
+      }
+    },
+    "MatrixResponse": {
+      "description": "One day's trips on one road: six departures by four stays, by the same engine as AssessResponse.",
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "engine_version", "context_id", "mode", "date_local", "origin_waypoint_id", "destination_waypoint_id", "cells"],
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/SchemaVersion"},
+        "engine_version": {"type": "string"},
+        "context_id": {"$ref": "#/$defs/Id"},
+        "mode": {"$ref": "#/$defs/PublicMode"},
+        "date_local": {"$ref": "#/$defs/LocalDate"},
+        "origin_waypoint_id": {"$ref": "#/$defs/Id"},
+        "destination_waypoint_id": {"$ref": "#/$defs/Id"},
+        "cells": {"type": "array", "minItems": 24, "maxItems": 24, "items": {"$ref": "#/$defs/MatrixCell"}}
+      }
+    },
+    "AlertsRequest": {
+      "description": "E9. Official alerts beside one trip: the road, and when the trip starts and ends.",
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "mode", "trip_start_utc", "trip_end_utc"],
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/SchemaVersion"},
+        "mode": {"const": "LIVE"},
+        "route_key": {"$ref": "#/$defs/NullableId"},
+        "trip_start_utc": {"$ref": "#/$defs/UtcInstant"},
+        "trip_end_utc": {"$ref": "#/$defs/UtcInstant"}
+      }
+    },
+    "OfficialAlert": {
+      "description": "One alert of the government feed. It never changes a weather level or road access.",
+      "type": "object", "additionalProperties": false,
+      "required": ["alert_id", "event", "severity", "headline", "instruction", "area", "issuer", "above_m", "starts_utc", "expires_utc", "url", "on_road", "during_trip"],
+      "properties": {
+        "alert_id": {"$ref": "#/$defs/Id"},
+        "event": {"type": "string"},
+        "severity": {"enum": ["Extreme", "Severe", "Moderate", "Minor", "Unknown"]},
+        "headline": {"type": "string"},
+        "instruction": {"type": ["string", "null"]},
+        "area": {"type": "string"},
+        "issuer": {"type": "string"},
+        "above_m": {"description": "The alert applies only above this height.", "type": ["number", "null"]},
+        "starts_utc": {"$ref": "#/$defs/UtcInstant"},
+        "expires_utc": {"$ref": "#/$defs/UtcInstant"},
+        "url": {"type": "string"},
+        "on_road": {"description": "The alert's area covers part of this road.", "type": "boolean"},
+        "during_trip": {"description": "The alert is in force at some moment of the trip.", "type": "boolean"}
+      }
+    },
+    "AlertsResponse": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "state", "checked_utc", "source", "alerts"],
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/SchemaVersion"},
+        "state": {"description": "UNAVAILABLE: the feed could not be read. Never to be shown as no alerts.", "enum": ["CHECKED", "UNAVAILABLE"]},
+        "checked_utc": {"$ref": "#/$defs/NullableUtc"},
+        "source": {"type": "string"},
+        "alerts": {"description": "Every alert for the state in force now or later, those on this road and trip first.", "type": "array", "items": {"$ref": "#/$defs/OfficialAlert"}}
       }
     },
 

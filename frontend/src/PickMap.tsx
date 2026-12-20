@@ -135,7 +135,7 @@ export default function PickMap({
         id: "outside",
         type: "fill",
         source: "outside",
-        paint: { "fill-color": "#1d2b33", "fill-opacity": 0.38 },
+        paint: { "fill-color": "#1d2b33", "fill-opacity": 0.38, "fill-antialias": false }, // It is made of rows, whose edges would show as stripes,
       });
       relief(map, () => {}, "outside");
       fetch(capability.coverage_path)
@@ -237,7 +237,7 @@ export default function PickMap({
           </div>
         )}
         <p className="fine">
-          Shaded parts are away from the roads {capability.area_name} covers so far. Move and zoom freely, then tap.
+          Shaded parts are outside {capability.area_name} or far from its main roads. Move and zoom freely, then tap.
         </p>
         <div className="pickActions">
           <button type="button" onClick={cancel}>

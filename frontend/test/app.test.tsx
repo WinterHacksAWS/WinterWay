@@ -49,6 +49,7 @@ beforeEach(() => {
   onAssess = () => json(trip);
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     if (url.startsWith("/v1/context")) return onContext();
+    if (url.startsWith("/v1/alerts")) return json({ schema_version: "ww.v1", state: "CHECKED", checked_utc: "2026-12-18T09:00:00Z", source: "TEST", alerts: [] });
     const request = JSON.parse(init!.body as string) as AssessRequest;
     asked.push(request);
     return onAssess(request);
@@ -64,7 +65,7 @@ test("every result comes after a heading and the full exposure notice", async ()
   await shown();
   const heading = screen.getByRole("heading", { name: "Winter exposure not assessed" });
   expect(screen.getAllByText(NOTICE)).toHaveLength(1);
-  const times = screen.getByRole("heading", { name: /Shimla to Narkanda and back/ });
+  const times = screen.getByRole("heading", { name: "When you reach each town" });
   expect(heading.compareDocumentPosition(times) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
@@ -101,7 +102,7 @@ test.each([
 
 test("exposure is only ever 'not assessed', and withheld values never become numbers", async () => {
   await shown();
-  const row = screen.getByText("Winter exposure", { selector: "dt" }).nextElementSibling;
+  const row = screen.getByText("Weather level", { selector: "dt" }).nextElementSibling;
   expect(row?.textContent).toBe("Not assessed");
   const page = document.body.textContent!;
   expect(page).not.toMatch(/\b(low|moderate|elevated|high)\b|safe to|margin|null|NaN|undefined/i);
@@ -111,19 +112,21 @@ test("exposure is only ever 'not assessed', and withheld values never become num
 
 test("times are the API's own, in India time", async () => {
   await shown();
-  const at = (label: string) => screen.getByText(label, { selector: "dt" }).nextElementSibling!.textContent;
+  const row = (town: string) => [...within(document.querySelector<HTMLElement>(".itinerary")!).getByRole("rowheader", { name: town }).parentElement!.querySelectorAll("button")].map((b) => b.textContent!.replace(/\s/g, " "));
   // The recorded trip: 10:00, 12:09:56, 14:09:56 and 16:19:53 UTC.
-  expect([at("Leave Shimla"), at("Reach Narkanda"), at("Leave Narkanda"), at("Back in Shimla")].map((t) => t!.replace(/\s/g, " ")))
-    .toEqual(["3:30 pm", "5:39 pm", "7:39 pm", "9:49 pm"]);
+  expect([row("Shimla"), row("Narkanda")]).toEqual([["3:30 pm", "9:49 pm"], ["5:39 pm", "7:39 pm"]]);
+  expect(document.querySelector(".bigTimes")!.textContent!.replace(/\s/g, " ")).toContain("Back 9:49 pm");
 });
 
 test("a time can't break from its am or pm", () => {
   expect(time("2026-12-18T04:31:00Z")).toBe("10:01\u00a0am");
 });
 
-test("unverified access is said plainly, apart from exposure", async () => {
+test("a trip without a road notice says so, and never that the road is open", async () => {
   await shown();
-  expect(screen.getByText("Official road access: unverified.")).toBeTruthy();
+  expect(await screen.findByText("No official alerts for this trip.")).toBeTruthy();
+  expect(screen.getByText(/to ask whether the road is open/)).toBeTruthy();
+  expect(document.body.textContent).not.toMatch(/unverified|(this|your) road is open/i);
   expect(screen.queryByText("An official notice blocks this trip")).toBeNull();
 });
 
@@ -143,9 +146,8 @@ test("an official closure is shown with its source", async () => {
   await shown();
   const alert = screen.getByRole("alert");
   expect(within(alert).getByText(/TEST closure/).textContent).toContain("TEST authority, T-1");
-  expect(screen.getByText("Official road access: closed.")).toBeTruthy();
   expect((await screen.findByTestId("map")).textContent).toBe(id); // The closed stretch is the one picked out.
-  const listed = screen.getByRole("heading", { level: 3 }).closest("li")!.textContent!;
+  const listed = screen.getByRole("heading", { level: 3, name: /^Road closed/, hidden: true }).closest("li")!.textContent!;
   for (const part of ["simulated, not a real notice", "Blocks it", "no end given", "Towards Narkanda", "the source is not verified; the exact place is uncertain"]) expect(listed).toContain(part);
 });
 
@@ -154,11 +156,11 @@ test.each([["STALE", "It is out of date."], ["INSUFFICIENT", "Its age can't be c
   old.return.traversals[3]!.freshness = freshness; // One stretch is enough.
   onAssess = () => json(old);
   await shown();
-  expect(screen.getByText(/^Weather forecast fetched/).textContent).toContain(words);
+  expect(document.querySelector(".railFoot")!.textContent).toContain(words);
   cleanup();
   onAssess = () => json(trip);
   await shown();
-  expect(screen.getByText(/^Weather forecast fetched/).textContent).not.toContain("don't depend");
+  expect(document.querySelector(".railFoot")!.textContent).not.toMatch(/out of date|age/);
 });
 
 test.each([
@@ -170,20 +172,18 @@ test.each([
   ["STALE", null, "The forecast has not been updated in time."],
   ["UNAVAILABLE", null, "The forecast update status is not available."],
 ] as const)("update status %s with last success %s is said in one sentence", async (status, at, sentence) => {
-  onContext = () => json({ ...context, live_pipeline_health: { ...context.live_pipeline_health, status, last_successful_ingestion_utc: at } });
-  await shown();
-  const about = screen.getByRole("heading", { name: "About this data" }).closest("section")!;
-  const said = within(about).getAllByRole("listitem").map((li) => li.textContent!.replace(/\s/g, " ")).filter((text) => /update/i.test(text));
-  expect(said).toEqual([sentence]);
-  expect(about.textContent).not.toMatch(/automatic|running/i);
+  const { Sources } = await import("../src/Reading.tsx");
+  render(<Sources context={{ ...context, live_pipeline_health: { ...context.live_pipeline_health, status, last_successful_ingestion_utc: at } }} trip={trip} />);
+  const said = screen.getByRole("heading", { name: "Forecast updates" }).nextElementSibling!.textContent!.replace(/\s/g, " ");
+  expect(said).toBe(sentence);
 });
 
 test("a failed update says when it failed, and when the last good one was", async () => {
-  onContext = () => json({ ...context, live_pipeline_health: {
+  const { Sources } = await import("../src/Reading.tsx");
+  render(<Sources trip={trip} context={{ ...context, live_pipeline_health: {
     ...context.live_pipeline_health, status: "DEGRADED", last_attempt_status: "FAILED",
     last_attempt_utc: "2026-12-18T09:00:00Z", last_successful_ingestion_utc: "2026-12-18T08:27:22Z",
-  } });
-  await shown();
+  } }} />);
   const said = screen.getByText(/failed\. This is the earlier forecast/).textContent!.replace(/\s/g, " ");
   expect(said).toBe("The update at Fri, 18 Dec, 2:30 pm failed. This is the earlier forecast. Last successful update: Fri, 18 Dec, 1:57 pm.");
 });
@@ -304,7 +304,8 @@ test("a passage on the next day in India carries its date", async () => {
 test("every stretch can be reached with the buttons", async () => {
   await shown();
   expect(screen.getByText(/Stretch 1 of 40, city road/)).toBeTruthy();
-  for (let i = 1; i < 40; i++) fireEvent.click(screen.getByRole("button", { name: "Next stretch" }));
+  const next = screen.getByRole("button", { name: "Next stretch" });
+  for (let i = 1; i < 40; i++) fireEvent.click(next);
   expect(screen.getByText(/Stretch 40 of 40, NH-5/)).toBeTruthy();
   expect(screen.getByRole("button", { name: "Next stretch" }).getAttribute("aria-disabled")).toBe("true");
 });
@@ -324,6 +325,9 @@ test("at either end of the road the unavailable button keeps the focus and does 
 });
 
 test("the two strips share one axis from Shimla, going above and coming back below", async () => {
+  const noticed = structuredClone(trip); // The access strips appear once a notice covers some of the road.
+  noticed.return.traversals[0]!.accessibility = "RESTRICTED";
+  onAssess = () => json(noticed);
   await shown();
   const [going, coming] = [...document.querySelectorAll(".leg")] as HTMLElement[];
   expect([going!.firstElementChild!.textContent, coming!.firstElementChild!.textContent]).toEqual(["Going \u2192", "\u2190 Coming back"]);
@@ -349,7 +353,7 @@ test.each([
   beyond.missing = legs.map((leg) => ({ segment_id: trip.outbound.traversals[0]!.segment_id, leg, reasons: ["OUTSIDE_DATA_COVERAGE"] }));
   onAssess = () => json(beyond);
   await shown();
-  expect(screen.getByText(words).closest("section")!.querySelector(".times")).toBeTruthy();
+  expect(screen.getByText(words).closest("section")!.querySelector(".itinerary")).toBeTruthy();
 });
 
 test("nothing is said about coverage when every passage is inside the forecast", async () => {
@@ -489,11 +493,11 @@ test("only the offered days can be picked, and the request says what was chosen"
   expect(asked[1]).toMatchObject({ origin_waypoint_id: "NARKANDA", destination_waypoint_id: "SHIMLA", stay_minutes: 45 });
 });
 
-test("the planner shows each day's departure hours, marks part days and says when a time is outside them", async () => {
+test("the planner shows each day's departure hours, and says when a time is outside them", async () => {
   await shown(); // 2.30 pm on the 18th in India. The forecast runs from 1.30 pm that day to 1.30 pm on the 20th.
   const days = () => within(screen.getByLabelText("Day")).getAllByRole("option").map((o) => o.textContent);
   const hours = () => document.getElementById("hours")!.textContent!.replace(/\s/g, " ");
-  expect(days()).toEqual(["Fri, 18 Dec (part day)", "Sat, 19 Dec", "Sun, 20 Dec (part day)"]);
+  expect(days()).toEqual(["Fri, 18 Dec", "Sat, 19 Dec", "Sun, 20 Dec"]);
   expect(hours()).toBe("Departures 12:00 am to 11:59 pm.");
   fireEvent.change(screen.getByLabelText("Day"), { target: { value: "2026-12-18" } });
   expect(hours()).toBe("Departures 2:30 pm to 11:59 pm. Your time is outside this.");
@@ -505,7 +509,7 @@ test("the planner shows each day's departure hours, marks part days and says whe
 test("a day with a missing forecast hour is marked", async () => {
   onContext = () => json({ ...context, gap_flags: ["GAP:SHIMLA:2026-12-19T06:00:00Z"] });
   await shown();
-  expect(within(screen.getByLabelText("Day")).getByRole("option", { name: "Sat, 19 Dec (part day)" })).toBeTruthy();
+  expect(within(screen.getByLabelText("Day")).getByRole("option", { name: "Sat, 19 Dec" })).toBeTruthy();
   expect(document.getElementById("hours")!.textContent).toContain("some hours missing");
 });
 
@@ -641,7 +645,7 @@ test("the notices page keeps the exposure notice above every record", async () =
   await shown(); // The notices belong to a trip, so they are reached from it.
   location.hash = "#/notices";
   fireEvent(window, new HashChangeEvent("hashchange"));
-  await screen.findByRole("heading", { name: "Route overview", level: 2 });
+  await screen.findByRole("heading", { name: /^Notices along Shimla/, level: 2 });
   expect(screen.getByRole("heading", { name: "Road notices", level: 1 })).toBeTruthy();
   expect(screen.queryByText(/Back in Shimla/)).toBeNull();
   const notice = screen.getByRole("heading", { name: "Winter exposure not assessed" });
@@ -657,7 +661,7 @@ test("a stretch link opens that stretch with its evidence, and a broken one is r
   await screen.findByText("Winter exposure not assessed");
   expect(screen.getByText(/Stretch 7 of 40/)).toBeTruthy();
   expect(screen.getByRole("table", { name: "Going vs Coming back" })).toBeTruthy();
-  expect(document.querySelector(".why")!.hasAttribute("open")).toBe(true);
+  expect(document.querySelector(".why")!.hasAttribute("open")).toBe(false); // One tap away (E9)
   expect(document.querySelectorAll(".evidence section")).toHaveLength(2);
   cleanup();
   await visit(`#/stretch/${id}?from=SHIMLA&to=SHIMLA&date=2026-12-19&time=09:00&stay=120`);

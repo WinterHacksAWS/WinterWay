@@ -592,7 +592,7 @@ def test_only_a_successful_live_context_is_given_a_status(store, tmp_path, open_
     monkeypatch.setattr(lambda_entry, "live_health", lambda *args: asked.append(args))
     assert answer(call(assess_event(context_id)))[0] == 200
     assert answer(call(assess_event("not-the-context")))[0] == 409
-    assert answer(call(event(query={"mode": "HISTORICAL_REPLAY"})))[1]["code"] == "REPLAY_UNAVAILABLE"
+    assert answer(call(event(query={"mode": "HISTORICAL_REPLAY"})))[1]["mode"] == "HISTORICAL_REPLAY"
     assert answer(call(event(query={"mode": "SIMULATED"})))[0] == 400
     assert answer(call(event("POST", "/v1/context", body={})))[0] == 400  # E6: a route key is required
     assert answer(call(event("PUT", "/v1/context", body={})))[0] == 405

@@ -529,11 +529,11 @@ Resources:
   CoreApiFn:
     Type: AWS::Serverless::Function
     Properties:
-      Description: GET and POST /v1/context, POST /v1/assess and POST /v1/routes through backend.api.handler. Read-only.
+      Description: GET and POST /v1/context, POST /v1/assess, POST /v1/matrix, POST /v1/alerts and POST /v1/routes through backend.api.handler. Read-only.
       Handler: backend.api.lambda_entry.lambda_handler
       Role: !GetAtt CoreApiRole.Arn
       Timeout: 15
-      MemorySize: 1024  # CPU-bound: more memory means more CPU, so a request is faster for about the same cost.
+      MemorySize: 2048  # CPU-bound: a whole processor, so a cold start can load Himachal's roads well inside 15 s.
       LoggingConfig:
         LogFormat: Text
         LogGroup: !Ref CoreApiLogGroup
@@ -574,6 +574,20 @@ Resources:
             ApiId: !Ref HttpApi
             Method: POST
             Path: /v1/routes
+            PayloadFormatVersion: "2.0"
+        PostMatrix:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: POST
+            Path: /v1/matrix
+            PayloadFormatVersion: "2.0"
+        PostAlerts:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: POST
+            Path: /v1/alerts
             PayloadFormatVersion: "2.0"
         PostAreaContext:
           Type: HttpApi

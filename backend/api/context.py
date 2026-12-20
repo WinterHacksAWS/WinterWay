@@ -8,7 +8,7 @@ different data.
 import copy
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
@@ -36,7 +36,9 @@ from backend.resources import load_json, read_bytes
 from .boundary import PUBLIC_MODES, ApiError
 from .gates import public_not_assessed_allowed
 
-LIVE_HORIZON = timedelta(hours=48)  # PRD 6.1: the rolling window offered to a user.
+# The rolling window offered to a user: PRD 6.1 had 48 hours, the owner asked for more days (E9). The model gives true
+# hourly values for 120 hours after its run starts, so this stays inside them even for a run that is hours old.
+LIVE_HORIZON = timedelta(hours=96)
 
 
 @dataclass(frozen=True)
@@ -44,6 +46,7 @@ class Loaded:
     context: Context
     response: dict  # A ContextResponse.
     hours: tuple[datetime, ...]  # The source hours inside the offered window.
+    heights: dict = field(default_factory=dict)  # Road height of each stretch in metres, or None
 
 
 def packaged_rules() -> Ruleset:
@@ -201,7 +204,7 @@ def _assemble(
         limitations.append(f"The {len(rows)} weather points fall in only {cells} model grid cells.")
     official = tuple(r for r in records if r.provenance is wanted)
     if not official:
-        limitations.append("No official road source is connected, so road access is unverified.")
+        limitations.append("No road notice is on record for this road. Himachal Pradesh publishes no live feed of closures.")
     # What the rules leave out comes first: it limits every grade shown (PRD 7: LOW shows "source limitations").
     limitations = list(rules.limitations) + limitations
 
@@ -293,11 +296,11 @@ def _assemble(
             "checksum_sha256": manifest["payload_sha256"],
         },
         "simulation_preset_id": None,
-        "capabilities": {"matrix": False, "outlook": False},
+        "capabilities": {"matrix": rules.exposure_assessment != NOT_ASSESSED, "outlook": False},
         "exposure_assessment": rules.exposure_assessment,
         "exposure_notice": EXPOSURE_NOT_ASSESSED_NOTICE if rules.exposure_assessment == NOT_ASSESSED else None,
     }
-    return Loaded(context, response, hours)
+    return Loaded(context, response, hours, {s: terrain.segment_height_m.get(s) for s in sources})
 
 
 def _source_point(point_id: str, rows: dict, road_height: float | None) -> dict:

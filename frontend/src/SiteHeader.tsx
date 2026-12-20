@@ -9,6 +9,7 @@ const PAGES = [
   ["#/notices", "Road notices"],
 ] as const;
 const MORE = [
+  ["#/storm", "Storm example"],
   ["#/data", "Data & sources"],
   ["#/about", "About WinterWay"],
 ] as const;

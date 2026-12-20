@@ -36,7 +36,7 @@ POINTS = MANIFEST["points"]
 FETCHED = datetime(2026, 1, 1, 16, 41, 9, tzinfo=UTC)
 
 
-def payload(fetched=FETCHED, hours=54, shift=0) -> bytes:
+def payload(fetched=FETCHED, hours=102, shift=0) -> bytes:
     """A synthetic answer whose hours are the ones a fetch at `fetched` asks for."""
     first = fetched.replace(minute=0, second=0) - timedelta(hours=LIVE["past_hours"] - shift)
     body = copy.deepcopy(STORED)

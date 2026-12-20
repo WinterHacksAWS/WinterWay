@@ -30,8 +30,8 @@ const WORDS = {
     note: "Colours show official road access only, not snow or ice.",
   },
   exposure: {
-    title: "Winter exposure along the road",
-    note: "Colours show the modelled winter exposure when you pass each stretch, from the forecast. They say nothing about official access.",
+    title: "Weather level along the road",
+    note: "Colours show the forecast weather level when you pass each stretch. They say nothing about official access.",
   },
 };
 
@@ -56,7 +56,7 @@ export function Strips({ context, outbound, back, selected, onSelect, show = "ac
             data-segment={t.segment_id}
             data-selected={t.segment_id === selected || undefined}
             title={`${label}, estimated passage ${time(t.passage_utc)}. ${
-              graded ? `Winter exposure: ${TIER[t.exposure_tier].toLowerCase()}` : `Official access: ${ACCESS[t.accessibility].toLowerCase()}`
+              graded ? `Weather level: ${TIER[t.exposure_tier].toLowerCase()}` : `Official access: ${ACCESS[t.accessibility].toLowerCase()}`
             }`}
             style={{ left: at(t.start_chainage_m), width: `${(t.length_m / outbound.length_m) * 100}%` }}
             onClick={() => onSelect(t.segment_id)}
@@ -80,7 +80,7 @@ export function Strips({ context, outbound, back, selected, onSelect, show = "ac
         </div>
         <p className="fine">Distance along the road from {origin}, left to right.</p>
       </div>
-      {graded ? <TierKey /> : <AccessKey />}
+      {graded ? null : <AccessKey />}
       <p className="fine">{WORDS[show].note}</p>
     </section>
   );
@@ -100,13 +100,13 @@ export function AccessKey({ label = "Official road access colours" }: { label?: 
 }
 
 /** The grades the API can give. "Unknown" is missing data, never a grade. */
-export function TierKey({ label = "Winter exposure colours" }: { label?: string }) {
+export function TierKey({ label = "Weather level colours", missing = true }: { label?: string; missing?: boolean }) {
   return (
     <ul className="key" aria-label={label}>
-      {(["LOW", "MODERATE", "ELEVATED", "HIGH", "UNKNOWN"] as ExposureTier[]).map((t) => (
+      {(["LOW", "MODERATE", "HIGH", ...(missing ? ["UNKNOWN"] : [])] as ExposureTier[]).map((t) => (
         <li key={t}>
           <i className={`t-${t}`} />
-          {t === "UNKNOWN" ? "Data missing" : TIER[t]}
+          {TIER[t]}
         </li>
       ))}
     </ul>

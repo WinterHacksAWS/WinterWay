@@ -224,6 +224,8 @@ header.site {
   box-shadow: inset 3px 0 0 var(--tone);
   color: var(--ink);
 }
+/* Not a grade: the high-road notice leads (AD-6), in the colour of a warning about access. */
+.notice.verdict.caution { --tone: var(--warm); }
 .notice.verdict.moderate { --tone: var(--tier-moderate); }
 .notice.verdict.elevated { --tone: var(--tier-elevated); }
 .notice.verdict.high { --tone: var(--tier-high); }
@@ -254,6 +256,39 @@ header.site {
   font-size: 14px;
   line-height: 1.4;
   color: var(--muted);
+}
+
+.notice .said {
+  display: grid;
+  gap: 4px;
+  padding-left: 16px;
+  border-left: 1px solid color-mix(in srgb, var(--tone) 35%, #142031);
+}
+.notice .said p {
+  padding: 0;
+  border: 0;
+}
+.notice .highRoadNote {
+  font-weight: 550;
+}
+.notice .basis {
+  margin: 0;
+}
+.notice .basis summary {
+  width: fit-content;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.notice .basis p {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.backToTrip {
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: 600;
 }
 
 /* If your plans change (PRD 8.3 to 8.5): the API's later-start, late-return and stay checks in words. */
@@ -295,7 +330,8 @@ header.site {
   .notice {
     grid-template-columns: auto minmax(0, 1fr);
   }
-  .notice p {
+  .notice p,
+  .notice .said {
     grid-column: 1 / -1;
     padding: 0;
     border: 0;
@@ -999,6 +1035,15 @@ main.workspace {
 }
 
 @media (min-width: 801px) and (max-height: 820px) {
+  :root {
+    --head: 62px;
+  }
+  .notice .said {
+    gap: 2px;
+  }
+  .notice .said > p {
+    line-height: 1.35;
+  }
   .tripIntro {
     padding-top: 10px;
   }
@@ -1027,7 +1072,20 @@ main.workspace {
     min-height: 44px;
   }
   .alerts {
-    padding-block: 10px;
+    padding-block: 6px;
+  }
+  .notice {
+    padding-block: 8px;
+  }
+  .itinerary {
+    margin-top: 0;
+  }
+  .itinerary :is(th, td) {
+    height: 28px;
+  }
+  .itinerary td button {
+    height: 28px;
+    min-height: 28px;
   }
   .dock .sunDock {
     padding: 6px 0;
@@ -1203,4 +1261,764 @@ main.workspace {
   .editSheet.open {
     padding-inline: 20px;
   }
+}
+
+/* When to go (A01): a better plan, and the grid of days and departures. Words and patterns as well as colours. */
+.bestTime {
+  margin: 18px 0;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+  display: grid;
+  gap: 10px;
+}
+.bestTime > button,
+.bestTime .option button {
+  justify-self: start;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--control);
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+.bestTime .option {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--control);
+}
+.level {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 6px;
+  color: #071222;
+  font-weight: 700;
+}
+.bestTime .grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-size: 12px;
+}
+.bestTime .grid caption {
+  padding-bottom: 6px;
+  font-size: var(--small);
+  text-align: left;
+  color: var(--muted);
+}
+.bestTime .grid :is(th, td) {
+  padding: 0;
+  border: 0;
+  text-align: center;
+  font-weight: 500;
+  color: var(--muted);
+}
+.bestTime .grid tbody th {
+  text-align: left;
+  line-height: 1.2;
+}
+.bestTime .grid .level,
+.bestTime .grid .none {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  font-size: 11px;
+  letter-spacing: -0.03em;
+}
+.bestTime .grid .level {
+  color: #071222;
+}
+.bestTime .grid .level.t-UNKNOWN {
+  background: #33435a;
+  color: var(--ink);
+}
+.bestTime .grid .none {
+  background: var(--soft);
+}
+.bestTime .grid .level[aria-pressed="true"] {
+  outline: 3px solid var(--ink);
+}
+
+/* The January 2026 storm is always labelled, above everything else on its page. */
+.historical {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+  margin: 0 var(--gap) 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--gold);
+  border-radius: var(--control);
+  font-size: var(--small);
+}
+.historical strong {
+  color: var(--gold);
+}
+.historical a {
+  margin-left: auto;
+}
+
+/* ==== The planner in two halves (E9): the trip across the top, its details on the left, the map on the right. ==== */
+.plannerView {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.alerts {
+  padding-block: 0;
+}
+.alerts > * {
+  margin-bottom: 12px !important;
+}
+.workbench {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.leftPlan {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.leftPlan > .tabRail,
+.leftPlan > .panelHost,
+.leftPlan > .railFoot {
+  padding-left: var(--gutter);
+  padding-right: clamp(20px, 2.4vw, 40px);
+}
+.plannerView .tripIntro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px clamp(20px, 3vw, 48px);
+  padding: 14px var(--gutter);
+}
+.plannerView .tripIntro h1 {
+  margin: 0;
+  font-size: clamp(24px, 2.1vw, 32px);
+}
+.plannerView .tripName {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.plannerView .metaTrip {
+  justify-content: flex-start;
+  gap: 4px 18px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.plannerView .bigTimes b {
+  margin-top: 0;
+  font-size: 24px;
+}
+.plannerView .tripLength {
+  min-width: 92px;
+  margin: 0;
+  align-self: center;
+}
+.tripLevel {
+  margin: 0;
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+  color: var(--sub);
+}
+.tripLevel .level {
+  justify-self: start;
+  font-size: 16px;
+}
+.tripTools {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.tripTools > button:not(#editTrip) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: #c1d2e5;
+  font-size: 14px;
+  text-decoration: none;
+}
+#editTrip {
+  height: 44px;
+  border-radius: 8px;
+}
+.plannerView .tabRail {
+  padding-top: 6px;
+}
+.plannerView .tabList {
+  justify-content: flex-start;
+  gap: clamp(18px, 2vw, 34px);
+}
+.plannerView .tabList button {
+  height: 48px;
+  font-size: 16px;
+}
+.plannerView .tabList #tab-risk {
+  font-weight: 700;
+}
+.plannerView .panelHost {
+  padding-bottom: 32px;
+}
+.plannerView .railFoot {
+  margin: 0;
+  padding-block: 10px;
+  font-size: 13px;
+  color: var(--sub);
+}
+
+/* Risk analysis: one block for each question, with room around it. */
+.risk,
+#panel-road,
+#panel-wx {
+  font-size: 15px;
+}
+.risk {
+  display: grid;
+  gap: 30px;
+  padding-top: 18px;
+}
+.risk > section,
+.risk > .changes {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.risk h2,
+#panel-road h2,
+.townWeather h2,
+.plannerView .schedule h2 {
+  font-size: 19px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+}
+.verdictCard {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--thin);
+  border-radius: 16px;
+  background: #0d1d31;
+}
+.verdictCard .notice {
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.verdictCard .notice .sign {
+  width: 34px;
+  height: 34px;
+}
+.verdictCard .notice h2 {
+  font-size: clamp(22px, 1.9vw, 28px);
+}
+.verdictCard .notice p {
+  grid-column: 1 / -1;
+  padding: 0;
+  border: 0;
+  font-size: 16px;
+}
+.meter {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.meter li {
+  padding: 7px 0;
+  border-radius: 6px;
+  background: #1b2d44;
+  color: #8fa3b8;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+.meter li.on {
+  color: #071222;
+  font-weight: 750;
+}
+.meter li.t-LOW { background: var(--tier-low); }
+.meter li.t-MODERATE { background: var(--tier-moderate); }
+.meter li.t-HIGH { background: var(--tier-high); }
+.legLevels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 0;
+}
+.legLevels > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.legLevels dt {
+  color: var(--sub);
+}
+.legLevels dd {
+  margin: 0;
+}
+.factors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.factors li {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding: 13px 15px;
+  border: 1px solid var(--thin);
+  border-radius: 12px;
+}
+.factors li.flagged {
+  border-color: var(--tier-moderate);
+  background: color-mix(in srgb, var(--tier-moderate) 9%, transparent);
+}
+.factors span {
+  font-size: 14px;
+  color: var(--sub);
+}
+.factors b {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.factors small {
+  font-size: 13px;
+  color: var(--sub);
+}
+.factors small button {
+  min-height: 24px;
+  height: 24px;
+  font-size: 13px;
+}
+.flags {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flags button {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--thin);
+  border-radius: 12px;
+  background: none;
+  text-align: left;
+  font-weight: 400;
+}
+.flags button:hover {
+  border-color: var(--warm);
+}
+.flags .level {
+  text-align: center;
+}
+.flags small {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--sub);
+}
+.risk .passing {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.risk .passing h2,
+.risk .passing .fine {
+  display: none;
+}
+.risk .strips {
+  margin-top: 2px;
+}
+.risk .axis {
+  border-top-width: 1px;
+}
+.bestTime .grid {
+  font-size: 13px;
+}
+.bestTime .grid .level,
+.bestTime .grid .none {
+  min-height: 42px;
+  font-size: 13px;
+}
+.delays td,
+.delays th {
+  vertical-align: middle !important;
+}
+.how summary {
+  color: var(--sub);
+  font-size: 14px;
+}
+.how p {
+  font-size: 14px;
+  color: var(--sub);
+}
+
+/* Itinerary, weather, road and alerts. */
+.townWeather {
+  padding-top: 18px;
+  display: grid;
+  gap: 10px;
+}
+.townWeather table,
+.plannerView .itinerary {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.townWeather :is(th, td) {
+  padding: 9px 8px 9px 0;
+  border-bottom: 1px solid var(--thin);
+  text-align: left;
+  font-weight: 500;
+}
+.townWeather thead th {
+  font-size: 13px;
+  color: var(--sub);
+}
+.townWeather td b {
+  display: inline-block;
+  min-width: 52px;
+  font-weight: 650;
+}
+.townWeather td small {
+  color: var(--sub);
+  font-size: 13px;
+}
+.townWeather td small:first-child {
+  display: inline-block;
+  min-width: 66px;
+}
+.plannerView .itinerary :is(th, td) {
+  height: 42px;
+}
+#panel-wx .panelTitle {
+  margin-top: 32px;
+}
+.roadAlerts,
+.beforeYouGo {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+.beforeYouGo {
+  margin-top: 26px;
+}
+.beforeYouGo ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+#panel-road .roadFacts {
+  margin-top: 26px;
+}
+.alertList {
+  display: grid;
+  gap: 10px;
+}
+.alertList ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.alertList p {
+  margin: 0;
+}
+.alert {
+  display: grid;
+  gap: 5px;
+  padding: 13px 15px;
+  border: 1px solid var(--thin);
+  border-left: 4px solid var(--tier-moderate);
+  border-radius: 10px;
+}
+.alert:is(.s-Severe, .s-Extreme) {
+  border-left-color: var(--tier-high);
+}
+.alertHead span {
+  margin-left: 6px;
+  color: var(--sub);
+}
+.allClear {
+  padding: 14px 16px;
+  border: 1px solid var(--thin);
+  border-radius: 12px;
+}
+
+/* The map: its colours in one bar above it, its tools in three small groups on it. */
+.plannerView .atlas {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.plannerView .viewport {
+  position: relative;
+  inset: auto;
+  min-height: 0;
+}
+.mapBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px clamp(14px, 1.5vw, 24px);
+  border-bottom: 1px solid var(--thin);
+  background: #09182a;
+}
+.mapBar .key {
+  margin: 0 0 0 auto;
+  gap: 4px 14px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.mapBar .segmented button {
+  height: 34px;
+  min-height: 34px;
+  padding: 0 14px;
+}
+.mapTools {
+  gap: 10px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.mapTools > div {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid #35475a;
+  border-radius: 10px;
+  background: #0b1a2ce6;
+  box-shadow: 0 2px 8px #0005;
+}
+.mapTools button,
+.mapTools button:first-child,
+.mapTools button:last-child {
+  width: 40px;
+  height: 40px;
+  border-radius: 0;
+  background: none;
+}
+.mapTools button + button {
+  border-top: 1px solid #35475a;
+}
+.mapTools button:hover {
+  background: #213952;
+}
+.dock .stretch.inspector {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 20px;
+}
+.dock .inspector .passes {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+}
+.dock .inspector .passes > div {
+  display: flex;
+  gap: 7px;
+}
+.dock .inspector .arrows {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+.seekTop .events button:nth-child(n + 3) {
+  display: none;
+}
+.reading .evidence {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.rnAlerts {
+  display: grid;
+  gap: 12px;
+  margin: 8px 0 34px;
+}
+@media (min-width: 801px) and (max-width: 1130px) {
+  .plannerView .tripIntro {
+    gap: 8px 22px;
+  }
+  .mapBar .key {
+    margin-left: 0;
+  }
+}
+@media (max-width: 800px) {
+  .workbench {
+    grid-template-columns: 100%;
+  }
+  .plannerView .tripIntro {
+    padding: 14px 5vw 6px;
+    gap: 12px 20px;
+  }
+  .plannerView .tripName {
+    flex-basis: 100%;
+    padding-right: 96px;
+  }
+  .plannerView .bigTimes {
+    flex: 1 1 auto;
+  }
+  .plannerView .bigTimes b {
+    font-size: 20px;
+  }
+  .plannerView .tripLength {
+    min-width: 64px;
+  }
+  .tripTools > button:not(#editTrip) {
+    min-height: 44px;
+  }
+  .leftPlan > .tabRail,
+  .leftPlan > .panelHost,
+  .leftPlan > .railFoot {
+    padding-inline: 5vw;
+  }
+  .plannerView .tabList {
+    gap: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .plannerView .tabList button {
+    flex: none;
+    font-size: 15px;
+  }
+  .plannerView .atlas {
+    height: clamp(340px, 60dvh, 560px);
+  }
+  .mapBar .key {
+    margin-left: 0;
+  }
+  .verdictCard {
+    padding: 16px;
+  }
+  .verdictCard .notice h2 {
+    font-size: 22px;
+  }
+  .mapTools .zoomGroup {
+    display: none;
+  }
+  .bestTime .grid .level,
+  .bestTime .grid .none {
+    min-height: 44px;
+    font-size: 12px;
+  }
+}
+/* A level said in words is one plain colour: stripes are only for the road, where there are no words. */
+.level {
+  white-space: nowrap;
+  line-height: 1.35;
+}
+.level.level.level.t-MODERATE {
+  background: var(--tier-moderate);
+}
+.level.level.level.t-ELEVATED {
+  background: var(--tier-elevated);
+}
+.level.level.level.t-UNKNOWN {
+  background: #33435a;
+  color: var(--ink);
+}
+.flags .level {
+  padding-inline: 0;
+}
+.plannerView .map .maplibregl-ctrl-attrib {
+  background: #071222d9;
+}
+.plannerView .map .maplibregl-ctrl-attrib-inner a {
+  min-height: 24px;
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+@media (max-width: 800px) {
+  .plannerView .tabList {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .plannerView .tabList button {
+    font-size: 14px;
+    padding: 0 1px;
+  }
+  .legLevels > div {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  .legLevels dt {
+    width: 100%;
+  }
+  .plannerView .bestTime .grid .level {
+    font-size: 11px;
+  }
+}
+
+/* A line above the planner (the storm example) takes its own height, so nothing is pushed off the screen. */
+@media (min-width: 801px) {
+  main.workspace:has(> .historical) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+.historical {
+  margin: 0 var(--gutter) 4px;
+}
+.why .line {
+  display: block;
+}
+.why .line + .line {
+  margin-top: 6px;
+}
+.why td {
+  vertical-align: top;
+}
+.compare .difference td {
+  color: var(--sub);
+  font-weight: 450;
+}
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 8px;
+  color: var(--warm);
+  text-decoration: none;
+}
+
+.verdictCard .notice .said {
+  grid-column: 1 / -1;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+}
+.verdictCard .notice .highRoadNote {
+  padding: 10px 12px;
+  border-left: 4px solid var(--warm);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--warm) 10%, transparent);
+  font-size: 15px;
+}
+.tripLevel small {
+  color: var(--warm);
+  font-size: 13px;
 }

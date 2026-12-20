@@ -164,6 +164,7 @@ beforeEach(() => {
     calls.push(`${init?.method ?? "GET"} ${url}`);
     if (url === PLACES_PATH) return json(placeFile);
     if (url.startsWith("/v1/context") && !body) return onContext();
+    if (url === "/v1/alerts") return json({ schema_version: "ww.v1", state: "CHECKED", checked_utc: "2026-12-18T09:00:00Z", source: "TEST", alerts: [] });
     if (url === "/v1/context") { areaAsked.push(body); return onArea(body); }
     if (url === "/v1/routes") { routesAsked.push(body); return onRoutes(body); }
     if (url === "/v1/assess") { assessAsked.push(body); return onAssess(body); }
@@ -346,7 +347,7 @@ const planned = async () => {
   await edit();
   await choose("Leave from", "kasa", /Kasauli/);
   await waitFor(() => expect(assessAsked.some((r) => r.route_key)).toBe(true));
-  await screen.findByText(/Kasauli to Narkanda|Shimla to Narkanda/);
+  await screen.findByText("When you reach each town");
 };
 
 test.each([
@@ -355,14 +356,14 @@ test.each([
   ["TRIP_LENGTH_UNSUPPORTED", 422, "This road is 244 km. WinterWay plans up to 150 km each way.", "This trip's length isn't supported"],
 ] as const)("%s shows its message, asks for another place, and leaves no old times", async (code, status, message, heading) => {
   await planned();
-  expect(screen.queryAllByText(/Back in/).length).toBeGreaterThan(0);
+  expect(screen.queryAllByText(/each way$/, { selector: ".metaTrip span" }).length).toBeGreaterThan(0);
   onRoutes = () => refuse(status, code, message, "origin");
   await choose("Leave from", "kaso", /Kasol/);
   await screen.findByRole("heading", { name: heading });
   expect(screen.getByText(message)).toBeTruthy();
   expect(screen.getByText("Choose another place above.")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
-  expect(screen.queryAllByText(/Back in/)).toHaveLength(0);
+  expect(screen.queryAllByText(/each way$/, { selector: ".metaTrip span" })).toHaveLength(0);
 });
 
 test("NO_ROAD_NEARBY offers the nearest point on a main road, and taking it asks again from there", async () => {
@@ -370,10 +371,10 @@ test("NO_ROAD_NEARBY offers the nearest point on a main road, and taking it asks
   onRoutes = (r) => r.origin.lon === 77.12 ? json(found()) : refuse(422, "NO_ROAD_NEARBY", "The nearest main road is 5.2 km away. Start from there instead?", "origin", [{ road_lon_lat: [77.12, 31.05], distance_to_road_m: 5200 }]);
   await choose("Leave from", "kaso", /Kasol/);
   await screen.findByText("The nearest main road is 5.2 km away. Start from there instead?");
-  expect(screen.queryAllByText(/Back in/)).toHaveLength(0);
+  expect(screen.queryAllByText(/each way$/, { selector: ".metaTrip span" })).toHaveLength(0);
   fireEvent.click(screen.getByRole("button", { name: "Start from there instead" }));
   await waitFor(() => expect(routesAsked.at(-1)!.origin).toEqual({ lon: 77.12, lat: 31.05 }));
-  await waitFor(() => expect(screen.queryAllByText(/Back in/).length).toBeGreaterThan(0));
+  await waitFor(() => expect(screen.queryAllByText(/each way$/, { selector: ".metaTrip span" }).length).toBeGreaterThan(0));
 });
 
 test("AREA_UNAVAILABLE says Shimla–Narkanda still works, with a button that plans it", async () => {
@@ -463,4 +464,38 @@ test("the road summary says for how many kilometres the way back differs, only o
   unmount();
   render(<RoadFacts facts={facts(config.limits.return_differs_m)} limits={config.limits} />);
   expect(screen.queryByText(/way back/i)).toBeNull();
+});
+
+test("inside a tunnel the mountain's height is never given as the road's", async () => {
+  const { heightNote, inTunnel } = await import("../src/Compare.tsx");
+  const trace = { source_point: { height_difference_m: 1593 } } as never;
+  const stretch = (tunnel_m: number) => ({ length_m: 1718, tunnel_m }) as never;
+  expect([inTunnel(stretch(1718)), inTunnel(stretch(100)), inTunnel(undefined)]).toEqual([true, false, false]);
+  expect(heightNote(trace, stretch(1718))).toBeUndefined();
+  expect(heightNote(trace, stretch(0))).toContain("1,593 m higher");
+});
+
+test("two stored towns use the stored road again after a trip elsewhere (AR-01)", async () => {
+  await ready();
+  await edit();
+  await choose("Leave from", "kasa", /Kasauli/);
+  await waitFor(() => expect(assessAsked.at(-1)?.route_key).toBeTruthy());
+  await choose("Leave from", "Shim", /^Shimla/);
+  await waitFor(() => expect(assessAsked.at(-1)?.route_key).toBeUndefined());
+  expect(assessAsked.at(-1)).toMatchObject({ origin_waypoint_id: "SHIMLA", destination_waypoint_id: "NARKANDA" });
+  expect(routesAsked).toHaveLength(1);
+});
+
+test("a small spelling mistake still finds the place, and an exact start comes first", () => {
+  const first = (typed: string) => search(REAL, typed)[0]?.name;
+  expect(first("Manli")).toBe("Manali");
+  expect(first("Dharamsala")).toBe("Dharamshala");
+  expect(first("Kasuali")).toBe("Kasauli");
+  expect(first("Manali")).toBe("Manali");
+  expect(search(REAL, "Delhi").some((p) => p.name === "Manali")).toBe(false);
+});
+
+test("the road list leads with the longest roads", () => {
+  const roads = [["Cart Road", 600], ["Circular Road", 4200], ["Tunnel", 100], ["Bazar", 800], ["NH-5", 300000]].map(([label, length_m]) => ({ label: label as string, length_m: length_m as number }));
+  expect(roadNames({ roads })).toMatch(/^NH-5 \(300\.0 km\), Circular Road/);
 });

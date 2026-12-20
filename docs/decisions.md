@@ -370,6 +370,70 @@ calibration protocol still applies before any other tier or threshold.
 
 Approved in chat on 20 December 2026: "Snowfall rule (Recommended)" and "Lower exposure (Recommended)".
 
+### E8. Three winter weather levels, on every road (20 December 2026)
+
+**Decision.** The packaged release `config/c1_ruleset.json` (`winterway-c1-weather-levels`) has three rules and replaces
+the single snowfall rule of E7:
+
+- **High:** 0 °C or colder **and** at least 1.0 mm of precipitation in the hour a stretch is passed;
+- **Medium:** any snowfall, **or** 0 °C or colder;
+- **Low:** neither. Without temperature, dew point or precipitation the stretch has no data, never Low.
+
+The levels describe forecast weather, not proven road danger, and the website says so. They apply to every road the
+API serves, the stored one and those of E6.
+
+**Departs from** the advice in `docs/evidence/d1-decision-package.md` (P5: Moderate at most). The owner was told.
+
+**What supports it.** The numbers were fixed before being tried on any weather. Then, on archived GFS forecasts for the
+nine days NH-5 was reported closed or diverted, the worst daytime level was High on 7 and Medium on 2. The rule of E7
+gave Low on 3 of them. High came up on 24 of 407 winter days in all. This is a small test on news reports, with no
+record of days the road was open, so it is support and not validation.
+
+**Kept.** The release of E7 is archived as `tests/fixtures/rules/snowfall_prototype.json`.
+
+Numbers approved by the owner in chat on 20 December 2026 ("Winter weather level (Recommended)"). After seeing samples of
+each feature, the owner asked the same day for "all the risk analysis feature we just discussed" on every route.
+
+### E9. Four days of forecast, official alerts, and a planner led by its risk analysis (20 December 2026)
+
+**Decision.**
+
+1. **The offered window is 96 hours, not 48** (departs from PRD 6.1). `forecast_hours` in `config/weather.json` is 98. The
+   model gives true hourly values for 120 hours after its run starts, so no hour is filled in. A forecast stored with
+   the earlier 50 hours still loads.
+2. **Official alerts are read live** from the Himachal Pradesh feed of NDMA SACHET (`POST /v1/alerts`,
+   `backend/io/cap_alerts.py`), kept for ten minutes. An alert is matched to the road by its outline and height, and to
+   the trip by its times. It never changes a weather level or road access. If the feed can't be read, the page says so.
+3. **The word "unverified" is not shown.** Where no official notice exists the page says "No official closure notices",
+   with the district helpline to ask whether the road is open. It never says that the road is open. The API's codes
+   (`UNKNOWN`, `ACCESS_UNVERIFIED`) are unchanged.
+4. **The planner opens on "Risk analysis"**, with its details on the left half and the map on the right.
+
+**Why no road status is shown.** No public feed of closures exists for Himachal Pradesh. The state's daily reports reach
+the public as district totals in the news: 70 roads were reported blocked on 16 December 2026, most in Lahaul and Spiti.
+
+Requested by the owner in chat on 20 December 2026: "go get DATA", "I HATE THE WORD UNVERIFIED", "Add a new Header inside
+trip planner just for risk analysis".
+
+### E10. Plainer words in the leading outcome (20 December 2026)
+
+Called E8 in the commits of the same evening that made it (`be5f3d9`). Renumbered when they were merged with the work
+above, because E8 is already named in the approved rules file.
+
+**Departs from** Master PRD §13's text for a trip with nothing to warn about ("Available inputs have no configured
+warning. Verify official notices before travel.").
+
+**Decision.** The banner says what is not forecast for the hours you drive, how much of the drive is in the dark,
+the coldest forecast air on the way, and "Ice, snow already on the road and closures are not checked". The dark and the
+cold are read from the API's traces and grade nothing. The rule's own text stays, under "How the levels work".
+On a road above 3,000 m the high-road notice (E6, decision 6) leads, with the title "High road: ask if it is open", so
+that a pass never looks like a good answer. Grades, statuses and the separate access line are unchanged.
+
+**Affected.** R12 and T12 (wording only). No API change.
+
+Approved by the project owner in chat on 20 December 2026: "okey go on with the fix in the fastest manner selecting
+from the highest importance to lowest inportance", after a list that named this message and the missing warning.
+
 ## Ownership
 
 Decided by the Project Owner on 17 December 2026.

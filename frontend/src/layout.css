@@ -679,7 +679,7 @@ main:focus {
 
 /* Official access colours: the strips, the keys and the map share them. */
 :is(.strip button, .key i, .legAccess i).UNKNOWN {
-  background: repeating-linear-gradient(135deg, var(--accent) 0 3px, color-mix(in srgb, var(--accent) 45%, var(--paper)) 3px 6px);
+  background: repeating-linear-gradient(135deg, var(--unverified) 0 3px, color-mix(in srgb, var(--unverified) 35%, var(--paper)) 3px 6px);
 }
 :is(.strip button, .key i, .legAccess i).OPEN {
   background: var(--open);
@@ -691,20 +691,20 @@ main:focus {
   background: var(--closed);
 }
 /* Modelled winter exposure, the API's grades. Patterns as well as colours, so no grade is told by colour alone. */
-:is(.strip button, .key i, .grade i).t-LOW {
+:is(.strip button, .key i, .grade i, .level).t-LOW {
   background: var(--tier-low);
 }
-:is(.strip button, .key i, .grade i).t-MODERATE {
+:is(.strip button, .key i, .grade i, .level).t-MODERATE {
   background: repeating-linear-gradient(45deg, var(--tier-moderate) 0 4px, color-mix(in srgb, var(--tier-moderate) 60%, var(--paper)) 4px 6px);
 }
-:is(.strip button, .key i, .grade i).t-ELEVATED {
+:is(.strip button, .key i, .grade i, .level).t-ELEVATED {
   background: repeating-linear-gradient(90deg, var(--tier-elevated) 0 3px, color-mix(in srgb, var(--tier-elevated) 55%, var(--paper)) 3px 5px);
 }
-:is(.strip button, .key i, .grade i).t-HIGH {
+:is(.strip button, .key i, .grade i, .level).t-HIGH {
   background: var(--tier-high);
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tier-high) 50%, #000);
 }
-:is(.strip button, .key i, .grade i).t-UNKNOWN {
+:is(.strip button, .key i, .grade i, .level).t-UNKNOWN {
   background: repeating-linear-gradient(135deg, var(--tier-unknown) 0 2px, transparent 2px 5px);
 }
 .grade i {
@@ -974,9 +974,10 @@ main:focus {
   margin-top: 8px;
 }
 @media (max-width: 760px) {
-  /* The page switch gets a row of its own under the name, so nothing in the bar wraps. */
+  /* The colours need their key on a phone too; it is kept small, so the road stays in view. */
   .mapLeg .key {
-    display: none;
+    gap: 2px 9px;
+    font-size: 11px;
   }
   .hours {
     font-size: var(--tiny);

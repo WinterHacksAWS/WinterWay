@@ -22,7 +22,7 @@ from fastapi.responses import JSONResponse
 
 from backend.api.area_context import light_capability, load_area_public, routes_public
 from backend.api.boundary import PUBLIC_MODES, ApiError, parse_request
-from backend.api.context import Loaded, load_context, packaged_rules
+from backend.api.context import Loaded, load_context, load_public, packaged_rules
 from backend.api.contract import validator
 from backend.api.handler import MAX_BODY_BYTES, PUBLIC, Service, handle
 from backend.domain.assess import assess
@@ -37,7 +37,7 @@ def _preview_load(data: Path, mode: str, preset: str | None = None) -> Loaded:
     if mode not in PUBLIC_MODES:
         raise ApiError(400, "VALIDATION_ERROR", "Unsupported mode.", "mode", PUBLIC_MODES)
     if mode != "LIVE":  # An unaccepted replay is never served, not even here (E2).
-        raise ApiError(503, "REPLAY_UNAVAILABLE", "No accepted replay is available.")
+        return load_public(data, mode, preset)
     rules = packaged_rules()
     if not rules.publishable:
         raise ApiError(503, "RULES_NOT_PUBLISHABLE", "No approved exposure rules are available.")
@@ -45,7 +45,8 @@ def _preview_load(data: Path, mode: str, preset: str | None = None) -> Loaded:
 
 
 def _preview_assess(request: object, context: Context, now: datetime | None = None) -> dict:
-    context = replace(context, evaluated_at=now or datetime.now(UTC))
+    if context.mode == "LIVE":
+        context = replace(context, evaluated_at=now or datetime.now(UTC))
     return assess(context, parse_request(request, context, validator("AssessRequest")))
 
 

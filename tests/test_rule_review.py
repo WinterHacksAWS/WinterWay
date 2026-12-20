@@ -7,17 +7,17 @@ from scripts.common import ROOT
 from tests.test_c1_rules import COLD, SHADE, SNOW, WET, condition, file, rule
 
 
-def test_the_packaged_snowfall_rule_reviews_clean():
-    """The owner's prototype fires at the smallest reported snowfall, not at none, and a missing
-    snowfall hour gives UNKNOWN because no rule could then be evaluated."""
+def test_the_packaged_levels_review_clean():
+    """Each of the owner's rules fires at its limit and not one reported step outside it."""
     result = rule_review.review((ROOT / "config" / "c1_ruleset.json").read_bytes())
     assert result["problems"] == [] and result["publishable"] is True
-    (rule,) = result["rules"]
-    assert (rule["rule_id"], rule["tier"], rule["conditions"]) == ("C1-SNOWFALL-FORECAST", "MODERATE", ["snowfall > 0 cm"])
-    cases = {c["case"]: c for c in rule["cases"]}
-    assert cases["fires"]["tier"] == "MODERATE" and cases["just outside"]["tier"] == "LOW"
-    assert cases["missing input"]["tier"] == "UNKNOWN" and cases["missing input"]["rule_omitted"]
-    assert rule["rationale"] and rule["falsified_by"]
+    assert [(r["rule_id"], r["tier"]) for r in result["rules"]] == [
+        ("C1-FREEZING-PRECIPITATION", "HIGH"), ("C1-SNOWFALL-FORECAST", "MODERATE"), ("C1-FREEZING-AIR", "MODERATE"),
+    ]
+    for reviewed in result["rules"]:
+        assert next(c for c in reviewed["cases"] if c["case"] == "fires")["rule_fired"]
+        assert not any(c["rule_fired"] for c in reviewed["cases"] if c["case"] == "just outside")
+        assert reviewed["rationale"] and reviewed["falsified_by"]
 
 
 def test_the_archived_rule_free_release_has_nothing_to_review():

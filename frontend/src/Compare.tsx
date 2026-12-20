@@ -27,11 +27,15 @@ interface Row { label: string; going: ReactNode; coming: ReactNode; difference: 
 export const HEIGHT_NOTE_M = 300;
 
 /** "The road here is 420 m higher than the forecast point." Nothing is corrected (master PRD: diagnostic only). */
-export function heightNote(going: Trace): string | undefined {
+export function heightNote(going: Trace, segment?: Segment): string | undefined {
+  if (inTunnel(segment)) return; // The height on record is the mountain above the tunnel, not the road.
   const by = going.source_point.height_difference_m;
   if (typeof by !== "number" || Math.abs(by) <= HEIGHT_NOTE_M) return;
   return `The road here is ${Math.round(Math.abs(by)).toLocaleString("en-IN")} m ${by > 0 ? "higher" : "lower"} than the point the forecast is for, so the air on the road can be ${by > 0 ? "colder" : "warmer"} than these values.`;
 }
+
+/** At least half of a stretch is in a tunnel, so the terrain height there is not the road's. */
+export const inTunnel = (s?: Segment) => !!s?.tunnel_m && s.tunnel_m >= s.length_m / 2;
 
 /** AR-12: a stretch partly in a tunnel says so beside sun and shade. */
 export function tunnelNote(segment?: Segment): string | undefined {
@@ -101,14 +105,13 @@ export function Compare({ result, going, coming, segment }: { result: AssessResp
   const weather = VALUES.map(([name, label, unit]) => value(name, label, unit, out, back, start));
   // The API's grade for each passage and what changed between them, with the rules behind it (PRD 13).
   const pair = result.segment_pairs.find((p) => p.segment_id === going.segment_id);
-  const rules = pair && [...pair.rules_added.map((r) => `${r} applies coming back only`), ...pair.rules_removed.map((r) => `${r} applies going only`)];
   const grade: Row | null = result.exposure_assessment === "ASSESSED" && pair ? {
-    label: "Winter exposure", going: TIER[pair.outbound_tier], coming: TIER[pair.return_tier],
-    difference: CHANGE[pair.change], note: rules?.length ? `Rule that changed: ${rules.join("; ")}.` : undefined,
+    label: "Weather level", going: TIER[pair.outbound_tier], coming: TIER[pair.return_tier],
+    difference: CHANGE[pair.change],
   } : null;
   // Only on a found road: the stored road's page stays as it is until the owner opens the gate (plan section 1).
   const found = segment?.section === "AREA_ROAD";
-  weather[0]!.note = found ? heightNote(out) : undefined;
+  weather[0]!.note = found ? heightNote(out, segment) : undefined;
   const conditions = [...weather, { ...sun(out, back), note: found ? tunnelNote(segment) : undefined }];
   return (
     <div className="compare">

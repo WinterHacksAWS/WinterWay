@@ -20,11 +20,11 @@ export function duration(minutes: number): string {
 }
 
 export const ACCESS: Record<Accessibility, string> = {
-  UNKNOWN: "Unverified", OPEN: "Reported open", RESTRICTED: "Restricted", CLOSED: "Closed",
+  UNKNOWN: "No notices", OPEN: "Reported open", RESTRICTED: "Restricted", CLOSED: "Closed",
 };
 export const EVIDENCE: Record<EvidenceQuality, string> = {
   FRESH: "recent official notice", STALE: "official notice is 12 hours old or more",
-  CONTESTED: "official notices disagree", INSUFFICIENT: "no usable official notice",
+  CONTESTED: "official notices disagree", INSUFFICIENT: "no official notice",
 };
 
 /** "Kufri to Fagu", for a stretch of road between two towns. */

@@ -1,0 +1,52 @@
+{
+  "format": "ww.snapshot-manifest.v1",
+  "mode": "LIVE",
+  "snapshot_id": "gfs_global-20261220T11Z-aa02444eff25",
+  "provider": "open-meteo",
+  "model_id": "gfs_global",
+  "request": "https://api.open-meteo.com/v1/forecast?latitude=31.1037091,31.1012238,31.1195820,31.2078537,31.2550019&longitude=77.1702173,77.2635837,77.3588512,77.3994562,77.4608391&models=gfs_global&hourly=temperature_2m,dew_point_2m,precipitation,snowfall&timezone=GMT&timeformat=unixtime&temperature_unit=celsius&precipitation_unit=mm&past_hours=4&forecast_hours=98",
+  "points": [
+    {
+      "weather_point_id": "SHIMLA",
+      "lon": 77.1702173,
+      "lat": 31.1037091
+    },
+    {
+      "weather_point_id": "KUFRI",
+      "lon": 77.2635837,
+      "lat": 31.1012238
+    },
+    {
+      "weather_point_id": "THEOG",
+      "lon": 77.3588512,
+      "lat": 31.119582
+    },
+    {
+      "weather_point_id": "MATIANA",
+      "lon": 77.3994562,
+      "lat": 31.2078537
+    },
+    {
+      "weather_point_id": "NARKANDA",
+      "lon": 77.4608391,
+      "lat": 31.2550019
+    }
+  ],
+  "payload_sha256": "ada014cf986b3974e20712ea62b3d8be4769dfe43931f705f4bc368a76e3a9b3",
+  "fetched_utc": "2026-12-20T15:08:32Z",
+  "model_runs": [
+    {
+      "source": "https://api.open-meteo.com/data/ncep_gfs013/static/meta.json",
+      "run_started_utc": "2026-12-20T06:00:00Z",
+      "run_available_utc": "2026-12-20T11:22:52Z",
+      "update_interval_hours": 6.0
+    },
+    {
+      "source": "https://api.open-meteo.com/data/ncep_gfs025/static/meta.json",
+      "run_started_utc": "2026-12-20T06:00:00Z",
+      "run_available_utc": "2026-12-20T11:43:52Z",
+      "update_interval_hours": 6.0
+    }
+  ],
+  "model_run_started_utc": "2026-12-20T06:00:00Z"
+}

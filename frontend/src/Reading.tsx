@@ -10,7 +10,7 @@ export function About() {
     <article className="article">
       <h2>About WinterWay</h2>
       <p>
-        Plan a round trip between towns on the Shimla–Narkanda road. Check both passes of the same
+        Plan a round trip between any two places in Himachal Pradesh. Check both passes of the same
         stretch. The weather can change while you’re away.
       </p>
       <h3>How long will it take?</h3>
@@ -21,8 +21,8 @@ export function About() {
       <h3>Can I drive this road?</h3>
       <p>
         Check official restrictions first. Missing notices don’t mean the road is open. WinterWay
-        grades winter exposure only with rules its owner has approved, and shows the rule and the
-        forecast values behind every grade. It doesn’t detect ice, measure snow on the road or give a
+        gives a weather level only by rules its owner has approved, and shows the rule and the
+        forecast values behind every level. It doesn’t detect ice, measure snow on the road or give a
         safety verdict.
       </p>
       <h3>What does the light show?</h3>
@@ -58,35 +58,6 @@ function updateStatus({
 }
 
 /** The short account of the data beside a trip. The full one is on the Data & sources page. */
-export function DataSummary({ context: c, trip }: { context: ContextResponse; trip: AssessResponse }) {
-  const gaps = c.gap_flags.filter((flag) => flag.startsWith("GAP:")).length;
-  return (
-    <section className="about" aria-labelledby="about-title">
-      <h2 id="about-title">About this data</h2>
-      <ul>
-        <li>
-          Weather forecast by{" "}
-          {c.provider === "open-meteo" ? <a href="https://open-meteo.com/">Open-Meteo.com</a> : c.provider} (CC BY
-          4.0), model {c.model_id}. It covers departures until {day(c.data_end_utc)}, {time(c.data_end_utc)}.
-        </li>
-        <li>{updateStatus(c.live_pipeline_health)}</li>
-        {gaps > 0 && (
-          <li>
-            The forecast is missing {gaps} hourly {gaps === 1 ? "value" : "values"}.
-          </li>
-        )}
-        {trip.source_limitations
-          .filter((text) => text.trim() !== trip.exposure_notice?.trim())
-          .map((text) => (
-            <li key={text}>{text}</li>
-          ))}
-      </ul>
-      <a className="dataLink" href="#/data">
-        Data &amp; sources
-      </a>
-    </section>
-  );
-}
 const na = "Not available";
 function Forecast({ c }: { c: ContextResponse }) {
   const [now, setNow] = useState(Date.now);

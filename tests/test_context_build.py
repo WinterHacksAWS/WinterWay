@@ -57,7 +57,7 @@ def sample_rules(publishable=False, limit=2.5):
     return load_rules(data, (hashlib.sha256(data).hexdigest(),))
 
 
-def payload(fetched=FETCHED, hours=54, holes=(), snow=()) -> bytes:
+def payload(fetched=FETCHED, hours=102, holes=(), snow=()) -> bytes:
     """A made-up answer: constant weather, one temperature per point, and snow every hour at the points in `snow`."""
     first = fetched.replace(minute=0) - timedelta(hours=LIVE["past_hours"])
     body = copy.deepcopy(STORED)
@@ -124,16 +124,16 @@ def test_a_live_context_describes_exactly_what_was_loaded(data):
     manifest, _ = current_snapshot(data / "live")
     assert response["snapshot_id"] == manifest["snapshot_id"]
     assert (response["model_id"], response["reference_time_utc"]) == ("gfs_global", iso_utc(FETCHED))
-    # The retrieval buffer is never offered: from the fetch hour to 48 hours on.
+    # The retrieval buffer is never offered: from the fetch hour to 96 hours on (E9).
     assert response["data_start_utc"] == "2026-01-01T02:00:00Z"
-    assert response["data_end_utc"] == "2026-01-03T02:00:00Z"
-    assert response["local_dates"] == ["2026-01-01", "2026-01-02", "2026-01-03"]
+    assert response["data_end_utc"] == "2026-01-05T02:00:00Z"
+    assert response["local_dates"] == [f"2026-01-0{d}" for d in range(1, 6)]
     assert response["gap_flags"] == [] and response["historical_manifest"] is None
     assert response["live_pipeline_health"]["status"] == "UNAVAILABLE"
     assert set(response["live_pipeline_health"].values()) == {"UNAVAILABLE", None}
     assert len(response["segments"]) == 40 and response["route_length_m"] == 60639.623
     assert [w["waypoint_id"] for w in response["waypoints"]][::6] == ["SHIMLA", "NARKANDA"]
-    assert any("unverified" in text for text in loaded.context.source_limitations)
+    assert any("No road notice is on record" in text for text in loaded.context.source_limitations)
     assert any("grid cells" in text for text in loaded.context.source_limitations)
 
 
@@ -170,7 +170,25 @@ def test_approved_rules_serve_the_public_context(data):
     validator("ContextResponse").validate(response)
 
 
+def make_candidate(data):
+    """The stored replay as it was before the owner accepted it (E8)."""
+    pin = json.loads((data / "replay" / "current.json").read_text(encoding="utf-8"))
+    path = data / "replay" / pin["replay_id"] / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8")) | {"status": "CANDIDATE", "not_accepted_because": ["Test."]}
+    manifest.pop("accepted", None)
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    pin["manifest_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    (data / "replay" / "current.json").write_text(json.dumps(pin), encoding="utf-8")
+
+
+def test_the_accepted_storm_is_served_publicly_as_history(data):
+    response = context_public(data, "HISTORICAL_REPLAY")
+    validator("ContextResponse").validate(response)
+    assert response["mode"] == "HISTORICAL_REPLAY" and response["local_dates"] == ["2026-01-22", "2026-01-23", "2026-01-24"]
+
+
 def test_a_candidate_replay_is_never_served_publicly(data):
+    make_candidate(data)
     call = lambda: context_public(data, "HISTORICAL_REPLAY", rules=sample_rules(publishable=True))
     assert refused(call) == (503, "REPLAY_UNAVAILABLE")
     assessing = lambda: load_public(data, "HISTORICAL_REPLAY", rules=sample_rules(publishable=True))
@@ -234,12 +252,12 @@ def test_a_journey_over_midnight_keeps_reading_the_right_hours(data):
 
 def test_a_departure_beyond_the_window_is_refused(data):
     loaded = load_context(data, "LIVE", sample_rules(publishable=True))
-    call = lambda: assess_public(request(loaded, travel_date_local="2026-01-03"), loaded.context, FETCHED)
+    call = lambda: assess_public(request(loaded, travel_date_local="2026-01-05"), loaded.context, FETCHED)
     assert refused(call) == (400, "VALIDATION_ERROR")
 
 
 def test_a_return_beyond_the_window_is_partial_not_low(data):
-    _, result = run(data, travel_date_local="2026-01-03", departure_time_local="05:00")
+    _, result = run(data, travel_date_local="2026-01-05", departure_time_local="05:00")
     out = {t["exposure_tier"] for t in result["outbound"]["traversals"]}
     back = [t["exposure_tier"] for t in result["return"]["traversals"]]
     assert "UNKNOWN" not in out and back[-1] == "UNKNOWN" and not result["complete"]
@@ -430,7 +448,7 @@ def test_a_partial_day_has_only_its_available_hours(data):
     context = replace(loaded.context, evaluated_at=FETCHED)
     first = day_outlook(context, date(2026, 1, 1), loaded.hours)
     assert first[0].time == FETCHED and len(first) == 17  # 07:30 to 23:30 in India.
-    assert day_outlook(context, date(2026, 1, 5), loaded.hours) == ()
+    assert day_outlook(context, date(2026, 1, 7), loaded.hours) == ()
 
 
 def test_a_stale_outlook_is_all_unknown(data):

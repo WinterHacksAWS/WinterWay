@@ -42,10 +42,10 @@ assert result["status"] == "MODEL_CHECKS_PASS_ACCESS_UNVERIFIED", result["status
 from backend.api.context import packaged_rules
 packaged = packaged_rules()
 assert packaged.publishable and packaged.release == "RULES", "the packaged rules must be an approved RULES release"
-assert [r.rule_id for r in packaged.rules] == ["C1-SNOWFALL-FORECAST"], "the packaged rules must be the owner's snowfall prototype (D1 revisited)"
+assert [r.rule_id for r in packaged.rules] == ["C1-FREEZING-PRECIPITATION", "C1-SNOWFALL-FORECAST", "C1-FREEZING-AIR"], "the packaged rules must be the owner's three levels (E8)"
 from backend.api.context import public_not_assessed_allowed
 assert public_not_assessed_allowed() is True, "the owner opened the exposure-not-assessed release to the public (E5)"
-print(f"{len(names)} modules import, bad input is refused, a synthetic trip is assessed, the owner's snowfall rules are packaged and approved")
+print(f"{len(names)} modules import, bad input is refused, a synthetic trip is assessed, the owner's three weather levels are packaged and approved")
 '''
 
 

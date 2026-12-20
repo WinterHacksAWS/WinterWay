@@ -9,6 +9,7 @@ import hashlib
 import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 from backend.domain.timing import iso_utc
 
@@ -16,6 +17,7 @@ from .open_meteo import CONFIG, WeatherError, normalise, request_url, snapshot_i
 
 FORMAT = "ww.snapshot-manifest.v1"
 HOUR = timedelta(hours=1)
+FORECAST_HOURS = (50, 98)  # What a stored forecast may have been asked for: 50 hours until 20 December 2026, then 98 (E9).
 
 
 def build_manifest(
@@ -133,7 +135,8 @@ def load_snapshot(folder: Path, manifest_sha256: str | None = None) -> tuple[dic
         if hashlib.sha256(payload).hexdigest() != stored["payload_sha256"]:
             raise WeatherError("SNAPSHOT_CORRUPT", f"{folder.name} does not match its checksum")
         manifest, snapshot = build_manifest(
-            payload, stored["points"], _instant(stored["fetched_utc"]), stored["model_runs"]
+            payload, stored["points"], _instant(stored["fetched_utc"]), stored["model_runs"],
+            stored_source(stored["request"]),
         )
     except WeatherError:
         raise
@@ -142,6 +145,14 @@ def load_snapshot(folder: Path, manifest_sha256: str | None = None) -> tuple[dic
     if manifest != stored:
         raise WeatherError("SNAPSHOT_CORRUPT", f"{folder.name} does not describe its data")
     return stored, snapshot
+
+
+def stored_source(request: str, source: dict = CONFIG["live"]) -> dict:
+    """The settings a stored forecast was asked for with: its own number of hours, so one from before a change still loads."""
+    hours = parse_qs(urlsplit(request).query).get("forecast_hours", [""])[0]
+    if hours not in {str(n) for n in FORECAST_HOURS}:
+        raise WeatherError("WRONG_PERIOD", "the stored forecast was not asked for a known number of hours")
+    return {**source, "forecast_hours": int(hours)}
 
 
 def _check_hours(snapshot: dict, fetched: datetime, source: dict) -> None:

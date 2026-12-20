@@ -20,9 +20,10 @@ import uvicorn
 from starlette.routing import Mount
 from starlette.staticfiles import StaticFiles
 
-from backend.api import gates
+from backend.api import alerts, gates
 from backend.api.context import load_context, packaged_rules
 from backend.domain.timing import iso_utc
+from backend.io.cap_alerts import Alerts
 from scripts.common import ROOT
 from scripts.local_api import create_app
 from scripts.publish_records import publish
@@ -45,6 +46,8 @@ def main(scenario: str, port: int) -> None:
             closed = {"exposure_not_assessed_public": {"open": False, "frontend_disclosure_verified": False}}
             gates.load_json = lambda *a: closed
             serve_archived_release()
+        # The government feed as it looks with no alert in force, so the tests need no network.
+        alerts._source = Alerts(lambda url: b"<html>CAP</html>")
         app = create_app(data, preview=scenario != "public", clock=lambda: fetched + timedelta(minutes=30))
         if scenario == "area":
             site = add_area(data, Path(name) / "site", fetched)

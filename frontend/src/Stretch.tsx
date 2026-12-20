@@ -63,7 +63,7 @@ export function Inspector({ trip, context, selected, ids, onSelect, inputs, deta
           </div>
         ))}
         <div className="grade">
-          <dt>Winter exposure</dt>
+          <dt>Weather level</dt>
           <dd>
             {!assessed(trip) ? (
               "Not assessed"
@@ -85,7 +85,7 @@ export function Inspector({ trip, context, selected, ids, onSelect, inputs, deta
       <div className="arrows step">
         {step(-1)}
         {step(1)}
-        {!detail && (
+        {!detail && trip.mode === "LIVE" && (
           <a className="more" href={stretchLink(selected, inputs)}>
             Stretch details
           </a>
@@ -96,12 +96,12 @@ export function Inspector({ trip, context, selected, ids, onSelect, inputs, deta
 }
 
 /** The weather the model gave for the picked stretch, going and coming back, and its official access each way. */
-export function StretchWeather({ trip, context, selected, ids, detail }: Omit<Props, "onSelect" | "inputs"> & { detail?: boolean }) {
+export function StretchWeather({ trip, context, selected, ids }: Omit<Props, "onSelect" | "inputs">) {
   const { out, back, legs } = legsOf({ trip, ids, selected });
   const changed = trip.segment_pairs.some((p) => p.segment_id === selected && p.access_changed);
   return (
     <div className="stretchWeather">
-      <ul className="legAccess">
+      {legs.some((v) => v.accessibility !== "UNKNOWN") && <ul className="legAccess">
         {legs.map((v, i) => (
           <li key={v.leg}>
             <span>{i ? "Coming back" : "Going out"}</span> official access:{" "}
@@ -109,14 +109,14 @@ export function StretchWeather({ trip, context, selected, ids, detail }: Omit<Pr
             {ACCESS[v.accessibility].toLowerCase()} ({EVIDENCE[v.evidence_quality]})
           </li>
         ))}
-      </ul>
+      </ul>}
       {changed && (
         <p className="caution">
           <strong>Official access differs between going and coming back here.</strong>
         </p>
       )}
       <Compare result={trip} going={out} coming={back} segment={context.segments.find((s) => s.segment_id === selected)} />
-      <Why context={context} result={trip} going={out} coming={back} open={detail} />
+      <Why context={context} result={trip} going={out} coming={back} />
     </div>
   );
 }
@@ -129,7 +129,7 @@ export function Stretch(props: Props) {
   return (
     <>
       <Inspector {...props} detail />
-      <StretchWeather {...props} detail />
+      <StretchWeather {...props} />
       <div className="evidence">
         {legs.map((v, i) => (
           <Evidence key={v.leg} v={v} t={traces[i]} graded={assessed(trip)} />

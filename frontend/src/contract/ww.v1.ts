@@ -442,6 +442,175 @@ export interface MatrixRequest {
   origin_waypoint_id: Id;
   destination_waypoint_id: Id;
   vehicle_class: VehicleClass;
+  /**
+   * E6. A road found by POST /v1/routes. Absent or null means the stored Shimla-Narkanda road.
+   */
+  route_key?: Id | null;
+}
+/**
+ * One tested trip. Every result is null when the departure can't be planned, and unavailable says why.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "MatrixCell".
+ */
+export interface MatrixCell {
+  departure_time_local: LocalTime;
+  stay_minutes: StayMinutes;
+  unavailable: "PAST" | "OUTSIDE_FORECAST" | null;
+  /**
+   * The whole trip: HIGH on any stretch, else UNKNOWN on any, else the strongest grade.
+   */
+  level: ExposureTier | null;
+  outbound_level: ExposureTier | null;
+  return_level: ExposureTier | null;
+  status: TripStatus | null;
+  complete: boolean | null;
+  departure_utc: NullableUtc;
+  return_departure_utc: NullableUtc;
+  home_arrival_utc: NullableUtc;
+  distance_by_tier_m: LegDistances | null;
+  /**
+   * The first stretch of road with the trip's level, unless that is LOW.
+   */
+  main_range: TierRange | null;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "LegDistances".
+ */
+export interface LegDistances {
+  outbound: TierDistances;
+  return: TierDistances;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "TierDistances".
+ */
+export interface TierDistances {
+  LOW: Metres;
+  MODERATE: Metres;
+  ELEVATED: Metres;
+  HIGH: Metres;
+  UNKNOWN: Metres;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "TierRange".
+ */
+export interface TierRange {
+  leg: LegName;
+  tier: ExposureTier;
+  start_chainage_m: Metres;
+  end_chainage_m: Metres;
+  length_m: Metres;
+  segment_ids: Id[];
+  first_passage_utc: UtcInstant;
+  last_passage_utc: UtcInstant;
+}
+/**
+ * One day's trips on one road: six departures by four stays, by the same engine as AssessResponse.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "MatrixResponse".
+ */
+export interface MatrixResponse {
+  schema_version: SchemaVersion;
+  engine_version: string;
+  context_id: Id;
+  mode: PublicMode;
+  date_local: LocalDate;
+  origin_waypoint_id: Id;
+  destination_waypoint_id: Id;
+  /**
+   * @minItems 24
+   * @maxItems 24
+   */
+  cells: [
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell,
+    MatrixCell
+  ];
+}
+/**
+ * E9. Official alerts beside one trip: the road, and when the trip starts and ends.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "AlertsRequest".
+ */
+export interface AlertsRequest {
+  schema_version: SchemaVersion;
+  mode: "LIVE";
+  route_key?: NullableId;
+  trip_start_utc: UtcInstant;
+  trip_end_utc: UtcInstant;
+}
+/**
+ * One alert of the government feed. It never changes a weather level or road access.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "OfficialAlert".
+ */
+export interface OfficialAlert {
+  alert_id: Id;
+  event: string;
+  severity: "Extreme" | "Severe" | "Moderate" | "Minor" | "Unknown";
+  headline: string;
+  instruction: string | null;
+  area: string;
+  issuer: string;
+  /**
+   * The alert applies only above this height.
+   */
+  above_m: number | null;
+  starts_utc: UtcInstant;
+  expires_utc: UtcInstant;
+  url: string;
+  /**
+   * The alert's area covers part of this road.
+   */
+  on_road: boolean;
+  /**
+   * The alert is in force at some moment of the trip.
+   */
+  during_trip: boolean;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "AlertsResponse".
+ */
+export interface AlertsResponse {
+  schema_version: SchemaVersion;
+  /**
+   * UNAVAILABLE: the feed could not be read. Never to be shown as no alerts.
+   */
+  state: "CHECKED" | "UNAVAILABLE";
+  checked_utc: NullableUtc;
+  source: string;
+  /**
+   * Every alert for the state in force now or later, those on this road and trip first.
+   */
+  alerts: OfficialAlert[];
 }
 /**
  * This interface was referenced by `WinterWayContract`'s JSON-Schema
@@ -677,17 +846,6 @@ export interface MountainPass {
 }
 /**
  * This interface was referenced by `WinterWayContract`'s JSON-Schema
- * via the `definition` "TierDistances".
- */
-export interface TierDistances {
-  LOW: Metres;
-  MODERATE: Metres;
-  ELEVATED: Metres;
-  HIGH: Metres;
-  UNKNOWN: Metres;
-}
-/**
- * This interface was referenced by `WinterWayContract`'s JSON-Schema
  * via the `definition` "TierDeltas".
  */
 export interface TierDeltas {
@@ -696,14 +854,6 @@ export interface TierDeltas {
   ELEVATED: number;
   HIGH: number;
   UNKNOWN: number;
-}
-/**
- * This interface was referenced by `WinterWayContract`'s JSON-Schema
- * via the `definition` "LegDistances".
- */
-export interface LegDistances {
-  outbound: TierDistances;
-  return: TierDistances;
 }
 /**
  * This interface was referenced by `WinterWayContract`'s JSON-Schema
@@ -751,20 +901,6 @@ export interface Leg {
   arrival_utc: UtcInstant;
   length_m: Metres;
   traversals: Traversal[];
-}
-/**
- * This interface was referenced by `WinterWayContract`'s JSON-Schema
- * via the `definition` "TierRange".
- */
-export interface TierRange {
-  leg: LegName;
-  tier: ExposureTier;
-  start_chainage_m: Metres;
-  end_chainage_m: Metres;
-  length_m: Metres;
-  segment_ids: Id[];
-  first_passage_utc: UtcInstant;
-  last_passage_utc: UtcInstant;
 }
 /**
  * The same physical stretch on both legs.

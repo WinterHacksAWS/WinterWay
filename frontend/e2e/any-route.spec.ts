@@ -9,10 +9,10 @@ import { PORTS } from "../playwright.config.ts";
 
 const HOUR = 3_600_000;
 const at = (port: number) => `http://127.0.0.1:${port}/`;
-const times = (page: Page) => page.locator(".times dd");
+const times = (page: Page) => page.locator(".bigTimes b");
 
 /** The leading outcome of a graded trip (PRD 13), whichever the invented forecast gives. */
-const OUTCOME = /^(Lower modelled exposure|Moderate exposure|Elevated exposure|High modelled exposure|Assessment incomplete|Official restriction applies)/;
+const OUTCOME = /^(Low weather level|High road: ask if it is open|Medium weather level|Medium-high weather level|High weather level|Assessment incomplete|Official restriction applies)/;
 
 async function open(page: Page, port = PORTS.area) {
   const problems: string[] = [];
@@ -44,7 +44,7 @@ async function toCedar(page: Page) {
   await expect(page.getByRole("heading", { name: "This place is outside the area WinterWay covers" })).toBeVisible(); // From is still Shimla
 }
 
-async function showTrip(page: Page, tab?: "Itinerary" | "Weather" | "Road access" | "Map") {
+async function showTrip(page: Page, tab?: "Itinerary" | "Weather" | "Road & alerts" | "Map") {
   await expect(page.getByRole("tablist", { name: "Your trip" })).toBeVisible();
   const done = page.getByRole("button", { name: "Show my trip" });
   if (await done.isVisible()) await done.click();
@@ -112,8 +112,8 @@ test("AT-09 and AT-05: Cedar to Delta offers both roads, the lower selected; the
   await expect(page.getByText("This road climbs to 3,200 m at Test Pass.", { exact: false })).toHaveCount(0);
   await page.getByRole("radio", { name: /^Higher road: .* up to 3,200 m/ }).check();
   await expect(page.getByText(/This road climbs to 3,200 m at Test Pass\..*can't tell you whether it is open/).first()).toBeVisible();
-  await showTrip(page, "Road access");
-  await expect(page.locator(".plannerView").getByRole("region", { name: "Road found" }).getByText("Test Pass (3,200 m)")).toBeVisible();
+  await showTrip(page, "Road & alerts");
+  await expect(page.locator(".plannerView").getByRole("region", { name: "Your road" }).getByText("Test Pass (3,200 m)")).toBeVisible();
 });
 
 /** Pixel of a point on the picker's map, which fits the area's box with 16 px around it (Web Mercator). */
@@ -178,25 +178,25 @@ for (const [from, to, label, road] of [
     await showTrip(page, "Itinerary");
     const [start, end] = label.split(" to ");
     // The outcome first, then the trip's places, times and the speed.
-    await expect(page.getByRole("heading", { name: OUTCOME }).first()).toBeVisible();
-    await expect(page.getByRole("heading", { name: new RegExp(`${start} to ${end} and back`) })).toBeVisible();
-    await expect(times(page)).toHaveCount(4);
-    await expect(page.getByText(/^Estimated at a steady 28 km\/h/)).toBeVisible();
-    // Official access stays unverified without an official source.
-    await expect(page.getByText(/unverified/i).first()).toBeVisible();
+    await expect(page.locator(".tripLevel")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: new RegExp(`${start}\\s+to\\s+${end}`) })).toBeVisible();
+    await expect(times(page)).toHaveCount(2);
+    await expect(page.getByText(/^Times assume a steady 28 km\/h/)).toBeVisible();
+    // Without an official notice nothing claims that the road is open, and nothing is called unverified.
+    await expect(page.locator("main")).not.toContainText(/unverified/i);
     // The weather of a stretch, both ways, and why it has its grade.
     await showTrip(page, "Weather");
     await expect(page.getByRole("table", { name: "Going vs Coming back" })).toBeVisible();
     await expect(page.getByText(/^Why this stretch is /)).toBeVisible();
     await expect(page.getByText(/Weather point: point near /)).toBeAttached();
     // The road: its summary, the strips and the map or its outline.
-    await showTrip(page, "Road access");
-    const facts = page.locator(".plannerView").getByRole("region", { name: "Road found" }); // Not the closed sheet's
+    await showTrip(page, "Road & alerts");
+    const facts = page.locator(".plannerView").getByRole("region", { name: "Your road" }); // Not the closed sheet's
     await expect(facts.getByText(/km each way/)).toBeVisible();
     await expect(facts.getByText(road).first()).toBeVisible();
-    const axes = page.getByText(new RegExp(`Distance along the road from ${start}`));
-    await expect(axes).toHaveCount(2); // Winter exposure and official access each have their own strips.
-    for (const axis of await axes.all()) await expect(axis).toBeVisible();
+    await expect(page.getByText("No official alerts for this trip.")).toBeVisible();
+    await page.getByRole("tab", { name: "Risk analysis" }).click();
+    await expect(page.locator('[aria-labelledby="exposure-strips-title"] .strip')).toHaveCount(2);
     await expect(page.locator("#atlas")).toBeAttached();
     // The stretch page: its real road name, not NH-5.
     const stretch = await page.evaluate(() => {
@@ -265,7 +265,7 @@ test("two places with no trip worked out still give a one-page draft PDF, saying
   const sheet = page.locator(".tripSheet");
   await expect(sheet.getByRole("heading", { name: /Shimla to Cedar/ })).toBeVisible();
   await expect(sheet.getByRole("heading", { name: "Route data unavailable" })).toBeVisible();
-  await expect(sheet.getByText("Road access is unverified", { exact: false })).toBeVisible();
+  await expect(sheet.getByText("Check local conditions before both drives.", { exact: false })).toBeVisible();
   await expect(page.locator(".problem")).toBeHidden(); // The sheet alone is printed.
   expect(pages(await page.pdf({ path: info.outputPath("draft.pdf"), preferCSSPageSize: true, printBackground: true }))).toBe(1);
 });
@@ -295,7 +295,7 @@ test("AT-18: a trip on another road can be planned with the keyboard alone, and 
   await page.keyboard.type("aval");
   await page.keyboard.press("Enter");
   await expect(page.getByText(/Avalon\. The nearest main road is/)).toBeVisible();
-  await expect(times(page)).toHaveCount(4);
+  await expect(times(page)).toHaveCount(2);
   const planner = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(planner.violations.map((v) => [v.id, v.nodes.map((n) => n.target.join(" "))])).toEqual([]);
   // With the suggestions open, too.

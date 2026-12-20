@@ -58,3 +58,18 @@ def serve_not_assessed(patch: pytest.MonkeyPatch):
 def not_assessed_release(monkeypatch):
     """The archived EXPOSURE_NOT_ASSESSED release, served for one test."""
     return serve_not_assessed(monkeypatch)
+
+
+def use_earlier_window(patch) -> None:
+    """The 48 hours offered before E9, under which the pilot answers were recorded."""
+    from datetime import timedelta
+
+    from backend.api import area_context, context
+
+    for module in (context, area_context):
+        patch.setattr(module, "LIVE_HORIZON", timedelta(hours=48))
+
+
+@pytest.fixture
+def earlier_window(monkeypatch):
+    use_earlier_window(monkeypatch)

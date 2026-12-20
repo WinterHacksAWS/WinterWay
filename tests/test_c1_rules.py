@@ -171,22 +171,25 @@ def test_readings_name_why_an_input_is_missing():
 # --- The file itself ----------------------------------------------------------
 
 
-def test_the_approved_files_are_the_owners_two_releases():
+def test_the_approved_files_are_the_owners_three_releases():
     """D1, E2 and E3 (18 December 2026): a rule-free release, now archived as a test fixture.
-    D1 revisited (20 December 2026): the snowfall prototype, packaged. Nothing else is approved."""
+    E7 (20 December 2026): the snowfall prototype, archived too. E8 (the same day): the three weather
+    levels, packaged. Nothing else is approved."""
     packaged = (ROOT / "config" / "c1_ruleset.json").read_bytes()
     archived = (ROOT / "tests" / "fixtures" / "rules" / "exposure_not_assessed.json").read_bytes()
+    snowfall = (ROOT / "tests" / "fixtures" / "rules" / "snowfall_prototype.json").read_bytes()
     listed = load_json("config", "approved_rulesets.json")
-    assert listed["approved_sha256"] == [hashlib.sha256(archived).hexdigest(), hashlib.sha256(packaged).hexdigest()] == [
+    assert listed["approved_sha256"] == [hashlib.sha256(f).hexdigest() for f in (archived, snowfall, packaged)] == [
         "1fc9406677325baed0b5258da91138c2e81bd557b0a4dbe473cd79d4a3155869",
         "cf0719109aacd111459cc2a6c676d9197fadbe0eeb00bf63ee56c3e4d22a5a29",
+        "143166d1f8e8dd4473e46a016ac9b127823d92dc90edf7b343cdff46e5415926",
     ]
     approved = tuple(listed["approved_sha256"])
     released = load_rules(packaged, approved)
-    assert released.publishable and released.release == "RULES" and len(released.rules) == 1
+    assert released.publishable and released.release == "RULES" and len(released.rules) == 3
     old = load_rules(archived, approved)
     assert old.publishable and old.rules == () and old.release == "EXPOSURE_NOT_ASSESSED"
-    for data in (packaged, archived):
+    for data in (packaged, archived, snowfall):
         with pytest.raises(RulesError, match="approved list"):
             load_rules(data)  # without the list neither is approved
     # Every approved hash has a readable release record, and nothing else is recorded.
@@ -194,7 +197,7 @@ def test_the_approved_files_are_the_owners_two_releases():
     records = {r["file"]: r for r in listed["records"]}
     now = records["config/c1_ruleset.json"]
     assert now["release"] == "RULES" and now["public"] is True and now["packaged"] is True
-    assert {"D1 revisited", "P5", "P6 option a"} <= set(now["decisions"])
+    assert now["decisions"] == ["E8"]
     before = records["tests/fixtures/rules/exposure_not_assessed.json"]
     assert before["release"] == "EXPOSURE_NOT_ASSESSED" and before["public"] is False and before["packaged"] is False
     assert {"D1", "E2", "E3"} <= set(before["decisions"])

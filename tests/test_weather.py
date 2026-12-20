@@ -255,9 +255,9 @@ def test_snapshot_identity_follows_the_data_only():
 # --- The January 2026 replay (PRD 6.4) --------------------------------------
 
 
-def test_replay_is_complete_and_only_a_candidate():
+def test_replay_is_complete_and_accepted():
     assert MANIFEST["replay_id"] == FOLDER.name == snapshot_id(SNAPSHOT)
-    assert MANIFEST["status"] == "CANDIDATE" and MANIFEST["model_id"] == "era5"
+    assert MANIFEST["status"] == "ACCEPTED" and MANIFEST["model_id"] == "era5"
     assert coverage(SNAPSHOT)["holes"] == [] and SNAPSHOT["absent_optional"] == []
     times = series(SNAPSHOT)["SHIMLA"].times
     assert [len(hours_in_local_day(times, date.fromisoformat(d))) for d in MANIFEST["local_dates"]] == [24] * 3

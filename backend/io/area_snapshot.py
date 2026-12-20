@@ -16,7 +16,7 @@ from pathlib import Path
 from backend.domain.timing import iso_utc
 
 from .open_meteo import CONFIG, WeatherError, coverage, normalise, request_url, snapshot_id
-from .snapshot import _check_hours, oldest_run_start
+from .snapshot import _check_hours, oldest_run_start, stored_source
 
 FORMAT = "ww.area-snapshot-manifest.v1"
 FOLDER = "area-forecasts"  # data/<FOLDER>/<area id>/, never a folder called live
@@ -149,6 +149,7 @@ def load(folder: Path, manifest_sha256: str | None = None) -> tuple[dict, dict]:
         manifest, snapshot = build_manifest(
             stored["area_id"], stored["area_version"], stored["points"], payloads,
             datetime.fromisoformat(stored["fetched_utc"].replace("Z", "+00:00")).astimezone(UTC), stored["model_runs"],
+            stored_source(stored["batches"][0]["request"]),
         )
     except WeatherError:
         raise

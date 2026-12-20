@@ -13,7 +13,7 @@ Design and decisions: [`docs/AWS_INGESTION_HANDOFF.md`](../docs/AWS_INGESTION_HA
 | `MetaTable` | DynamoDB `WinterWayMeta` (parameter), key `pk` (String), on demand | Holds `LIVE#POINTER` and `LIVE#ATTEMPT`. **Retained** on stack deletion (and on replacement; a failed first create is rolled back). |
 | `ForecastIngestionFn` | `backend.jobs.handler.lambda_handler`, Python 3.13, x86_64, 360 s, 256 MB | Async retries 0 |
 | `Every3Hours` (a `ScheduleV2` event on `ForecastIngestionFn`) | EventBridge Scheduler `rate(3 hours)`. SAM makes the resource `ForecastIngestionFnEvery3Hours`, unnamed, using `IngestionSchedulerRole`. | **DISABLED** by default, retries 0, input `{"scheduled_time": "<aws.scheduler.scheduled-time>"}` |
-| `CoreApiFn` | `backend.api.lambda_entry.lambda_handler`, Python 3.13, x86_64, 15 s, 1024 MB | Read-only. Caches the active snapshot in `/tmp/winterway`. |
+| `CoreApiFn` | `backend.api.lambda_entry.lambda_handler`, Python 3.13, x86_64, 15 s, 2048 MB | Read-only. Caches the active snapshot in `/tmp/winterway`. |
 | `HttpApi` | HTTP API, payload 2.0: `GET /v1/context`, `POST /v1/assess`, `OPTIONS /{proxy+}` | 5 req/s, burst 10 (parameters; 0 blocks all requests). **No API Gateway CORS**: the function answers CORS from `AllowedOrigins`. |
 | 3 log groups | `/winterway/<stack>/forecast-ingestion`, `/core-api`, `/http-api-access` | 14-day retention (parameter). Deleted with the stack. |
 | 2 metric filters | `WinterWay/IngestionFailures` | One counts `"outcome": "FAILED"`, the other counts `"event": "invocation_refused"` |

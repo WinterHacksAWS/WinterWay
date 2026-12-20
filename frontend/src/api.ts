@@ -1,6 +1,6 @@
 // Calls the API. Every answer is either a ww.v1 response or a Failure.
 import type {
-  AreaContextRequest, AssessRequest, AssessResponse, ContextResponse, ErrorResponse, RoutesRequest, RoutesResponse,
+  AlertsRequest, AlertsResponse, AreaContextRequest, AssessRequest, AssessResponse, ContextResponse, ErrorResponse, MatrixRequest, MatrixResponse, RoutesRequest, RoutesResponse,
 } from "./contract/ww.v1.ts";
 
 const BASE: string = import.meta.env.VITE_API_BASE ?? "";
@@ -26,7 +26,7 @@ export class Failure extends Error {
   }
 }
 
-type Body = AssessRequest | RoutesRequest | AreaContextRequest;
+type Body = AlertsRequest | AssessRequest | MatrixRequest | RoutesRequest | AreaContextRequest;
 
 async function call<T extends { schema_version: string }>(path: string, signal: AbortSignal, body?: Body): Promise<T> {
   let response: Response;
@@ -53,8 +53,13 @@ async function call<T extends { schema_version: string }>(path: string, signal: 
   return answer as T;
 }
 
-export const getContext = (signal: AbortSignal) => call<ContextResponse>("/v1/context?mode=LIVE", signal);
+export const getContext = (signal: AbortSignal, mode: "LIVE" | "HISTORICAL_REPLAY" = "LIVE") =>
+  call<ContextResponse>(`/v1/context?mode=${mode}`, signal);
 export const assess = (request: AssessRequest, signal: AbortSignal) => call<AssessResponse>("/v1/assess", signal, request);
+/** One day's grid of other departures and stays (A01). */
+export const matrix = (request: MatrixRequest, signal: AbortSignal) => call<MatrixResponse>("/v1/matrix", signal, request);
+/** Official government alerts beside one trip (E9). */
+export const alerts = (request: AlertsRequest, signal: AbortSignal) => call<AlertsResponse>("/v1/alerts", signal, request);
 
 // E6. Both are POST, so chosen places never appear in a web address or an access log.
 export const findRoutes = (origin: [number, number], destination: [number, number], signal: AbortSignal) =>

@@ -6,13 +6,13 @@ import { reasonText } from "./reasons.ts";
 
 const WORDS: Record<WarningCode, (distance: string) => string> = {
   OFFICIAL_BLOCK: (d) => `An official notice blocks ${d}.`,
-  HIGH_EXPOSURE: (d) => `High modelled exposure on ${d}.`,
+  HIGH_EXPOSURE: (d) => `High weather level on ${d}.`,
   DATA_MISSING: (d) => `Data needed for the assessment is missing on ${d}.`,
   RESTRICTION_UNRESOLVED: (d) => `A restriction on ${d} could not be resolved for your vehicle.`,
-  ELEVATED_EXPOSURE: (d) => `Elevated modelled exposure on ${d}.`,
-  MODERATE_EXPOSURE: (d) => `Moderate modelled exposure on ${d}.`,
+  ELEVATED_EXPOSURE: (d) => `Medium-high weather level on ${d}.`,
+  MODERATE_EXPOSURE: (d) => `Medium weather level on ${d}.`,
   RESTRICTION_APPLIES: (d) => `An official restriction applies on ${d}.`,
-  ACCESS_UNVERIFIED: (d) => `Official road access is unverified on ${d}.`,
+  ACCESS_UNVERIFIED: (d) => `No official notice covers ${d}.`,
   EXPOSURE_NOT_ASSESSED: (d) => `Winter exposure is not assessed on ${d}.`,
 };
 const GRADES: WarningCode[] = ["HIGH_EXPOSURE", "ELEVATED_EXPOSURE", "MODERATE_EXPOSURE"];

@@ -1,0 +1,2780 @@
+{
+  "format": "ww.area-snapshot-manifest.v1",
+  "mode": "LIVE",
+  "area_id": "himachal",
+  "area_version": "himachal-r1-40d3447468bb",
+  "snapshot_id": "gfs_global-20261220T11Z-260b50d64d41",
+  "provider": "open-meteo",
+  "model_id": "gfs_global",
+  "points": [
+    {
+      "weather_point_id": "N30.1E077.2",
+      "lon": 77.2268765,
+      "lat": 30.1976645
+    },
+    {
+      "weather_point_id": "N30.1E077.3",
+      "lon": 77.3018801,
+      "lat": 30.1628929
+    },
+    {
+      "weather_point_id": "N30.1E077.4",
+      "lon": 77.4828536,
+      "lat": 30.127921
+    },
+    {
+      "weather_point_id": "N30.1E077.5",
+      "lon": 77.5071786,
+      "lat": 30.1831369
+    },
+    {
+      "weather_point_id": "N30.1E077.6",
+      "lon": 77.6130362,
+      "lat": 30.1576552
+    },
+    {
+      "weather_point_id": "N30.1E077.7",
+      "lon": 77.7257193,
+      "lat": 30.1749918
+    },
+    {
+      "weather_point_id": "N30.2E076.9",
+      "lon": 76.9752828,
+      "lat": 30.2980739
+    },
+    {
+      "weather_point_id": "N30.2E077.0",
+      "lon": 77.0760428,
+      "lat": 30.2579902
+    },
+    {
+      "weather_point_id": "N30.2E077.1",
+      "lon": 77.1415851,
+      "lat": 30.2324675
+    },
+    {
+      "weather_point_id": "N30.2E077.2",
+      "lon": 77.2171585,
+      "lat": 30.2918329
+    },
+    {
+      "weather_point_id": "N30.2E077.3",
+      "lon": 77.3423471,
+      "lat": 30.2694012
+    },
+    {
+      "weather_point_id": "N30.2E077.4",
+      "lon": 77.4440807,
+      "lat": 30.2593513
+    },
+    {
+      "weather_point_id": "N30.2E077.5",
+      "lon": 77.5104894,
+      "lat": 30.2906269
+    },
+    {
+      "weather_point_id": "N30.2E077.6",
+      "lon": 77.6902116,
+      "lat": 30.2137078
+    },
+    {
+      "weather_point_id": "N30.2E077.7",
+      "lon": 77.7177952,
+      "lat": 30.2509246
+    },
+    {
+      "weather_point_id": "N30.2E077.9",
+      "lon": 77.999317,
+      "lat": 30.2891595
+    },
+    {
+      "weather_point_id": "N30.2E078.0",
+      "lon": 78.0010291,
+      "lat": 30.2931398
+    },
+    {
+      "weather_point_id": "N30.3E076.9",
+      "lon": 76.9138627,
+      "lat": 30.3999421
+    },
+    {
+      "weather_point_id": "N30.3E077.0",
+      "lon": 77.0068523,
+      "lat": 30.3777524
+    },
+    {
+      "weather_point_id": "N30.3E077.1",
+      "lon": 77.1110321,
+      "lat": 30.3508025
+    },
+    {
+      "weather_point_id": "N30.3E077.2",
+      "lon": 77.2164237,
+      "lat": 30.3746938
+    },
+    {
+      "weather_point_id": "N30.3E077.3",
+      "lon": 77.3363787,
+      "lat": 30.35588
+    },
+    {
+      "weather_point_id": "N30.3E077.4",
+      "lon": 77.441285,
+      "lat": 30.3569538
+    },
+    {
+      "weather_point_id": "N30.3E077.5",
+      "lon": 77.57966,
+      "lat": 30.3461719
+    },
+    {
+      "weather_point_id": "N30.3E077.6",
+      "lon": 77.648707,
+      "lat": 30.3298148
+    },
+    {
+      "weather_point_id": "N30.3E077.7",
+      "lon": 77.7984005,
+      "lat": 30.3749856
+    },
+    {
+      "weather_point_id": "N30.3E077.8",
+      "lon": 77.8708991,
+      "lat": 30.3344176
+    },
+    {
+      "weather_point_id": "N30.3E077.9",
+      "lon": 77.95211,
+      "lat": 30.3352246
+    },
+    {
+      "weather_point_id": "N30.3E078.0",
+      "lon": 78.0517493,
+      "lat": 30.3249163
+    },
+    {
+      "weather_point_id": "N30.4E076.8",
+      "lon": 76.8890448,
+      "lat": 30.4131278
+    },
+    {
+      "weather_point_id": "N30.4E076.9",
+      "lon": 76.9055467,
+      "lat": 30.4727083
+    },
+    {
+      "weather_point_id": "N30.4E077.0",
+      "lon": 77.0051141,
+      "lat": 30.4941161
+    },
+    {
+      "weather_point_id": "N30.4E077.1",
+      "lon": 77.1326312,
+      "lat": 30.4608254
+    },
+    {
+      "weather_point_id": "N30.4E077.2",
+      "lon": 77.276397,
+      "lat": 30.4209248
+    },
+    {
+      "weather_point_id": "N30.4E077.3",
+      "lon": 77.3684545,
+      "lat": 30.4238396
+    },
+    {
+      "weather_point_id": "N30.4E077.4",
+      "lon": 77.4126273,
+      "lat": 30.4854255
+    },
+    {
+      "weather_point_id": "N30.4E077.5",
+      "lon": 77.5950806,
+      "lat": 30.4389478
+    },
+    {
+      "weather_point_id": "N30.4E077.6",
+      "lon": 77.6386427,
+      "lat": 30.427093
+    },
+    {
+      "weather_point_id": "N30.4E077.7",
+      "lon": 77.7529056,
+      "lat": 30.4535558
+    },
+    {
+      "weather_point_id": "N30.4E077.8",
+      "lon": 77.8706127,
+      "lat": 30.4989939
+    },
+    {
+      "weather_point_id": "N30.4E077.9",
+      "lon": 77.9631292,
+      "lat": 30.421884
+    },
+    {
+      "weather_point_id": "N30.4E078.0",
+      "lon": 78.0461017,
+      "lat": 30.4832059
+    },
+    {
+      "weather_point_id": "N30.4E078.1",
+      "lon": 78.1050263,
+      "lat": 30.4522746
+    },
+    {
+      "weather_point_id": "N30.5E076.7",
+      "lon": 76.7969541,
+      "lat": 30.5675543
+    },
+    {
+      "weather_point_id": "N30.5E076.8",
+      "lon": 76.8340778,
+      "lat": 30.5694219
+    },
+    {
+      "weather_point_id": "N30.5E076.9",
+      "lon": 76.9821974,
+      "lat": 30.5222439
+    },
+    {
+      "weather_point_id": "N30.5E077.0",
+      "lon": 77.0324904,
+      "lat": 30.5773308
+    },
+    {
+      "weather_point_id": "N30.5E077.1",
+      "lon": 77.1996108,
+      "lat": 30.5338812
+    },
+    {
+      "weather_point_id": "N30.5E077.2",
+      "lon": 77.2515335,
+      "lat": 30.5693787
+    },
+    {
+      "weather_point_id": "N30.5E077.3",
+      "lon": 77.3014749,
+      "lat": 30.5990828
+    },
+    {
+      "weather_point_id": "N30.5E077.4",
+      "lon": 77.4942812,
+      "lat": 30.5952708
+    },
+    {
+      "weather_point_id": "N30.5E077.5",
+      "lon": 77.5489945,
+      "lat": 30.574322
+    },
+    {
+      "weather_point_id": "N30.5E077.6",
+      "lon": 77.6245527,
+      "lat": 30.5662643
+    },
+    {
+      "weather_point_id": "N30.5E077.7",
+      "lon": 77.7688445,
+      "lat": 30.5646685
+    },
+    {
+      "weather_point_id": "N30.5E077.8",
+      "lon": 77.8990906,
+      "lat": 30.5380566
+    },
+    {
+      "weather_point_id": "N30.5E077.9",
+      "lon": 77.9940635,
+      "lat": 30.5109915
+    },
+    {
+      "weather_point_id": "N30.5E078.0",
+      "lon": 78.0243117,
+      "lat": 30.5769677
+    },
+    {
+      "weather_point_id": "N30.6E076.5",
+      "lon": 76.5877757,
+      "lat": 30.6920438
+    },
+    {
+      "weather_point_id": "N30.6E076.6",
+      "lon": 76.6939329,
+      "lat": 30.6695424
+    },
+    {
+      "weather_point_id": "N30.6E076.7",
+      "lon": 76.7394659,
+      "lat": 30.6669039
+    },
+    {
+      "weather_point_id": "N30.6E076.8",
+      "lon": 76.8795324,
+      "lat": 30.666329
+    },
+    {
+      "weather_point_id": "N30.6E076.9",
+      "lon": 76.9490078,
+      "lat": 30.6047201
+    },
+    {
+      "weather_point_id": "N30.6E077.0",
+      "lon": 77.0391422,
+      "lat": 30.6561556
+    },
+    {
+      "weather_point_id": "N30.6E077.1",
+      "lon": 77.1921955,
+      "lat": 30.6238452
+    },
+    {
+      "weather_point_id": "N30.6E077.2",
+      "lon": 77.2737015,
+      "lat": 30.6274271
+    },
+    {
+      "weather_point_id": "N30.6E077.3",
+      "lon": 77.3359496,
+      "lat": 30.605152
+    },
+    {
+      "weather_point_id": "N30.6E077.4",
+      "lon": 77.4229087,
+      "lat": 30.6265668
+    },
+    {
+      "weather_point_id": "N30.6E077.5",
+      "lon": 77.5198175,
+      "lat": 30.65574
+    },
+    {
+      "weather_point_id": "N30.6E077.6",
+      "lon": 77.6797386,
+      "lat": 30.6349002
+    },
+    {
+      "weather_point_id": "N30.6E077.7",
+      "lon": 77.7739195,
+      "lat": 30.6734825
+    },
+    {
+      "weather_point_id": "N30.6E077.8",
+      "lon": 77.8578876,
+      "lat": 30.6629525
+    },
+    {
+      "weather_point_id": "N30.6E077.9",
+      "lon": 77.9011881,
+      "lat": 30.6474901
+    },
+    {
+      "weather_point_id": "N30.6E078.0",
+      "lon": 78.0746466,
+      "lat": 30.6994974
+    },
+    {
+      "weather_point_id": "N30.7E076.4",
+      "lon": 76.458947,
+      "lat": 30.7874634
+    },
+    {
+      "weather_point_id": "N30.7E076.5",
+      "lon": 76.5937537,
+      "lat": 30.7243256
+    },
+    {
+      "weather_point_id": "N30.7E076.6",
+      "lon": 76.6109966,
+      "lat": 30.7879883
+    },
+    {
+      "weather_point_id": "N30.7E076.7",
+      "lon": 76.7814262,
+      "lat": 30.7116484
+    },
+    {
+      "weather_point_id": "N30.7E076.8",
+      "lon": 76.8486799,
+      "lat": 30.7123614
+    },
+    {
+      "weather_point_id": "N30.7E076.9",
+      "lon": 76.9266645,
+      "lat": 30.7807454
+    },
+    {
+      "weather_point_id": "N30.7E077.0",
+      "lon": 77.0259186,
+      "lat": 30.7700466
+    },
+    {
+      "weather_point_id": "N30.7E077.1",
+      "lon": 77.1914622,
+      "lat": 30.7844563
+    },
+    {
+      "weather_point_id": "N30.7E077.2",
+      "lon": 77.2156186,
+      "lat": 30.7619605
+    },
+    {
+      "weather_point_id": "N30.7E077.3",
+      "lon": 77.3077522,
+      "lat": 30.7561267
+    },
+    {
+      "weather_point_id": "N30.7E077.4",
+      "lon": 77.4464347,
+      "lat": 30.7035074
+    },
+    {
+      "weather_point_id": "N30.7E077.5",
+      "lon": 77.5164249,
+      "lat": 30.7845506
+    },
+    {
+      "weather_point_id": "N30.7E077.6",
+      "lon": 77.6542448,
+      "lat": 30.7750372
+    },
+    {
+      "weather_point_id": "N30.7E077.7",
+      "lon": 77.7054469,
+      "lat": 30.7541557
+    },
+    {
+      "weather_point_id": "N30.7E077.8",
+      "lon": 77.8652301,
+      "lat": 30.7036518
+    },
+    {
+      "weather_point_id": "N30.7E077.9",
+      "lon": 77.9745337,
+      "lat": 30.7192091
+    },
+    {
+      "weather_point_id": "N30.7E078.0",
+      "lon": 78.0560562,
+      "lat": 30.7454444
+    },
+    {
+      "weather_point_id": "N30.8E076.3",
+      "lon": 76.3904212,
+      "lat": 30.8223766
+    },
+    {
+      "weather_point_id": "N30.8E076.4",
+      "lon": 76.4295666,
+      "lat": 30.8262348
+    },
+    {
+      "weather_point_id": "N30.8E076.5",
+      "lon": 76.5613448,
+      "lat": 30.8207743
+    },
+    {
+      "weather_point_id": "N30.8E076.6",
+      "lon": 76.6558626,
+      "lat": 30.8393446
+    },
+    {
+      "weather_point_id": "N30.8E076.7",
+      "lon": 76.7340978,
+      "lat": 30.8131699
+    },
+    {
+      "weather_point_id": "N30.8E076.8",
+      "lon": 76.8807544,
+      "lat": 30.802892
+    },
+    {
+      "weather_point_id": "N30.8E076.9",
+      "lon": 76.9618866,
+      "lat": 30.8374855
+    },
+    {
+      "weather_point_id": "N30.8E077.0",
+      "lon": 77.0120391,
+      "lat": 30.8982435
+    },
+    {
+      "weather_point_id": "N30.8E077.1",
+      "lon": 77.1823478,
+      "lat": 30.8363704
+    },
+    {
+      "weather_point_id": "N30.8E077.2",
+      "lon": 77.2648317,
+      "lat": 30.8883363
+    },
+    {
+      "weather_point_id": "N30.8E077.3",
+      "lon": 77.3262014,
+      "lat": 30.8230459
+    },
+    {
+      "weather_point_id": "N30.8E077.4",
+      "lon": 77.447275,
+      "lat": 30.8184115
+    },
+    {
+      "weather_point_id": "N30.8E077.7",
+      "lon": 77.7379997,
+      "lat": 30.8583399
+    },
+    {
+      "weather_point_id": "N30.8E077.8",
+      "lon": 77.8310145,
+      "lat": 30.8466289
+    },
+    {
+      "weather_point_id": "N30.8E077.9",
+      "lon": 77.900948,
+      "lat": 30.8988884
+    },
+    {
+      "weather_point_id": "N30.8E078.0",
+      "lon": 78.0954338,
+      "lat": 30.8812291
+    },
+    {
+      "weather_point_id": "N30.8E078.1",
+      "lon": 78.1006721,
+      "lat": 30.8827561
+    },
+    {
+      "weather_point_id": "N30.9E076.4",
+      "lon": 76.4941898,
+      "lat": 30.9454374
+    },
+    {
+      "weather_point_id": "N30.9E076.5",
+      "lon": 76.5233307,
+      "lat": 30.9670427
+    },
+    {
+      "weather_point_id": "N30.9E076.6",
+      "lon": 76.633088,
+      "lat": 30.9079393
+    },
+    {
+      "weather_point_id": "N30.9E076.7",
+      "lon": 76.7802178,
+      "lat": 30.9655495
+    },
+    {
+      "weather_point_id": "N30.9E076.8",
+      "lon": 76.8227252,
+      "lat": 30.9567931
+    },
+    {
+      "weather_point_id": "N30.9E076.9",
+      "lon": 76.9774351,
+      "lat": 30.9871651
+    },
+    {
+      "weather_point_id": "N30.9E077.0",
+      "lon": 77.0634079,
+      "lat": 30.9212239
+    },
+    {
+      "weather_point_id": "N30.9E077.1",
+      "lon": 77.1414831,
+      "lat": 30.9012906
+    },
+    {
+      "weather_point_id": "N30.9E077.2",
+      "lon": 77.2678144,
+      "lat": 30.9761141
+    },
+    {
+      "weather_point_id": "N30.9E077.3",
+      "lon": 77.3401919,
+      "lat": 30.9393192
+    },
+    {
+      "weather_point_id": "N30.9E077.4",
+      "lon": 77.405949,
+      "lat": 30.9931074
+    },
+    {
+      "weather_point_id": "N30.9E077.5",
+      "lon": 77.5949439,
+      "lat": 30.9522362
+    },
+    {
+      "weather_point_id": "N30.9E077.6",
+      "lon": 77.6200211,
+      "lat": 30.9473211
+    },
+    {
+      "weather_point_id": "N30.9E077.7",
+      "lon": 77.7060498,
+      "lat": 30.907731
+    },
+    {
+      "weather_point_id": "N30.9E077.8",
+      "lon": 77.8817663,
+      "lat": 30.9312126
+    },
+    {
+      "weather_point_id": "N30.9E077.9",
+      "lon": 77.9181309,
+      "lat": 30.9613051
+    },
+    {
+      "weather_point_id": "N30.9E078.0",
+      "lon": 78.0736209,
+      "lat": 30.9700488
+    },
+    {
+      "weather_point_id": "N30.9E078.1",
+      "lon": 78.1138634,
+      "lat": 30.9076021
+    },
+    {
+      "weather_point_id": "N31.0E076.0",
+      "lon": 76.0760197,
+      "lat": 31.063231
+    },
+    {
+      "weather_point_id": "N31.0E076.1",
+      "lon": 76.166826,
+      "lat": 31.063978
+    },
+    {
+      "weather_point_id": "N31.0E076.2",
+      "lon": 76.2398386,
+      "lat": 31.0819597
+    },
+    {
+      "weather_point_id": "N31.0E076.3",
+      "lon": 76.302477,
+      "lat": 31.0442158
+    },
+    {
+      "weather_point_id": "N31.0E076.4",
+      "lon": 76.418063,
+      "lat": 31.005705
+    },
+    {
+      "weather_point_id": "N31.0E076.5",
+      "lon": 76.5738831,
+      "lat": 31.0084557
+    },
+    {
+      "weather_point_id": "N31.0E076.6",
+      "lon": 76.6335742,
+      "lat": 31.0858823
+    },
+    {
+      "weather_point_id": "N31.0E076.7",
+      "lon": 76.7762642,
+      "lat": 31.0815424
+    },
+    {
+      "weather_point_id": "N31.0E076.8",
+      "lon": 76.8890511,
+      "lat": 31.0193285
+    },
+    {
+      "weather_point_id": "N31.0E076.9",
+      "lon": 76.9637389,
+      "lat": 31.0781539
+    },
+    {
+      "weather_point_id": "N31.0E077.0",
+      "lon": 77.0331535,
+      "lat": 31.0998694
+    },
+    {
+      "weather_point_id": "N31.0E077.1",
+      "lon": 77.1231815,
+      "lat": 31.0402835
+    },
+    {
+      "weather_point_id": "N31.0E077.2",
+      "lon": 77.2325468,
+      "lat": 31.0167352
+    },
+    {
+      "weather_point_id": "N31.0E077.3",
+      "lon": 77.3931369,
+      "lat": 31.0181456
+    },
+    {
+      "weather_point_id": "N31.0E077.4",
+      "lon": 77.4222392,
+      "lat": 31.0587147
+    },
+    {
+      "weather_point_id": "N31.0E077.5",
+      "lon": 77.5381686,
+      "lat": 31.0407666
+    },
+    {
+      "weather_point_id": "N31.0E077.6",
+      "lon": 77.6517401,
+      "lat": 31.0947994
+    },
+    {
+      "weather_point_id": "N31.0E077.7",
+      "lon": 77.7789848,
+      "lat": 31.0969696
+    },
+    {
+      "weather_point_id": "N31.0E077.8",
+      "lon": 77.8400466,
+      "lat": 31.0549284
+    },
+    {
+      "weather_point_id": "N31.0E078.0",
+      "lon": 78.0653142,
+      "lat": 31.0451749
+    },
+    {
+      "weather_point_id": "N31.0E078.1",
+      "lon": 78.1032673,
+      "lat": 31.0672363
+    },
+    {
+      "weather_point_id": "N31.1E075.9",
+      "lon": 75.9679703,
+      "lat": 31.189593
+    },
+    {
+      "weather_point_id": "N31.1E076.0",
+      "lon": 76.0387609,
+      "lat": 31.152527
+    },
+    {
+      "weather_point_id": "N31.1E076.1",
+      "lon": 76.1377514,
+      "lat": 31.1101366
+    },
+    {
+      "weather_point_id": "N31.1E076.2",
+      "lon": 76.2458361,
+      "lat": 31.1920148
+    },
+    {
+      "weather_point_id": "N31.1E076.3",
+      "lon": 76.3157414,
+      "lat": 31.1827626
+    },
+    {
+      "weather_point_id": "N31.1E076.4",
+      "lon": 76.4696476,
+      "lat": 31.1664912
+    },
+    {
+      "weather_point_id": "N31.1E076.5",
+      "lon": 76.5854292,
+      "lat": 31.1473678
+    },
+    {
+      "weather_point_id": "N31.1E076.6",
+      "lon": 76.6695216,
+      "lat": 31.1241415
+    },
+    {
+      "weather_point_id": "N31.1E076.7",
+      "lon": 76.7540894,
+      "lat": 31.1511532
+    },
+    {
+      "weather_point_id": "N31.1E076.8",
+      "lon": 76.880066,
+      "lat": 31.1411229
+    },
+    {
+      "weather_point_id": "N31.1E076.9",
+      "lon": 76.9718296,
+      "lat": 31.1700252
+    },
+    {
+      "weather_point_id": "N31.1E077.0",
+      "lon": 77.0362267,
+      "lat": 31.1442765
+    },
+    {
+      "weather_point_id": "N31.1E077.1",
+      "lon": 77.1643905,
+      "lat": 31.1320612
+    },
+    {
+      "weather_point_id": "N31.1E077.2",
+      "lon": 77.2103628,
+      "lat": 31.1077105
+    },
+    {
+      "weather_point_id": "N31.1E077.3",
+      "lon": 77.3483004,
+      "lat": 31.1275059
+    },
+    {
+      "weather_point_id": "N31.1E077.4",
+      "lon": 77.4626287,
+      "lat": 31.1199331
+    },
+    {
+      "weather_point_id": "N31.1E077.5",
+      "lon": 77.5560836,
+      "lat": 31.109951
+    },
+    {
+      "weather_point_id": "N31.1E077.6",
+      "lon": 77.6586013,
+      "lat": 31.1988293
+    },
+    {
+      "weather_point_id": "N31.1E077.7",
+      "lon": 77.7616584,
+      "lat": 31.1334365
+    },
+    {
+      "weather_point_id": "N31.1E077.8",
+      "lon": 77.8102953,
+      "lat": 31.1174023
+    },
+    {
+      "weather_point_id": "N31.2E075.8",
+      "lon": 75.8861708,
+      "lat": 31.2270126
+    },
+    {
+      "weather_point_id": "N31.2E075.9",
+      "lon": 75.9425107,
+      "lat": 31.253932
+    },
+    {
+      "weather_point_id": "N31.2E076.0",
+      "lon": 76.0638792,
+      "lat": 31.2568138
+    },
+    {
+      "weather_point_id": "N31.2E076.1",
+      "lon": 76.1692798,
+      "lat": 31.2067978
+    },
+    {
+      "weather_point_id": "N31.2E076.2",
+      "lon": 76.2503436,
+      "lat": 31.2933593
+    },
+    {
+      "weather_point_id": "N31.2E076.3",
+      "lon": 76.3621637,
+      "lat": 31.286706
+    },
+    {
+      "weather_point_id": "N31.2E076.4",
+      "lon": 76.426772,
+      "lat": 31.2077926
+    },
+    {
+      "weather_point_id": "N31.2E076.5",
+      "lon": 76.541953,
+      "lat": 31.2530862
+    },
+    {
+      "weather_point_id": "N31.2E076.6",
+      "lon": 76.6945349,
+      "lat": 31.2608384
+    },
+    {
+      "weather_point_id": "N31.2E076.7",
+      "lon": 76.7059257,
+      "lat": 31.2550282
+    },
+    {
+      "weather_point_id": "N31.2E076.8",
+      "lon": 76.8863078,
+      "lat": 31.2765913
+    },
+    {
+      "weather_point_id": "N31.2E076.9",
+      "lon": 76.920064,
+      "lat": 31.245308
+    },
+    {
+      "weather_point_id": "N31.2E077.0",
+      "lon": 77.0875766,
+      "lat": 31.2218365
+    },
+    {
+      "weather_point_id": "N31.2E077.1",
+      "lon": 77.188866,
+      "lat": 31.2053423
+    },
+    {
+      "weather_point_id": "N31.2E077.2",
+      "lon": 77.2697493,
+      "lat": 31.2527687
+    },
+    {
+      "weather_point_id": "N31.2E077.3",
+      "lon": 77.3351724,
+      "lat": 31.289199
+    },
+    {
+      "weather_point_id": "N31.2E077.4",
+      "lon": 77.4979063,
+      "lat": 31.2814059
+    },
+    {
+      "weather_point_id": "N31.2E077.5",
+      "lon": 77.5279843,
+      "lat": 31.2515009
+    },
+    {
+      "weather_point_id": "N31.2E077.6",
+      "lon": 77.6840239,
+      "lat": 31.2418525
+    },
+    {
+      "weather_point_id": "N31.2E077.7",
+      "lon": 77.7952225,
+      "lat": 31.2141428
+    },
+    {
+      "weather_point_id": "N31.2E077.8",
+      "lon": 77.8940648,
+      "lat": 31.2373115
+    },
+    {
+      "weather_point_id": "N31.2E077.9",
+      "lon": 77.9696496,
+      "lat": 31.2536661
+    },
+    {
+      "weather_point_id": "N31.3E075.8",
+      "lon": 75.8565776,
+      "lat": 31.3672679
+    },
+    {
+      "weather_point_id": "N31.3E075.9",
+      "lon": 75.9139649,
+      "lat": 31.3201205
+    },
+    {
+      "weather_point_id": "N31.3E076.0",
+      "lon": 76.0447964,
+      "lat": 31.3681785
+    },
+    {
+      "weather_point_id": "N31.3E076.1",
+      "lon": 76.1616852,
+      "lat": 31.3105159
+    },
+    {
+      "weather_point_id": "N31.3E076.2",
+      "lon": 76.2542662,
+      "lat": 31.3028926
+    },
+    {
+      "weather_point_id": "N31.3E076.3",
+      "lon": 76.3799462,
+      "lat": 31.368067
+    },
+    {
+      "weather_point_id": "N31.3E076.4",
+      "lon": 76.4504337,
+      "lat": 31.36802
+    },
+    {
+      "weather_point_id": "N31.3E076.5",
+      "lon": 76.5410962,
+      "lat": 31.3870445
+    },
+    {
+      "weather_point_id": "N31.3E076.6",
+      "lon": 76.6368795,
+      "lat": 31.3216156
+    },
+    {
+      "weather_point_id": "N31.3E076.7",
+      "lon": 76.7364596,
+      "lat": 31.3155183
+    },
+    {
+      "weather_point_id": "N31.3E076.8",
+      "lon": 76.8127949,
+      "lat": 31.3377519
+    },
+    {
+      "weather_point_id": "N31.3E076.9",
+      "lon": 76.9808302,
+      "lat": 31.3168906
+    },
+    {
+      "weather_point_id": "N31.3E077.0",
+      "lon": 77.017864,
+      "lat": 31.308727
+    },
+    {
+      "weather_point_id": "N31.3E077.1",
+      "lon": 77.1231836,
+      "lat": 31.3099027
+    },
+    {
+      "weather_point_id": "N31.3E077.2",
+      "lon": 77.2126315,
+      "lat": 31.3963039
+    },
+    {
+      "weather_point_id": "N31.3E077.3",
+      "lon": 77.3222767,
+      "lat": 31.3727742
+    },
+    {
+      "weather_point_id": "N31.3E077.4",
+      "lon": 77.434106,
+      "lat": 31.328696
+    },
+    {
+      "weather_point_id": "N31.3E077.5",
+      "lon": 77.5143356,
+      "lat": 31.337633
+    },
+    {
+      "weather_point_id": "N31.3E077.6",
+      "lon": 77.6543114,
+      "lat": 31.3839705
+    },
+    {
+      "weather_point_id": "N31.3E077.7",
+      "lon": 77.7210188,
+      "lat": 31.3676688
+    },
+    {
+      "weather_point_id": "N31.3E077.9",
+      "lon": 77.9926378,
+      "lat": 31.303289
+    },
+    {
+      "weather_point_id": "N31.3E078.0",
+      "lon": 78.0014364,
+      "lat": 31.3119474
+    },
+    {
+      "weather_point_id": "N31.3E078.3",
+      "lon": 78.3690307,
+      "lat": 31.3779759
+    },
+    {
+      "weather_point_id": "N31.3E078.4",
+      "lon": 78.4158297,
+      "lat": 31.351684
+    },
+    {
+      "weather_point_id": "N31.4E075.7",
+      "lon": 75.7997316,
+      "lat": 31.4790384
+    },
+    {
+      "weather_point_id": "N31.4E075.8",
+      "lon": 75.8584975,
+      "lat": 31.4410179
+    },
+    {
+      "weather_point_id": "N31.4E075.9",
+      "lon": 75.9622707,
+      "lat": 31.4399478
+    },
+    {
+      "weather_point_id": "N31.4E076.0",
+      "lon": 76.0546392,
+      "lat": 31.400915
+    },
+    {
+      "weather_point_id": "N31.4E076.1",
+      "lon": 76.1949572,
+      "lat": 31.4632504
+    },
+    {
+      "weather_point_id": "N31.4E076.2",
+      "lon": 76.2097952,
+      "lat": 31.4743677
+    },
+    {
+      "weather_point_id": "N31.4E076.3",
+      "lon": 76.3074664,
+      "lat": 31.4537522
+    },
+    {
+      "weather_point_id": "N31.4E076.4",
+      "lon": 76.4001878,
+      "lat": 31.4924579
+    },
+    {
+      "weather_point_id": "N31.4E076.5",
+      "lon": 76.5677098,
+      "lat": 31.4076199
+    },
+    {
+      "weather_point_id": "N31.4E076.6",
+      "lon": 76.6488172,
+      "lat": 31.4174285
+    },
+    {
+      "weather_point_id": "N31.4E076.7",
+      "lon": 76.7184024,
+      "lat": 31.4409766
+    },
+    {
+      "weather_point_id": "N31.4E076.8",
+      "lon": 76.8542661,
+      "lat": 31.4491452
+    },
+    {
+      "weather_point_id": "N31.4E076.9",
+      "lon": 76.9791283,
+      "lat": 31.4781771
+    },
+    {
+      "weather_point_id": "N31.4E077.0",
+      "lon": 77.0266657,
+      "lat": 31.4658873
+    },
+    {
+      "weather_point_id": "N31.4E077.1",
+      "lon": 77.1038134,
+      "lat": 31.4150492
+    },
+    {
+      "weather_point_id": "N31.4E077.2",
+      "lon": 77.2956042,
+      "lat": 31.4757888
+    },
+    {
+      "weather_point_id": "N31.4E077.3",
+      "lon": 77.3257064,
+      "lat": 31.4681575
+    },
+    {
+      "weather_point_id": "N31.4E077.4",
+      "lon": 77.4148059,
+      "lat": 31.4875701
+    },
+    {
+      "weather_point_id": "N31.4E077.5",
+      "lon": 77.5739273,
+      "lat": 31.4565234
+    },
+    {
+      "weather_point_id": "N31.4E077.6",
+      "lon": 77.6846927,
+      "lat": 31.4830167
+    },
+    {
+      "weather_point_id": "N31.4E077.7",
+      "lon": 77.7643258,
+      "lat": 31.4644323
+    },
+    {
+      "weather_point_id": "N31.4E077.8",
+      "lon": 77.8175231,
+      "lat": 31.4628629
+    },
+    {
+      "weather_point_id": "N31.4E078.1",
+      "lon": 78.1833432,
+      "lat": 31.4739268
+    },
+    {
+      "weather_point_id": "N31.4E078.2",
+      "lon": 78.243115,
+      "lat": 31.4335265
+    },
+    {
+      "weather_point_id": "N31.4E078.3",
+      "lon": 78.3236976,
+      "lat": 31.4057079
+    },
+    {
+      "weather_point_id": "N31.5E075.7",
+      "lon": 75.7799817,
+      "lat": 31.5416268
+    },
+    {
+      "weather_point_id": "N31.5E075.8",
+      "lon": 75.8566405,
+      "lat": 31.5592115
+    },
+    {
+      "weather_point_id": "N31.5E075.9",
+      "lon": 75.9222035,
+      "lat": 31.5441104
+    },
+    {
+      "weather_point_id": "N31.5E076.0",
+      "lon": 76.0361962,
+      "lat": 31.5033848
+    },
+    {
+      "weather_point_id": "N31.5E076.1",
+      "lon": 76.1467757,
+      "lat": 31.5493394
+    },
+    {
+      "weather_point_id": "N31.5E076.2",
+      "lon": 76.2851647,
+      "lat": 31.508518
+    },
+    {
+      "weather_point_id": "N31.5E076.3",
+      "lon": 76.3567143,
+      "lat": 31.5414159
+    },
+    {
+      "weather_point_id": "N31.5E076.4",
+      "lon": 76.472881,
+      "lat": 31.5363486
+    },
+    {
+      "weather_point_id": "N31.5E076.5",
+      "lon": 76.5391963,
+      "lat": 31.5226861
+    },
+    {
+      "weather_point_id": "N31.5E076.6",
+      "lon": 76.685514,
+      "lat": 31.5677184
+    },
+    {
+      "weather_point_id": "N31.5E076.7",
+      "lon": 76.7375871,
+      "lat": 31.5260842
+    },
+    {
+      "weather_point_id": "N31.5E076.8",
+      "lon": 76.8841806,
+      "lat": 31.5131459
+    },
+    {
+      "weather_point_id": "N31.5E076.9",
+      "lon": 76.9701436,
+      "lat": 31.5924691
+    },
+    {
+      "weather_point_id": "N31.5E077.0",
+      "lon": 77.068621,
+      "lat": 31.5843368
+    },
+    {
+      "weather_point_id": "N31.5E077.1",
+      "lon": 77.1366835,
+      "lat": 31.5692696
+    },
+    {
+      "weather_point_id": "N31.5E077.2",
+      "lon": 77.2724795,
+      "lat": 31.5732689
+    },
+    {
+      "weather_point_id": "N31.5E077.3",
+      "lon": 77.3114637,
+      "lat": 31.5689925
+    },
+    {
+      "weather_point_id": "N31.5E077.4",
+      "lon": 77.4155575,
+      "lat": 31.5134308
+    },
+    {
+      "weather_point_id": "N31.5E077.5",
+      "lon": 77.5495043,
+      "lat": 31.5016576
+    },
+    {
+      "weather_point_id": "N31.5E077.7",
+      "lon": 77.7908594,
+      "lat": 31.5417579
+    },
+    {
+      "weather_point_id": "N31.5E077.8",
+      "lon": 77.8825718,
+      "lat": 31.5625228
+    },
+    {
+      "weather_point_id": "N31.5E077.9",
+      "lon": 77.9811412,
+      "lat": 31.5624251
+    },
+    {
+      "weather_point_id": "N31.5E078.0",
+      "lon": 78.0955307,
+      "lat": 31.5184854
+    },
+    {
+      "weather_point_id": "N31.5E078.1",
+      "lon": 78.1388929,
+      "lat": 31.5234895
+    },
+    {
+      "weather_point_id": "N31.5E078.2",
+      "lon": 78.2723701,
+      "lat": 31.5397151
+    },
+    {
+      "weather_point_id": "N31.5E078.3",
+      "lon": 78.3892209,
+      "lat": 31.5800421
+    },
+    {
+      "weather_point_id": "N31.5E078.4",
+      "lon": 78.4501375,
+      "lat": 31.5741419
+    },
+    {
+      "weather_point_id": "N31.6E075.6",
+      "lon": 75.6794378,
+      "lat": 31.6848686
+    },
+    {
+      "weather_point_id": "N31.6E075.7",
+      "lon": 75.7562611,
+      "lat": 31.6412773
+    },
+    {
+      "weather_point_id": "N31.6E075.8",
+      "lon": 75.8390397,
+      "lat": 31.6286218
+    },
+    {
+      "weather_point_id": "N31.6E075.9",
+      "lon": 75.9397969,
+      "lat": 31.6599268
+    },
+    {
+      "weather_point_id": "N31.6E076.0",
+      "lon": 76.0953547,
+      "lat": 31.6779023
+    },
+    {
+      "weather_point_id": "N31.6E076.1",
+      "lon": 76.1942878,
+      "lat": 31.60419
+    },
+    {
+      "weather_point_id": "N31.6E076.2",
+      "lon": 76.2356338,
+      "lat": 31.6250041
+    },
+    {
+      "weather_point_id": "N31.6E076.3",
+      "lon": 76.3416085,
+      "lat": 31.6348846
+    },
+    {
+      "weather_point_id": "N31.6E076.4",
+      "lon": 76.4261253,
+      "lat": 31.6864565
+    },
+    {
+      "weather_point_id": "N31.6E076.5",
+      "lon": 76.5885638,
+      "lat": 31.6701068
+    },
+    {
+      "weather_point_id": "N31.6E076.6",
+      "lon": 76.6382184,
+      "lat": 31.6566684
+    },
+    {
+      "weather_point_id": "N31.6E076.7",
+      "lon": 76.7290905,
+      "lat": 31.6800452
+    },
+    {
+      "weather_point_id": "N31.6E076.8",
+      "lon": 76.8251373,
+      "lat": 31.6034287
+    },
+    {
+      "weather_point_id": "N31.6E076.9",
+      "lon": 76.9271386,
+      "lat": 31.6197718
+    },
+    {
+      "weather_point_id": "N31.6E077.0",
+      "lon": 77.0703848,
+      "lat": 31.6866491
+    },
+    {
+      "weather_point_id": "N31.6E077.1",
+      "lon": 77.11192,
+      "lat": 31.689437
+    },
+    {
+      "weather_point_id": "N31.6E077.2",
+      "lon": 77.2574307,
+      "lat": 31.6894255
+    },
+    {
+      "weather_point_id": "N31.6E077.3",
+      "lon": 77.3429577,
+      "lat": 31.6211176
+    },
+    {
+      "weather_point_id": "N31.6E077.4",
+      "lon": 77.4442186,
+      "lat": 31.6176749
+    },
+    {
+      "weather_point_id": "N31.6E077.5",
+      "lon": 77.5013543,
+      "lat": 31.6057254
+    },
+    {
+      "weather_point_id": "N31.6E078.0",
+      "lon": 78.0277685,
+      "lat": 31.6116886
+    },
+    {
+      "weather_point_id": "N31.6E078.2",
+      "lon": 78.2848702,
+      "lat": 31.6006726
+    },
+    {
+      "weather_point_id": "N31.6E078.3",
+      "lon": 78.3289816,
+      "lat": 31.6037519
+    },
+    {
+      "weather_point_id": "N31.6E078.4",
+      "lon": 78.4999792,
+      "lat": 31.6861375
+    },
+    {
+      "weather_point_id": "N31.6E078.5",
+      "lon": 78.513031,
+      "lat": 31.6950924
+    },
+    {
+      "weather_point_id": "N31.7E075.6",
+      "lon": 75.6672352,
+      "lat": 31.7437693
+    },
+    {
+      "weather_point_id": "N31.7E075.7",
+      "lon": 75.765859,
+      "lat": 31.7157136
+    },
+    {
+      "weather_point_id": "N31.7E075.8",
+      "lon": 75.8631522,
+      "lat": 31.7313949
+    },
+    {
+      "weather_point_id": "N31.7E075.9",
+      "lon": 75.9336746,
+      "lat": 31.7317404
+    },
+    {
+      "weather_point_id": "N31.7E076.0",
+      "lon": 76.0426156,
+      "lat": 31.7463664
+    },
+    {
+      "weather_point_id": "N31.7E076.1",
+      "lon": 76.1007836,
+      "lat": 31.7549003
+    },
+    {
+      "weather_point_id": "N31.7E076.2",
+      "lon": 76.297447,
+      "lat": 31.7291828
+    },
+    {
+      "weather_point_id": "N31.7E076.3",
+      "lon": 76.3970346,
+      "lat": 31.7730607
+    },
+    {
+      "weather_point_id": "N31.7E076.4",
+      "lon": 76.4142941,
+      "lat": 31.7225114
+    },
+    {
+      "weather_point_id": "N31.7E076.5",
+      "lon": 76.5281627,
+      "lat": 31.714328
+    },
+    {
+      "weather_point_id": "N31.7E076.6",
+      "lon": 76.6095636,
+      "lat": 31.7558937
+    },
+    {
+      "weather_point_id": "N31.7E076.7",
+      "lon": 76.7095806,
+      "lat": 31.7429348
+    },
+    {
+      "weather_point_id": "N31.7E076.8",
+      "lon": 76.871096,
+      "lat": 31.754238
+    },
+    {
+      "weather_point_id": "N31.7E076.9",
+      "lon": 76.9378666,
+      "lat": 31.7233188
+    },
+    {
+      "weather_point_id": "N31.7E077.0",
+      "lon": 77.0023002,
+      "lat": 31.7509898
+    },
+    {
+      "weather_point_id": "N31.7E077.1",
+      "lon": 77.1922685,
+      "lat": 31.7800601
+    },
+    {
+      "weather_point_id": "N31.7E077.2",
+      "lon": 77.2416958,
+      "lat": 31.7524883
+    },
+    {
+      "weather_point_id": "N31.7E077.3",
+      "lon": 77.3562586,
+      "lat": 31.7661822
+    },
+    {
+      "weather_point_id": "N31.7E078.4",
+      "lon": 78.4695227,
+      "lat": 31.7577446
+    },
+    {
+      "weather_point_id": "N31.7E078.5",
+      "lon": 78.5083787,
+      "lat": 31.7224057
+    },
+    {
+      "weather_point_id": "N31.7E078.6",
+      "lon": 78.6387527,
+      "lat": 31.796902
+    },
+    {
+      "weather_point_id": "N31.8E075.3",
+      "lon": 75.3931828,
+      "lat": 31.8793467
+    },
+    {
+      "weather_point_id": "N31.8E075.4",
+      "lon": 75.4188931,
+      "lat": 31.875711
+    },
+    {
+      "weather_point_id": "N31.8E075.5",
+      "lon": 75.5156336,
+      "lat": 31.8801994
+    },
+    {
+      "weather_point_id": "N31.8E075.6",
+      "lon": 75.6340133,
+      "lat": 31.8833632
+    },
+    {
+      "weather_point_id": "N31.8E075.7",
+      "lon": 75.7723763,
+      "lat": 31.818562
+    },
+    {
+      "weather_point_id": "N31.8E075.8",
+      "lon": 75.8312637,
+      "lat": 31.8910476
+    },
+    {
+      "weather_point_id": "N31.8E075.9",
+      "lon": 75.9637811,
+      "lat": 31.895801
+    },
+    {
+      "weather_point_id": "N31.8E076.0",
+      "lon": 76.0371546,
+      "lat": 31.8655239
+    },
+    {
+      "weather_point_id": "N31.8E076.1",
+      "lon": 76.180892,
+      "lat": 31.8418881
+    },
+    {
+      "weather_point_id": "N31.8E076.2",
+      "lon": 76.2252784,
+      "lat": 31.8924249
+    },
+    {
+      "weather_point_id": "N31.8E076.3",
+      "lon": 76.3809048,
+      "lat": 31.8190365
+    },
+    {
+      "weather_point_id": "N31.8E076.4",
+      "lon": 76.4349017,
+      "lat": 31.839291
+    },
+    {
+      "weather_point_id": "N31.8E076.5",
+      "lon": 76.5836878,
+      "lat": 31.8968344
+    },
+    {
+      "weather_point_id": "N31.8E076.6",
+      "lon": 76.6534789,
+      "lat": 31.8844687
+    },
+    {
+      "weather_point_id": "N31.8E076.7",
+      "lon": 76.704428,
+      "lat": 31.806336
+    },
+    {
+      "weather_point_id": "N31.8E076.8",
+      "lon": 76.8560655,
+      "lat": 31.811295
+    },
+    {
+      "weather_point_id": "N31.8E076.9",
+      "lon": 76.9121665,
+      "lat": 31.8783183
+    },
+    {
+      "weather_point_id": "N31.8E077.0",
+      "lon": 77.0071292,
+      "lat": 31.8152657
+    },
+    {
+      "weather_point_id": "N31.8E077.1",
+      "lon": 77.1487544,
+      "lat": 31.8906375
+    },
+    {
+      "weather_point_id": "N31.8E077.2",
+      "lon": 77.2454049,
+      "lat": 31.8431989
+    },
+    {
+      "weather_point_id": "N31.8E077.3",
+      "lon": 77.3019807,
+      "lat": 31.8623547
+    },
+    {
+      "weather_point_id": "N31.8E078.5",
+      "lon": 78.5939479,
+      "lat": 31.8533741
+    },
+    {
+      "weather_point_id": "N31.8E078.6",
+      "lon": 78.6095631,
+      "lat": 31.8684323
+    },
+    {
+      "weather_point_id": "N31.9E075.3",
+      "lon": 75.3832142,
+      "lat": 31.9553908
+    },
+    {
+      "weather_point_id": "N31.9E075.4",
+      "lon": 75.4242604,
+      "lat": 31.905694
+    },
+    {
+      "weather_point_id": "N31.9E075.5",
+      "lon": 75.534778,
+      "lat": 31.9947148
+    },
+    {
+      "weather_point_id": "N31.9E075.6",
+      "lon": 75.6135494,
+      "lat": 31.9497122
+    },
+    {
+      "weather_point_id": "N31.9E075.7",
+      "lon": 75.7899156,
+      "lat": 31.9651635
+    },
+    {
+      "weather_point_id": "N31.9E075.8",
+      "lon": 75.8953799,
+      "lat": 31.9821917
+    },
+    {
+      "weather_point_id": "N31.9E075.9",
+      "lon": 75.939789,
+      "lat": 31.938761
+    },
+    {
+      "weather_point_id": "N31.9E076.0",
+      "lon": 76.0351493,
+      "lat": 31.9182944
+    },
+    {
+      "weather_point_id": "N31.9E076.1",
+      "lon": 76.1593026,
+      "lat": 31.9827782
+    },
+    {
+      "weather_point_id": "N31.9E076.2",
+      "lon": 76.2096625,
+      "lat": 31.9606326
+    },
+    {
+      "weather_point_id": "N31.9E076.3",
+      "lon": 76.3617566,
+      "lat": 31.9867724
+    },
+    {
+      "weather_point_id": "N31.9E076.4",
+      "lon": 76.4634747,
+      "lat": 31.9749081
+    },
+    {
+      "weather_point_id": "N31.9E076.5",
+      "lon": 76.5213505,
+      "lat": 31.9756574
+    },
+    {
+      "weather_point_id": "N31.9E076.6",
+      "lon": 76.6704407,
+      "lat": 31.9909017
+    },
+    {
+      "weather_point_id": "N31.9E076.7",
+      "lon": 76.7472222,
+      "lat": 31.9908982
+    },
+    {
+      "weather_point_id": "N31.9E076.8",
+      "lon": 76.8286304,
+      "lat": 31.9845909
+    },
+    {
+      "weather_point_id": "N31.9E076.9",
+      "lon": 76.9125359,
+      "lat": 31.9108579
+    },
+    {
+      "weather_point_id": "N31.9E077.0",
+      "lon": 77.0477778,
+      "lat": 31.966731
+    },
+    {
+      "weather_point_id": "N31.9E077.1",
+      "lon": 77.1261912,
+      "lat": 31.982087
+    },
+    {
+      "weather_point_id": "N31.9E077.2",
+      "lon": 77.2326655,
+      "lat": 31.9912403
+    },
+    {
+      "weather_point_id": "N31.9E078.0",
+      "lon": 78.0606048,
+      "lat": 31.9685793
+    },
+    {
+      "weather_point_id": "N31.9E078.5",
+      "lon": 78.5821227,
+      "lat": 31.9910694
+    },
+    {
+      "weather_point_id": "N31.9E078.6",
+      "lon": 78.606671,
+      "lat": 31.933171
+    },
+    {
+      "weather_point_id": "N32.0E075.2",
+      "lon": 75.2896191,
+      "lat": 32.0404876
+    },
+    {
+      "weather_point_id": "N32.0E075.3",
+      "lon": 75.345109,
+      "lat": 32.0257684
+    },
+    {
+      "weather_point_id": "N32.0E075.4",
+      "lon": 75.431916,
+      "lat": 32.044438
+    },
+    {
+      "weather_point_id": "N32.0E075.5",
+      "lon": 75.5049405,
+      "lat": 32.0584432
+    },
+    {
+      "weather_point_id": "N32.0E075.6",
+      "lon": 75.632842,
+      "lat": 32.0658864
+    },
+    {
+      "weather_point_id": "N32.0E075.7",
+      "lon": 75.7052298,
+      "lat": 32.0122344
+    },
+    {
+      "weather_point_id": "N32.0E075.8",
+      "lon": 75.8596597,
+      "lat": 32.0583145
+    },
+    {
+      "weather_point_id": "N32.0E075.9",
+      "lon": 75.9131594,
+      "lat": 32.0260698
+    },
+    {
+      "weather_point_id": "N32.0E076.0",
+      "lon": 76.0556823,
+      "lat": 32.0982473
+    },
+    {
+      "weather_point_id": "N32.0E076.1",
+      "lon": 76.1842494,
+      "lat": 32.0523875
+    },
+    {
+      "weather_point_id": "N32.0E076.2",
+      "lon": 76.2751204,
+      "lat": 32.034567
+    },
+    {
+      "weather_point_id": "N32.0E076.3",
+      "lon": 76.353697,
+      "lat": 32.0090094
+    },
+    {
+      "weather_point_id": "N32.0E076.4",
+      "lon": 76.4434906,
+      "lat": 32.0930376
+    },
+    {
+      "weather_point_id": "N32.0E076.5",
+      "lon": 76.5659281,
+      "lat": 32.0564742
+    },
+    {
+      "weather_point_id": "N32.0E076.6",
+      "lon": 76.6460045,
+      "lat": 32.0493373
+    },
+    {
+      "weather_point_id": "N32.0E076.7",
+      "lon": 76.7104357,
+      "lat": 32.0508513
+    },
+    {
+      "weather_point_id": "N32.0E076.8",
+      "lon": 76.8580458,
+      "lat": 32.0540965
+    },
+    {
+      "weather_point_id": "N32.0E077.0",
+      "lon": 77.0189368,
+      "lat": 32.0093924
+    },
+    {
+      "weather_point_id": "N32.0E077.1",
+      "lon": 77.1423247,
+      "lat": 32.0234264
+    },
+    {
+      "weather_point_id": "N32.0E077.2",
+      "lon": 77.2722261,
+      "lat": 32.0047225
+    },
+    {
+      "weather_point_id": "N32.0E077.3",
+      "lon": 77.3167938,
+      "lat": 32.0084527
+    },
+    {
+      "weather_point_id": "N32.0E078.0",
+      "lon": 78.0611413,
+      "lat": 32.0388448
+    },
+    {
+      "weather_point_id": "N32.0E078.1",
+      "lon": 78.1462917,
+      "lat": 32.0856961
+    },
+    {
+      "weather_point_id": "N32.0E078.2",
+      "lon": 78.2053254,
+      "lat": 32.0832551
+    },
+    {
+      "weather_point_id": "N32.0E078.3",
+      "lon": 78.3312574,
+      "lat": 32.0688897
+    },
+    {
+      "weather_point_id": "N32.0E078.4",
+      "lon": 78.4426505,
+      "lat": 32.0665414
+    },
+    {
+      "weather_point_id": "N32.0E078.5",
+      "lon": 78.5631416,
+      "lat": 32.0613666
+    },
+    {
+      "weather_point_id": "N32.0E078.6",
+      "lon": 78.6228758,
+      "lat": 32.071152
+    },
+    {
+      "weather_point_id": "N32.1E075.3",
+      "lon": 75.3413367,
+      "lat": 32.1286221
+    },
+    {
+      "weather_point_id": "N32.1E075.4",
+      "lon": 75.4807912,
+      "lat": 32.1171846
+    },
+    {
+      "weather_point_id": "N32.1E075.5",
+      "lon": 75.5309964,
+      "lat": 32.1273344
+    },
+    {
+      "weather_point_id": "N32.1E075.6",
+      "lon": 75.678947,
+      "lat": 32.1599045
+    },
+    {
+      "weather_point_id": "N32.1E075.7",
+      "lon": 75.7677716,
+      "lat": 32.1256314
+    },
+    {
+      "weather_point_id": "N32.1E075.8",
+      "lon": 75.8424387,
+      "lat": 32.1329094
+    },
+    {
+      "weather_point_id": "N32.1E075.9",
+      "lon": 75.9273226,
+      "lat": 32.1266508
+    },
+    {
+      "weather_point_id": "N32.1E076.0",
+      "lon": 76.0949047,
+      "lat": 32.1919214
+    },
+    {
+      "weather_point_id": "N32.1E076.1",
+      "lon": 76.1003852,
+      "lat": 32.1837896
+    },
+    {
+      "weather_point_id": "N32.1E076.2",
+      "lon": 76.2702666,
+      "lat": 32.1384637
+    },
+    {
+      "weather_point_id": "N32.1E076.3",
+      "lon": 76.3777931,
+      "lat": 32.1373785
+    },
+    {
+      "weather_point_id": "N32.1E076.4",
+      "lon": 76.4474416,
+      "lat": 32.1555059
+    },
+    {
+      "weather_point_id": "N32.1E076.5",
+      "lon": 76.5186988,
+      "lat": 32.1264414
+    },
+    {
+      "weather_point_id": "N32.1E076.6",
+      "lon": 76.642134,
+      "lat": 32.1053125
+    },
+    {
+      "weather_point_id": "N32.1E077.1",
+      "lon": 77.1843683,
+      "lat": 32.1842888
+    },
+    {
+      "weather_point_id": "N32.1E077.2",
+      "lon": 77.2038132,
+      "lat": 32.1962708
+    },
+    {
+      "weather_point_id": "N32.1E078.0",
+      "lon": 78.0920243,
+      "lat": 32.1882774
+    },
+    {
+      "weather_point_id": "N32.1E078.1",
+      "lon": 78.1120584,
+      "lat": 32.1697625
+    },
+    {
+      "weather_point_id": "N32.1E078.2",
+      "lon": 78.2024401,
+      "lat": 32.1011746
+    },
+    {
+      "weather_point_id": "N32.1E078.5",
+      "lon": 78.5849043,
+      "lat": 32.1151059
+    },
+    {
+      "weather_point_id": "N32.2E075.3",
+      "lon": 75.3889879,
+      "lat": 32.2673639
+    },
+    {
+      "weather_point_id": "N32.2E075.4",
+      "lon": 75.4335588,
+      "lat": 32.2805241
+    },
+    {
+      "weather_point_id": "N32.2E075.5",
+      "lon": 75.57109,
+      "lat": 32.2484182
+    },
+    {
+      "weather_point_id": "N32.2E075.6",
+      "lon": 75.650377,
+      "lat": 32.2542873
+    },
+    {
+      "weather_point_id": "N32.2E075.7",
+      "lon": 75.7728871,
+      "lat": 32.2807818
+    },
+    {
+      "weather_point_id": "N32.2E075.8",
+      "lon": 75.8518415,
+      "lat": 32.2137764
+    },
+    {
+      "weather_point_id": "N32.2E075.9",
+      "lon": 75.9690891,
+      "lat": 32.286347
+    },
+    {
+      "weather_point_id": "N32.2E076.0",
+      "lon": 76.0544158,
+      "lat": 32.2019172
+    },
+    {
+      "weather_point_id": "N32.2E076.1",
+      "lon": 76.1460467,
+      "lat": 32.2403982
+    },
+    {
+      "weather_point_id": "N32.2E076.2",
+      "lon": 76.2006883,
+      "lat": 32.2572935
+    },
+    {
+      "weather_point_id": "N32.2E076.3",
+      "lon": 76.3694702,
+      "lat": 32.2056014
+    },
+    {
+      "weather_point_id": "N32.2E077.1",
+      "lon": 77.192371,
+      "lat": 32.2419005
+    },
+    {
+      "weather_point_id": "N32.2E077.2",
+      "lon": 77.2004616,
+      "lat": 32.2012032
+    },
+    {
+      "weather_point_id": "N32.2E077.4",
+      "lon": 77.4831488,
+      "lat": 32.2938464
+    },
+    {
+      "weather_point_id": "N32.2E077.5",
+      "lon": 77.5291381,
+      "lat": 32.2936426
+    },
+    {
+      "weather_point_id": "N32.2E077.9",
+      "lon": 77.9889984,
+      "lat": 32.2915182
+    },
+    {
+      "weather_point_id": "N32.2E078.0",
+      "lon": 78.0138248,
+      "lat": 32.2909037
+    },
+    {
+      "weather_point_id": "N32.2E078.1",
+      "lon": 78.1020734,
+      "lat": 32.2485786
+    },
+    {
+      "weather_point_id": "N32.3E075.3",
+      "lon": 75.3662018,
+      "lat": 32.3515078
+    },
+    {
+      "weather_point_id": "N32.3E075.4",
+      "lon": 75.4553121,
+      "lat": 32.3377668
+    },
+    {
+      "weather_point_id": "N32.3E075.5",
+      "lon": 75.5919268,
+      "lat": 32.344309
+    },
+    {
+      "weather_point_id": "N32.3E075.6",
+      "lon": 75.6166819,
+      "lat": 32.3890043
+    },
+    {
+      "weather_point_id": "N32.3E075.7",
+      "lon": 75.7358517,
+      "lat": 32.3380119
+    },
+    {
+      "weather_point_id": "N32.3E075.8",
+      "lon": 75.8562021,
+      "lat": 32.3636546
+    },
+    {
+      "weather_point_id": "N32.3E075.9",
+      "lon": 75.9421283,
+      "lat": 32.3949205
+    },
+    {
+      "weather_point_id": "N32.3E076.0",
+      "lon": 76.0885663,
+      "lat": 32.3335191
+    },
+    {
+      "weather_point_id": "N32.3E076.1",
+      "lon": 76.101753,
+      "lat": 32.3009525
+    },
+    {
+      "weather_point_id": "N32.3E077.1",
+      "lon": 77.1482724,
+      "lat": 32.3294627
+    },
+    {
+      "weather_point_id": "N32.3E077.2",
+      "lon": 77.2178181,
+      "lat": 32.3519851
+    },
+    {
+      "weather_point_id": "N32.3E077.3",
+      "lon": 77.3733282,
+      "lat": 32.3147154
+    },
+    {
+      "weather_point_id": "N32.3E077.4",
+      "lon": 77.4320655,
+      "lat": 32.3060377
+    },
+    {
+      "weather_point_id": "N32.3E077.5",
+      "lon": 77.5783168,
+      "lat": 32.3074142
+    },
+    {
+      "weather_point_id": "N32.3E077.6",
+      "lon": 77.6176284,
+      "lat": 32.3685309
+    },
+    {
+      "weather_point_id": "N32.3E077.9",
+      "lon": 77.9238016,
+      "lat": 32.3403039
+    },
+    {
+      "weather_point_id": "N32.3E078.0",
+      "lon": 78.0013596,
+      "lat": 32.3230281
+    },
+    {
+      "weather_point_id": "N32.4E075.3",
+      "lon": 75.3908893,
+      "lat": 32.411021
+    },
+    {
+      "weather_point_id": "N32.4E075.4",
+      "lon": 75.4164666,
+      "lat": 32.4353382
+    },
+    {
+      "weather_point_id": "N32.4E075.5",
+      "lon": 75.5880093,
+      "lat": 32.4245982
+    },
+    {
+      "weather_point_id": "N32.4E075.6",
+      "lon": 75.6000849,
+      "lat": 32.4328954
+    },
+    {
+      "weather_point_id": "N32.4E075.7",
+      "lon": 75.7249318,
+      "lat": 32.4505301
+    },
+    {
+      "weather_point_id": "N32.4E075.8",
+      "lon": 75.8654314,
+      "lat": 32.429877
+    },
+    {
+      "weather_point_id": "N32.4E075.9",
+      "lon": 75.9335312,
+      "lat": 32.4908497
+    },
+    {
+      "weather_point_id": "N32.4E076.0",
+      "lon": 76.0233415,
+      "lat": 32.4479267
+    },
+    {
+      "weather_point_id": "N32.4E076.1",
+      "lon": 76.1738259,
+      "lat": 32.4939522
+    },
+    {
+      "weather_point_id": "N32.4E076.2",
+      "lon": 76.2490552,
+      "lat": 32.4714781
+    },
+    {
+      "weather_point_id": "N32.4E076.3",
+      "lon": 76.3579916,
+      "lat": 32.4501479
+    },
+    {
+      "weather_point_id": "N32.4E076.4",
+      "lon": 76.4510549,
+      "lat": 32.4661578
+    },
+    {
+      "weather_point_id": "N32.4E076.5",
+      "lon": 76.5182365,
+      "lat": 32.4495792
+    },
+    {
+      "weather_point_id": "N32.4E077.0",
+      "lon": 77.0893822,
+      "lat": 32.4904478
+    },
+    {
+      "weather_point_id": "N32.4E077.1",
+      "lon": 77.1207435,
+      "lat": 32.4802979
+    },
+    {
+      "weather_point_id": "N32.4E077.2",
+      "lon": 77.2331495,
+      "lat": 32.4149425
+    },
+    {
+      "weather_point_id": "N32.4E077.6",
+      "lon": 77.6751815,
+      "lat": 32.4305945
+    },
+    {
+      "weather_point_id": "N32.4E077.7",
+      "lon": 77.7592533,
+      "lat": 32.4362337
+    },
+    {
+      "weather_point_id": "N32.4E077.8",
+      "lon": 77.8742583,
+      "lat": 32.4498681
+    },
+    {
+      "weather_point_id": "N32.4E077.9",
+      "lon": 77.9313951,
+      "lat": 32.4113768
+    },
+    {
+      "weather_point_id": "N32.5E075.5",
+      "lon": 75.5620395,
+      "lat": 32.5556435
+    },
+    {
+      "weather_point_id": "N32.5E075.6",
+      "lon": 75.6920775,
+      "lat": 32.5253337
+    },
+    {
+      "weather_point_id": "N32.5E075.7",
+      "lon": 75.7733535,
+      "lat": 32.5326945
+    },
+    {
+      "weather_point_id": "N32.5E075.8",
+      "lon": 75.8469344,
+      "lat": 32.5553684
+    },
+    {
+      "weather_point_id": "N32.5E075.9",
+      "lon": 75.9739151,
+      "lat": 32.5727501
+    },
+    {
+      "weather_point_id": "N32.5E076.0",
+      "lon": 76.0636472,
+      "lat": 32.5187782
+    },
+    {
+      "weather_point_id": "N32.5E076.1",
+      "lon": 76.1578404,
+      "lat": 32.5866098
+    },
+    {
+      "weather_point_id": "N32.5E076.2",
+      "lon": 76.2070247,
+      "lat": 32.5973199
+    },
+    {
+      "weather_point_id": "N32.5E076.9",
+      "lon": 76.9871637,
+      "lat": 32.5509134
+    },
+    {
+      "weather_point_id": "N32.5E077.0",
+      "lon": 77.0369397,
+      "lat": 32.5740773
+    },
+    {
+      "weather_point_id": "N32.5E077.1",
+      "lon": 77.1165093,
+      "lat": 32.5776202
+    },
+    {
+      "weather_point_id": "N32.6E075.5",
+      "lon": 75.5869101,
+      "lat": 32.6289158
+    },
+    {
+      "weather_point_id": "N32.6E075.6",
+      "lon": 75.6805847,
+      "lat": 32.6611328
+    },
+    {
+      "weather_point_id": "N32.6E075.8",
+      "lon": 75.8849141,
+      "lat": 32.6271005
+    },
+    {
+      "weather_point_id": "N32.6E075.9",
+      "lon": 75.9167218,
+      "lat": 32.6060382
+    },
+    {
+      "weather_point_id": "N32.6E076.0",
+      "lon": 76.0551233,
+      "lat": 32.6788175
+    },
+    {
+      "weather_point_id": "N32.6E076.1",
+      "lon": 76.1749725,
+      "lat": 32.6278779
+    },
+    {
+      "weather_point_id": "N32.6E076.2",
+      "lon": 76.2007893,
+      "lat": 32.6473056
+    },
+    {
+      "weather_point_id": "N32.6E076.6",
+      "lon": 76.6911224,
+      "lat": 32.6954938
+    },
+    {
+      "weather_point_id": "N32.6E076.7",
+      "lon": 76.7038001,
+      "lat": 32.6846302
+    },
+    {
+      "weather_point_id": "N32.6E076.8",
+      "lon": 76.8539021,
+      "lat": 32.6405688
+    },
+    {
+      "weather_point_id": "N32.6E076.9",
+      "lon": 76.9305487,
+      "lat": 32.6057975
+    },
+    {
+      "weather_point_id": "N32.6E077.1",
+      "lon": 77.1938636,
+      "lat": 32.6444054
+    },
+    {
+      "weather_point_id": "N32.6E077.2",
+      "lon": 77.2000409,
+      "lat": 32.6755343
+    },
+    {
+      "weather_point_id": "N32.7E075.5",
+      "lon": 75.5980435,
+      "lat": 32.732617
+    },
+    {
+      "weather_point_id": "N32.7E075.6",
+      "lon": 75.600012,
+      "lat": 32.738446
+    },
+    {
+      "weather_point_id": "N32.7E075.7",
+      "lon": 75.7895355,
+      "lat": 32.7883641
+    },
+    {
+      "weather_point_id": "N32.7E075.8",
+      "lon": 75.8198824,
+      "lat": 32.7372402
+    },
+    {
+      "weather_point_id": "N32.7E075.9",
+      "lon": 75.9618491,
+      "lat": 32.7702164
+    },
+    {
+      "weather_point_id": "N32.7E076.0",
+      "lon": 76.0271353,
+      "lat": 32.7443485
+    },
+    {
+      "weather_point_id": "N32.7E076.1",
+      "lon": 76.1250692,
+      "lat": 32.7762682
+    },
+    {
+      "weather_point_id": "N32.7E076.4",
+      "lon": 76.4437834,
+      "lat": 32.7685835
+    },
+    {
+      "weather_point_id": "N32.7E076.5",
+      "lon": 76.5914436,
+      "lat": 32.7615095
+    },
+    {
+      "weather_point_id": "N32.7E076.6",
+      "lon": 76.6789074,
+      "lat": 32.7075243
+    },
+    {
+      "weather_point_id": "N32.7E077.1",
+      "lon": 77.1474628,
+      "lat": 32.737239
+    },
+    {
+      "weather_point_id": "N32.7E077.2",
+      "lon": 77.2566,
+      "lat": 32.752692
+    },
+    {
+      "weather_point_id": "N32.7E077.3",
+      "lon": 77.3567191,
+      "lat": 32.7835105
+    },
+    {
+      "weather_point_id": "N32.7E077.4",
+      "lon": 77.422722,
+      "lat": 32.7758581
+    },
+    {
+      "weather_point_id": "N32.8E075.7",
+      "lon": 75.7484914,
+      "lat": 32.8577469
+    },
+    {
+      "weather_point_id": "N32.8E075.8",
+      "lon": 75.873932,
+      "lat": 32.858461
+    },
+    {
+      "weather_point_id": "N32.8E075.9",
+      "lon": 75.9142509,
+      "lat": 32.8235537
+    },
+    {
+      "weather_point_id": "N32.8E076.1",
+      "lon": 76.1521574,
+      "lat": 32.881571
+    },
+    {
+      "weather_point_id": "N32.8E076.4",
+      "lon": 76.4328097,
+      "lat": 32.8239675
+    },
+    {
+      "weather_point_id": "N32.8E077.1",
+      "lon": 77.1640483,
+      "lat": 32.8379195
+    },
+    {
+      "weather_point_id": "N32.8E077.4",
+      "lon": 77.4526793,
+      "lat": 32.8246244
+    },
+    {
+      "weather_point_id": "N32.8E077.5",
+      "lon": 77.5242672,
+      "lat": 32.876394
+    },
+    {
+      "weather_point_id": "N32.9E075.6",
+      "lon": 75.6952467,
+      "lat": 32.9972323
+    },
+    {
+      "weather_point_id": "N32.9E075.7",
+      "lon": 75.7491075,
+      "lat": 32.9370215
+    },
+    {
+      "weather_point_id": "N32.9E075.8",
+      "lon": 75.8087388,
+      "lat": 32.9040925
+    },
+    {
+      "weather_point_id": "N32.9E076.1",
+      "lon": 76.1611889,
+      "lat": 32.9202853
+    },
+    {
+      "weather_point_id": "N32.9E076.2",
+      "lon": 76.216422,
+      "lat": 32.9919061
+    },
+    {
+      "weather_point_id": "N32.9E076.4",
+      "lon": 76.4588382,
+      "lat": 32.9247862
+    },
+    {
+      "weather_point_id": "N32.9E077.1",
+      "lon": 77.1995295,
+      "lat": 32.9096265
+    },
+    {
+      "weather_point_id": "N32.9E077.2",
+      "lon": 77.2381591,
+      "lat": 32.9325198
+    },
+    {
+      "weather_point_id": "N32.9E077.5",
+      "lon": 77.5754202,
+      "lat": 32.9072522
+    },
+    {
+      "weather_point_id": "N32.9E077.6",
+      "lon": 77.6252046,
+      "lat": 32.9268036
+    },
+    {
+      "weather_point_id": "N33.0E075.6",
+      "lon": 75.6851527,
+      "lat": 33.0125697
+    },
+    {
+      "weather_point_id": "N33.0E075.7",
+      "lon": 75.7188849,
+      "lat": 33.0219381
+    },
+    {
+      "weather_point_id": "N33.0E076.2",
+      "lon": 76.2140301,
+      "lat": 33.0021895
+    },
+    {
+      "weather_point_id": "N33.0E076.3",
+      "lon": 76.3562904,
+      "lat": 33.0735869
+    },
+    {
+      "weather_point_id": "N33.0E076.4",
+      "lon": 76.4302269,
+      "lat": 33.0436993
+    },
+    {
+      "weather_point_id": "N33.0E077.2",
+      "lon": 77.2280442,
+      "lat": 33.0500988
+    },
+    {
+      "weather_point_id": "N33.0E077.5",
+      "lon": 77.5913912,
+      "lat": 33.0397859
+    },
+    {
+      "weather_point_id": "N33.0E077.6",
+      "lon": 77.6311547,
+      "lat": 33.0520299
+    },
+    {
+      "weather_point_id": "N33.0E077.7",
+      "lon": 77.7365582,
+      "lat": 33.0963117
+    },
+    {
+      "weather_point_id": "N33.1E076.2",
+      "lon": 76.2913982,
+      "lat": 33.1624509
+    },
+    {
+      "weather_point_id": "N33.1E076.3",
+      "lon": 76.3148974,
+      "lat": 33.1335484
+    },
+    {
+      "weather_point_id": "N33.1E077.1",
+      "lon": 77.1684556,
+      "lat": 33.1845603
+    },
+    {
+      "weather_point_id": "N33.1E077.2",
+      "lon": 77.2145,
+      "lat": 33.1319458
+    },
+    {
+      "weather_point_id": "N33.1E077.6",
+      "lon": 77.6570854,
+      "lat": 33.118707
+    },
+    {
+      "weather_point_id": "N33.1E077.7",
+      "lon": 77.7946264,
+      "lat": 33.1962488
+    },
+    {
+      "weather_point_id": "N33.2E077.0",
+      "lon": 77.056012,
+      "lat": 33.2539685
+    },
+    {
+      "weather_point_id": "N33.2E077.1",
+      "lon": 77.1461153,
+      "lat": 33.232375
+    },
+    {
+      "weather_point_id": "N33.2E077.7",
+      "lon": 77.7963065,
+      "lat": 33.2094207
+    },
+    {
+      "weather_point_id": "N33.3E076.9",
+      "lon": 76.9274227,
+      "lat": 33.35168
+    },
+    {
+      "weather_point_id": "N33.3E077.0",
+      "lon": 77.0057874,
+      "lat": 33.3000551
+    },
+    {
+      "weather_point_id": "N33.4E076.8",
+      "lon": 76.8835376,
+      "lat": 33.4704005
+    },
+    {
+      "weather_point_id": "N33.4E076.9",
+      "lon": 76.9079461,
+      "lat": 33.4045426
+    }
+  ],
+  "batches": [
+    {
+      "file": "batch-000.json",
+      "points": 50,
+      "request": "https://api.open-meteo.com/v1/forecast?latitude=30.1976645,30.1628929,30.1279210,30.1831369,30.1576552,30.1749918,30.2980739,30.2579902,30.2324675,30.2918329,30.2694012,30.2593513,30.2906269,30.2137078,30.2509246,30.2891595,30.2931398,30.3999421,30.3777524,30.3508025,30.3746938,30.3558800,30.3569538,30.3461719,30.3298148,30.3749856,30.3344176,30.3352246,30.3249163,30.4131278,30.4727083,30.4941161,30.4608254,30.4209248,30.4238396,30.4854255,30.4389478,30.4270930,30.4535558,30.4989939,30.4218840,30.4832059,30.4522746,30.5675543,30.5694219,30.5222439,30.5773308,30.5338812,30.5693787,30.5990828&longitude=77.2268765,77.3018801,77.4828536,77.5071786,77.6130362,77.7257193,76.9752828,77.0760428,77.1415851,77.2171585,77.3423471,77.4440807,77.5104894,77.6902116,77.7177952,77.9993170,78.0010291,76.9138627,77.0068523,77.1110321,77.2164237,77.3363787,77.4412850,77.5796600,77.6487070,77.7984005,77.8708991,77.9521100,78.0517493,76.8890448,76.9055467,77.0051141,77.1326312,77.2763970,77.3684545,77.4126273,77.5950806,77.6386427,77.7529056,77.8706127,77.9631292,78.0461017,78.1050263,76.7969541,76.8340778,76.9821974,77.0324904,77.1996108,77.2515335,77.3014749&models=gfs_global&hourly=temperature_2m,dew_point_2m,precipitation,snowfall&timezone=GMT&timeformat=unixtime&temperature_unit=celsius&precipitation_unit=mm&past_hours=4&forecast_hours=98",
+      "payload_sha256": "371c697cfd8f81f6f59cfc5cd670e4ac95ed616ab8da64ffbfc608f8972a4254"
+    },
+    {
+      "file": "batch-001.json",
+      "points": 50,
+      "request": "https://api.open-meteo.com/v1/forecast?latitude=30.5952708,30.5743220,30.5662643,30.5646685,30.5380566,30.5109915,30.5769677,30.6920438,30.6695424,30.6669039,30.6663290,30.6047201,30.6561556,30.6238452,30.6274271,30.6051520,30.6265668,30.6557400,30.6349002,30.6734825,30.6629525,30.6474901,30.6994974,30.7874634,30.7243256,30.7879883,30.7116484,30.7123614,30.7807454,30.7700466,30.7844563,30.7619605,30.7561267,30.7035074,30.7845506,30.7750372,30.7541557,30.7036518,30.7192091,30.7454444,30.8223766,30.8262348,30.8207743,30.8393446,30.8131699,30.8028920,30.8374855,30.8982435,30.8363704,30.8883363&longitude=77.4942812,77.5489945,77.6245527,77.7688445,77.8990906,77.9940635,78.0243117,76.5877757,76.6939329,76.7394659,76.8795324,76.9490078,77.0391422,77.1921955,77.2737015,77.3359496,77.4229087,77.5198175,77.6797386,77.7739195,77.8578876,77.9011881,78.0746466,76.4589470,76.5937537,76.6109966,76.7814262,76.8486799,76.9266645,77.0259186,77.1914622,77.2156186,77.3077522,77.4464347,77.5164249,77.6542448,77.7054469,77.8652301,77.9745337,78.0560562,76.3904212,76.4295666,76.5613448,76.6558626,76.7340978,76.8807544,76.9618866,77.0120391,77.1823478,77.2648317&models=gfs_global&hourly=temperature_2m,dew_point_2m,precipitation,snowfall&timezone=GMT&timeformat=unixtime&temperature_unit=celsius&precipitation_unit=mm&past_hours=4&forecast_hours=98",
+      "payload_sha256": "07598057d1f1eea83b04fe3a5f8033190e7850acf87b8a32c704548600abee4e"
+    },
+    {
+      "file": "batch-002.json",
+      "points": 50,
+      "request": "https://api.open-meteo.com/v1/forecast?latitude=30.8230459,30.8184115,30.8583399,30.8466289,30.8988884,30.8812291,30.8827561,30.9454374,30.9670427,30.9079393,30.9655495,30.9567931,30.9871651,30.9212239,30.9012906,30.9761141,30.9393192,30.9931074,30.9522362,30.9473211,30.9077310,30.9312126,30.9613051,30.9700488,30.9076021,31.0632310,31.0639780,31.0819597,31.0442158,31.0057050,31.0084557,31.0858823,31.0815424,31.0193285,31.0781539,31.0998694,31.0402835,31.0167352,31.0181456,31.0587147,31.0407666,31.0947994,31.0969696,31.0549284,31.0451749,31.0672363,31.1895930,31.1525270,31.1101366,31.1920148&longitude=77.3262014,77.4472750,77.7379997,77.8310145,77.9009480,78.0954338,78.1006721,76.4941898,76.5233307,76.6330880,76.7802178,76.8227252,76.9774351,77.0634079,77.1414831,77.2678144,77.3401919,77.4059490,77.5949439,77.6200211,77.7060498,77.8817663,77.9181309,78.0736209,78.1138634,76.0760197,76.1668260,76.2398386,76.3024770,76.4180630,76.5738831,76.6335742,76.7762642,76.8890511,76.9637389,77.0331535,77.1231815,77.2325468,77.3931369,77.4222392,77.5381686,77.6517401,77.7789848,77.8400466,78.0653142,78.1032673,75.9679703,76.0387609,76.1377514,76.2458361&models=gfs_global&hourly=temperature_2m,dew_point_2m,precipitation,snowfall&timezone=GMT&timeformat=unixtime&temperature_unit=celsius&precipitation_unit=mm&past_hours=4&forecast_hours=98",
+      "payload_sha256": "91a808baf1d6aff70af04bd0d908a959374cd4fd4d82996b0623826e49a7f02a"
+    },
+    {
+      "file": "batch-003.json",
+      "points": 50,
+      "request": "https://api.open-meteo.com/v1/forecast?latitude=31.1827626,31.1664912,31.1473678,31.1241415,31.1511532,31.1411229,31.1700252,31.1442765,31.1320612,31.1077105,31.1275059,31.1199331,31.1099510,31.1988293,31.1334365,31.1174023,31.2270126,31.2539320,31.2568138,31.2067978,31.2933593,31.2867060,31.2077926,31.2530862,31.2608384,31.2550282,31.2765913,31.2453080,31.2218365,31.2053423,31.2527687,31.2891990,31.2814059,31.2515009,31.2418525,31.2141428,31.2373115,31.2536661,31.3672679,31.3201205,31.3681785,31.3105159,31.3028926,31.3680670,31.3680200,31.3870445,31.3216156,31.3155183,31.3377519,31.3168906&longitude=76.3157414,76.4696476,76.5854292,76.6695216,76.7540894,76.8800660,76.9718296,77.0362267,77.1643905,77.2103628,77.3483004,77.4626287,77.5560836,77.6586013,77.7616584,77.8102953,75.8861708,75.9425107,76.0638792,76.1692798,76.2503436,76.3621637,76.4267720,76.5419530,76.6945349,76.7059257,76.8863078,76.9200640,77.0875766,77.1888660,77.2697493,77.3351724,77.4979063,77.5279843,77.6840239,77.7952225,77.8940648,77.9696496,75.8565776,75.9139649,76.0447964,76.1616852,76.2542662,76.3799462,76.4504337,76.5410962,76.6368795,76.7364596,76.8127949,76.9808302&models=gfs_global&hourly=temperature_2m,dew_point_2m,precipitation,snowfall&timezone=GMT&timeformat=unixtime&temperature_unit=celsius&precipitation_unit=mm&past_hours=4&forecast_hours=98",
+      "payload_sha256": "1cf3e375b6041d064d9dcdbc993d629abac1fae66948916af79b521f7328dfb5"
+    },
+    {
+      "file": "batch-004.json",
+      "points": 50,
+      "request": "https://api.open-meteo.com/v1/forecast?latitude=31.3087270,31.3099027,31.3963039,31.3727742,31.3286960,31.3376330,31.3839705,31.3676688,31.3032890,31.3119474,31.3779759,31.3516840,31.4790384,31.4410179,31.4399478,31.4009150,31.4632504,31.4743677,31.4537522,31.4924579,31.4076199,31.4174285,31.4409766,31.4491452,31.4781771,31.4658873,31.4150492,31.4757888,31.4681575,31.4875701,31.4565234,31.4830167,31.4644323,31.4628629,31.4739268,31.4335265,31.4057079,31.5416268,31.5592115,31.5441104,31.5033848,31.5493394,31.5085180,31.5414159,31.5363486,31.5226861,31.5677184,31.5260842,31.5131459,31.5924691&longitude=77.0178640,77.1231836,77.2126315,77.3222767,77.4341060,77.5143356,77.6543114,77.7210188,77.9926378,78.0014364,78.3690307,78.4158297,75.7997316,75.8584975,75.9622707,76.0546392,76.1949572,76.2097952,76.3074664,76.4001878,76.5677098,76.6488172,76.7184024,76.8542661,76.9791283,77.0266657,77.1038134,77.2956042,77.3257064,77.4148059,77.5739273,77.6846927,77.7643258,77.8175231,78.1833432,78.2431150,78.3236976,75.7799817,75.8566405,75.9222035,76.0361962,76.1467757,76.2851647,76.3567143,76.4728810,76.5391963,76.6855140,76.7375871,76.8841806,76.9701436&models=gfs_global&hourly=temperature_2m,dew_point_2m,precipitation,snowfall&timezone=GMT&timeformat=unixtime&temperature_unit=celsius&precipitation_unit=mm&past_hours=4&forecast_hours=98",
+      "payload_sha256": "9ece56d8afc299d49e731ac5f8471ab675b8ef634f2c2c205b8e1c9844c40a68"
+    },
+    {
+      "file": "batch-005.json",
+      "points": 50,
+      "request": "https://api.open-meteo.com/v1/forecast?latitude=31.5843368,31.5692696,31.5732689,31.5689925,31.5134308,31.5016576,31.5417579,31.5625228,31.5624251,31.5184854,31.5234895,31.5397151,31.5800421,31.5741419,31.6848686,31.6412773,31.6286218,31.6599268,31.6779023,31.6041900,31.6250041,31.6348846,31.6864565,31.6701068,31.6566684,31.6800452,31.6034287,31.6197718,31.6866491,31.6894370,31.6894255,31.6211176,31.6176749,31.6057254,31.6116886,31.6006726,31.6037519,31.6861375,31.6950924,31.7437693,31.7157136,31.7313949,31.7317404,31.7463664,31.7549003,31.7291828,31.7730607,31.7225114,31.7143280,31.7558937&longitude=77.0686210,77.1366835,77.2724795,77.3114637,77.4155575,77.5495043,77.7908594,77.8825718,77.9811412,78.0955307,78.1388929,78.2723701,78.3892209,78.4501375,75.6794378,75.7562611,75.8390397,75.9397969,76.0953547,76.1942878,76.2356338,76.3416085,76.4261253,76.5885638,76.6382184,76.7290905,76.8251373,76.9271386,77.0703848,77.1119200,77.2574307,77.3429577,77.4442186,77.5013543,78.0277685,78.2848702,78.3289816,78.4999792,78.5130310,75.6672352,75.7658590,75.8631522,75.9336746,76.0426156,76.1007836,76.2974470,76.3970346,76.4142941,76.5281627,76.6095636&models=gfs_global&hourly=temperature_2m,dew_point_2m,precipitation,snowfall&timezone=GMT&timeformat=unixtime&temperature_unit=celsius&precipitation_unit=mm&past_hours=4&forecast_hours=98",
+      "payload_sha256": "8a5f70583495cd5116a96a4fd8073a6e25be366af57e8aa6864bde4f4a088c63"
+    },
+    {
+      "file": "batch-006.json",
+      "points": 50,
+      "request": "https://api.open-meteo.com/v1/forecast?latitude=31.7429348,31.7542380,31.7233188,31.7509898,31.7800601,31.7524883,31.7661822,31.7577446,31.7224057,31.7969020,31.8793467,31.8757110,31.8801994,31.8833632,31.8185620,31.8910476,31.8958010,31.8655239,31.8418881,31.8924249,31.8190365,31.8392910,31.8968344,31.8844687,31.8063360,31.8112950,31.8783183,31.8152657,31.8906375,31.8431989,31.8623547,31.8533741,31.8684323,31.9553908,31.9056940,31.9947148,31.9497122,31.9651635,31.9821917,31.9387610,31.9182944,31.9827782,31.9606326,31.9867724,31.9749081,31.9756574,31.9909017,31.9908982,31.9845909,31.9108579&longitude=76.7095806,76.8710960,76.9378666,77.0023002,77.1922685,77.2416958,77.3562586,78.4695227,78.5083787,78.6387527,75.3931828,75.4188931,75.5156336,75.6340133,75.7723763,75.8312637,75.9637811,76.0371546,76.1808920,76.2252784,76.3809048,76.4349017,76.5836878,76.6534789,76.7044280,76.8560655,76.9121665,77.0071292,77.1487544,77.2454049,77.3019807,78.5939479,78.6095631,75.3832142,75.4242604,75.5347780,75.6135494,75.7899156,75.8953799,75.9397890,76.0351493,76.1593026,76.2096625,76.3617566,76.4634747,76.5213505,76.6704407,76.7472222,76.8286304,76.9125359&models=gfs_global&hourly=temperature_2m,dew_point_2m,precipitation,snowfall&timezone=GMT&timeformat=unixtime&temperature_unit=celsius&precipitation_unit=mm&past_hours=4&forecast_hours=98",
+      "payload_sha256": "19bf0dd1ef1e2ddf85c29a116ca2529d966e89caea7040add92ad4874170773d"
+    },
+    {
+      "file": "batch-007.json",
+      "points": 50,
+      "request": "https://api.open-meteo.com/v1/forecast?latitude=31.9667310,31.9820870,31.9912403,31.9685793,31.9910694,31.9331710,32.0404876,32.0257684,32.0444380,32.0584432,32.0658864,32.0122344,32.0583145,32.0260698,32.0982473,32.0523875,32.0345670,32.0090094,32.0930376,32.0564742,32.0493373,32.0508513,32.0540965,32.0093924,32.0234264,32.0047225,32.0084527,32.0388448,32.0856961,32.0832551,32.0688897,32.0665414,32.0613666,32.0711520,32.1286221,32.1171846,32.1273344,32.1599045,32.1256314,32.1329094,32.1266508,32.1919214,32.1837896,32.1384637,32.1373785,32.1555059,32.1264414,32.1053125,32.1842888,32.1962708&longitude=77.0477778,77.1261912,77.2326655,78.0606048,78.5821227,78.6066710,75.2896191,75.3451090,75.4319160,75.5049405,75.6328420,75.7052298,75.8596597,75.9131594,76.0556823,76.1842494,76.2751204,76.3536970,76.4434906,76.5659281,76.6460045,76.7104357,76.8580458,77.0189368,77.1423247,77.2722261,77.3167938,78.0611413,78.1462917,78.2053254,78.3312574,78.4426505,78.5631416,78.6228758,75.3413367,75.4807912,75.5309964,75.6789470,75.7677716,75.8424387,75.9273226,76.0949047,76.1003852,76.2702666,76.3777931,76.4474416,76.5186988,76.6421340,77.1843683,77.2038132&models=gfs_global&hourly=temperature_2m,dew_point_2m,precipitation,snowfall&timezone=GMT&timeformat=unixtime&temperature_unit=celsius&precipitation_unit=mm&past_hours=4&forecast_hours=98",
+      "payload_sha256": "5b6e6f9509735ec28925b3fdb8f5d9740c3238dc5d8e63950121baba203b676d"
+    },
+    {
+      "file": "batch-008.json",
+      "points": 50,
+      "request": "https://api.open-meteo.com/v1/forecast?latitude=32.1882774,32.1697625,32.1011746,32.1151059,32.2673639,32.2805241,32.2484182,32.2542873,32.2807818,32.2137764,32.2863470,32.2019172,32.2403982,32.2572935,32.2056014,32.2419005,32.2012032,32.2938464,32.2936426,32.2915182,32.2909037,32.2485786,32.3515078,32.3377668,32.3443090,32.3890043,32.3380119,32.3636546,32.3949205,32.3335191,32.3009525,32.3294627,32.3519851,32.3147154,32.3060377,32.3074142,32.3685309,32.3403039,32.3230281,32.4110210,32.4353382,32.4245982,32.4328954,32.4505301,32.4298770,32.4908497,32.4479267,32.4939522,32.4714781,32.4501479&longitude=78.0920243,78.1120584,78.2024401,78.5849043,75.3889879,75.4335588,75.5710900,75.6503770,75.7728871,75.8518415,75.9690891,76.0544158,76.1460467,76.2006883,76.3694702,77.1923710,77.2004616,77.4831488,77.5291381,77.9889984,78.0138248,78.1020734,75.3662018,75.4553121,75.5919268,75.6166819,75.7358517,75.8562021,75.9421283,76.0885663,76.1017530,77.1482724,77.2178181,77.3733282,77.4320655,77.5783168,77.6176284,77.9238016,78.0013596,75.3908893,75.4164666,75.5880093,75.6000849,75.7249318,75.8654314,75.9335312,76.0233415,76.1738259,76.2490552,76.3579916&models=gfs_global&hourly=temperature_2m,dew_point_2m,precipitation,snowfall&timezone=GMT&timeformat=unixtime&temperature_unit=celsius&precipitation_unit=mm&past_hours=4&forecast_hours=98",
+      "payload_sha256": "bfeaccf7a9a98167ab6d28e8d2361ca8802a7a817e23cd871a3e774ac23a8cb3"
+    },
+    {
+      "file": "batch-009.json",
+      "points": 50,
+      "request": "https://api.open-meteo.com/v1/forecast?latitude=32.4661578,32.4495792,32.4904478,32.4802979,32.4149425,32.4305945,32.4362337,32.4498681,32.4113768,32.5556435,32.5253337,32.5326945,32.5553684,32.5727501,32.5187782,32.5866098,32.5973199,32.5509134,32.5740773,32.5776202,32.6289158,32.6611328,32.6271005,32.6060382,32.6788175,32.6278779,32.6473056,32.6954938,32.6846302,32.6405688,32.6057975,32.6444054,32.6755343,32.7326170,32.7384460,32.7883641,32.7372402,32.7702164,32.7443485,32.7762682,32.7685835,32.7615095,32.7075243,32.7372390,32.7526920,32.7835105,32.7758581,32.8577469,32.8584610,32.8235537&longitude=76.4510549,76.5182365,77.0893822,77.1207435,77.2331495,77.6751815,77.7592533,77.8742583,77.9313951,75.5620395,75.6920775,75.7733535,75.8469344,75.9739151,76.0636472,76.1578404,76.2070247,76.9871637,77.0369397,77.1165093,75.5869101,75.6805847,75.8849141,75.9167218,76.0551233,76.1749725,76.2007893,76.6911224,76.7038001,76.8539021,76.9305487,77.1938636,77.2000409,75.5980435,75.6000120,75.7895355,75.8198824,75.9618491,76.0271353,76.1250692,76.4437834,76.5914436,76.6789074,77.1474628,77.2566000,77.3567191,77.4227220,75.7484914,75.8739320,75.9142509&models=gfs_global&hourly=temperature_2m,dew_point_2m,precipitation,snowfall&timezone=GMT&timeformat=unixtime&temperature_unit=celsius&precipitation_unit=mm&past_hours=4&forecast_hours=98",
+      "payload_sha256": "9f39df12d232921af29b782af332ad906d5086950be7d69ce4427da2cc8742fb"
+    },
+    {
+      "file": "batch-010.json",
+      "points": 37,
+      "request": "https://api.open-meteo.com/v1/forecast?latitude=32.8815710,32.8239675,32.8379195,32.8246244,32.8763940,32.9972323,32.9370215,32.9040925,32.9202853,32.9919061,32.9247862,32.9096265,32.9325198,32.9072522,32.9268036,33.0125697,33.0219381,33.0021895,33.0735869,33.0436993,33.0500988,33.0397859,33.0520299,33.0963117,33.1624509,33.1335484,33.1845603,33.1319458,33.1187070,33.1962488,33.2539685,33.2323750,33.2094207,33.3516800,33.3000551,33.4704005,33.4045426&longitude=76.1521574,76.4328097,77.1640483,77.4526793,77.5242672,75.6952467,75.7491075,75.8087388,76.1611889,76.2164220,76.4588382,77.1995295,77.2381591,77.5754202,77.6252046,75.6851527,75.7188849,76.2140301,76.3562904,76.4302269,77.2280442,77.5913912,77.6311547,77.7365582,76.2913982,76.3148974,77.1684556,77.2145000,77.6570854,77.7946264,77.0560120,77.1461153,77.7963065,76.9274227,77.0057874,76.8835376,76.9079461&models=gfs_global&hourly=temperature_2m,dew_point_2m,precipitation,snowfall&timezone=GMT&timeformat=unixtime&temperature_unit=celsius&precipitation_unit=mm&past_hours=4&forecast_hours=98",
+      "payload_sha256": "4a447c1f5ee64c86b33302d28a8fb644d18355ecdfe08a1766a16c044a02902e"
+    }
+  ],
+  "fetched_utc": "2026-12-20T15:09:50Z",
+  "model_runs": [
+    {
+      "source": "https://api.open-meteo.com/data/ncep_gfs013/static/meta.json",
+      "run_started_utc": "2026-12-20T06:00:00Z",
+      "run_available_utc": "2026-12-20T11:22:52Z",
+      "update_interval_hours": 6.0
+    },
+    {
+      "source": "https://api.open-meteo.com/data/ncep_gfs025/static/meta.json",
+      "run_started_utc": "2026-12-20T06:00:00Z",
+      "run_available_utc": "2026-12-20T11:43:52Z",
+      "update_interval_hours": 6.0
+    }
+  ],
+  "model_run_started_utc": "2026-12-20T06:00:00Z"
+}

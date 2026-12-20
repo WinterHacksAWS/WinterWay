@@ -143,7 +143,7 @@ def test_the_table_matches_s3dynamostore():
 FUNCTIONS = {
     "ForecastIngestionFn": ("backend.jobs.handler.lambda_handler", 360, 256, "ForecastIngestionRole", "IngestionLogGroup",
                             {"WW_BUCKET", "WW_TABLE", "WW_STATIC_DATA", "WW_FETCH_ATTEMPTS", "WW_LOG_LEVEL"}),
-    "CoreApiFn": ("backend.api.lambda_entry.lambda_handler", 15, 1024, "CoreApiRole", "CoreApiLogGroup",
+    "CoreApiFn": ("backend.api.lambda_entry.lambda_handler", 15, 2048, "CoreApiRole", "CoreApiLogGroup",
                   {"WW_BUCKET", "WW_TABLE", "WW_STATIC_DATA", "WW_CACHE_DIR", "WW_ALLOWED_ORIGINS", "WW_LOG_LEVEL"}),
 }
 
@@ -280,7 +280,7 @@ def test_api_routes_payload_and_throttling():
     events = R["CoreApiFn"]["Properties"]["Events"]
     routes = sorted((e["Properties"]["Method"], e["Properties"]["Path"]) for e in events.values())
     assert routes == [("GET", "/v1/context"), ("OPTIONS", "/v1/context"), ("OPTIONS", "/v1/routes"), ("OPTIONS", "/{proxy+}"),
-                      ("POST", "/v1/assess"), ("POST", "/v1/context"), ("POST", "/v1/routes")]
+                      ("POST", "/v1/alerts"), ("POST", "/v1/assess"), ("POST", "/v1/context"), ("POST", "/v1/matrix"), ("POST", "/v1/routes")]
     for event in events.values():
         assert event["Type"] == "HttpApi" and event["Properties"]["PayloadFormatVersion"] == "2.0"
         assert event["Properties"]["ApiId"] == {"Ref": "HttpApi"}
@@ -551,7 +551,10 @@ def test_nothing_existing_changed():
                  "IngestionMissingAlarm"):
         assert R[name] == before["Resources"][name], name
     old, new = before["Resources"]["CoreApiFn"]["Properties"], R["CoreApiFn"]["Properties"]
-    assert {k: v for k, v in new.items() if k not in ("Events", "Description")} == {k: v for k, v in old.items() if k not in ("Events", "Description")}
+    # E8: twice the memory, for a whole processor. Loading Himachal's roads on a cold start has to fit inside 15 s.
+    assert (old["MemorySize"], new["MemorySize"]) == (1024, 2048)
+    changed = ("Events", "Description", "MemorySize")
+    assert {k: v for k, v in new.items() if k not in changed} == {k: v for k, v in old.items() if k not in changed}
     assert all(new["Events"][k] == v for k, v in old["Events"].items())
     assert R["CoreApiRole"]["Properties"]["Policies"][0] == before["Resources"]["CoreApiRole"]["Properties"]["Policies"][0]
     old_api = {k: v for k, v in before["Resources"]["HttpApi"]["Properties"].items()}

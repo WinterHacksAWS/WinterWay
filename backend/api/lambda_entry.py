@@ -82,7 +82,7 @@ STATIC_FOLDERS = ("route", "terrain", "evidence", "replay")  # Never "live".
 LINKED_FOLDERS = ("areas",)  # Read-only and large: linked, not copied (E6).
 _FOLDER = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
 _AREA_FOLDER = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
-LOGGED_PATHS = ("/v1/context", "/v1/assess", "/v1/routes")
+LOGGED_PATHS = ("/v1/context", "/v1/assess", "/v1/routes", "/v1/matrix", "/v1/alerts")
 _HEADERS = {"Content-Type": "application/json", "Cache-Control": "no-store"}
 _HEALTH = validator("LivePipelineHealth")
 MIN_GZIP_BYTES = 1024  # Smaller replies fit in one packet; compressing them gains nothing.
@@ -199,7 +199,7 @@ def _with_area_health(reply: dict, now: datetime) -> dict:
 def _needs_area_weather(method: str, path: str, body: bytes) -> bool:
     """Whether this request will build an area context. Only those fetch the area forecast, and only with
     the any-route gate open: with it closed the request is refused anyway, so nothing is read (AP-21)."""
-    if method != "POST" or path not in ("/v1/context", "/v1/assess"):
+    if method != "POST" or path not in ("/v1/context", "/v1/assess", "/v1/matrix", "/v1/alerts"):
         return False
     if not gates.any_route_allowed():
         return False

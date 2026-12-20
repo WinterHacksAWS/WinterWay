@@ -16,15 +16,16 @@
   --rule: #ffffff24;
   --muted: #bdc8d4;
   --warning: #ffd21f;
-  /* Official road access. Unverified keeps the route colour, so the map reads as it always has. */
-  --open: #5fd39a;
-  --restricted: #ffa45c;
+  /* Official road access. Blue and violet, so that the green of a low weather level never reads as "open". */
+  --unverified: #dfe6ee;
+  --open: #6fb7ff;
+  --restricted: #c9a2ff;
   --closed: #ff7b73;
   /* Modelled winter exposure, the API's grades. Never the access colours: the two are kept apart (PRD 13). */
-  --tier-low: #7ab8ff;
-  --tier-moderate: #ffe066;
-  --tier-elevated: #ff9a3d;
-  --tier-high: #ff4f6d;
+  --tier-low: #62c68a;
+  --tier-moderate: #ffab3d;
+  --tier-elevated: #ff8552;
+  --tier-high: #ff5f64;
   --tier-unknown: #8d99a6;
   --control: 8px;
   --surface: 12px;

@@ -80,7 +80,7 @@ def test_routes_context_and_assess_fit_the_contract(data, gate):
     assert {s["section"] for s in ctx["segments"]} == {"AREA_ROAD"}
     assert ctx["capabilities"]["any_route"]["area_version"] == found["area_version"]
     assert all("name" in p for p in ctx["weather_points"])
-    assert answer["exposure_assessment"] == "ASSESSED"  # The owner's snowfall rule (E7) grades found roads too.
+    assert answer["exposure_assessment"] == "ASSESSED"  # The owner's levels (E8) grade found roads too.
 
 
 @pytest.mark.parametrize(("place", "status", "note"), [
@@ -157,7 +157,7 @@ def test_trip_lengths(data, gate):
 
 
 def test_a_late_trip_past_the_forecast_is_marked_as_today(data, gate):
-    _, _, ctx, answer = planned(data, AVALON, CEDAR, day="2026-12-20", departure="18:00", stay=120)
+    _, _, ctx, answer = planned(data, AVALON, CEDAR, day="2026-12-22", departure="18:00", stay=120)
     assert answer["missing"] and any("OUTSIDE_DATA_COVERAGE" in r for m in answer["missing"] for r in m["reasons"])
 
 
@@ -287,7 +287,7 @@ def test_with_the_gate_closed_other_roads_are_unavailable(data):
     assert "any_route" not in stored["capabilities"]
 
 
-def test_with_the_gate_open_the_stored_trip_only_gains_the_capability(data, gate, not_assessed_release):
+def test_with_the_gate_open_the_stored_trip_only_gains_the_capability(data, gate, not_assessed_release, earlier_window):
     """AT-01 with the gate open: the stored answers are the same, apart from capabilities.any_route.
 
     The reference answers were recorded under the rule-free release, so they are compared under it (as in

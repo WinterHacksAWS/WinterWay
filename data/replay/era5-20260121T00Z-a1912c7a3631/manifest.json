@@ -1,10 +1,8 @@
 {
   "format": "ww.replay-manifest.v1",
   "mode": "HISTORICAL_REPLAY",
-  "status": "CANDIDATE",
-  "not_accepted_because": [
-    "No approved exposure rules exist, so no real trip has been evaluated on it."
-  ],
+  "status": "ACCEPTED",
+  "accepted": {"by": "Project Owner", "on": "2026-12-20", "decision": "E8 in docs/decisions.md: shown only as a labelled historical example"},
   "replay_id": "era5-20260121T00Z-a1912c7a3631",
   "label": "Historical reanalysis",
   "provider": "open-meteo",

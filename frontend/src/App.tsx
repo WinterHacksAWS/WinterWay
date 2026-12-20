@@ -3,16 +3,16 @@ import { usePage } from "./navigation.ts";
 import { About, Sources } from "./Reading.tsx";
 import { Guard } from "./Guard.tsx";
 import { keptRoute, offeredDays, useTrip, type Plan } from "./useTrip.ts";
+import { useGrid } from "./useGrid.ts";
 import type { Failure } from "./api.ts";
 import type { ContextResponse } from "./contract/ww.v1.ts";
 import { PlanFields } from "./PlanFields.tsx";
+import { Storm } from "./Storm.tsx";
 import { Journey, type Tab } from "./Journey.tsx";
 import { Problem } from "./Problem.tsx";
 import { SiteHeader, type Here } from "./SiteHeader.tsx";
 import { NoticesHero } from "./Notices.tsx";
 import { DraftDownload } from "./TripSheet.tsx";
-
-const narrow = () => window.matchMedia?.("(max-width:800px)").matches ?? false;
 
 /** What a refusal offers instead (ANY_ROUTE_PRD section 10), or null. */
 function offerFor(failure: Failure, plan: Plan | null, base: ContextResponse | null, update: (p: Plan) => void) {
@@ -71,8 +71,18 @@ export function App() {
     original !== null && plan && plan.stay !== original
       ? { stay: original, act: () => { setPlan({ ...plan, stay: original }); keepOriginal(null); } }
       : null;
-  // On a phone the planner opens on its map, as the design does; on a wider screen, on the itinerary.
-  const [tab, setTab] = useState<Tab>(() => (narrow() ? "map" : "time"));
+  // The other days and hours, once the trip itself is on screen, so they never hold it up.
+  const grid = useGrid(context, plan, home && !!result && !busy);
+  const [before, keepBefore] = useState<Plan | null>(null); // The plan before one was tried from the grid
+  const tryPlan = (change: Pick<Plan, "date" | "time" | "stay">) => {
+    if (!plan) return;
+    keepBefore((kept) => kept ?? plan);
+    setPlan({ ...plan, date: change.date, time: change.time, stay: change.stay });
+  };
+  const planBack = before && plan && before.route?.key === plan.route?.key && before.from === plan.from && before.to === plan.to &&
+    [before.date, before.time, before.stay].join() !== [plan.date, plan.time, plan.stay].join()
+    ? () => { setPlan(before); keepBefore(null); } : null;
+  const [tab, setTab] = useState<Tab>("risk"); // The planner opens on its risk analysis (E9).
   const planning = home && !!fields && !!plan && !over;
   const shown = planning && !!result && !busy && !failure && !!plan?.time;
   // Without a trip on screen there is nothing to go back to, so the fields stay open in the page.
@@ -85,12 +95,13 @@ export function App() {
   useEffect(() => {
     if (editing && !inline) sheet.current?.querySelector<HTMLElement>("select, input")?.focus();
   }, [editing]);
+  const storm = page.name === "storm"; // A past day, loaded on its own: no live trip is asked for or shown beside it.
   const here: Here = home || linked ? "plan" : page.name === "notices" || page.name === "data" || page.name === "about" ? page.name : null;
   return (
     <div className={notices ? "app onCover" : "app"}>
       <SiteHeader here={here} />
-      <main tabIndex={-1} aria-busy={busy} className={shown ? "workspace" : notices ? "noticesPage" : !home ? "reading" : "standalone"}>
-        {notices && <NoticesHero />}
+      <main tabIndex={-1} aria-busy={busy} className={shown || storm ? "workspace" : notices ? "noticesPage" : !home ? "reading" : "standalone"}>
+        {notices && <NoticesHero context={context} chosen={plan?.route ?? null} />}
         {planning && (
           <section
             ref={sheet}
@@ -121,7 +132,9 @@ export function App() {
           </section>
         )}
         {planning && editing && !inline && <div className="scrim" aria-hidden="true" onClick={close} />}
-        {invalidLink || page.name === "invalid" ? (
+        {storm ? (
+          <Storm tab={tab} setTab={setTab} />
+        ) : invalidLink || page.name === "invalid" ? (
           <section role="alert" className="problem">
             <h2>This trip link is unavailable</h2>
             <p>Choose towns and a day from the current forecast.</p>
@@ -200,6 +213,9 @@ export function App() {
                 onEdit={() => edit(true)}
                 onStay={chooseStay}
                 restore={restore}
+                grid={grid}
+                onPlan={tryPlan}
+                planBack={planBack}
               />
             </Guard>
           )

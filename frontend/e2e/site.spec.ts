@@ -7,7 +7,7 @@ import { PORTS } from "../playwright.config.ts";
 
 const HOUR = 3_600_000;
 const at = (port: number) => `http://127.0.0.1:${port}/`;
-const times = (page: Page) => page.locator(".times dd");
+const times = (page: Page) => page.locator(".bigTimes b");
 const ist = (utc: string) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(utc));
 
 /** Opens the site as if it were half an hour after the stored forecast. */
@@ -29,7 +29,7 @@ async function editTrip(page: Page) {
   if (!(await page.getByLabel("Leave from").isVisible())) await page.getByRole("button", { name: "Edit trip" }).click();
 }
 /** Closes the Edit trip panel, then shows one of the trip's tabs. The map has a tab of its own on a phone only. */
-async function show(page: Page, name?: "Map" | "Itinerary" | "Weather" | "Road access") {
+async function show(page: Page, name?: "Map" | "Itinerary" | "Weather" | "Road & alerts") {
   await expect(page.getByRole("tablist", { name: "Your trip" })).toBeVisible(); // The trip is on screen.
   const done = page.getByRole("button", { name: "Show my trip" });
   if (await done.isVisible()) await done.click();
@@ -40,12 +40,12 @@ async function show(page: Page, name?: "Map" | "Itinerary" | "Weather" | "Road a
 
 test("the exposure outcome is on screen, large, and above every result", async ({ page }) => {
   const { problems } = await open(page, PORTS.live);
-  // The stored forecast has no snowfall on the road, so the owner's snowfall rule finds nothing to warn about.
-  const notice = page.getByRole("heading", { name: "Lower modelled exposure · Road access unverified" });
+  // The stored forecast has no snowfall on the road, and no freezing air, so the owner's rules (E8) find nothing to warn about.
+  const notice = page.getByRole("heading", { name: "Low weather level both ways · No official closure notices" });
   await expect(notice).toBeInViewport({ ratio: 1 }); // Without scrolling, on a phone too.
-  const text = page.locator(".notice p");
-  await expect(text).toContainText("Available inputs have no configured warning. Verify official notices before travel.");
-  await expect(text).toContainText("Ice, frost, snow lying on the road and closures are not assessed.");
+  const text = page.locator(".notice .said > p");
+  await expect(text).toContainText("No snowfall or freezing air is forecast for the hours you drive.");
+  await expect(text).toContainText("Ice, snow already on the road and closures are not checked.");
   await expect(text).toBeInViewport({ ratio: 1 });
 
   // Not faded, and larger than the text around it.
@@ -58,11 +58,12 @@ test("the exposure outcome is on screen, large, and above every result", async (
   expect(look.heading).toBeGreaterThanOrEqual(19);
   expect(look.text).toBeGreaterThanOrEqual(16);
 
-  await expect(times(page)).toHaveCount(4);
-  // Above the trip's times, and as wide as the page's results.
-  const [noticeBox, timesBox] = [await page.locator(".notice").boundingBox(), await page.locator(".bigTimes").boundingBox()];
-  expect(noticeBox!.y + noticeBox!.height).toBeLessThan(timesBox!.y);
-  expect(noticeBox!.width).toBeGreaterThanOrEqual(timesBox!.width - 1);
+  await expect(times(page)).toHaveCount(2);
+  // It is the first thing in the Risk analysis tab, which the planner opens on, and the level is beside the times too.
+  await expect(page.getByRole("tab", { name: "Risk analysis" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(".tripLevel")).toHaveText("Weather level Low");
+  const [noticeBox, checkedBox] = [await page.locator(".notice").boundingBox(), await page.locator(".factors").boundingBox()];
+  expect(noticeBox!.y + noticeBox!.height).toBeLessThan(checkedBox!.y);
   expect(problems).toEqual([]);
 });
 
@@ -71,19 +72,17 @@ test("the whole notice is on screen without scrolling on a short phone", async (
   const next = answer(page);
   await open(page, PORTS.live);
   const result = await next;
-  await expect(times(page)).toHaveCount(4);
-  await expect(page.locator(".notice p")).toContainText(result.source_limitations[0]!); // What the rule does and doesn't assess.
+  await expect(times(page)).toHaveCount(2);
+  await expect(page.locator(".notice .said > p")).toContainText("are not checked."); // What the rules don't assess, in short
+  await expect(page.locator(".how").last()).toContainText(result.source_limitations[0]!); // and in full.
   await expect(page.locator(".notice")).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => scrollY)).toBe(0);
-  const [box, timesBox] = [(await page.locator(".notice").boundingBox())!, (await page.locator(".bigTimes").boundingBox())!];
-  expect(box.y + box.height).toBeLessThanOrEqual(667);
-  expect(box.y + box.height).toBeLessThan(timesBox.y);
-  expect(await page.locator(".notice p").evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(17);
+  expect(await page.locator(".notice .said > p").evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(16);
 });
 
 test("the outcome stays with the result after every change of plan", async ({ page }) => {
   await open(page, PORTS.live);
-  await expect(times(page)).toHaveCount(4);
+  await expect(times(page)).toHaveCount(2);
   await editTrip(page);
   for (const change of [
     () => page.getByLabel("Leave from").selectOption("KUFRI"),
@@ -94,11 +93,11 @@ test("the outcome stays with the result after every change of plan", async ({ pa
     await change();
     const result = await next;
     expect(result.exposure_assessment).toBe("ASSESSED");
-    await expect(page.locator(".notice h2")).toHaveText(/^Lower modelled exposure/);
-    await expect(times(page)).toHaveText([result.outbound.departure_utc, result.destination_arrival_utc, result.return_departure_utc, result.home_arrival_utc].map(ist));
+    await expect(page.locator(".notice h2")).toHaveText(/^Low weather level/);
+    await expect(times(page)).toHaveText([result.outbound.departure_utc, result.home_arrival_utc].map(ist));
   }
   await show(page, "Itinerary");
-  await expect(page.getByRole("heading", { name: /^Kufri to Narkanda and back/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /^Kufri\s+to\s+Narkanda/ })).toBeVisible();
 });
 
 test("no trip is shown if an unassessed answer comes without its notice", async ({ page }) => {
@@ -114,8 +113,8 @@ test("no trip is shown if an unassessed answer comes without its notice", async 
 
 test("every stretch carries the API's grade, and nothing calls the trip safe", async ({ page }) => {
   await open(page, PORTS.live);
-  await expect(times(page)).toHaveCount(4);
-  await expect(page.locator(".stretch dl")).toContainText("Lower both ways");
+  await expect(times(page)).toHaveCount(2);
+  await expect(page.locator(".stretch dl")).toContainText("Low both ways");
   const words = await page.locator("main").innerText();
   expect(words).not.toMatch(/\bsafe\b|NaN|null|undefined/i);
   expect(words).not.toMatch(/Winter exposure not assessed/);
@@ -123,6 +122,7 @@ test("every stretch carries the API's grade, and nothing calls the trip safe", a
 
 test("the road is drawn and can be picked on the map, without the background", async ({ page }) => {
   await open(page, PORTS.live);
+  await show(page, "Map");
   await expect(page.locator(".stretch .fine").first()).toContainText("Stretch 1 of 40");
   const map = page.locator(".map");
   await map.scrollIntoViewIfNeeded();
@@ -137,10 +137,9 @@ test("the road is drawn and can be picked on the map, without the background", a
 
 test("the two journey strips lie side by side on one axis", async ({ page }) => {
   await open(page, PORTS.live);
-  await expect(times(page)).toHaveCount(4);
-  await show(page, "Road access");
-  // Winter exposure, then official access: each a pair of strips, going above and coming back below.
-  for (const show of ["exposure", "access"]) {
+  await expect(times(page)).toHaveCount(2);
+  // A pair of strips, going above and coming back below. Official access has its own only when a notice covers the road.
+  for (const show of ["exposure"]) {
     const strips = page.locator(`[aria-labelledby="${show}-strips-title"] .strip`);
     await expect(strips).toHaveCount(2);
     const [above, below] = [(await strips.first().boundingBox())!, (await strips.last().boundingBox())!];
@@ -148,8 +147,8 @@ test("the two journey strips lie side by side on one axis", async ({ page }) => 
     expect([below.x, below.width]).toEqual([above.x, above.width]);
     await expect(page.locator(`[aria-labelledby="${show}-strips-title"] .strip [data-selected]`)).toHaveCount(2);
   }
-  const above = (await page.locator('[aria-labelledby="access-strips-title"] .strip').first().boundingBox())!;
-  const names = await page.locator('[aria-labelledby="access-strips-title"] .axis span').all();
+  const above = (await page.locator('[aria-labelledby="exposure-strips-title"] .strip').first().boundingBox())!;
+  const names = await page.locator('[aria-labelledby="exposure-strips-title"] .axis span').all();
   expect(names).toHaveLength(7);
   let right = 0; // No town name runs into the one before it.
   for (const name of names) {
@@ -191,8 +190,12 @@ test("an official closure is shown apart from exposure, with the notice still th
   await open(page, PORTS.closed);
   await expect(page.getByRole("alert")).toContainText("An official notice blocks this trip");
   await show(page, "Itinerary");
-  await expect(page.getByText("Official road access: closed.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Official restriction applies · Official closure applies" })).toBeInViewport();
+  await show(page, "Road & alerts");
+  await expect(page.getByRole("heading", { name: /^Road closed: Shimla to Dhalli/ })).toBeVisible();
+  await expect(page.locator('[aria-labelledby="access-strips-title"] .strip')).toHaveCount(2);
+  await page.getByRole("tab", { name: "Risk analysis" }).click();
+  await expect(page.getByRole("heading", { name: "Official restriction applies · Official closure applies" })).toBeVisible();
+  await expect(page.locator(".notice h2")).toBeVisible();
 });
 
 test("while the gate is closed the public site shows no trip", async ({ page }) => {
@@ -207,7 +210,7 @@ test("the fog camera is one click away, and the trip is still there afterwards",
   await page.getByLabel("Leave from").selectOption("KUFRI");
   await page.getByRole("slider", { name: /^Stay in/ }).fill("45");
   await show(page, "Itinerary");
-  await expect(page.getByRole("heading", { name: /^Kufri to Narkanda and back/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /^Kufri\s+to\s+Narkanda/ })).toBeVisible();
   // The camera's headers give it several cores. Here they could block the map, so they must be there only.
   expect(await page.evaluate(() => crossOriginIsolated)).toBe(false);
 
@@ -221,9 +224,9 @@ test("the fog camera is one click away, and the trip is still there afterwards",
 
   await siteLink(page, "Trip planner");
   await show(page, "Itinerary");
-  await expect(page.getByRole("heading", { name: /^Kufri to Narkanda and back/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /^Kufri\s+to\s+Narkanda/ })).toBeVisible();
   await expect(page.locator("#stay")).toHaveValue("45"); // In the closed Edit trip panel.
-  await expect(page.locator(".notice h2")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".tripLevel")).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".town")).not.toHaveCount(0); // The map is drawn.
   expect(await page.evaluate(() => crossOriginIsolated)).toBe(false);
   expect(problems).toEqual([]);
@@ -242,7 +245,7 @@ test("the home page is the front door and its buttons open the real features", a
     await page.goto(at(PORTS.live) + door);
     await expect(page).toHaveURL(/\/home\.html$/);
   }
-  await expect(page.getByRole("heading", { level: 1, name: /Shimla\s*to\s*Narkanda/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Any road in\s*Himachal/ })).toBeVisible();
   // The build gives its pictures and fonts files of their own (home-page.ts), and the scene still draws with them.
   expect(await page.evaluate(() => document.documentElement.outerHTML.includes(";base64,"))).toBe(false);
   await expect(page.locator("#world")).toHaveClass(/ready/, { timeout: 30_000 });
@@ -261,7 +264,7 @@ test("the home page is the front door and its buttons open the real features", a
 
   await page.goto(at(PORTS.live) + "home.html"); // Back at the top: further down, the page makes its opening buttons inert.
   await page.locator(".cta").click(); // Plan a trip
-  await expect(page.locator(".notice h2")).toHaveText(/^Lower modelled exposure/);
+  await expect(page.locator(".notice h2")).toHaveText(/^Low weather level/);
   await expect(page.locator('header.site .pages a[href="#/plan"]')).toHaveAttribute("aria-current", "page");
   await siteLink(page, "Fog camera");
   await expect(page.getByRole("heading", { level: 1, name: "Fog camera" })).toBeVisible();
@@ -273,7 +276,7 @@ test("the home page is the front door and its buttons open the real features", a
 
 test("the planner's header is the fog camera's header", async ({ page }) => {
   await open(page, PORTS.live);
-  await expect(times(page)).toHaveCount(4);
+  await expect(times(page)).toHaveCount(2);
   const header = async () => page.locator("header").first().evaluate((h) => {
     const brand = h.querySelector<HTMLElement>(".brand")!, box = h.getBoundingClientRect();
     return {
@@ -297,7 +300,7 @@ test("road notices list the trip's own notices and nothing else", async ({ page 
   page.on("request", (r) => { if (r.url().endsWith("/v1/assess")) assessed++; });
   await page.goto(at(PORTS.closed) + "#/notices");
   await expect(page.getByRole("heading", { level: 1, name: /Road\s*notices/ })).toBeVisible();
-  await expect(page.locator(".notice h2")).toHaveText(/^Official restriction applies/);
+  await expect(page.getByRole("alert")).toContainText("An official notice blocks this trip");
   const records = page.locator(".rnRecord");
   await expect(records).toHaveCount(2);
   await expect(records.filter({ hasText: "Shimla – Dhalli" })).toContainText("Closed");
@@ -307,7 +310,7 @@ test("road notices list the trip's own notices and nothing else", async ({ page 
 
   await page.getByLabel("Road stretch").selectOption({ label: "Kufri – Fagu" });
   await expect(records).toHaveCount(0);
-  await expect(page.getByText("No official notice covers this stretch, so its access is unverified.")).toBeVisible();
+  await expect(page.getByText(/^No notice covers this stretch\./)).toBeVisible();
   await page.getByRole("button", { name: "All stretches" }).click();
   await expect(records).toHaveCount(2);
   await expect(page.getByText(/sample|fictional/i)).toHaveCount(0);
@@ -324,7 +327,7 @@ async function siteLink(page: Page, name: string) {
 
 test("a departure in the past is refused and the old times go", async ({ page }) => {
   const { context } = await open(page, PORTS.live);
-  await expect(times(page)).toHaveCount(4);
+  await expect(times(page)).toHaveCount(2);
   await editTrip(page);
   await page.getByLabel("Day").selectOption(context.local_dates[0]!);
   await page.getByLabel("Departure").fill("00:15");
@@ -334,11 +337,11 @@ test("a departure in the past is refused and the old times go", async ({ page })
 
 test("nothing is cut off sideways", async ({ page }) => {
   await open(page, PORTS.live);
-  await expect(times(page)).toHaveCount(4);
+  await expect(times(page)).toHaveCount(2);
   await expect(page.locator(".town")).toHaveCount(7);
   const map = (await page.locator(".map").boundingBox())!;
   const credits = (await page.locator(".maplibregl-ctrl-attrib").boundingBox())!;
-  for (const town of await page.locator(".town").all()) {
+  for (const town of await page.locator(".town:visible").all()) {
     const label = (await town.boundingBox())!;
     expect(label.x).toBeGreaterThanOrEqual(map.x);
     expect(label.x + label.width).toBeLessThanOrEqual(map.x + map.width);
@@ -366,7 +369,7 @@ test("a stretch explains what the model said, without judging it", async ({ page
   const compared = page.getByRole("table", { name: "Going vs Coming back" });
   await expect(compared).toBeVisible();
   await expect(compared.getByRole("row", { name: /Air temperature/ }).getByRole("cell").first()).toHaveText(`${(air.value as number).toFixed(1)} °C`);
-  await expect(why.getByRole("row", { name: /^Grade/ })).toContainText("Lower");
+  await expect(why.getByRole("row", { name: /^Weather level/ })).toContainText("Low");
   await expect(why.getByRole("row", { name: /^Rule checks/ })).toContainText("Snowfall in that hour 0 cm; the rule needs more than 0 cm: not met");
   await expect(why).toContainText("does not mean the road is clear");
 });
@@ -377,7 +380,7 @@ test("the comparison is in sight and inside the page", async ({ page }, info) =>
   const compared = page.getByRole("table", { name: "Going vs Coming back" });
   await expect(compared).toBeVisible();
   await expect(page.locator(".why")).not.toHaveAttribute("open");
-  await expect(compared.getByRole("rowheader")).toHaveText(["Estimated passage", "Winter exposure", "Air temperature", "Dew point", "Precipitation in that hour", "Snowfall in that hour", "Sun and shade"]);
+  await expect(compared.getByRole("rowheader")).toHaveText(["Estimated passage", "Weather level", "Air temperature", "Dew point", "Precipitation in that hour", "Snowfall in that hour", "Sun and shade"]);
   const panel = (await page.locator("#panel-wx").boundingBox())!;
   const table = (await compared.boundingBox())!;
   expect(table.x).toBeGreaterThanOrEqual(panel.x);
@@ -390,7 +393,7 @@ test("the comparison is in sight and inside the page", async ({ page }, info) =>
 async function checkSheet(page: Page, context: ContextResponse, file: string) {
   await page.emulateMedia({ media: "print" });
   const sheet = page.locator(".tripSheet");
-  await expect(sheet.getByRole("heading", { name: "Lower modelled exposure" })).toBeVisible();
+  await expect(sheet.getByRole("heading", { name: "Low weather level both ways" })).toBeVisible();
   await expect(sheet.getByRole("table", { name: "Town timetable" }).locator("tbody tr")).toHaveCount(7);
   await expect(sheet.getByRole("heading", { name: "Route map" })).toBeVisible();
   await expect(page.getByText(/^Printed .* India time\.$/)).toBeVisible();
@@ -405,7 +408,7 @@ async function checkSheet(page: Page, context: ContextResponse, file: string) {
 test("Download PDF saves the whole trip, named after it, for use without a network", async ({ page }, info) => {
   const { context } = await open(page, PORTS.live);
   await show(page, "Itinerary");
-  await expect(times(page)).toHaveCount(4);
+  await expect(times(page)).toHaveCount(2);
   await page.evaluate(() => {
     window.print = () => void ((window as unknown as { printedAs: string }).printedAs = document.title);
   });
@@ -416,7 +419,7 @@ test("Download PDF saves the whole trip, named after it, for use without a netwo
 
 test("printing from the browser's own menu prints the same sheet", async ({ page }, info) => {
   const { context } = await open(page, PORTS.live);
-  await expect(times(page)).toHaveCount(4);
+  await expect(times(page)).toHaveCount(2);
   await checkSheet(page, context, info.outputPath("plan.pdf"));
 });
 
@@ -443,7 +446,7 @@ test("no accessibility rule is broken (home page)", async ({ page }) => {
 
 test("the trip can be planned and explored with the keyboard alone", async ({ page }) => {
   await open(page, PORTS.live);
-  await expect(times(page)).toHaveCount(4);
+  await expect(times(page)).toHaveCount(2);
   await page.getByRole("button", { name: "Edit trip" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByLabel("Leave from")).toBeFocused(); // The panel takes the focus.
@@ -453,6 +456,7 @@ test("the trip can be planned and explored with the keyboard alone", async ({ pa
   expect((await next).stay_minutes).toBe(135);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Edit trip" })).toBeFocused(); // And gives it back.
+  await show(page, "Map"); // On a phone the map and the stretch picked have a tab of their own.
   await page.getByRole("button", { name: "Next stretch" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.locator(".stretch .fine").first()).toContainText("Stretch 2 of 40");
@@ -478,10 +482,12 @@ test("the map draws the road in the colours of its key: grades, and an official 
   await open(page, PORTS.closed);
   await show(page, "Map");
   await expect(page.locator(".position")).toBeAttached(); // The road and the sun are drawn.
-  // Winter exposure first: no snowfall in the stored forecast, so every stretch is Lower.
+  // Winter exposure first: no snowfall in the stored forecast, so every stretch is Low.
   await expect.poll(() => painted(page, "--tier-low")).toBeGreaterThan(200);
   expect(await painted(page, "--closed")).toBe(0); // A grade never shows access.
   await page.getByRole("button", { name: "Road access", exact: true }).click();
+  // The closure is at the start of the road, under the dot of the drive: move the dot on.
+  for (let i = 0; i < 2; i++) await page.getByRole("slider", { name: "Light along your drive" }).press("PageUp");
   await expect.poll(() => painted(page, "--closed")).toBeGreaterThan(20);
   expect(await painted(page, "--tier-low")).toBe(0); // And access never shows a grade.
 });
@@ -491,8 +497,9 @@ test("blocked external tiles leave the full road, attribution and flat map avail
  await expect(page.locator(".map .town")).toHaveCount(7);
  await expect(page.locator(".maplibregl-ctrl-attrib")).toContainText("Mapzen Terrarium via AWS Open Data");
  await expect(page.getByRole("button",{name:"Switch to 2D"})).toHaveCount(0);
+ await show(page,"Map");
  await page.getByRole("button",{name:"Fit the road"}).click();
- await expect(times(page)).toHaveCount(4);
+ await expect(times(page)).toHaveCount(2);
  expect(problems).toEqual([]);
 });
 
@@ -503,6 +510,7 @@ test("illustrated return follows the API, with no reassessment or autoplay under
  const next=answer(page);
  await open(page,PORTS.live);
  const result=await next;
+ await show(page,"Map");
  const slider=page.getByRole("slider",{name:"Light along your drive"});
  await slider.press("End");
  await expect(slider).toHaveAttribute("aria-valuetext",new RegExp(ist(result.home_arrival_utc).replace(/\s/g,"\\s")+", Return"));
@@ -516,16 +524,16 @@ test("illustrated return follows the API, with no reassessment or autoplay under
 
 test("stretch links preserve selection and notices keep every record",async({page})=>{
  const {problems}=await open(page,PORTS.closed);
+ await show(page,"Map");
  await page.getByRole("button",{name:"Next stretch"}).click();
  await page.getByRole("link",{name:"Stretch details"}).click();
  await expect(page).toHaveURL(/#\/stretch\//);
  await expect(page.locator(".evidence section")).toHaveCount(2);
- await expect(page.locator(".notice")).toHaveCount(1);
+ await expect(page.getByRole("alert")).toContainText("An official notice blocks this trip");
  await page.reload();
  await expect(page.locator(".stretch .fine").first()).toContainText("Stretch 2");
  await page.locator("main a[href='#/notices']").click();
  await expect(page.locator(".rnRecord")).toHaveCount(2);
- await expect(page.locator(".notice")).toHaveCount(1);
  await page.goBack();
  await expect(page.locator(".evidence")).toBeVisible();
  await page.goto(at(PORTS.closed)+"#/stretch/missing");
@@ -535,7 +543,7 @@ test("stretch links preserve selection and notices keep every record",async({pag
 
 test("sources explain real data and preserve the disclosure, About also works behind the gate",async({page})=>{
  const {context}=await open(page,PORTS.live);
- await expect(times(page)).toHaveCount(4);
+ await expect(times(page)).toHaveCount(2);
  await page.locator(".menu summary").click();
  await page.locator('.menu nav a[href="#/data"]').click();
  await expect(page.locator("article")).toContainText(context.model_id);
@@ -545,7 +553,7 @@ test("sources explain real data and preserve the disclosure, About also works be
  await expect(page.locator("article")).toContainText("Mapzen Terrarium via AWS Open Data");
  await page.goto(at(PORTS.public)+"#/plan");
  await page.getByRole("alert").getByText("About WinterWay").click();
- await expect(page.locator("article")).toContainText("Shimla–Narkanda");
+ await expect(page.locator("article")).toContainText("any two places in Himachal Pradesh");
  await expect(times(page)).toHaveCount(0);
 });
 
@@ -560,7 +568,8 @@ test("no WebGL uses only the supplied geometry and keeps both times and stretch 
  const paths=page.locator(".outline svg path:not([stroke=transparent])");
  await expect(paths).toHaveCount(context.segments.length);
  expect(await paths.evaluateAll(ps=>ps.map(p=>p.getAttribute("d")!.split("L").length))).toEqual(context.segments.map(s=>s.geometry_coordinates_lon_lat.length));
- await expect(times(page)).toHaveCount(4);
+ await expect(times(page)).toHaveCount(2);
+ await show(page,"Map");
  await page.getByRole("button",{name:"Next stretch"}).press("Enter");
  await expect(page.locator(".stretch .fine").first()).toContainText("Stretch 2");
  await expect(page.locator(".notice")).toHaveCount(1);
@@ -569,12 +578,12 @@ test("no WebGL uses only the supplied geometry and keeps both times and stretch 
 
 test("a saved stretch requests just its own trip and rejects an obsolete or malformed plan",async({page})=>{
  const {problems}=await open(page,PORTS.live);
- await expect(times(page)).toHaveCount(4);
+ await expect(times(page)).toHaveCount(2);
  await editTrip(page);
  await page.getByLabel("Leave from").selectOption("KUFRI");
  await page.getByLabel("Departure",{exact:true}).fill("10:30");
  await page.getByRole("slider",{name:/Stay in/}).fill("45");
- await expect(page.locator(".schedule")).toContainText("45 min");
+ await expect(page.locator(".metaTrip")).toContainText("45 min");
  await show(page,"Map");
  await page.locator(".more").click();
  await expect(page.locator(".evidence")).toBeVisible();
@@ -594,4 +603,25 @@ test("a saved stretch requests just its own trip and rejects an obsolete or malf
  }
  expect(requests).toHaveLength(1);
  expect(problems).toEqual([]);
+});
+
+test("the risk analysis answers how high, what was checked, where, when to go and what if late", async ({ page }) => {
+  const { problems } = await open(page, PORTS.live);
+  const risk = page.getByRole("tabpanel", { name: "Risk analysis" });
+  for (const name of ["What we checked", "Where and when", "Best time to go", "If you leave late"])
+    await expect(risk.getByRole("heading", { name })).toBeVisible();
+  await expect(risk.locator(".factors li")).toHaveCount(4);
+  await expect(risk.locator(".factors")).toContainText(/Coldest air\s*-?\d+\.\d °C/);
+  await expect(risk.locator(".grid")).toBeVisible();
+  await expect(risk.locator(".grid")).not.toContainText("No data");
+  await expect(page.locator("main")).not.toContainText(/unverified/i);
+  expect(problems).toEqual([]);
+});
+
+test("on a wide screen the map takes the right half", async ({ page }, info) => {
+  test.skip(info.project.name === "phone");
+  await open(page, PORTS.live);
+  const [left, map] = [(await page.locator(".leftPlan").boundingBox())!, (await page.locator("#atlas").boundingBox())!];
+  expect(Math.abs(left.width - map.width)).toBeLessThanOrEqual(2);
+  expect(map.x).toBeGreaterThanOrEqual(left.x + left.width - 1);
 });

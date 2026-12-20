@@ -4,21 +4,27 @@ import { useEffect } from "react";
 import type { AssessResponse, ContextResponse, ExposureTier, ThresholdTest, Trace, Traversal } from "./contract/ww.v1.ts";
 import { ACCESS, EVIDENCE, time } from "./format.ts";
 import { TIER, assessed, exposureBasis } from "./exposure.ts";
+import { inTunnel } from "./Compare.tsx";
 import { reasonText } from "./reasons.ts";
 
 const na = "Not available";
+const NOTHING = "Nothing";
 const OPERATOR: Record<string, string> = { "<": "less than", "<=": "at most", ">": "more than", ">=": "at least" };
 const INPUT: Record<string, string> = {
   temperature_2m: "Air temperature", dew_point_2m: "Dew point", precipitation: "Precipitation in that hour",
   snowfall: "Snowfall in that hour", dew_point_depression: "Temperature above dew point",
   temperature_change_3h: "Temperature change over 3 hours", shade_fraction: "Share in shade", recent_shade_fraction: "Recent shade",
 };
+const round = (x: number) => Number(x.toFixed(1));
 const phrase = (tier: ExposureTier) => (tier === "UNKNOWN" ? "ungraded" : TIER[tier].toLowerCase());
 /** "Snowfall in that hour 0 cm; the rule needs more than 0 cm: not met". The API ran the test; this reads it out. */
 const check = (x: ThresholdTest) =>
-  `${INPUT[x.input] ?? x.input} ${x.value === null ? "not available" : `${x.value} ${x.unit}`}; the rule needs ${OPERATOR[x.operator] ?? x.operator} ${x.threshold} ${x.unit}: ${
+  `${INPUT[x.input] ?? x.input} ${x.value === null ? "not available" : `${round(x.value)} ${x.unit}`}; the rule needs ${OPERATOR[x.operator] ?? x.operator} ${x.threshold} ${x.unit}: ${
     x.met === null ? "could not be checked" : x.met ? "met" : "not met"
   }`;
+
+/** One check to a line. */
+const lines = (text: string) => text.split(". ").map((line) => <span className="line" key={line}>{line}</span>);
 
 interface Props {
   context: ContextResponse;
@@ -48,21 +54,21 @@ export function Why({ context, result, going, coming, open }: Props) {
     ].join(", ") || na;
   const missing = (trace: Trace) => {
     const absent = trace.inputs.filter((i) => i.value === null && i.absence_reason).map((i) => `${i.absence_reason}:${i.name}`);
-    return [...new Set([...trace.missing, ...absent].map(reasonText))].join("; ") || "Nothing listed";
+    return [...new Set([...trace.missing, ...absent].map(reasonText))].join("; ") || NOTHING;
   };
   const graded = assessed(result);
   const rows: [string, (trace: Trace, passage: Traversal) => string][] = [
     ...(graded
       ? ([
-          ["Grade", (_, v) => TIER[v.exposure_tier]],
-          ["Rule checks", (t) => t.threshold_tests.map(check).join(". ") || "None"],
+          ["Weather level", (_, v) => TIER[v.exposure_tier]],
+          ["Rule checks", (t) => [...new Set(t.threshold_tests.map(check))].join(". ") || "None"],
         ] as [string, (trace: Trace, passage: Traversal) => string][])
       : []),
     ["Forecast hours used", hours],
-    ["Exposure rules applied", (t) => (t.triggered_rule_ids.length ? t.triggered_rule_ids.join(", ") : graded ? "None" : "None exist")],
-    ["Rules not checked", (t) => t.omitted_rules.join(", ") || "None listed"],
-    ["Missing", missing],
-    ["Official access", (_, v) => `${ACCESS[v.accessibility]}, ${EVIDENCE[v.evidence_quality]}`],
+    ...(graded ? [] : [["Exposure rules applied", () => "None exist"] as [string, () => string]]),
+    ...([out, back].some((t) => t.omitted_rules.length) ? [["Rules not checked", (t) => t.omitted_rules.join(", ") || "None"] as [string, (t: Trace) => string]] : []),
+    ...([out, back].some((t) => missing(t) !== NOTHING) ? [["Missing", missing] as [string, (t: Trace) => string]] : []),
+    ["Official access", (_, v) => v.accessibility === "UNKNOWN" ? ACCESS.UNKNOWN : `${ACCESS[v.accessibility]}, ${EVIDENCE[v.evidence_quality]}`],
   ];
   const { source_point: point } = out;
   // A town's own point on the stored road; elsewhere, "near" the place the server names (not a place the forecast is for).
@@ -108,8 +114,8 @@ export function Why({ context, result, going, coming, open }: Props) {
           {rows.map(([label, read]) => (
             <tr key={label}>
               <th scope="row">{label}</th>
-              <td>{read(out, going)}</td>
-              <td>{read(back, coming)}</td>
+              <td>{lines(read(out, going))}</td>
+              <td>{lines(read(back, coming))}</td>
             </tr>
           ))}
         </tbody>
@@ -117,13 +123,10 @@ export function Why({ context, result, going, coming, open }: Props) {
       <p className="fine">
         Weather point: {town}.
         {point.provider_height_m !== null && ` The model puts it at ${Math.round(point.provider_height_m)} m.`}
-        {point.road_height_m !== null && ` The road here is at about ${Math.round(point.road_height_m)} m.`}{" "}
-        Temperatures are not corrected for that difference.
+        {point.road_height_m !== null && !inTunnel(context.segments.find((s) => s.segment_id === going.segment_id)) && ` The road here is at about ${Math.round(point.road_height_m)} m.`}{" "}
+        Temperatures are not corrected for the height of the road.
         {shared.length > 0 &&
           ` It shares a forecast grid cell with ${shared.join(" and ")}. Values can still differ with the height of each point.`}
-      </p>
-      <p className="fine ids">
-        Trace IDs: {out.trace_id} (going), {back.trace_id} (coming back)
       </p>
     </details>
   );

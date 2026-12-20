@@ -26,7 +26,7 @@ from backend.domain.assess import assess
 from backend.domain.c1 import RulesError, load_rules
 from backend.domain.models import EXPOSURE_NOT_ASSESSED_NOTICE, WITHHELD_WHEN_NOT_ASSESSED, TripInputs
 from scripts.publish_records import publish
-from tests.test_context_build import FETCHED, data, encode, notice, refused, request, sample_rules, segment_ids  # noqa: F401
+from tests.test_context_build import FETCHED, data, encode, make_candidate, notice, refused, request, sample_rules, segment_ids  # noqa: F401
 
 APPROVAL = {"approved_by": "TEST", "approved_utc": "2026-01-01T00:00:00Z"}
 
@@ -235,6 +235,7 @@ def test_an_open_gate_serves_live_but_never_an_unaccepted_replay(data, monkeypat
     assert loaded.response["exposure_notice"] == EXPOSURE_NOT_ASSESSED_NOTICE
     result = assess_public(request(loaded, departure_time_local="09:30"), loaded.context, FETCHED)
     no_exposure_claims(result)
+    make_candidate(data)
     assert refused(lambda: load_public(data, "HISTORICAL_REPLAY", rules=NOT_ASSESSED)) == (503, "REPLAY_UNAVAILABLE")
 
 

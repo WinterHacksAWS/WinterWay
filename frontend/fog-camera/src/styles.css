@@ -27,6 +27,8 @@ em { font: italic 400 1.05em/0.6 Editorial, serif; letter-spacing: -0.04em; colo
 
 /* The header, as on the home page. */
 header { position: absolute; left: var(--gutter); right: var(--gutter); top: 0; height: 96px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #ffffff24; z-index: 4; }
+/* A short laptop window: the same lower header on every page. */
+@media (min-width: 801px) and (max-height: 820px) { header { height: 62px; } }
 .brand { display: inline-flex; gap: 9px; align-items: center; font-size: 26px; font-weight: 720; letter-spacing: -1.45px; }
 .brand svg { width: 39px; height: 34px; color: var(--gold); }
 header > nav { display: flex; align-items: center; gap: clamp(20px, 3vw, 58px); position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 15px; }

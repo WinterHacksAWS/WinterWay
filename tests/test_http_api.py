@@ -113,7 +113,7 @@ def test_preview_and_open_public_api_answer_the_same(data, preview, monkeypatch)
     monkeypatch.setattr(gates, "load_json", lambda *a: {"exposure_not_assessed_public": {"open": True, "frontend_disclosure_verified": True}})
     public = client(data, preview=False)
     assert public.post("/v1/assess", json=request).json() == expected
-    assert refusal(public.get("/v1/context?mode=HISTORICAL_REPLAY")) == (503, "REPLAY_UNAVAILABLE")
+    assert public.get("/v1/context?mode=HISTORICAL_REPLAY").json()["mode"] == "HISTORICAL_REPLAY"
 
 
 @pytest.mark.parametrize("changes", [
@@ -143,8 +143,8 @@ def test_unsupported_modes(preview, query):
     assert answer.json()["allowed_values"] == ["LIVE", "HISTORICAL_REPLAY"]
 
 
-def test_replay_is_unavailable(preview):
-    assert refusal(preview.get("/v1/context?mode=HISTORICAL_REPLAY")) == (503, "REPLAY_UNAVAILABLE")
+def test_the_accepted_replay_is_served_and_presets_are_not(preview):
+    assert preview.get("/v1/context?mode=HISTORICAL_REPLAY").json()["mode"] == "HISTORICAL_REPLAY"
     assert refusal(preview.get("/v1/context?mode=LIVE&replay_preset_id=x")) == (400, "SIMULATION_NOT_ALLOWED")
 
 
