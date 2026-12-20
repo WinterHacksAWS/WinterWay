@@ -1,9 +1,9 @@
 {
   "format": "ww.areas.v1",
-  "decided": "Owner decisions AD-1 to AD-12 of docs/ANY_ROUTE_PRD.md, accepted on 20 December 2026 (E6). Only the owner changes a limit.",
+  "decided": "Owner decisions AD-1 to AD-12 of docs/ANY_ROUTE_PRD.md, accepted on 20 December 2026 (E6); on the same day the owner raised max_trip_m to cover every trip in Himachal Pradesh (docs/decisions.md). Only the owner changes a limit.",
   "limits": {
     "min_trip_m": 2000,
-    "max_trip_m": 150000,
+    "max_trip_m": 1000000,
     "note_road_distance_m": 500,
     "max_road_distance_m": 2000,
     "stored_town_radius_m": 300,

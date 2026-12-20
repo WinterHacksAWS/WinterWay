@@ -10,6 +10,7 @@ installed. GIS libraries stay here, never in Lambda.
 | `python -m scripts.compare_bypass` | Compares the city road with the NH-5 bypass from one start |
 | `python -m scripts.probe_weather` | Checks the live forecast at all five points |
 | `python -m scripts.refresh_forecast` | Stores one new live forecast and switches the app to it. Needs the owner's approval |
+| `python -m scripts.refresh_area_forecast` | Stores one new forecast for every point of the area in `data/` (537 points for Himachal Pradesh, about 11 batches) and switches trips between any two places to it. Needs the owner's approval each time (AD-13) |
 | `python -m scripts.import_replay` | Stores the January 2026 reanalysis. Never overwrites it |
 | `python -m scripts.crosscheck_replay` | Compares it with NASA's reanalysis and with unadjusted ERA5 |
 | `python -m scripts.validate_terrain` | Checks the terrain tile along the road. Refuses a tile that differs from the recorded one |

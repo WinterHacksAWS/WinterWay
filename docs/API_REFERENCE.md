@@ -161,7 +161,7 @@ New error codes:
 | `OUTSIDE_AREA` | 422 | A chosen place is outside the area's outline |
 | `NO_ROAD_NEARBY` | 422 | A chosen place is over 2 km from a main road. The message offers the nearest road |
 | `NO_ROUTE_FOUND` | 422 | No road joins the two places within the area |
-| `TRIP_LENGTH_UNSUPPORTED` | 422 | The road is under 2 km or over 150 km one way (AD-4). The message gives its length |
+| `TRIP_LENGTH_UNSUPPORTED` | 422 | The road is under 2 km or over 1,000 km one way (AD-4, raised by the owner on 20 December 2026 so every trip in Himachal Pradesh works; the longest found is Chitkul to Bharmour, 612 km). The message gives its length |
 | `AREA_UNAVAILABLE` | 503 | The gate is closed, or the area data is missing or damaged. The stored trip still works |
 
 A `route_key` from an older area version gives `409 CONTEXT_CHANGED`, and so does a trip whose `context_id`

@@ -92,7 +92,7 @@
    "height_difference_m": 300,
    "high_road_m": 3000,
    "max_road_distance_m": 2000,
-   "max_trip_m": 150000,
+   "max_trip_m": 1000000,
    "min_trip_m": 2000,
    "note_road_distance_m": 500,
    "return_differs_m": 1000,

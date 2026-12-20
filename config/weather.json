@@ -10,7 +10,7 @@
   "live": {
     "endpoint": "https://api.open-meteo.com/v1/forecast",
     "model": "gfs_global",
-    "max_grid_offset_km": 20,
+    "max_grid_offset_km": 25,
     "past_hours": 4,
     "forecast_hours": 50,
     "run_metadata": [
