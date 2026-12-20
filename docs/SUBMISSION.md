@@ -1,5 +1,8 @@
 # Submission pack
 
+> Written before the final version. For what WinterWay does now, read the [README](../README.md): trips across Himachal
+> Pradesh, three weather levels, the day and hour grid, official alerts and the storm example were added that evening.
+
 Draft for PRD §17, updated 20 December 2026. It describes only what exists today.
 **WinterWay is live on AWS:** <https://j4wjg4iosnitsibmcuhe53rus40asuxl.lambda-url.ap-southeast-2.on.aws/>
 
