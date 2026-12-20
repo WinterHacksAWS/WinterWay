@@ -173,6 +173,9 @@ export function Journey({
   if (linked)
     return (
       <>
+        <a className="backToTrip" href="#/plan">
+          ← Back to your trip
+        </a>
         {warning}
         <Stretch
           inputs={inputs}
@@ -420,10 +423,11 @@ function Timetable({ trip: t, context: c, goTo }: TripProps & { goTo: (utc: stri
   const origin = c.waypoints[0]!.name;
   return (
     <section className="schedule">
-      <h2>
+      {/* The panel above already shows both, so on screen the towns start at once. */}
+      <h2 className="sr">
         {from} to {to} and back
       </h2>
-      <p className="fine">
+      <p className="fine sr">
         {day(start)} in India time <span>{km(t.outbound.length_m)} km each way</span>
       </p>
       <table className="itinerary">

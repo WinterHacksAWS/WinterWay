@@ -974,9 +974,10 @@ main:focus {
   margin-top: 8px;
 }
 @media (max-width: 760px) {
-  /* The page switch gets a row of its own under the name, so nothing in the bar wraps. */
+  /* The colours need their key on a phone too; it is kept small, so the road stays in view. */
   .mapLeg .key {
-    display: none;
+    gap: 2px 9px;
+    font-size: 11px;
   }
   .hours {
     font-size: var(--tiny);

@@ -23,10 +23,12 @@ function frame(view: MapLibre, bounds: LngLatBounds, pitch: number, animate = fa
   const { clientWidth: w, clientHeight: h } = view.getContainer();
   const small = w < 570;
   const bearing = small ? 12 : -12;
+  // On a phone the colour key is as wide as the map, so the road is drawn below it.
+  const key = small ? document.querySelector<HTMLElement>(".mapLeg") : null;
   const pad = {
     left: small ? 34 : 62,
     right: small ? 62 : 94,
-    top: Math.min(60, h * 0.12),
+    top: key ? Math.min(key.offsetTop + key.offsetHeight + 26, h * 0.4) : Math.min(60, h * 0.12),
     bottom: Math.min(small ? 104 : 82, h * 0.26),
   };
   const camera = view.cameraForBounds(bounds, { bearing, padding: pad, maxZoom: 15 });
@@ -70,6 +72,7 @@ function geometry({ context, ids, selected, access, tiers, colourBy }: Props) {
 
 function towns(view: MapLibre, c: ContextResponse) {
   const last = c.waypoints.reduce((a, w) => (w.chainage_m > a.chainage_m ? w : a), c.waypoints[0]!);
+  const labels: HTMLElement[] = [];
   for (const w of c.waypoints) {
     const start = c.segments.find((s) => s.start_chainage_m === w.chainage_m);
     const point =
@@ -88,7 +91,23 @@ function towns(view: MapLibre, c: ContextResponse) {
     })
       .setLngLat(point)
       .addTo(view);
+    if (end) labels.unshift(element);
+    else labels.push(element);
   }
+  // On a long trip the names would cover each other. Both ends keep theirs; another shows where there is room.
+  function declutter() {
+    const taken: DOMRect[] = [];
+    const ends = [labels[0], labels[1]];
+    for (const label of labels) {
+      const box = label.getBoundingClientRect();
+      const free = !taken.some((t) => box.left < t.right && box.right > t.left && box.top < t.bottom && box.bottom > t.top);
+      const shown = free || ends.includes(label);
+      label.style.visibility = shown ? "" : "hidden";
+      if (shown) taken.push(box);
+    }
+  }
+  view.on("moveend", declutter);
+  view.once("idle", declutter);
 }
 
 export default function RoadMap(props: Props) {
