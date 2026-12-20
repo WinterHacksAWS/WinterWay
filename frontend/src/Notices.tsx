@@ -4,14 +4,30 @@ import { useState, type ReactNode } from "react";
 import type { ContextResponse, OfficialRecord, RecordKind } from "./contract/ww.v1.ts";
 import type { TripProps } from "./Journey.tsx";
 import { day, timeOn } from "./format.ts";
+import { mainRoad } from "./RouteSummary.tsx";
 import { directionOf, provenanceNote, RecordDetail } from "./Records.tsx";
 
-export function NoticesHero() {
+/** Names the road the notices below are for: the stored road, or the one found between two places (E6). */
+export function NoticesHero({ context, chosen }: {
+  context: ContextResponse | null;
+  /** The two places chosen, so the page names them even while their road is being found or if that fails. */
+  chosen: { origin: { name: string }; destination: { name: string } } | null;
+}) {
+  const road = context?.route_summary && mainRoad(context.route_summary.facts);
+  const ends = chosen && [chosen.origin.name, chosen.destination.name];
   return (
     <div className="rnCover">
       <div className="rnHero">
         <div className="region">
-          <span className="shield">NH 5</span> Shimla–Narkanda road
+          {ends ? (
+            <>
+              {road && <span className="shield">{road}</span>} {ends[0]} to {ends[1]}
+            </>
+          ) : (
+            <>
+              <span className="shield">NH 5</span> Shimla–Narkanda road
+            </>
+          )}
         </div>
         <h1 id="rnTitle">
           Road <em>notices</em>
@@ -158,7 +174,7 @@ export function RoadNotices({ trip, context: c, warning }: TripProps & { warning
               <p>
                 {section >= 0 && items.length
                   ? "No official notice covers this stretch, so its access is unverified."
-                  : "No official notices were supplied for this trip. Check with local authorities before you leave and again before you head back."}
+                  : "No official notices were supplied for this trip. That doesn't mean the road is open. Check with local authorities before you leave and again before you head back."}
               </p>
             </div>
             {section >= 0 ? (

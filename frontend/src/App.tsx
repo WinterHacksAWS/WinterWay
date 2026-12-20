@@ -90,7 +90,7 @@ export function App() {
     <div className={notices ? "app onCover" : "app"}>
       <SiteHeader here={here} />
       <main tabIndex={-1} aria-busy={busy} className={shown ? "workspace" : notices ? "noticesPage" : !home ? "reading" : "standalone"}>
-        {notices && <NoticesHero />}
+        {notices && <NoticesHero context={context} chosen={plan?.route ?? null} />}
         {planning && (
           <section
             ref={sheet}
