@@ -5,7 +5,7 @@ import type { PickProps } from "./Stretch.tsx";
 
 type Point = [number, number];
 const rad = Math.PI / 180;
-function project([lon, lat]: Point): Point {
+export function project([lon, lat]: Point): Point {
   return [lon * rad, -Math.asinh(Math.tan(lat * rad))];
 }
 

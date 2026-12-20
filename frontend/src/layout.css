@@ -293,9 +293,6 @@ th:first-child {
 .standalone h2 {
   font-size: var(--big);
 }
-.printOnly {
-  display: none;
-}
 @media (pointer: coarse), (max-width: 760px) {
   button,
   input:not([type="range"]),
@@ -342,9 +339,6 @@ th:first-child {
   body {
     print-color-adjust: exact;
   }
-  .printOnly {
-    display: block;
-  }
   .planner,
   button,
   .about .dataLink {
@@ -358,10 +352,6 @@ th:first-child {
   }
   .times {
     grid-template-columns: repeat(4, 1fr);
-  }
-  .printOnly {
-    font-size: var(--tiny);
-    margin-top: 20px;
   }
   .records li {
     break-inside: avoid;

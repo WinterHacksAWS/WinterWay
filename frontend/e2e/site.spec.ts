@@ -377,17 +377,38 @@ test("the comparison is in sight and inside the page", async ({ page }, info) =>
   await page.locator(".compare").screenshot({ path: info.outputPath("compare.png") });
 });
 
-test("the printed plan carries the notice, its date and its versions", async ({ page }, info) => {
-  const { context } = await open(page, PORTS.live);
-  await expect(times(page)).toHaveCount(4);
+/** What the PDF must carry, whichever way printing started: the notice, the towns, the map, the date and the versions. */
+async function checkSheet(page: Page, context: ContextResponse, file: string) {
   await page.emulateMedia({ media: "print" });
-  await expect(page.getByRole("heading", { name: "Winter exposure not assessed" })).toBeVisible();
+  const sheet = page.locator(".tripSheet");
+  await expect(sheet.getByRole("heading", { name: "Winter exposure not assessed" })).toBeVisible();
+  await expect(sheet.getByRole("table", { name: "Town timetable" }).locator("tbody tr")).toHaveCount(7);
+  await expect(sheet.getByRole("heading", { name: "Route map" })).toBeVisible();
   await expect(page.getByText(/^Printed .* India time\.$/)).toBeVisible();
   await expect(page.getByText(context.context_id)).toBeVisible();
+  await expect(page.locator(".plannerView")).toBeHidden(); // The sheet alone is printed.
   await expect(page.locator(".planner")).toBeHidden();
   for (const nav of await page.locator("nav").all()) await expect(nav).toBeHidden(); // The page switch and the menu.
-  const pdf = await page.pdf({ format: "A4", path: info.outputPath("plan.pdf"), printBackground: true });
-  expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)!.length).toBeLessThanOrEqual(2);
+  const pdf = await page.pdf({ path: file, preferCSSPageSize: true, printBackground: true });
+  expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)!.length).toBe(2); // The trip, then the map and notices.
+}
+
+test("Download PDF saves the whole trip, named after it, for use without a network", async ({ page }, info) => {
+  const { context } = await open(page, PORTS.live);
+  await show(page, "Itinerary");
+  await expect(times(page)).toHaveCount(4);
+  await page.evaluate(() => {
+    window.print = () => void ((window as unknown as { printedAs: string }).printedAs = document.title);
+  });
+  await page.getByRole("button", { name: "Download PDF" }).click();
+  expect(await page.evaluate(() => (window as unknown as { printedAs: string }).printedAs)).toBe("WinterWay_Shimla_Narkanda");
+  await checkSheet(page, context, info.outputPath("trip.pdf"));
+});
+
+test("printing from the browser's own menu prints the same sheet", async ({ page }, info) => {
+  const { context } = await open(page, PORTS.live);
+  await expect(times(page)).toHaveCount(4);
+  await checkSheet(page, context, info.outputPath("plan.pdf"));
 });
 
 for (const scenario of ["live", "closed", "public"] as const) {

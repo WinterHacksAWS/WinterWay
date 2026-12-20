@@ -68,6 +68,24 @@ test("every result comes after a heading and the full exposure notice", async ()
   expect(heading.compareDocumentPosition(times) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
+test("Download PDF adds the printed sheet, with the notice and every town, named after the trip", async () => {
+  await shown();
+  expect(document.querySelector(".tripSheet")).toBeNull(); // Never on screen beside the plan.
+  const print = vi.fn(), title = document.title;
+  vi.stubGlobal("print", print);
+  fireEvent.click(screen.getByRole("button", { name: "Download PDF" }));
+  expect(print).toHaveBeenCalledOnce();
+  expect(document.title).toBe("WinterWay_Shimla_Narkanda");
+  const sheet = document.querySelector<HTMLElement>(".tripSheet")!;
+  within(sheet).getByRole("heading", { name: "Winter exposure not assessed" });
+  within(sheet).getByText(NOTICE);
+  const rows = within(within(sheet).getByRole("table", { name: "Town timetable" })).getAllByRole("row").slice(1);
+  expect(rows.map((r) => r.querySelector("th")!.textContent)).toEqual(["Shimla", "Dhalli", "Narkanda"]);
+  within(sheet).getByRole("heading", { name: "Route map" });
+  window.dispatchEvent(new Event("afterprint"));
+  expect(document.title).toBe(title);
+});
+
 test.each([
   ["missing", { exposure_notice: null }],
   ["blank", { exposure_notice: " " }],

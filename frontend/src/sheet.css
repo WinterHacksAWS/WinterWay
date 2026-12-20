@@ -1,0 +1,419 @@
+/* The trip on A4 (TripSheet.tsx): the owner's design, WinterWay_Kufri_Theog.pdf. Printing from the planner
+   prints this sheet alone. It never shows on screen. */
+.tripSheet {
+  display: none;
+}
+.railTools .savePdf {
+  gap: 7px;
+  color: var(--warm);
+}
+.savePdf svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@page sheet {
+  size: A4 portrait;
+  margin: 0;
+}
+@media print {
+  html:has(.tripSheet),
+  body:has(.tripSheet) {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+  .app:has(.tripSheet) > :not(main),
+  main:has(.tripSheet) > :not(.tripSheet) {
+    display: none !important;
+  }
+  main:has(.tripSheet) {
+    display: block;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: none;
+  }
+  .tripSheet {
+    page: sheet;
+    display: block;
+    width: 210mm;
+    font: 450 15px/1.4 DM, Arial, sans-serif;
+    letter-spacing: 0;
+    color: #0a1828;
+    background: #fff;
+    --border: #cfd5d9;
+    --quiet: #425468;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    font-variant-numeric: tabular-nums;
+  }
+  .tripSheet * {
+    box-sizing: border-box;
+  }
+  .sheetPage + .sheetPage {
+    break-before: page;
+  }
+  .tripSheet a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-color: #a3b2bf;
+  }
+
+  /* The dark banner: mark, towns, road and date, and the route on the right. */
+  .sheetBanner {
+    position: relative;
+    height: 222px;
+    overflow: hidden;
+    padding: 28px 48px;
+    background: #081626;
+    color: #fff;
+  }
+  .sheetBrand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 700;
+    font-size: 21px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: #f6f7f4;
+  }
+  .sheetBrand svg {
+    width: 28px;
+    height: 21px;
+    color: #ffb630;
+  }
+  .tripSheet h2 {
+    margin: 22px 0 16px -2px;
+    font-size: 52px;
+    font-weight: 560;
+    line-height: 0.96;
+    letter-spacing: -0.055em;
+    color: #fff;
+  }
+  .tripSheet h2 em {
+    padding-left: 4px;
+    color: #c2d8ea;
+  }
+  .sheetDate {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+    font-weight: 470;
+  }
+  .sheetDate span {
+    font: 400 12px Mono, monospace;
+    border: 1px solid #ffb630;
+    color: #ffbd4b;
+    padding: 2px 6px;
+    border-radius: 4px 4px 7px 7px;
+  }
+  .sheetRoute {
+    position: absolute;
+    top: 26px;
+    right: 48px;
+    width: 321px;
+  }
+  .sheetRoute svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .sheetRoute .off {
+    stroke: #263c50;
+    stroke-width: 3;
+  }
+  .sheetRoute .on {
+    stroke: #ffb630;
+    stroke-width: 3;
+  }
+  .sheetRoute .town circle {
+    fill: #081626;
+    stroke: #8ca0b1;
+    stroke-width: 1.4;
+  }
+  .sheetRoute .town.end circle {
+    fill: #ffb630;
+    stroke: #081626;
+    stroke-width: 2;
+  }
+  .sheetRoute span {
+    display: block;
+    margin-top: 6px;
+    text-align: right;
+    font-size: 13px;
+  }
+
+  /* The body: times, access, towns, light. */
+  .sheetBody {
+    padding: 25px 48px 0;
+  }
+  .sheetSection,
+  .sheetStats,
+  .sheetKey,
+  .sheetCredit {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .tripSheet h3 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 625;
+    line-height: 1.22;
+    letter-spacing: -0.045em;
+    color: #0a1828;
+  }
+  .sheetSection > div {
+    max-width: 62%;
+    font-size: 14px;
+    text-align: right;
+    color: var(--quiet);
+  }
+  .sheetTimes {
+    display: flex;
+    justify-content: space-between;
+    margin: 16px 0 12px;
+  }
+  .sheetTimes > div {
+    display: flex;
+    flex-direction: column;
+  }
+  .sheetTimes > div:nth-child(n + 3) {
+    align-items: flex-end;
+  }
+  .sheetTimes span {
+    font-size: 15px;
+    color: var(--quiet);
+  }
+  .sheetTimes strong {
+    font-size: 32px;
+    font-weight: 570;
+    line-height: 1.25;
+    letter-spacing: -0.035em;
+  }
+  .sheetTimes small {
+    font-size: 19px;
+    letter-spacing: -0.03em;
+  }
+  .sheetTimes sup {
+    margin-left: 3px;
+    font: 500 12px DM, Arial, sans-serif;
+    vertical-align: super;
+  }
+  .sheetStats {
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--quiet);
+  }
+  .sheetAccess {
+    margin: 16px 0 17px;
+    padding: 11px 17px;
+    border-left: 4px solid #f6ae28;
+    background: #fbf4e4;
+    font-size: 15px;
+  }
+  .tripSheet .sheetAccess h3 {
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+  .sheetAccess p {
+    margin: 3px 0 0;
+    line-height: 1.42;
+  }
+  .sheetAccess b {
+    font-weight: 650;
+  }
+  .tripSheet table {
+    width: 100%;
+    margin-top: 10px;
+    border-collapse: collapse;
+    font-size: 16px;
+    line-height: 1.15;
+  }
+  .tripSheet th,
+  .tripSheet td {
+    position: relative;
+    height: 31px;
+    padding: 0;
+    border-bottom: 1px solid #d9dee2;
+    font-weight: 470;
+    text-align: right;
+    vertical-align: middle;
+    color: #122536;
+  }
+  .tripSheet th:first-child {
+    text-align: left;
+  }
+  .tripSheet thead th {
+    font: 500 14px DM, Arial, sans-serif;
+    color: var(--quiet);
+    border-color: #9aa9b6;
+  }
+  .tripSheet tbody td:nth-child(2) {
+    color: var(--quiet);
+  }
+  .tripSheet tbody th {
+    padding-left: 24px;
+  }
+  .tripSheet tbody :is(tr:first-child, tr:last-child) > :not(td:nth-child(2)) {
+    font-weight: 650;
+  }
+  .tripSheet tbody th::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 6px;
+    width: 1px;
+    background: #8ca0b1;
+  }
+  .tripSheet tbody tr:first-child th::before {
+    top: 50%;
+  }
+  .tripSheet tbody tr:last-child th::before {
+    bottom: 50%;
+  }
+  .tripSheet tbody th i {
+    position: absolute;
+    top: 50%;
+    left: 2px;
+    width: 9px;
+    height: 9px;
+    transform: translateY(-50%);
+    border: 1.6px solid #304861;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .tripSheet tbody :is(tr:first-child, tr:last-child) i {
+    left: 0;
+    width: 13px;
+    height: 13px;
+    border: 2px solid #10273d;
+    background: #ffb630;
+  }
+  .sheetLight {
+    margin-top: 18px;
+  }
+  .sheetBand {
+    display: block;
+    width: 100%;
+    height: 13px;
+    margin: 16px 0 8px;
+    overflow: visible;
+  }
+  .sheetKey {
+    font-size: 14px;
+    color: #263d56;
+  }
+  .sheetNote {
+    margin: 15px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+  .sheetNote b {
+    font-weight: 650;
+    color: #0a1828;
+  }
+  .sheetCredit {
+    margin-top: 17px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--quiet);
+  }
+  .sheetCredit p {
+    margin: 0 0 4px;
+  }
+  .sheetCredit b {
+    color: #0a1828;
+  }
+  .sheetCredit > span {
+    flex: none;
+    font: 400 12px Mono, monospace;
+  }
+
+  /* Page 2: the road as an outline, and the official notices. */
+  .sheetMapPage .sheetBody {
+    padding-top: 40px;
+  }
+  .sheetMap {
+    margin: 14px 0 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #f4f6f7;
+  }
+  .sheetMap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .sheetMap .off {
+    stroke: #b7c2cb;
+    stroke-width: 3;
+  }
+  .sheetMap .on {
+    stroke: #f6ae28;
+    stroke-width: 5;
+  }
+  .sheetMap .town circle {
+    fill: #fff;
+    stroke: #304861;
+    stroke-width: 1.6;
+  }
+  .sheetMap .town.end circle {
+    fill: #ffb630;
+    stroke: #10273d;
+    stroke-width: 2;
+  }
+  .sheetMap text {
+    font: 600 14px DM, Arial, sans-serif;
+    fill: #0a1828;
+  }
+  .sheetMapPage .sheetNote {
+    margin: 10px 0 30px;
+  }
+  .sheetNotices {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sheetNotices li {
+    padding: 10px 0;
+    border-bottom: 1px solid #d9dee2;
+    break-inside: avoid;
+  }
+  .sheetNotices b {
+    font-weight: 650;
+  }
+  .sheetNotices p {
+    margin: 3px 0;
+  }
+  .sheetNotices small {
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .sheetNone {
+    margin: 12px 0 0;
+    padding: 12px 17px;
+    border-left: 4px solid #f6ae28;
+    background: #fbf4e4;
+  }
+  .sheetMapPage .sheetCredit {
+    margin-top: 30px;
+  }
+}

@@ -24,7 +24,7 @@ shows:
   for the hour of each passage and the estimated shade from the surrounding hills,
   with what differs;
 - warnings about missing data, and which departure times the forecast covers;
-- a one-click printed plan that carries the same warnings and its print time.
+- a one-click PDF of the trip (Download PDF) for use without a network: the same warnings, the town times, the light, an outline map of the road, the official notices and the time it was made.
 
 **What it refuses to do.** WinterWay does not grade winter exposure. We looked for
 a scientific basis for the cut-offs across ten winters of free data and found no
@@ -74,7 +74,7 @@ while recording, because they change with the forecast.
 | 1:00–1:20 | Drag the stay slider | "Staying longer moves every return time. The outward trip doesn't change." |
 | 1:20–1:50 | Select a stretch near Matiana, read "Going vs Coming back" | "Same stretch, two times of day. Here is what the model says for each passage and what differs. It describes the air, not the road surface." |
 | 1:50–2:05 | Official road access line | "Road access is separate. No official source is connected, so it says unverified, not open." |
-| 2:05–2:15 | Print this plan | "The printed plan keeps the warnings and the time it was printed. Plan the visit with the journey home in view." |
+| 2:05–2:15 | Download PDF | "The PDF keeps the warnings, the times and a map of the road, for when there is no signal in the hills. Plan the visit with the journey home in view." |
 | +0:30 | *AWS proof* | *Only with a real scheduled run and the matching forecast on screen. Hide secrets.* |
 
 To record locally, start the site as the README describes. Say in the video that

@@ -1,5 +1,4 @@
 import { lazy, useMemo, useLayoutEffect, Suspense, useEffect, useState, type KeyboardEvent } from "react";
-import { flushSync } from "react-dom";
 import type { Accessibility, AssessResponse, ContextResponse } from "./contract/ww.v1.ts";
 import { exposureDisclosure } from "./disclosure.ts";
 import { About, DataSummary, Sources } from "./Reading.tsx";
@@ -16,6 +15,7 @@ import { stretchLink, type Page } from "./navigation.ts";
 import { RouteOutline } from "./RouteOutline.tsx";
 import { Daylight } from "./Daylight.tsx";
 import { drive } from "./drive.ts";
+import { TripSheet, sheetName, useSheet } from "./TripSheet.tsx";
 const RoadMap = lazy(() => import("./RoadMap.tsx"));
 const MAP_LEGS = [
   ["outbound", "Going"],
@@ -61,6 +61,7 @@ export function Journey({
   const [selection, bump] = useState(0);
   const [picked, pick] = useState<string>();
   const plan = useMemo(() => drive(context, trip), [context, trip]);
+  const [sheet, savePdf] = useSheet(sheetName({ context, trip }));
   const [offset, seek] = useState(0);
   const narrow = useNarrow();
   const shown: Tab = !narrow && tab === "map" ? "time" : tab;
@@ -198,6 +199,7 @@ export function Journey({
     className: shown === t ? "panel on" : "panel",
   });
   return (
+    <>
     <div className="plannerView" data-page={shown}>
       <div className="alerts">{warning}</div>
       <div className="workbench">
@@ -246,7 +248,7 @@ export function Journey({
               <DataSummary context={context} trip={trip} />
             </div>
           </div>
-          <RailFoot trip={trip} onAccess={() => setTab("road")} />
+          <RailFoot trip={trip} onAccess={() => setTab("road")} onSave={savePdf} />
         </div>
         <section className="atlas" id="atlas" aria-label="Journey map">
           <div className="viewport">
@@ -280,8 +282,9 @@ export function Journey({
           <Inspector inputs={inputs} context={context} trip={trip} selected={selected} onSelect={select} ids={ids} />
         </div>
       </div>
-      <PrintInfo trip={trip} context={context} />
     </div>
+    {sheet && <TripSheet context={context} trip={trip} plan={plan} />}
+    </>
   );
 }
 
@@ -328,7 +331,7 @@ function TripIntro({ trip: t, context: c, onEdit }: TripProps & { onEdit: () => 
   );
 }
 
-function RailFoot({ trip: t, onAccess }: { trip: AssessResponse; onAccess: () => void }) {
+function RailFoot({ trip: t, onAccess, onSave }: { trip: AssessResponse; onAccess: () => void; onSave: () => void }) {
   const freshness = [...t.outbound.traversals, ...t.return.traversals].map((v) => v.freshness);
   const age = freshness.includes("STALE")
     ? "Forecast out of date"
@@ -348,8 +351,11 @@ function RailFoot({ trip: t, onAccess }: { trip: AssessResponse; onAccess: () =>
       </button>
       <div className="railTools">
         <a href="#/data">Data &amp; sources</a>
-        <button type="button" className="text" onClick={() => window.print()}>
-          Print plan
+        <button type="button" className="text savePdf" onClick={onSave}>
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12" />
+          </svg>
+          Download PDF
         </button>
       </div>
     </div>
@@ -458,30 +464,5 @@ function Timetable({ trip: t, context: c, goTo }: TripProps & { goTo: (utc: stri
         times are India time. Town times are where the road passes each town, {km(0)} km being {origin}.
       </p>
     </section>
-  );
-}
-function PrintInfo({ context: c, trip }: TripProps) {
-  const [stamp, setStamp] = useState(new Date().toISOString());
-  useEffect(() => {
-    const update = () => flushSync(() => setStamp(new Date().toISOString()));
-    window.addEventListener("beforeprint", update);
-    return () => window.removeEventListener("beforeprint", update);
-  }, []);
-  return (
-    <footer className="printOnly">
-      <p>
-        <strong>
-          Printed {day(stamp)}, {time(stamp)} India time.
-        </strong>{" "}
-        This page does not update. Check official notices again before you leave.
-      </p>
-      <p>
-        Plan {trip.plan_id}, data {c.context_id}, road {c.route_version}, forecast {c.snapshot_id}
-      </p>
-      <p>
-        {c.provider} {c.model_id}. Road © OpenStreetMap contributors. Weather by Open-Meteo, CC BY
-        4.0.
-      </p>
-    </footer>
   );
 }

@@ -222,7 +222,7 @@ Invoke the function as in infra/README. Only the first of these contacts the wea
 | 6.11 An older slot | Three hours earlier | `SUPERSEDED`, `"provider_calls": 0` |
 | 6.12 A broken event | `{}` | `FAILED`, `INVALID_EVENT`, `"provider_calls": 0` |
 | 6.13 Failures are counted | CloudWatch metric `WinterWay/IngestionFailures` | It went up after 6.12. An alarm is in the template; it tells someone only if `AlarmTopicArn` is set |
-| 6.14 One forecast everywhere | Compare `snapshot_id` in the log, in the `LIVE#POINTER` item in DynamoDB, and after "forecast" at the end of the website's printed plan. The website part needs the gate open | The same ID in all three. **This is the main proof that AWS works. Save it** |
+| 6.14 One forecast everywhere | Compare `snapshot_id` in the log, in the `LIVE#POINTER` item in DynamoDB, and after "forecast" at the foot of page 2 of the planner's Download PDF. The website part needs the gate open | The same ID in all three. **This is the main proof that AWS works. Save it** |
 
 ### After the schedule is turned on
 
