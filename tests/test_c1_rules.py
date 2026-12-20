@@ -2,7 +2,7 @@
 
 EVERY NUMBER IN THIS FILE IS A TEST VALUE. None is a proposed threshold, and none
 may be copied into config/. They exist to exercise the operators and the rules of
-PRD 7.1 (owner decision D1 is still open).
+PRD 7.1. The owner's packaged rule is tested in tests/test_c1_snowfall_prototype.py.
 """
 
 import copy
@@ -171,21 +171,33 @@ def test_readings_name_why_an_input_is_missing():
 # --- The file itself ----------------------------------------------------------
 
 
-def test_the_packaged_file_is_the_approved_rule_free_release():
-    """Owner decisions D1, E2 and E3: the only approved file holds no rule."""
-    data = (ROOT / "config" / "c1_ruleset.json").read_bytes()
+def test_the_approved_files_are_the_owners_two_releases():
+    """D1, E2 and E3 (18 December 2026): a rule-free release, now archived as a test fixture.
+    D1 revisited (20 December 2026): the snowfall prototype, packaged. Nothing else is approved."""
+    packaged = (ROOT / "config" / "c1_ruleset.json").read_bytes()
+    archived = (ROOT / "tests" / "fixtures" / "rules" / "exposure_not_assessed.json").read_bytes()
     listed = load_json("config", "approved_rulesets.json")
-    digest = hashlib.sha256(data).hexdigest()
-    assert listed["approved_sha256"] == [digest] == ["1fc9406677325baed0b5258da91138c2e81bd557b0a4dbe473cd79d4a3155869"]
-    released = load_rules(data, tuple(listed["approved_sha256"]))
-    assert released.publishable and released.rules == () and released.release == "EXPOSURE_NOT_ASSESSED"
-    with pytest.raises(RulesError, match="approved list"):
-        load_rules(data)  # without the list it is not approved
+    assert listed["approved_sha256"] == [hashlib.sha256(archived).hexdigest(), hashlib.sha256(packaged).hexdigest()] == [
+        "1fc9406677325baed0b5258da91138c2e81bd557b0a4dbe473cd79d4a3155869",
+        "cf0719109aacd111459cc2a6c676d9197fadbe0eeb00bf63ee56c3e4d22a5a29",
+    ]
+    approved = tuple(listed["approved_sha256"])
+    released = load_rules(packaged, approved)
+    assert released.publishable and released.release == "RULES" and len(released.rules) == 1
+    old = load_rules(archived, approved)
+    assert old.publishable and old.rules == () and old.release == "EXPOSURE_NOT_ASSESSED"
+    for data in (packaged, archived):
+        with pytest.raises(RulesError, match="approved list"):
+            load_rules(data)  # without the list neither is approved
     # Every approved hash has a readable release record, and nothing else is recorded.
     assert sorted(r["sha256"] for r in listed["records"]) == sorted(listed["approved_sha256"])
-    record = listed["records"][0]
-    assert record["file"] == "config/c1_ruleset.json" and record["release"] == "EXPOSURE_NOT_ASSESSED"
-    assert record["public"] is False and {"D1", "E2", "E3"} <= set(record["decisions"])
+    records = {r["file"]: r for r in listed["records"]}
+    now = records["config/c1_ruleset.json"]
+    assert now["release"] == "RULES" and now["public"] is True and now["packaged"] is True
+    assert {"D1 revisited", "P5", "P6 option a"} <= set(now["decisions"])
+    before = records["tests/fixtures/rules/exposure_not_assessed.json"]
+    assert before["release"] == "EXPOSURE_NOT_ASSESSED" and before["public"] is False and before["packaged"] is False
+    assert {"D1", "E2", "E3"} <= set(before["decisions"])
 
 
 def approved(**changes):

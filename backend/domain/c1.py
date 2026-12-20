@@ -71,6 +71,8 @@ class Ruleset:
     rules: tuple[Rule, ...]
     default_rule_id: str
     release: str = "DRAFT"
+    # Plain-language limits of the rules, stated beside every result (PRD 7: "show the baseline rule and source limitations").
+    limitations: tuple[str, ...] = ()
 
     @property
     def version(self) -> str:
@@ -144,12 +146,17 @@ def _load(content: dict, digest: str, approved: tuple[str, ...]) -> Ruleset:
         for entry in content["rules"]:
             need(bool(entry.get("rationale")) and bool(entry.get("falsified_by")),
                  f"{entry['rule_id']} needs a rationale and the observation that would prove it wrong")
+    limitations = content.get("limitations", [])
+    need(isinstance(limitations, list) and all(isinstance(t, str) and t.strip() for t in limitations),
+         "limitations must be a list of sentences")
     if publishable:
         approval = content.get("approval")
         need(isinstance(approval, dict) and bool(approval.get("approved_by")) and bool(approval.get("approved_utc")),
              "a publishable file must record who approved it and when")
         need(digest in approved, "this file is not on the owner-approved list")
-    return Ruleset(content["ruleset_id"], digest, publishable, required, optional, tuple(rules), default, release)
+    return Ruleset(
+        content["ruleset_id"], digest, publishable, required, optional, tuple(rules), default, release, tuple(limitations)
+    )
 
 
 def readings_at(point: PointWeather, passage: datetime, solar_terrain: Mapping | None) -> dict[str, Reading]:

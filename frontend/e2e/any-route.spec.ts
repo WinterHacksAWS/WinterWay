@@ -11,6 +11,9 @@ const HOUR = 3_600_000;
 const at = (port: number) => `http://127.0.0.1:${port}/`;
 const times = (page: Page) => page.locator(".times dd");
 
+/** The leading outcome of a graded trip (PRD 13), whichever the invented forecast gives. */
+const OUTCOME = /^(Lower modelled exposure|Moderate exposure|Elevated exposure|High modelled exposure|Assessment incomplete|Official restriction applies)/;
+
 async function open(page: Page, port = PORTS.area) {
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
@@ -19,7 +22,7 @@ async function open(page: Page, port = PORTS.area) {
   const context = (await page.request.get(`${at(port)}v1/context?mode=LIVE`).then((r) => r.json())) as ContextResponse;
   await page.clock.setFixedTime(Date.parse(context.reference_time_utc) + HOUR / 2);
   await page.goto(at(port) + "#/plan");
-  await expect(page.getByRole("heading", { name: "Winter exposure not assessed" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: OUTCOME }).first()).toBeVisible();
   return { context, problems };
 }
 
@@ -174,17 +177,17 @@ for (const [from, to, label, road] of [
     await choose(page, "Leave from", from, new RegExp(`^${from[0]!.toUpperCase()}${from.slice(1)}`, "i"));
     await showTrip(page, "Itinerary");
     const [start, end] = label.split(" to ");
-    // Notice first, the trip's places, times and the speed.
-    await expect(page.getByRole("heading", { name: "Winter exposure not assessed" })).toBeVisible();
+    // The outcome first, then the trip's places, times and the speed.
+    await expect(page.getByRole("heading", { name: OUTCOME }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: new RegExp(`${start} to ${end} and back`) })).toBeVisible();
     await expect(times(page)).toHaveCount(4);
     await expect(page.getByText(/steady 28 km\/h/)).toBeVisible();
     // Official access stays unverified without an official source.
     await expect(page.getByText(/unverified/i).first()).toBeVisible();
-    // The weather of a stretch, both ways, and why it is not assessed.
+    // The weather of a stretch, both ways, and why it has its grade.
     await showTrip(page, "Weather");
     await expect(page.getByRole("table", { name: "Going vs Coming back" })).toBeVisible();
-    await expect(page.getByText("Why this stretch is not assessed")).toBeVisible();
+    await expect(page.getByText(/^Why this stretch is /)).toBeVisible();
     await expect(page.getByText(/Weather point: point near /)).toBeAttached();
     // The road: its summary, the strips and the map or its outline.
     await showTrip(page, "Road access");
@@ -235,7 +238,7 @@ test("the PDF of a trip on a found road names that road and carries its facts an
   await page.emulateMedia({ media: "print" });
   const sheet = page.locator(".tripSheet");
   await expect(sheet.locator(".sheetDate span")).toHaveText("TR-1"); // Not NH 5
-  await expect(sheet.getByRole("heading", { name: "Winter exposure not assessed" })).toBeVisible();
+  await expect(sheet.getByRole("heading", { name: OUTCOME })).toBeVisible();
   await expect(sheet.getByRole("region", { name: "Road found" }).getByText(/km each way/)).toBeVisible();
   await expect(sheet.getByText(/Road found with: MADE-UP test area/).first()).toBeVisible(); // The area's own sources
   await expect(sheet.getByText(/area tiny-r1-6867148135f6\.$/)).toBeVisible(); // AR-20: the area version is on the printed plan

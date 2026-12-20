@@ -1,8 +1,16 @@
 // The same stretch going and coming back (PRD 9.2): what the API recorded for each
-// passage, side by side, with plain subtractions. Nothing is graded or explained away.
+// passage, side by side, with plain subtractions. Grades are the API's; nothing is graded or explained away here.
 import { Fragment, type ReactNode } from "react";
 import type { AssessResponse, Segment, Trace, Traversal } from "./contract/ww.v1.ts";
 import { duration, timeOn } from "./format.ts";
+import { TIER } from "./exposure.ts";
+import type { PairChange } from "./contract/ww.v1.ts";
+
+/** An unknown pair is never called an improvement (PRD 13). */
+const CHANGE: Record<PairChange, string> = {
+  SAME: "No difference", WORSE_ON_RETURN: "Higher coming back", BETTER_ON_RETURN: "Lower coming back",
+  UNKNOWN_PAIR: "Can't be compared: data is missing for one of the two",
+};
 
 const VALUES: [name: string, label: string, unit: string][] = [
   ["temperature_2m", "Air temperature", "°C"],
@@ -91,6 +99,13 @@ export function Compare({ result, going, coming, segment }: { result: AssessResp
     difference: `${duration(minute(coming.passage_utc) - minute(going.passage_utc))} later coming back`,
   };
   const weather = VALUES.map(([name, label, unit]) => value(name, label, unit, out, back, start));
+  // The API's grade for each passage and what changed between them, with the rules behind it (PRD 13).
+  const pair = result.segment_pairs.find((p) => p.segment_id === going.segment_id);
+  const rules = pair && [...pair.rules_added.map((r) => `${r} applies coming back only`), ...pair.rules_removed.map((r) => `${r} applies going only`)];
+  const grade: Row | null = result.exposure_assessment === "ASSESSED" && pair ? {
+    label: "Winter exposure", going: TIER[pair.outbound_tier], coming: TIER[pair.return_tier],
+    difference: CHANGE[pair.change], note: rules?.length ? `Rule that changed: ${rules.join("; ")}.` : undefined,
+  } : null;
   // Only on a found road: the stored road's page stays as it is until the owner opens the gate (plan section 1).
   const found = segment?.section === "AREA_ROAD";
   weather[0]!.note = found ? heightNote(out) : undefined;
@@ -101,7 +116,7 @@ export function Compare({ result, going, coming, segment }: { result: AssessResp
         <caption>Going vs Coming back</caption>
         <thead><tr><th scope="col">Model value</th><th scope="col">Going</th><th scope="col">Coming back</th></tr></thead>
         <tbody>
-          {[passage, ...conditions].map((row) => (
+          {[passage, ...(grade ? [grade] : []), ...conditions].map((row) => (
             <Fragment key={row.label}>
               <tr><th scope="row">{row.label}</th><td>{row.going}</td><td>{row.coming}</td></tr>
               {row.difference && <tr className="difference"><td /><td colSpan={2}>{row.difference}</td></tr>}

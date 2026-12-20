@@ -330,6 +330,46 @@ The stored Shimla–Narkanda road and its answers stay as they are. No weather, 
 
 Approved by the project owner in chat on 20 December 2026: "Accept all 12".
 
+**Changed later the same day.** The owner wanted a trip between any two places in Himachal Pradesh to work like the
+stored road, with the 3D map and day and night, and decided three things in chat on 20 December 2026:
+
+- **Decision 4 (AD-4) becomes trips of 2 to 1,000 km one way** (`max_trip_m` in `config/areas.json` and in the settings
+  of the built area's manifest; the area's content and version are unchanged). The longest trip found in the area is
+  Chitkul to Bharmour, 612 km, about 22 hours each way at 28 km/h, so part of a long trip can fall after the forecast
+  ends. Chosen: "Every trip in Himachal (Recommended)".
+- **An area forecast point may be answered from a model cell up to 25 km away, not 20** (`live.max_grid_offset_km` in
+  `config/weather.json`; the 20 km was a setting, not a PRD rule). At 20 km the answer for 3 of the 537 points was
+  refused (20.5 to 21.5 km, near Udaipur, Sihunta and Manali), so no area forecast could ever be stored. The stored
+  road's five points are 2 to 6 km from their cells, so its answers do not change. Chosen: "Allow 25 km (Recommended)".
+- **The first area forecast (AD-13)**, given as "start working on it gather what all the data you want". It was fetched
+  once, on one computer, with `python -m scripts.refresh_area_forecast`, into `data/area-forecasts/` (GFS run of
+  20 December, 00 UTC). Nothing was deployed, the schedule is still off and `any_route_public` is still closed: each
+  still needs its own yes. Each new local forecast needs the owner's yes too.
+
+Not measured on AWS: on this computer the context for the longest trip takes about 6 s, and `CoreApiFn` stops after 15 s.
+
+### E7. Winter exposure graded by one snowfall rule, an owner prototype (20 December 2026)
+
+**Decision (D1 revisited).** The packaged release `config/c1_ruleset.json` (`winterway-c1-snowfall-prototype`,
+release `RULES`) has one rule, `C1-SNOWFALL-FORECAST`: a stretch is **Moderate** when the forecast shows snowfall
+**more than 0 cm** in the hour it is passed. Nothing is ever graded Elevated or High. Without snowfall the stretch is
+Lower; without temperature, dew point or precipitation it is Unknown. Chosen: "Snowfall rule (Recommended)".
+
+**What Lower means (P6 option a).** Lower is shown with the rule's own limitation first among the trip's source
+limitations: ice, frost, snow lying on the road and closures are not assessed. Chosen: "Lower exposure (Recommended)".
+
+**What follows.** With an assessed release the engine runs what PRD 8.3 to 8.5 describe and E2 had withheld: tier
+distances and ranges, the three later starts, the Journey Resilience Margin, the 15-minute overrun and the shorter
+stay (R09, R16). The website leads with PRD 13's outcome and shows these as "If your plans change".
+The release gate of E5 holds back only a release that assesses nothing.
+
+**Kept.** The rule-free release of 18 December is archived as `tests/fixtures/rules/exposure_not_assessed.json`;
+both hashes are in `config/approved_rulesets.json`. Tests that pin the earlier behaviour use it, as does the closed-gate
+`public` scenario of `tests/e2e_server.py`. This threshold is an owner prototype, not a calibrated one: the D1
+calibration protocol still applies before any other tier or threshold.
+
+Approved in chat on 20 December 2026: "Snowfall rule (Recommended)" and "Lower exposure (Recommended)".
+
 ## Ownership
 
 Decided by the Project Owner on 17 December 2026.

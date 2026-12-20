@@ -1,5 +1,6 @@
 import type { Trace, Traversal } from "./contract/ww.v1.ts";
 import { ACCESS, EVIDENCE, day, time } from "./format.ts";
+import { TIER } from "./exposure.ts";
 
 const na = "Not available";
 export const when = (utc?: string | null) => (utc ? day(utc) + ", " + time(utc) : na);
@@ -19,7 +20,7 @@ export function Rows({ items }: { items: [string, string][] }) {
     </dl>
   );
 }
-export function Evidence({ v, t }: { v: Traversal; t: Trace | undefined }) {
+export function Evidence({ v, t, graded = false }: { v: Traversal; t: Trace | undefined; graded?: boolean }) {
   const h = t?.solar_terrain,
     p = t?.source_point;
   return (
@@ -45,7 +46,7 @@ export function Evidence({ v, t }: { v: Traversal; t: Trace | undefined }) {
           <Rows
             items={[
               ["Trace", t.trace_id],
-              ["Winter exposure", "Not assessed"],
+              ["Winter exposure", graded ? TIER[v.exposure_tier] : "Not assessed"],
               ["Data set", t.context_id],
               ["Stretch", t.segment_id],
               ["Direction", words(t.direction)],

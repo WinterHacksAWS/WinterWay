@@ -2,7 +2,7 @@
 
 The road and terrain are real. Every weather value on them here is MADE UP, and
 so is every threshold, so nothing in this file says anything about the road. The
-stored January replay is only ever read with the empty draft rules.
+stored January replay is only ever read with the archived rule-free release.
 """
 
 import copy
@@ -15,7 +15,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 
 from backend.api.boundary import ApiError, assess_public
-from backend.api.context import context_public, load_context, load_public, packaged_rules
+from backend.api.context import context_public, load_context, load_public
 from backend.api.contract import validator
 from backend.domain.assess import assess
 from backend.domain.c1 import load_rules, readings_at, evaluate
@@ -27,6 +27,7 @@ from backend.io.replay import current_replay
 from backend.io.snapshot import build_manifest, current_snapshot, publish_snapshot
 from scripts.common import ROOT
 from scripts.publish_records import publish
+from tests.conftest import not_assessed_rules
 
 DATA = ROOT / "data"
 LIVE = CONFIG["live"]
@@ -56,8 +57,8 @@ def sample_rules(publishable=False, limit=2.5):
     return load_rules(data, (hashlib.sha256(data).hexdigest(),))
 
 
-def payload(fetched=FETCHED, hours=54, holes=()) -> bytes:
-    """A made-up answer: constant weather, one temperature per point."""
+def payload(fetched=FETCHED, hours=54, holes=(), snow=()) -> bytes:
+    """A made-up answer: constant weather, one temperature per point, and snow every hour at the points in `snow`."""
     first = fetched.replace(minute=0) - timedelta(hours=LIVE["past_hours"])
     body = copy.deepcopy(STORED)
     for index, (name, location) in enumerate(zip(NAMES, body)):
@@ -65,10 +66,11 @@ def payload(fetched=FETCHED, hours=54, holes=()) -> bytes:
         for point, hour in holes:
             if point == name:
                 temperature[int((hour - first) / timedelta(hours=1))] = None
+        snowing = name in snow
         location["hourly"] = {
             "time": [int(first.timestamp()) + 3600 * i for i in range(hours)],
             "temperature_2m": temperature, "dew_point_2m": [-1.0] * hours,
-            "precipitation": [0.0] * hours, "snowfall": [0.0] * hours,
+            "precipitation": [0.3 if snowing else 0.0] * hours, "snowfall": [0.21 if snowing else 0.0] * hours,
         }
     return json.dumps(body).encode()
 
@@ -151,13 +153,13 @@ def test_each_segment_reads_its_own_weather_point_and_says_where_it_is(data):
     assert result["access_summary"] == "UNKNOWN"
 
 
-def test_the_public_path_refuses_rules_that_are_not_approved(data, closed_gate):
+def test_the_public_path_refuses_rules_that_are_not_approved(data, closed_gate, not_assessed_release):
     draft = sample_rules()  # a draft with rules, never approved
     assert not draft.publishable
     loaded = load_context(data, "LIVE", draft)
     assert refused(lambda: assess_public(request(loaded), loaded.context, FETCHED)) == (503, "RULES_NOT_PUBLISHABLE")
-    # The packaged file is the approved rule-free release (E2, E3); its public gate is closed.
-    assert packaged_rules().publishable and packaged_rules().rules == ()
+    # The archived rule-free release (E2, E3) is approved, but its public gate is closed.
+    assert not_assessed_release.publishable and not_assessed_release.rules == ()
     assert refused(lambda: context_public(data, "LIVE")) == (503, "RULES_NOT_PUBLISHABLE")
     assert refused(lambda: context_public(data, "HISTORICAL_REPLAY")) == (503, "RULES_NOT_PUBLISHABLE")
     assert refused(lambda: context_public(data, "TEST_FIXTURE")) == (400, "VALIDATION_ERROR")
@@ -303,16 +305,16 @@ def test_weather_for_other_points_is_refused(data):
 
 def test_each_mode_reads_only_its_own_data(data):
     shutil.rmtree(data / "live")
-    replayed = load_context(data, "HISTORICAL_REPLAY", packaged_rules())
+    replayed = load_context(data, "HISTORICAL_REPLAY", not_assessed_rules())
     store_weather(data)
     shutil.rmtree(data / "replay")
-    current = load_context(data, "LIVE", packaged_rules())
+    current = load_context(data, "LIVE", not_assessed_rules())
     assert replayed.context.context_id != current.context.context_id
-    assert refused(lambda: load_context(data, "HISTORICAL_REPLAY", packaged_rules())) == (503, "REPLAY_UNAVAILABLE")
+    assert refused(lambda: load_context(data, "HISTORICAL_REPLAY", not_assessed_rules())) == (503, "REPLAY_UNAVAILABLE")
 
 
 def test_the_stored_replay_with_draft_rules_classifies_nothing(closed_gate):
-    loaded = load_context(DATA, "HISTORICAL_REPLAY", packaged_rules())
+    loaded = load_context(DATA, "HISTORICAL_REPLAY", not_assessed_rules())
     validator("ContextResponse").validate(loaded.response)
     assert loaded.response["historical_manifest"]["manifest_id"] == REPLAY_MANIFEST["replay_id"]
     assert loaded.response["local_dates"] == ["2026-01-22", "2026-01-23", "2026-01-24"]
@@ -331,12 +333,12 @@ def test_the_stored_replay_with_draft_rules_classifies_nothing(closed_gate):
 
 def test_replay_preset_and_mode_rules(data):
     name = REPLAY_MANIFEST["replay_id"]
-    plain = load_context(data, "HISTORICAL_REPLAY", packaged_rules())
-    chosen = load_context(data, "HISTORICAL_REPLAY", packaged_rules(), name)
+    plain = load_context(data, "HISTORICAL_REPLAY", not_assessed_rules())
+    chosen = load_context(data, "HISTORICAL_REPLAY", not_assessed_rules(), name)
     assert plain.context.context_id != chosen.context.context_id and chosen.context.replay_preset_id == name
-    wrong = lambda: load_context(data, "HISTORICAL_REPLAY", packaged_rules(), "other")
+    wrong = lambda: load_context(data, "HISTORICAL_REPLAY", not_assessed_rules(), "other")
     assert refused(wrong) == (400, "VALIDATION_ERROR")
-    live = lambda: load_context(data, "LIVE", packaged_rules(), name)
+    live = lambda: load_context(data, "LIVE", not_assessed_rules(), name)
     assert refused(live) == (400, "SIMULATION_NOT_ALLOWED")
 
 
@@ -363,8 +365,8 @@ def segment_ids(_):
 def test_current_notices_stay_out_of_replay_and_simulated_ones_out_of_both(data):
     records = encode(notice(data), notice(data, "history", "HISTORICAL"), notice(data, "made-up", "SIMULATED"))
     publish(records, data / "evidence", segment_ids(data))
-    live = load_context(data, "LIVE", packaged_rules()).context
-    past = load_context(data, "HISTORICAL_REPLAY", packaged_rules()).context
+    live = load_context(data, "LIVE", not_assessed_rules()).context
+    past = load_context(data, "HISTORICAL_REPLAY", not_assessed_rules()).context
     assert [r.record_id for r in live.records] == ["test-closure"]
     assert [r.record_id for r in past.records] == ["history"]
 

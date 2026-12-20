@@ -216,6 +216,81 @@ header.site {
 .reading .notice {
   margin-top: 8px;
 }
+/* The leading outcome of an assessed trip (PRD 13): the API's grade sets the tone; the access line stays separate. */
+.notice.verdict {
+  --tone: var(--tier-low);
+  border-color: color-mix(in srgb, var(--tone) 45%, #142031);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--tone) 16%, #0b1626), #142031 72%);
+  box-shadow: inset 3px 0 0 var(--tone);
+  color: var(--ink);
+}
+.notice.verdict.moderate { --tone: var(--tier-moderate); }
+.notice.verdict.elevated { --tone: var(--tier-elevated); }
+.notice.verdict.high { --tone: var(--tier-high); }
+.notice.verdict.incomplete { --tone: var(--tier-unknown); }
+.notice.verdict.block { --tone: var(--closed); }
+.notice.verdict .sign {
+  stroke: var(--tone);
+}
+.notice.verdict h2 {
+  color: var(--tone);
+  white-space: normal;
+}
+.notice.verdict .accessLine {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.notice.verdict p {
+  border-left-color: color-mix(in srgb, var(--tone) 35%, #142031);
+  color: var(--ink);
+}
+.notice .basis {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* If your plans change (PRD 8.3 to 8.5): the API's later-start, late-return and stay checks in words. */
+.changes {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  gap: 8px;
+}
+.changes h3 {
+  margin-top: 6px;
+  font-size: var(--normal);
+}
+.changes table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--small);
+}
+.changes :is(th, td) {
+  padding: 6px 8px 6px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+.changes small {
+  display: block;
+  color: var(--muted);
+}
+.changes .option {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--control);
+}
+.changes button {
+  justify-self: start;
+}
 @media (max-width: 1100px) {
   .notice {
     grid-template-columns: auto minmax(0, 1fr);

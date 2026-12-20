@@ -25,3 +25,36 @@ def closed_gate(monkeypatch):
 
     closed = {"exposure_not_assessed_public": {"open": False, "frontend_disclosure_verified": False}}
     monkeypatch.setattr(gates, "load_json", lambda *a: closed)
+
+
+NOT_ASSESSED_FILE = "tests/fixtures/rules/exposure_not_assessed.json"
+
+
+def not_assessed_rules():
+    """The owner's EXPOSURE_NOT_ASSESSED release (E2, E3), packaged from 18 to 20 December 2026.
+
+    Still on the approved list, so it loads as the real release did; its code path stays tested.
+    """
+    from backend.domain.c1 import load_rules
+    from backend.resources import load_json
+    from scripts.common import ROOT
+
+    approved = tuple(load_json("config", "approved_rulesets.json")["approved_sha256"])
+    return load_rules((ROOT / NOT_ASSESSED_FILE).read_bytes(), approved)
+
+
+def serve_not_assessed(patch: pytest.MonkeyPatch):
+    """Make the API serve the archived EXPOSURE_NOT_ASSESSED release, as if it were still packaged."""
+    from backend.api import area_context, context
+    from scripts import local_api  # the preview imports the name itself
+
+    rules = not_assessed_rules()
+    for module in (context, area_context, local_api):
+        patch.setattr(module, "packaged_rules", lambda: rules)
+    return rules
+
+
+@pytest.fixture
+def not_assessed_release(monkeypatch):
+    """The archived EXPOSURE_NOT_ASSESSED release, served for one test."""
+    return serve_not_assessed(monkeypatch)

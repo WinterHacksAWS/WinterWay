@@ -80,7 +80,7 @@ def test_routes_context_and_assess_fit_the_contract(data, gate):
     assert {s["section"] for s in ctx["segments"]} == {"AREA_ROAD"}
     assert ctx["capabilities"]["any_route"]["area_version"] == found["area_version"]
     assert all("name" in p for p in ctx["weather_points"])
-    assert answer["exposure_assessment"] == "EXPOSURE_NOT_ASSESSED"
+    assert answer["exposure_assessment"] == "ASSESSED"  # The owner's snowfall rule (E7) grades found roads too.
 
 
 @pytest.mark.parametrize(("place", "status", "note"), [
@@ -151,7 +151,7 @@ def test_trip_lengths(data, gate):
     """AT-11, with what the tiny area allows: a trip under 2 km is refused, a longer one works."""
     code, answer = routes(data, AVALON, (76.5150, 32.0003))
     assert code == 422 and answer["code"] == "TRIP_LENGTH_UNSUPPORTED"
-    assert "WinterWay plans trips of 2 to 150 km each way" in answer["message"]
+    assert "WinterWay plans trips of 2 to 1000 km each way" in answer["message"]  # Every trip in Himachal (owner, 20 Dec)
     assert routes(data, AVALON, AVALON)[1]["code"] == "TRIP_LENGTH_UNSUPPORTED"
     assert routes(data, AVALON, (76.5250, 32.0003))[0] == 200
 

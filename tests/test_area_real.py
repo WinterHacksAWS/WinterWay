@@ -116,14 +116,16 @@ def test_the_way_back_differs_from_mandi_but_not_from_shimla(index):
 
 
 def test_trip_lengths(index):
-    """AT-11: about 1 km and over 200 km are refused; 149.6 km (Mandi to Parwanoo) works."""
-    for there, back in ((PLACES["Shimla"], (77.1830, 31.1048)), (PLACES["Shimla"], PLACES["Manali"])):
-        with pytest.raises(AreaRouteError) as refused:
-            find_routes(index, there, back)
-        assert refused.value.code == "TRIP_LENGTH_UNSUPPORTED"
-    assert "This road is 240 km." in str(pytest.raises(AreaRouteError, find_routes, index, PLACES["Shimla"], PLACES["Manali"]).value)
+    """AT-11, with AD-4 as the owner raised it on 20 December 2026 (2 to 1,000 km, so every trip in Himachal
+    Pradesh): about 1 km is refused; 149.6 km (Mandi to Parwanoo) and 240 km (Shimla to Manali) work."""
+    with pytest.raises(AreaRouteError) as refused:
+        find_routes(index, PLACES["Shimla"], (77.1830, 31.1048))
+    assert refused.value.code == "TRIP_LENGTH_UNSUPPORTED"
+    assert "WinterWay plans trips of 2 to 1000 km each way." in str(refused.value)
     km = chosen(find_routes(index, PLACES["Mandi"], at(index, "Parwanoo")))["length_m"] / 1000
     assert 149 <= km <= 150
+    km = chosen(find_routes(index, PLACES["Shimla"], PLACES["Manali"]))["length_m"] / 1000
+    assert 239.5 <= km < 240.5
 
 
 @pytest.fixture(scope="module")

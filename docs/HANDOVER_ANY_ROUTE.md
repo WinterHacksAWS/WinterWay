@@ -6,7 +6,8 @@ Read this first, then [HANDOVER_ANY_ROUTE_PROMPT](HANDOVER_ANY_ROUTE_PROMPT.md),
 ## 1. What this feature is, in one minute
 
 WinterWay used to work for one road only: Shimla to Narkanda on NH-5. Owner exception **E6** adds trips between **any two
-places in Himachal Pradesh** (2 to 150 km one way), worked out by the **same engine** at the same 28 km/h, with the same
+places in Himachal Pradesh** (2 to 1,000 km one way since the owner raised it from 150 km on 20 December 2026, see
+[decisions](decisions.md)), worked out by the **same engine** at the same 28 km/h, with the same
 rules. The stored Shimla–Narkanda trip must give **exactly the same answers as before**.
 
 | Where it is described | What |

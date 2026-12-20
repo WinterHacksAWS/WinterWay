@@ -1,13 +1,15 @@
 import { lazy, useMemo, useLayoutEffect, Suspense, useEffect, useState, type KeyboardEvent } from "react";
-import type { Accessibility, AssessResponse, ContextResponse } from "./contract/ww.v1.ts";
-import { exposureDisclosure } from "./disclosure.ts";
+import type { Accessibility, AssessResponse, ContextResponse, ExposureTier } from "./contract/ww.v1.ts";
+import { Banner } from "./Banner.tsx";
+import { Changes } from "./Changes.tsx";
+import { assessed } from "./exposure.ts";
 import { About, DataSummary, Sources } from "./Reading.tsx";
 import { Guard } from "./Guard.tsx";
 import { ACCESS, between, day, duration, time, timeOn, km } from "./format.ts";
 import { Records } from "./Records.tsx";
 import { RoadNotices } from "./Notices.tsx";
 import { Inspector, Stretch, StretchWeather } from "./Stretch.tsx";
-import { AccessKey, Strips, timeAt } from "./Strips.tsx";
+import { AccessKey, Strips, TierKey, timeAt } from "./Strips.tsx";
 import { Warnings } from "./Warnings.tsx";
 
 import type { Plan } from "./useTrip.ts";
@@ -51,6 +53,8 @@ export function Journey({
   tab = "time",
   setTab = () => {},
   onEdit = () => {},
+  onStay,
+  restore,
 }: TripProps & {
   page: Page;
   inputs: Plan;
@@ -58,6 +62,8 @@ export function Journey({
   tab?: Tab;
   setTab?: (t: Tab) => void;
   onEdit?: () => void;
+  onStay?: (minutes: number) => void;
+  restore?: { stay: number; act: () => void } | null;
 }) {
   const [selection, bump] = useState(0);
   const [picked, pick] = useState<string>();
@@ -76,6 +82,14 @@ export function Journey({
       >,
     [trip, mapLeg],
   );
+  const graded = assessed(trip);
+  const tiers = useMemo(
+    () => Object.fromEntries(trip[mapLeg].traversals.map((t) => [t.segment_id, t.exposure_tier])) as Record<string, ExposureTier>,
+    [trip, mapLeg],
+  );
+  // Where exposure was assessed the map opens on it; official access is one tap away, never mixed into it.
+  const [colourBy, setColourBy] = useState<"exposure" | "access">("exposure");
+  const showing = graded ? colourBy : "access";
   const frame = plan?.frame(offset);
   const dark = frame && frame.solar.altitude < -3;
   useLayoutEffect(() => {
@@ -85,8 +99,6 @@ export function Journey({
       delete document.documentElement.dataset.light;
     };
   }, [dark]);
-  const disclosure = exposureDisclosure(trip);
-  if (!disclosure) throw Error("Unsupported assessment");
   const ids = useMemo(() => trip.outbound.traversals.map((t) => t.segment_id), [trip]);
   const linked = page.name === "stretch" ? page.id : null;
   useEffect(() => {
@@ -124,14 +136,7 @@ export function Journey({
   );
   const warning = (
     <>
-      <section className="notice" aria-labelledby="notice-title">
-        <svg className="sign" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 3.5 2.8 19.5h18.4L12 3.5Z" />
-          <path d="M12 10v4.4M12 16.9v.2" />
-        </svg>
-        <h2 id="notice-title">Winter exposure not assessed</h2>
-        <p>{trip.exposure_notice}</p>
-      </section>
+      <Banner trip={trip} context={context} />
       {trip.status === "NOT_ADVISABLE_OFFICIAL" && (
         <section className="block" role="alert">
           <h2>An official notice blocks this trip</h2>
@@ -229,6 +234,7 @@ export function Journey({
             <div {...panel("time")}>
               <Warnings result={trip} />
               <Timetable trip={trip} context={context} goTo={goTo} />
+              <Changes trip={trip} context={context} onStay={onStay} restore={restore} />
             </div>
             <div {...panel("wx")}>
               <h2 className="panelTitle">
@@ -240,6 +246,16 @@ export function Journey({
             <div {...panel("road")}>
               {context.route_summary && context.capabilities?.any_route && (
                 <RoadFacts facts={context.route_summary.facts} limits={context.capabilities.any_route.limits} />
+              )}
+              {graded && (
+                <Strips
+                  context={context}
+                  outbound={trip.outbound}
+                  back={trip.return}
+                  selected={selected}
+                  onSelect={select}
+                  show="exposure"
+                />
               )}
               <Strips
                 context={context}
@@ -265,6 +281,8 @@ export function Journey({
                   selected={selected}
                   onSelect={select}
                   access={access}
+                  tiers={tiers}
+                  colourBy={showing}
                 />
               </Suspense>
             </Guard>
@@ -277,7 +295,20 @@ export function Journey({
                   </button>
                 ))}
               </div>
-              <AccessKey label="Map colours for official road access" />
+              {graded && (
+                <div className="segmented colourBy" role="group" aria-label="What the map colours show">
+                  {([["exposure", "Winter exposure"], ["access", "Road access"]] as const).map(([by, label]) => (
+                    <button key={by} type="button" aria-pressed={showing === by} onClick={() => setColourBy(by)}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {showing === "exposure" ? (
+                <TierKey label="Map colours for winter exposure" />
+              ) : (
+                <AccessKey label="Map colours for official road access" />
+              )}
             </div>
           </div>
         </section>

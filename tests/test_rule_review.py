@@ -7,8 +7,21 @@ from scripts.common import ROOT
 from tests.test_c1_rules import COLD, SHADE, SNOW, WET, condition, file, rule
 
 
-def test_the_packaged_release_has_nothing_to_review():
+def test_the_packaged_snowfall_rule_reviews_clean():
+    """The owner's prototype fires at the smallest reported snowfall, not at none, and a missing
+    snowfall hour gives UNKNOWN because no rule could then be evaluated."""
     result = rule_review.review((ROOT / "config" / "c1_ruleset.json").read_bytes())
+    assert result["problems"] == [] and result["publishable"] is True
+    (rule,) = result["rules"]
+    assert (rule["rule_id"], rule["tier"], rule["conditions"]) == ("C1-SNOWFALL-FORECAST", "MODERATE", ["snowfall > 0 cm"])
+    cases = {c["case"]: c for c in rule["cases"]}
+    assert cases["fires"]["tier"] == "MODERATE" and cases["just outside"]["tier"] == "LOW"
+    assert cases["missing input"]["tier"] == "UNKNOWN" and cases["missing input"]["rule_omitted"]
+    assert rule["rationale"] and rule["falsified_by"]
+
+
+def test_the_archived_rule_free_release_has_nothing_to_review():
+    result = rule_review.review((ROOT / "tests" / "fixtures" / "rules" / "exposure_not_assessed.json").read_bytes())
     assert result["rules"] == [] and result["problems"] == [] and result["publishable"] is True
     assert "NO_RULES_CONFIGURED" in rule_review.markdown(result)
 

@@ -110,7 +110,7 @@ def assess_event(context_id, **changes):
 # --- Translation and the public path ----------------------------------------------------
 
 
-def test_the_closed_gate_still_closes_the_lambda(store, tmp_path, closed_gate):
+def test_the_closed_gate_still_closes_the_lambda(store, tmp_path, closed_gate, not_assessed_release):
     publish(store, tmp_path)
     response = call(LIVE_CONTEXT)
     status, body = answer(response)
@@ -130,7 +130,7 @@ def test_context_then_assess_through_the_lambda(store, tmp_path, open_gate):
     status, result = answer(call(assess_event(context["context_id"])))
     assert status == 200
     validator("AssessResponse").validate(result)
-    assert {t["exposure_tier"] for t in result["outbound"]["traversals"]} == {"UNKNOWN"}  # D1 holds.
+    assert {t["exposure_tier"] for t in result["outbound"]["traversals"]} == {"LOW"}  # The snowfall rule; the made-up weather is dry.
 
 
 def test_the_lambda_answers_exactly_as_handle_on_the_same_data(store, tmp_path, open_gate):
@@ -313,7 +313,7 @@ def test_no_compression_when_gzip_is_absent_or_refused(store, tmp_path, open_gat
     assert "Content-Encoding" not in response["headers"] and "Vary" not in response["headers"]
 
 
-def test_errors_preflight_and_small_replies_are_never_compressed(store, tmp_path, monkeypatch, closed_gate):
+def test_errors_preflight_and_small_replies_are_never_compressed(store, tmp_path, monkeypatch, closed_gate, not_assessed_release):
     publish(store, tmp_path)
     for evt in (LIVE_CONTEXT, event(path="/nope"), event("POST", "/v1/assess", body="{"),
                 event("OPTIONS", "/v1/assess")):  # 503 while the gate is closed, 404, 400, 204.
@@ -585,7 +585,7 @@ def test_an_unexpected_stored_value_never_fails_the_request(
     assert "live_health_unavailable" in caplog.text and "SECRET-VALUE" not in caplog.text
 
 
-def test_only_a_successful_live_context_is_given_a_status(store, tmp_path, open_gate, monkeypatch):
+def test_only_a_successful_live_context_is_given_a_status(store, tmp_path, open_gate, monkeypatch, not_assessed_release):
     publish(store, tmp_path)
     context_id = answer(call(LIVE_CONTEXT))[1]["context_id"]
     asked = []
