@@ -5,15 +5,12 @@ The reference answers in tests/fixtures/pilot/ were written by tests/update_pilo
 """
 
 import json
-import shutil
 
 import pytest
 
 from backend.api import handler
 from backend.api.contract import validator
-from tests.pilot_cases import CASES, FIXTURES, ROOT, run, without_e6_fields
-
-STORED = ("route", "terrain", "evidence", "live", "replay")
+from tests.pilot_cases import CASES, FIXTURES, run, stored_data, without_e6_fields
 
 
 def reference(name: str) -> tuple[int, dict]:
@@ -22,8 +19,8 @@ def reference(name: str) -> tuple[int, dict]:
 
 
 @pytest.fixture(scope="module")
-def answers():
-    return run(ROOT / "data", handler.handle)
+def answers(tmp_path_factory):
+    return run(stored_data(tmp_path_factory.mktemp("pilot")), handler.handle)
 
 
 def test_the_reference_covers_what_the_plan_asks_for():
@@ -51,9 +48,8 @@ def test_the_context_id_is_unchanged(answers):
 
 def test_it_works_without_any_area_data(tmp_path):
     """With data/areas deleted, the stored trip is exactly the same."""
-    for folder in STORED:
-        shutil.copytree(ROOT / "data" / folder, tmp_path / folder)
-    assert not (tmp_path / "areas").exists()
-    for name, (status, body) in run(tmp_path, handler.handle).items():
+    data = stored_data(tmp_path)
+    assert not (data / "areas").exists()
+    for name, (status, body) in run(data, handler.handle).items():
         kind = "context" if name == "context" else "assess"
         assert (status, without_e6_fields(kind, body)) == reference(name), name

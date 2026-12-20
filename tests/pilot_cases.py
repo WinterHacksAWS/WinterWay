@@ -10,6 +10,7 @@ the context ID included.
 
 import copy
 import json
+import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -18,6 +19,21 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures" / "pilot"
 # 21:30 in India on 18 December 2026, 35 minutes after the stored forecast was fetched. The forecast
 # covers 18 December 15:00 UTC to 20 December 15:00 UTC.
 CLOCK = datetime(2026, 12, 18, 16, 0, tzinfo=UTC)
+# That forecast, which stays in data/live. The answers were recorded with it, so a newer forecast
+# stored later must not change them.
+PILOT_FORECAST = {
+    "folder": "gfs_global-20261218T11Z-d56f89d1d4df/2026-12-18T152514Z",
+    "manifest_sha256": "e6d6aef110933860468b692485dc4fccb4f798cfbcde700a4350a2612baa7a71",
+}
+STORED = ("route", "terrain", "evidence", "live", "replay")
+
+
+def stored_data(data: Path) -> Path:
+    """A copy of the stored data in `data`, with data/live pointing at the forecast the answers were recorded with."""
+    for folder in STORED:
+        shutil.copytree(ROOT / "data" / folder, data / folder)
+    (data / "live" / "current.json").write_text(json.dumps(PILOT_FORECAST, indent=2) + "\n", encoding="utf-8")
+    return data
 
 
 def _trip(origin, destination, day, at, stay, delay=0, minimum=None):

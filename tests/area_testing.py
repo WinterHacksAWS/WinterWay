@@ -11,11 +11,10 @@ from pathlib import Path
 from backend.io import area_snapshot
 from backend.io.open_meteo import CONFIG
 from tests.make_tiny_area import FIXTURE
-from tests.pilot_cases import ROOT
+from tests.pilot_cases import stored_data
 
 HOUR = timedelta(hours=1)
 FETCHED = datetime(2026, 12, 18, 15, 25, 14, tzinfo=UTC)  # the stored live forecast's fetch time
-STORED = ("route", "terrain", "evidence", "live", "replay")
 SOURCE = CONFIG["live"]
 
 
@@ -67,9 +66,7 @@ def area_data(tmp_path: Path, forecast: bool = True, fixture: Path = FIXTURE) ->
     """A data folder: the stored road as it is, the tiny made-up area as data/areas, and an invented forecast."""
     from backend.io.area_asset import current_area, load_settings
 
-    data = tmp_path / "data"
-    for folder in STORED:
-        shutil.copytree(ROOT / "data" / folder, data / folder)
+    data = stored_data(tmp_path / "data")
     shutil.copytree(fixture, data / "areas")
     if forecast:
         area = current_area(data / "areas", tuple(load_settings()["road"]["classes"]))
