@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { ContextResponse, RoutesResponse } from "./contract/ww.v1.ts";
 import { dateLabel, duration, time } from "./format.ts";
 import { PlaceField, type Choice } from "./PlaceField.tsx";
-import { loadPlaces, storedTowns, type Place } from "./places.ts";
+import { asTown, loadPlaces, metres, storedTowns, type Place, type Spot } from "./places.ts";
 import { RoutesFound } from "./RouteSummary.tsx";
 import { dayWindow, type Plan } from "./useTrip.ts";
 
@@ -151,8 +151,10 @@ function Places({
     return () => { live = false; };
   }, [capability.places_path]);
   const townChoice = (id: string): Choice => ({ ...towns.find((t) => t.id === id)!, town: id });
+  // A kept place that is a stored town is that town again, so going back to two of them uses the stored road (AR-01).
+  const kept = (spot: Spot): Choice => ({ ...spot, town: asTown(towns, spot, 1)?.id });
   const current: Record<End, Choice> = plan.route
-    ? { origin: plan.route.origin, destination: plan.route.destination }
+    ? { origin: kept(plan.route.origin), destination: kept(plan.route.destination) }
     : { origin: townChoice(plan.from), destination: townChoice(plan.to) };
   function set(origin: Choice, destination: Choice) {
     if (origin.town && destination.town) {
@@ -160,6 +162,7 @@ function Places({
       const { route: _, ...stored } = plan;
       return update({ ...stored, from: origin.town, to: destination.town });
     }
+    if (metres(origin, destination) < 1) return swap(); // The same place at both ends: as for two towns.
     const spot = ({ lon, lat, name }: Choice) => ({ lon, lat, name });
     update({ ...plan, route: { origin: spot(origin), destination: spot(destination), choice: null, key: null } });
   }

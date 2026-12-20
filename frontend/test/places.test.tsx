@@ -464,3 +464,28 @@ test("the road summary says for how many kilometres the way back differs, only o
   render(<RoadFacts facts={facts(config.limits.return_differs_m)} limits={config.limits} />);
   expect(screen.queryByText(/way back/i)).toBeNull();
 });
+
+test("two stored towns use the stored road again after a trip elsewhere (AR-01)", async () => {
+  await ready();
+  await edit();
+  await choose("Leave from", "kasa", /Kasauli/);
+  await waitFor(() => expect(assessAsked.at(-1)?.route_key).toBeTruthy());
+  await choose("Leave from", "Shim", /^Shimla/);
+  await waitFor(() => expect(assessAsked.at(-1)?.route_key).toBeUndefined());
+  expect(assessAsked.at(-1)).toMatchObject({ origin_waypoint_id: "SHIMLA", destination_waypoint_id: "NARKANDA" });
+  expect(routesAsked).toHaveLength(1);
+});
+
+test("a small spelling mistake still finds the place, and an exact start comes first", () => {
+  const first = (typed: string) => search(REAL, typed)[0]?.name;
+  expect(first("Manli")).toBe("Manali");
+  expect(first("Dharamsala")).toBe("Dharamshala");
+  expect(first("Kasuali")).toBe("Kasauli");
+  expect(first("Manali")).toBe("Manali");
+  expect(search(REAL, "Delhi").some((p) => p.name === "Manali")).toBe(false);
+});
+
+test("the road list leads with the longest roads", () => {
+  const roads = [["Cart Road", 600], ["Circular Road", 4200], ["Tunnel", 100], ["Bazar", 800], ["NH-5", 300000]].map(([label, length_m]) => ({ label: label as string, length_m: length_m as number }));
+  expect(roadNames({ roads })).toMatch(/^NH-5 \(300\.0 km\), Circular Road/);
+});

@@ -67,6 +67,33 @@ export const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "
 
 const RANK: Record<string, number> = { city: 0, town: 1, pass: 2, village: 3 };
 
+/** Whether `name` starts with what was typed, give or take one letter (two from eight letters): "Manli" finds Manali. */
+export function nearly(name: string, query: string): boolean {
+  const allowed = query.length >= 8 ? 2 : 1;
+  if (name[0] !== query[0]) return false; // A wrong first letter is rare, and allowing it finds too much.
+  let row = Array.from({ length: name.length + 1 }, (_, i) => i);
+  let before = row;
+  for (let q = 1; q <= query.length; q++) {
+    const next = [q];
+    for (let n = 1; n <= name.length; n++) {
+      const same = query[q - 1] === name[n - 1];
+      next[n] = Math.min(row[n]! + 1, next[n - 1]! + 1, row[n - 1]! + (same ? 0 : 1));
+      // Two letters the wrong way round count once.
+      if (q > 1 && n > 1 && query[q - 1] === name[n - 2] && query[q - 2] === name[n - 1]) next[n] = Math.min(next[n]!, before[n - 2]! + 1);
+    }
+    before = row;
+    row = next;
+  }
+  return Math.min(...row.slice(Math.max(0, query.length - allowed))) <= allowed;
+}
+
+/** Whether every typed letter is in the name, in order. */
+function leftOut(name: string, query: string): boolean {
+  let at = 0;
+  for (const letter of name) if (letter === query[at]) at++;
+  return at === query.length;
+}
+
 /** Up to `limit` places whose name, or another name, starts with what was typed (from the second letter). */
 export function search(places: Place[], typed: string, limit = 8): Place[] {
   const query = fold(typed);
@@ -81,6 +108,13 @@ export function search(places: Place[], typed: string, limit = 8): Place[] {
     else if (names.some((n) => n.split(/[\s-]+/).some((word) => word.startsWith(query)))) score = 3;
     if (score >= 0) scored.push([score * 10 + (RANK[place.kind] ?? 4), place]);
   }
+  if (!scored.length && query.length >= 4) // Nothing is spelled that way: offer the near misses.
+    for (const place of places)
+    {
+      const near = [place.name, ...place.others].map(fold).filter((n) => nearly(n, query));
+      // A left-out letter is likelier than a wrong one: "Manli" is Manali before Mandi.
+      if (near.length) scored.push([(near.some((n) => leftOut(n, query)) ? 0 : 10) + (RANK[place.kind] ?? 4), place]);
+    }
   return scored
     .sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name) || a[1].id.localeCompare(b[1].id))
     .slice(0, limit)
