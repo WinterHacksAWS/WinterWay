@@ -105,15 +105,6 @@ It runs in Sydney (`ap-southeast-2`). Proof of the first deployment:
 | Official alerts | NDMA SACHET, Government of India |
 | Storm example | ERA5 reanalysis, January 2026 |
 
-## Limits
-
-- Levels describe **forecast weather, not the road surface**. Ice, snow already on the road and closures are not assessed.
-- **No public live feed of road closures exists for Himachal that we could find.** WinterWay never says a road is open.
-  It asks you to call the district helpline, 1077.
-- Travel times assume a steady 28 km/h without stops.
-- Nobody who knows these roads has reviewed the routes yet.
-- The fog camera misses things. Never use it to decide that a road is clear.
-
 ## Run it on your computer
 
 Needs Python 3.13 or newer and Node 24 or newer. These commands are for Windows PowerShell.
