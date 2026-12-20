@@ -131,6 +131,11 @@ class Area:
             tuple(bool(bits >> i & 1) for i in range(DIRECTIONS)),
         )
 
+    def heights_cm(self) -> list[int | None]:
+        """Every cell's height, as `terrain` gives it, read in one pass."""
+        records = _RECORD.iter_unpack(memoryview(self.terrain_bytes)[_HEADER.size:_HEADER.size + self.network.cells * _RECORD.size])
+        return [None if values[0] == NO_HEIGHT else values[0] for values in records]
+
     @property
     def settings(self) -> dict:
         return self.manifest["settings"]
