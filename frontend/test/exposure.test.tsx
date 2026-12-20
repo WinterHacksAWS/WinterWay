@@ -5,8 +5,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Banner } from "../src/Banner.tsx";
 import { Changes } from "../src/Changes.tsx";
-import type { AssessResponse, ContextResponse, Jrm } from "../src/contract/ww.v1.ts";
-import { both, distances, headline, jrmText } from "../src/exposure.ts";
+import type { AssessResponse, ContextResponse, Jrm, RouteFacts } from "../src/contract/ww.v1.ts";
+import { both, distances, headline, jrmText, onTheWay } from "../src/exposure.ts";
 
 const example: AssessResponse = JSON.parse(readFileSync("../tests/fixtures/two_segment.response.json", "utf8"));
 const waypoints = [{ waypoint_id: "START", name: "Start", chainage_m: 0 }, { waypoint_id: "END", name: "End", chainage_m: 2800 }];
@@ -21,12 +21,27 @@ test("the worked example leads with high exposure on the way back, apart from ac
   expect(distances(both(example.distance_by_tier_m!))).toBe("High on 1.4 km");
 });
 
-test("a trip without a warning tier is lower, in PRD 13's words, and never 'safe'", () => {
+test("a trip without a warning tier is lower, in plain words, and never 'safe'", () => {
   const calm: AssessResponse = { ...example, status: "MODEL_CHECKS_PASS_ACCESS_UNVERIFIED", contiguous_ranges: [], complete: true };
   expect(headline(calm, waypoints)).toEqual({
-    title: "Lower modelled exposure", access: "Road access unverified", tone: "low",
-    detail: "Available inputs have no configured warning. Verify official notices before travel.",
+    title: "Lower modelled exposure", access: "Road access unverified", tone: "low", note: null,
+    detail: expect.stringMatching(/^No snowfall is forecast for the hours you drive\./),
   });
+  // A pass over 3,000 m must not look like a good answer: the owner's notice leads (AD-6).
+  const facts = { high_road: true, high_road_notice: "This road climbs to 3,968 m at Rohtang Pass." } as RouteFacts;
+  expect(headline(calm, waypoints, facts)).toMatchObject({ title: "High road: ask if it is open", tone: "caution", note: facts.high_road_notice });
+  expect(headline(example, waypoints, facts)).toMatchObject({ tone: "high", note: facts.high_road_notice }); // A grade keeps its place.
+  render(<Banner trip={calm} context={{ ...context, route_summary: { facts } } as ContextResponse} />);
+  expect(screen.getByText(facts.high_road_notice!)).toBeTruthy();
+  expect(screen.getByText(/Ice, snow already on the road and closures are not checked\./)).toBeTruthy();
+});
+
+test("the banner says how much is in the dark and the coldest air, from the API's own traces", () => {
+  const legs = ["OUTBOUND", "RETURN"].map((leg, i) => ({ trace_id: `t${i}`, length_m: 1500, start_chainage_m: 0, end_chainage_m: 400, passage_utc: `2026-12-21T1${i}:00:00Z`, leg }));
+  const trip = { ...example, outbound: { ...example.outbound, departure_utc: "2026-12-21T09:30:00Z", traversals: [legs[0]] }, return: { ...example.return, traversals: [legs[1]] },
+    traces: [["DAYLIGHT", 4], ["NIGHT", -1.26]].map(([light, value], i) => ({ trace_id: `t${i}`, solar_terrain: { light }, inputs: [{ name: "temperature_2m", value }] })) } as unknown as AssessResponse;
+  expect(flat(onTheWay(trip, waypoints))).toBe("1.5 km of the drive is in the dark. Coldest air on the way: -1.3 °C near Start, 4:30 pm.");
+  expect(onTheWay({ ...trip, traces: [] }, waypoints)).toBe(""); // Nothing known, nothing said.
 });
 
 test("moderate going, a missing stretch and an official block each lead in turn", () => {

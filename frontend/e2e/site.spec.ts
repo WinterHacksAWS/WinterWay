@@ -43,9 +43,9 @@ test("the exposure outcome is on screen, large, and above every result", async (
   // The stored forecast has no snowfall on the road, so the owner's snowfall rule finds nothing to warn about.
   const notice = page.getByRole("heading", { name: "Lower modelled exposure · Road access unverified" });
   await expect(notice).toBeInViewport({ ratio: 1 }); // Without scrolling, on a phone too.
-  const text = page.locator(".notice p");
-  await expect(text).toContainText("Available inputs have no configured warning. Verify official notices before travel.");
-  await expect(text).toContainText("Ice, frost, snow lying on the road and closures are not assessed.");
+  const text = page.locator(".notice .said > p");
+  await expect(text).toContainText("No snowfall is forecast for the hours you drive.");
+  await expect(text).toContainText("Ice, snow already on the road and closures are not checked.");
   await expect(text).toBeInViewport({ ratio: 1 });
 
   // Not faded, and larger than the text around it.
@@ -72,13 +72,13 @@ test("the whole notice is on screen without scrolling on a short phone", async (
   await open(page, PORTS.live);
   const result = await next;
   await expect(times(page)).toHaveCount(4);
-  await expect(page.locator(".notice p")).toContainText(result.source_limitations[0]!); // What the rule does and doesn't assess.
+  await expect(page.locator(".notice .basis")).toContainText(result.source_limitations[0]!); // What the rule does and doesn't assess.
   await expect(page.locator(".notice")).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => scrollY)).toBe(0);
   const [box, timesBox] = [(await page.locator(".notice").boundingBox())!, (await page.locator(".bigTimes").boundingBox())!];
   expect(box.y + box.height).toBeLessThanOrEqual(667);
   expect(box.y + box.height).toBeLessThan(timesBox.y);
-  expect(await page.locator(".notice p").evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(17);
+  expect(await page.locator(".notice .said > p").evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(17);
 });
 
 test("the outcome stays with the result after every change of plan", async ({ page }) => {

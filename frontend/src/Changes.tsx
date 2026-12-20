@@ -37,6 +37,11 @@ export function Changes({ trip, context, onStay, restore }: Props) {
       <h2 id="changes-title">If your plans change</h2>
       <h3>Leaving home later</h3>
       <p>{jrmText(trip.jrm)}</p>
+      {context.route_summary?.facts.high_road && (
+        <p className="caution">
+          <strong>These checks use the forecast only.</strong> They don't know whether the high part of this road is open.
+        </p>
+      )}
       <table className="delays">
         <caption className="sr">The whole trip checked again when you leave later</caption>
         <thead>
@@ -62,7 +67,7 @@ export function Changes({ trip, context, onStay, restore }: Props) {
         </tbody>
       </table>
       <p className="fine">
-        This is the trip's Journey Resilience Margin: later starts tested every 15 minutes up to {duration(longest)}, at the
+        This is the trip's Journey Resilience Margin: {longest > 0 ? `later starts tested every 15 minutes up to ${duration(longest)}` : "no later start could be tested"}, at the
         steady {trip.pace_kmh} km/h of every estimate here. It is not a measured driving buffer.
       </p>
       {late && (

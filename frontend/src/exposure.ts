@@ -7,6 +7,7 @@ import type {
   ExposureTier,
   Jrm,
   LegDistances,
+  RouteFacts,
   TierDistances,
   TierRange,
   TripStatus,
@@ -78,15 +79,52 @@ const where = (ranges: TierRange[]) => {
   return legs.size > 1 ? "both ways" : legs.has("OUTBOUND") ? "on the way there" : "on the way back";
 };
 
-export type Tone = "low" | "moderate" | "elevated" | "high" | "incomplete" | "block";
-export interface Headline { title: string; access: string; detail: string; tone: Tone }
+export type Tone = "low" | "caution" | "moderate" | "elevated" | "high" | "incomplete" | "block";
+export interface Headline {
+  title: string;
+  access: string;
+  detail: string;
+  tone: Tone;
+  /** The owner's high-road notice (AD-6), or null. It leads, because the forecast can't tell whether a pass is open. */
+  note: string | null;
+}
+
+/** What every grade leaves out, in a traveller's words. The rules' own text is one tap away (exposureBasis). */
+export const NOT_CHECKED = "Ice, snow already on the road and closures are not checked.";
+
+/** Plain facts from the API's own traces: how much of the drive is in the dark, and the coldest air on the way. */
+export function onTheWay(trip: AssessResponse, waypoints: Waypoint[]): string {
+  const traces = new Map(trip.traces.map((t) => [t.trace_id, t]));
+  let dark = 0;
+  let coldest: { value: number; at: string; place: string } | null = null;
+  for (const v of [...trip.outbound.traversals, ...trip.return.traversals]) {
+    const trace = traces.get(v.trace_id);
+    if (trace?.solar_terrain.light === "NIGHT") dark += v.length_m;
+    const air = trace?.inputs.find((i) => i.name === "temperature_2m")?.value;
+    if (typeof air === "number" && (!coldest || air < coldest.value)) {
+      const middle = (v.start_chainage_m + v.end_chainage_m) / 2;
+      const near = waypoints.reduce<Waypoint | null>((best, w) =>
+        !best || Math.abs(w.chainage_m - middle) < Math.abs(best.chainage_m - middle) ? w : best, null);
+      coldest = { value: air, at: v.passage_utc, place: near?.name ?? "the road" };
+    }
+  }
+  const said = [];
+  if (dark > 0) said.push(`${km(dark)} km of the drive is in the dark.`);
+  if (coldest) said.push(`Coldest air on the way: ${coldest.value.toFixed(1)} °C near ${coldest.place}, ${timeOn(coldest.at, trip.outbound.departure_utc)}.`);
+  return said.join(" ");
+}
 
 /**
  * The leading outcome of an assessed trip (PRD 13's table), from the API's status, ranges and distances. An assessed
  * answer always carries its distances and checks (the contract requires them); without them it throws, so the
  * surrounding Guard shows no trip rather than a half-graded one.
  */
-export function headline(trip: AssessResponse, waypoints: Waypoint[]): Headline {
+export function headline(trip: AssessResponse, waypoints: Waypoint[], facts?: RouteFacts | null): Headline {
+  const note = facts?.high_road ? facts.high_road_notice : null;
+  return { ...outcome(trip, waypoints, note !== null), note };
+}
+
+function outcome(trip: AssessResponse, waypoints: Waypoint[], highRoad: boolean): Omit<Headline, "note"> {
   if (!trip.distance_by_tier_m || !trip.jrm || !trip.overrun_result || !trip.adjustment)
     throw new Error("an assessed result came without its distances or its checks");
   const access = ACCESS_LINE[trip.access_summary];
@@ -106,8 +144,11 @@ export function headline(trip: AssessResponse, waypoints: Waypoint[]): Headline 
   }
   if (strongest)
     return { title: `${TIER[strongest]} exposure ${where(warned)}`, access, tone: strongest.toLowerCase() as Tone, detail: `${listed}.` };
-  return { title: "Lower modelled exposure", access, tone: "low",
-    detail: "Available inputs have no configured warning. Verify official notices before travel." };
+  // The forecast has nothing to warn about, but on a high road that must not look like a good answer.
+  return {
+    title: highRoad ? "High road: ask if it is open" : "Lower modelled exposure", access, tone: highRoad ? "caution" : "low",
+    detail: ["No snowfall is forecast for the hours you drive.", onTheWay(trip, waypoints)].filter(Boolean).join(" "),
+  };
 }
 
 /** Both legs' distances added up, tier by tier. */

@@ -12,7 +12,7 @@ const at = (port: number) => `http://127.0.0.1:${port}/`;
 const times = (page: Page) => page.locator(".times dd");
 
 /** The leading outcome of a graded trip (PRD 13), whichever the invented forecast gives. */
-const OUTCOME = /^(Lower modelled exposure|Moderate exposure|Elevated exposure|High modelled exposure|Assessment incomplete|Official restriction applies)/;
+const OUTCOME = /^(Lower modelled exposure|High road: ask if it is open|Moderate exposure|Elevated exposure|High modelled exposure|Assessment incomplete|Official restriction applies)/;
 
 async function open(page: Page, port = PORTS.area) {
   const problems: string[] = [];

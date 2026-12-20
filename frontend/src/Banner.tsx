@@ -1,7 +1,7 @@
 // The leading outcome above every journey result (PRD 13), on screen and on the printed sheet alike.
 import type { AssessResponse, ContextResponse } from "./contract/ww.v1.ts";
 import { exposureDisclosure } from "./disclosure.ts";
-import { exposureBasis, headline } from "./exposure.ts";
+import { NOT_CHECKED, exposureBasis, headline } from "./exposure.ts";
 
 const WARNING_SIGN = (
   <>
@@ -28,7 +28,7 @@ export function Banner({ trip, context, id = "notice-title" }: { trip: AssessRes
         <p>{notice}</p>
       </section>
     );
-  const verdict = headline(trip, context.waypoints);
+  const verdict = headline(trip, context.waypoints, context.route_summary?.facts);
   const basis = exposureBasis(trip);
   return (
     <section className={`notice verdict ${verdict.tone}`} aria-labelledby={id}>
@@ -42,10 +42,18 @@ export function Banner({ trip, context, id = "notice-title" }: { trip: AssessRes
           {verdict.access}
         </span>
       </h2>
-      <p>
-        {verdict.detail}
-        {basis && <small className="basis">{basis}</small>}
-      </p>
+      <div className="said">
+        {verdict.note && <p className="highRoadNote">{verdict.note}</p>}
+        <p>
+          {verdict.detail} {NOT_CHECKED}
+        </p>
+        {basis && (
+          <details className="basis">
+            <summary>How this is graded</summary>
+            <p>{basis}</p>
+          </details>
+        )}
+      </div>
     </section>
   );
 }

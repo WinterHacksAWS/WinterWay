@@ -370,6 +370,22 @@ calibration protocol still applies before any other tier or threshold.
 
 Approved in chat on 20 December 2026: "Snowfall rule (Recommended)" and "Lower exposure (Recommended)".
 
+### E8. Plainer words in the leading outcome (20 December 2026)
+
+**Departs from** Master PRD §13's text for a trip with nothing to warn about ("Available inputs have no configured
+warning. Verify official notices before travel.").
+
+**Decision.** The banner says "No snowfall is forecast for the hours you drive", how much of the drive is in the dark,
+the coldest forecast air on the way, and "Ice, snow already on the road and closures are not checked". The dark and the
+cold are read from the API's traces and grade nothing. The rule's own text stays, under "How this is graded".
+On a road above 3,000 m the high-road notice (E6, decision 6) leads, with the title "High road: ask if it is open", so
+that a pass never looks like a good answer. Grades, statuses and the separate access line are unchanged.
+
+**Affected.** R12 and T12 (wording only). No API change.
+
+Approved by the project owner in chat on 20 December 2026: "okey go on with the fix in the fastest manner selecting
+from the highest importance to lowest inportance", after a list that named this message and the missing warning.
+
 ## Ownership
 
 Decided by the Project Owner on 17 December 2026.

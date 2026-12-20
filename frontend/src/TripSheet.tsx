@@ -17,7 +17,8 @@ import { palette } from "./lighting.ts";
 import { directionOf, provenanceNote } from "./Records.tsx";
 import { project } from "./RouteOutline.tsx";
 import { timeAt } from "./Strips.tsx";
-import { assessed, exposureBasis, headline, jrmText } from "./exposure.ts";
+import { mainRoad } from "./RouteSummary.tsx";
+import { NOT_CHECKED, assessed, exposureBasis, headline, jrmText } from "./exposure.ts";
 
 const FULL = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
@@ -185,12 +186,12 @@ export function TripSheet({ context: c, trip: t, plan }: TripProps & { plan?: Dr
   const saved = new Date(c.reference_time_utc);
   const blocking = t.official_records.filter((r) => t.blocking_record_ids.includes(r.record_id));
   // The same leading outcome as on screen, from the API's own results (PRD 13).
-  const verdict = assessed(t) ? headline(t, c.waypoints) : null;
+  const verdict = assessed(t) ? headline(t, c.waypoints, c.route_summary?.facts) : null;
   const basis = exposureBasis(t);
   // A road found between two places (E6): named by its longest mapped road, with its facts and sources.
   const area = c.capabilities?.any_route;
   const facts = c.route_summary?.facts;
-  const road = facts ? (facts.roads.find((r) => r.label)?.label ?? area?.area_name ?? "Road found") : "NH 5";
+  const road = facts ? (mainRoad(facts) ?? area?.area_name ?? "Road found") : "NH 5";
   const at = (ms: number) => new Date(plan!.start + ms).toISOString();
   const events =
     plan?.events.map((e) => {
@@ -253,7 +254,8 @@ export function TripSheet({ context: c, trip: t, plan }: TripProps & { plan?: Dr
             {verdict ? (
               <>
                 <h3>{verdict.title}</h3>
-                <p>{verdict.detail}</p>
+                {verdict.note && <p>{verdict.note}</p>}
+                <p>{verdict.detail} {NOT_CHECKED}</p>
                 {t.jrm && (
                   <p>
                     <b>Leaving home later.</b> {jrmText(t.jrm)}
