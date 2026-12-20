@@ -5,7 +5,7 @@ Build it with:
     sam build --template infra/template.yaml --build-dir .aws-sam/build
 
 What this proves without AWS or Docker:
-- both artifacts hold the package, the four static data folders and no data/live;
+- every artifact holds the package, the static data folders (areas included, E6) and no data/live;
 - the only native extension (rpds) is a Linux x86-64 ELF from a manylinux wheel for CPython 3.13;
 - both handlers, the package and every third-party module they use import from the
   artifact, except that the Linux rpds library cannot load on Windows: for this
@@ -27,9 +27,9 @@ from scripts.common import ROOT
 from tests.test_build_lambda import cache_files, run_from_bundle
 
 BUILD = ROOT / ".aws-sam" / "build"
-FUNCTIONS = ("ForecastIngestionFn", "CoreApiFn")
-
-pytestmark = pytest.mark.skipif(not all((BUILD / f).is_dir() for f in FUNCTIONS),
+FUNCTIONS = ("ForecastIngestionFn", "CoreApiFn", "AreaForecastFn")  # E6 added the third
+# Skipped only when nothing was built. An output without the area function fails, as it is out of date.
+pytestmark = pytest.mark.skipif(not all((BUILD / f).is_dir() for f in FUNCTIONS[:2]),
                                 reason="no sam build output; run scripts.build_lambda then sam build")
 
 
@@ -110,7 +110,10 @@ class NoPointer:
 
 root = lambda_entry.prepare_data({"WW_STATIC_DATA": str(data), "WW_CACHE_DIR": str(cache)}, NoPointer())
 assert root == cache / "data", root
-assert sorted(p.name for p in root.iterdir()) == ["evidence", "live", "replay", "route", "terrain"]
+assert sorted(p.name for p in root.iterdir()) == ["areas", "evidence", "live", "replay", "route", "terrain"]
+assert (root / "areas" / "current.json").read_bytes() == (data / "areas" / "current.json").read_bytes()  # linked, E6
+from backend.jobs import area_handler
+assert Path(area_handler.__file__).resolve().is_relative_to(artifact)
 assert list((root / "live").iterdir()) == []
 print(json.dumps({"points": len(points), "route_version": loaded.response["route_version"]}))
 """

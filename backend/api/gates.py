@@ -15,3 +15,14 @@ def public_not_assessed_allowed() -> bool:
     """
     gate = load_json("config", "release_gates.json")["exposure_not_assessed_public"]
     return gate.get("open") is True and gate.get("frontend_disclosure_verified") is True
+
+
+def any_route_allowed() -> bool:
+    """May trips between any two places of a supported area be served (E6, AR-19)?
+
+    Closed until the owner opens it, after AT-01 to AT-22 pass. Only exactly true opens it; a missing
+    gate is closed. While closed, the context does not mention the area and the new operations answer
+    AREA_UNAVAILABLE, so the website shows today's planner.
+    """
+    gate = load_json("config", "release_gates.json").get("any_route_public", {})
+    return isinstance(gate, dict) and gate.get("open") is True

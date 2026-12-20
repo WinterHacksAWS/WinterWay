@@ -416,4 +416,108 @@
   .sheetMapPage .sheetCredit {
     margin-top: 30px;
   }
+
+  /* A road found between two places (E6): its facts, on page 2 and on the draft. */
+  .tripSheet .roadFacts {
+    margin: 0 0 26px;
+  }
+  .tripSheet .roadFacts h3 {
+    margin: 0 0 8px;
+  }
+  .tripSheet .roadFacts dl {
+    display: block;
+    margin: 0;
+  }
+  .tripSheet .roadFacts dl > div,
+  .draftRows > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 9px 0;
+    border-bottom: 1px solid #d9dee2;
+  }
+  .tripSheet .roadFacts dt,
+  .draftRows dt {
+    flex: none;
+    color: var(--quiet);
+  }
+  .tripSheet .roadFacts dd,
+  .draftRows dd {
+    margin: 0;
+    text-align: right;
+    color: #0a1828;
+  }
+  .tripSheet .highRoad {
+    margin: 10px 0 0;
+    padding: 11px 17px;
+    border-left: 4px solid #f6ae28;
+    background: #fbf4e4;
+    color: #0a1828;
+  }
+
+  /* The draft (WinterWay_Kullu_Manali_Draft.pdf): two places chosen, no trip worked out. */
+  .draftLogo {
+    padding: 36px 48px 30px;
+    background: #071728;
+    border-bottom: 4px solid #ffb630;
+  }
+  .draftBody {
+    padding: 36px 48px 0;
+    font-size: 16px;
+  }
+  .draftHead {
+    font: 400 14px Mono, monospace;
+    white-space: pre;
+    color: #455a70;
+  }
+  .tripSheet .draftBody h2 {
+    margin: 18px 0;
+    font-size: 51px;
+    color: #0a1828;
+    overflow-wrap: anywhere;
+  }
+  .tripSheet .draftBody h2 em {
+    color: #455a70;
+  }
+  .draftRows {
+    margin: 26px 0 30px;
+  }
+  .draftRows > div {
+    padding: 13px 0;
+    border-color: #b9c4cc;
+  }
+  .draftRows dt {
+    color: #0a1828;
+  }
+  .draftBody > h3 {
+    margin-top: 40px;
+  }
+  .draftBody > p {
+    margin: 10px 0 0;
+    line-height: 1.5;
+  }
+  .draftCredit {
+    margin-top: 54px;
+    border-color: #b9c4cc;
+  }
+}
+
+/* The draft's download button, under the message saying why there is no trip. */
+.draftSave {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 14px;
+}
+.draftSave .savePdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font-weight: 500;
+  color: var(--warm);
+}
+.draftSave .fine {
+  margin: 0;
 }

@@ -292,6 +292,44 @@ of `tests/e2e_server.py`, close it whatever the file says.
 
 Approved in chat on 20 December 2026: "Owner approves, open it".
 
+### E6. Trips between any two places in a supported hill area (20 December 2026)
+
+**Departs from** Master PRD §2.3 and §12 (no second corridor, no other roads), §4 and §18.1 D01 (one road),
+§5.1 (seven towns), §6.1 (five weather points in one request), §10.3 (only listed origins), §11.1 (four operations)
+and §16.3 (feature freeze).
+
+**Decision.** Build `docs/ANY_ROUTE_PRD.md`, following `docs/ANY_ROUTE_PLAN.md`, as an addition to the Master PRD.
+
+1. The feature is allowed, although the Master PRD excludes it.
+2. Building may start now, on its own branch. Nothing goes into `main` or onto AWS before the current version is submitted and the owner says so.
+3. Himachal Pradesh first, then Uttarakhand.
+4. Trips of 2 to 150 km one way.
+5. A start or end over 500 m from a main road is pointed out. Over 2 km it is refused. Within 300 m of one of the seven stored towns counts as that town.
+6. Above 3,000 m, the high-road notice is shown (new PRD, section 7). It is not an exposure rule.
+7. A different way back is mentioned when more than 1 km of it lies over 150 m away.
+8. One pace, 28 km/h, on every road.
+9. The additions to `ww.v1` listed in the new PRD, section 9.
+10. Offline downloads: two road files from Geofabrik (226 and 354 MB) and up to about 1.7 GB of Copernicus terrain. The package `osmium` 4.4.0, for offline use only.
+11. A scheduled forecast for about 360 points, while the project is non-commercial.
+12. A height difference of over 300 m between the road and its forecast point is mentioned.
+
+**Still needs its own yes each time (AD-13).** Deploying, the first area forecast, turning on its schedule, opening its gate.
+
+**Affected.** R01, R02, R03, R07, R10, R12, R13 and R15, with tests T01, T02, T03, T07, T10, T12, T18, T19 and T21. For the stored road
+they stay as they are. For other roads, AR-01 to AR-21 and AT-01 to AT-22 of the new PRD apply. What E3 defers stays deferred on every road.
+
+**API.** Two new operations, `POST /v1/routes` and `POST /v1/context`, and an optional `route_key` in `POST /v1/assess`. Old requests and answers keep working.
+
+**Reading used, not one of the 12 decisions.** Reading 9 above stays for the stored road: places at most 100 m away, cuts at mapped points.
+On other roads, decision 5 sets the distance. Where two mapped points are far apart, the mapped line between them is cut.
+
+**Unchanged.** Every exposure grade stays `UNKNOWN` (D1) and the notice comes first (E2). Official access stays separate.
+The stored Shimla–Narkanda road and its answers stay as they are. No weather, road or terrain service is called while a trip is planned.
+
+**Condition.** The new part has its own release gate, `any_route_public`, which is closed. Only the owner opens it, after AT-01 to AT-22 pass.
+
+Approved by the project owner in chat on 20 December 2026: "Accept all 12".
+
 ## Ownership
 
 Decided by the Project Owner on 17 December 2026.

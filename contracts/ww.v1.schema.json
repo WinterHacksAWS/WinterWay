@@ -21,7 +21,7 @@
     "AdjustmentState": {"enum": ["KEEP_PLAN", "CHANGE_FOUND", "OUTBOUND_UNRESOLVED", "OFFICIAL_BLOCK", "MINIMUM_REQUIRED", "NO_GRID_POINT", "NO_PASSING_TIME_FOUND", "INSUFFICIENT_DATA"]},
     "LegName": {"enum": ["OUTBOUND", "RETURN"]},
     "Direction": {"description": "Direction relative to chainage measured from Shimla.", "enum": ["INCREASING_CHAINAGE", "DECREASING_CHAINAGE"]},
-    "RoadSection": {"description": "CITY_APPROACH is the Shimla city road to Dhalli. It is shown apart from NH-5.", "enum": ["CITY_APPROACH", "NH5"]},
+    "RoadSection": {"description": "CITY_APPROACH is the Shimla city road to Dhalli. It is shown apart from NH-5. AREA_ROAD is a stretch of a road found between any two places in a supported area (E6); its road names are in road_label.", "enum": ["CITY_APPROACH", "NH5", "AREA_ROAD"]},
     "VehicleClass": {"description": "No verified restriction taxonomy exists yet (PRD 4.1), so only UNSPECIFIED is supported.", "enum": ["UNSPECIFIED"]},
     "RecordKind": {"enum": ["CLOSED", "RESTRICTED", "OPEN"]},
     "SegmentIssue": {"enum": ["OFFICIAL_BLOCK", "HIGH_EXPOSURE", "DATA_MISSING", "RESTRICTION_UNRESOLVED", "ELEVATED_EXPOSURE", "MODERATE_EXPOSURE"]},
@@ -63,7 +63,8 @@
         "stay_minutes": {"$ref": "#/$defs/StayMinutes"},
         "minimum_stay_minutes": {"description": "Shortest acceptable stay. Needed before a shorter stay can be suggested; never above stay_minutes.", "anyOf": [{"$ref": "#/$defs/StayMinutes"}, {"type": "null"}]},
         "vehicle_class": {"$ref": "#/$defs/VehicleClass"},
-        "selected_delay_min": {"description": "Which departure-delay case is expanded. Applied exactly once.", "enum": [0, 30, 60]}
+        "selected_delay_min": {"description": "Which departure-delay case is expanded. Applied exactly once.", "enum": [0, 30, 60]},
+        "route_key": {"description": "E6. A road found by POST /v1/routes. Absent or null means the stored Shimla-Narkanda road.", "$ref": "#/$defs/NullableId"}
       }
     },
     "OutlookRequest": {
@@ -106,7 +107,9 @@
         "length_m": {"$ref": "#/$defs/Metres"},
         "waypoint_boundaries": {"type": "array", "items": {"$ref": "#/$defs/Id"}},
         "terrain_ref": {"type": ["string", "null"]},
-        "weather_point_id": {"$ref": "#/$defs/Id"}
+        "weather_point_id": {"$ref": "#/$defs/Id"},
+        "road_label": {"description": "E6. The mapped road names or numbers of an AREA_ROAD stretch, for example NH-3 or MDR-29. Null where the map names none.", "type": ["string", "null"]},
+        "tunnel_m": {"description": "E6. Length of mapped tunnel inside this stretch. Weather outside does not apply inside a tunnel.", "$ref": "#/$defs/Metres"}
       }
     },
     "Waypoint": {
@@ -122,7 +125,8 @@
         "requested_lon_lat": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
         "returned_lon_lat": {"type": ["array", "null"], "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
         "returned_elevation_m": {"type": ["number", "null"]},
-        "available": {"type": "boolean"}
+        "available": {"type": "boolean"},
+        "name": {"description": "E6. The nearest named place, to tell the point apart. Not a place the forecast is for.", "type": "string"}
       }
     },
     "LivePipelineHealth": {
@@ -184,8 +188,13 @@
         "simulation_preset_id": {"$ref": "#/$defs/NullableId"},
         "capabilities": {
           "type": "object", "additionalProperties": false, "required": ["matrix", "outlook"],
-          "properties": {"matrix": {"type": "boolean"}, "outlook": {"type": "boolean"}}
+          "properties": {
+            "matrix": {"type": "boolean"},
+            "outlook": {"type": "boolean"},
+            "any_route": {"description": "E6. Present only while the any_route_public gate is open: trips between any two places of this area can be planned.", "$ref": "#/$defs/AnyRouteCapability"}
+          }
         },
+        "route_summary": {"description": "E6. The road found between two places. Present only in a context made from a route_key.", "$ref": "#/$defs/RouteSummary"},
         "exposure_assessment": {"$ref": "#/$defs/ExposureAssessment"},
         "exposure_notice": {"description": "Mandatory disclosure when exposure was not assessed; any client showing journey results must display it prominently.", "type": ["string", "null"]}
       },
@@ -1266,6 +1275,147 @@
         "warnings": {"not": {"contains": {"type": "object", "properties": {"code": {"const": "EXPOSURE_NOT_ASSESSED"}}}}}
       }}
     },
+    "LonLatPoint": {
+      "description": "E6. A position chosen by the traveller. The server uses it to answer and then forgets it.",
+      "type": "object", "additionalProperties": false, "required": ["lon", "lat"],
+      "properties": {"lon": {"type": "number", "minimum": -180, "maximum": 180}, "lat": {"type": "number", "minimum": -90, "maximum": 90}}
+    },
+    "LonLat": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+    "RoutesRequest": {
+      "description": "E6. POST /v1/routes: two positions in, one or two roads out. POST, so that positions never appear in a web address or an access log.",
+      "type": "object", "additionalProperties": false, "required": ["schema_version", "mode", "origin", "destination"],
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/SchemaVersion"},
+        "mode": {"$ref": "#/$defs/PublicMode"},
+        "origin": {"$ref": "#/$defs/LonLatPoint"},
+        "destination": {"$ref": "#/$defs/LonLatPoint"}
+      }
+    },
+    "AreaContextRequest": {
+      "description": "E6. POST /v1/context: a road key in, the usual context out.",
+      "type": "object", "additionalProperties": false, "required": ["schema_version", "mode", "route_key"],
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/SchemaVersion"},
+        "mode": {"$ref": "#/$defs/PublicMode"},
+        "route_key": {"$ref": "#/$defs/Id"}
+      }
+    },
+    "RoutePlacement": {
+      "description": "E6. Where a chosen position meets the road. The chosen position itself is not repeated.",
+      "type": "object", "additionalProperties": false,
+      "required": ["road_lon_lat", "distance_to_road_m", "near_place", "far_from_road"],
+      "properties": {
+        "road_lon_lat": {"$ref": "#/$defs/LonLat"},
+        "distance_to_road_m": {"$ref": "#/$defs/Metres"},
+        "near_place": {"description": "A name such as Kasauli or Near Jibhi. Null when no named place is near.", "type": ["string", "null"]},
+        "far_from_road": {"description": "True when the distance is over the limit that is pointed out (500 m, AD-5).", "type": "boolean"}
+      }
+    },
+    "RoadName": {
+      "type": "object", "additionalProperties": false, "required": ["label", "length_m"],
+      "properties": {"label": {"type": ["string", "null"]}, "length_m": {"$ref": "#/$defs/Metres"}}
+    },
+    "MountainPass": {
+      "type": "object", "additionalProperties": false, "required": ["name", "height_m", "chainage_m"],
+      "properties": {
+        "name": {"type": "string"},
+        "height_m": {"description": "From the prepared terrain. Null when it has no usable height there.", "type": ["number", "null"]},
+        "chainage_m": {"$ref": "#/$defs/Metres"}
+      }
+    },
+    "RouteFacts": {
+      "description": "E6. What a road is like, worked out from the prepared area data. Says nothing about whether it is open.",
+      "type": "object", "additionalProperties": false,
+      "required": ["route_key", "choice", "length_m", "roads", "highest_point_m", "highest_point_place", "passes", "tunnel_m", "return_differs_m", "high_road", "high_road_notice"],
+      "properties": {
+        "route_key": {"$ref": "#/$defs/Id"},
+        "choice": {"description": "a: quickest by road type. b: quickest that stays under the height limit, offered only when a goes above it.", "enum": ["a", "b"]},
+        "length_m": {"$ref": "#/$defs/Metres"},
+        "roads": {"type": "array", "items": {"$ref": "#/$defs/RoadName"}},
+        "highest_point_m": {"description": "Highest prepared height outside tunnels. Null when no height is known.", "type": ["number", "null"]},
+        "highest_point_place": {"type": ["string", "null"]},
+        "passes": {"type": "array", "items": {"$ref": "#/$defs/MountainPass"}},
+        "tunnel_m": {"$ref": "#/$defs/Metres"},
+        "return_differs_m": {"description": "Length of the legal way back that runs more than 150 m away from the way out (AD-7). Mentioned when over 1 km.", "$ref": "#/$defs/Metres"},
+        "high_road": {"description": "True when the road goes above 3,000 m (AD-6). Not an exposure rule.", "type": "boolean"},
+        "high_road_notice": {"type": ["string", "null"]}
+      }
+    },
+    "RouteOption": {
+      "type": "object", "additionalProperties": false,
+      "required": ["route_key", "choice", "length_m", "roads", "highest_point_m", "highest_point_place", "passes", "tunnel_m", "return_differs_m", "high_road", "high_road_notice", "selected", "geometry_coordinates_lon_lat"],
+      "properties": {
+        "route_key": {"$ref": "#/$defs/Id"},
+        "choice": {"enum": ["a", "b"]},
+        "length_m": {"$ref": "#/$defs/Metres"},
+        "roads": {"type": "array", "items": {"$ref": "#/$defs/RoadName"}},
+        "highest_point_m": {"type": ["number", "null"]},
+        "highest_point_place": {"type": ["string", "null"]},
+        "passes": {"type": "array", "items": {"$ref": "#/$defs/MountainPass"}},
+        "tunnel_m": {"$ref": "#/$defs/Metres"},
+        "return_differs_m": {"$ref": "#/$defs/Metres"},
+        "high_road": {"type": "boolean"},
+        "high_road_notice": {"type": ["string", "null"]},
+        "selected": {"description": "The option the website selects first: the lower road when one is offered (AR-08).", "type": "boolean"},
+        "geometry_coordinates_lon_lat": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/LonLat"}}
+      }
+    },
+    "RoutesResponse": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "area_id", "area_version", "origin", "destination", "options"],
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/SchemaVersion"},
+        "area_id": {"$ref": "#/$defs/Id"},
+        "area_version": {"$ref": "#/$defs/Id"},
+        "origin": {"$ref": "#/$defs/RoutePlacement"},
+        "destination": {"$ref": "#/$defs/RoutePlacement"},
+        "options": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"$ref": "#/$defs/RouteOption"}}
+      }
+    },
+    "RouteSummary": {
+      "description": "E6. The road a context was made for, with the names of its two ends.",
+      "type": "object", "additionalProperties": false,
+      "required": ["area_id", "area_version", "origin_name", "destination_name", "facts"],
+      "properties": {
+        "area_id": {"$ref": "#/$defs/Id"},
+        "area_version": {"$ref": "#/$defs/Id"},
+        "origin_name": {"type": "string"},
+        "destination_name": {"type": "string"},
+        "facts": {"$ref": "#/$defs/RouteFacts"}
+      }
+    },
+    "AreaSource": {
+      "type": "object", "additionalProperties": false, "required": ["name", "licence", "url", "retrieved"],
+      "properties": {"name": {"type": "string"}, "licence": {"type": "string"}, "url": {"type": "string"}, "retrieved": {"type": ["string", "null"]}}
+    },
+    "AnyRouteCapability": {
+      "type": "object", "additionalProperties": false,
+      "required": ["area_id", "area_name", "area_version", "places_path", "coverage_path", "bounds_lon_lat", "limits", "sources"],
+      "properties": {
+        "area_id": {"$ref": "#/$defs/Id"},
+        "area_name": {"type": "string"},
+        "area_version": {"$ref": "#/$defs/Id"},
+        "places_path": {"description": "Where the website loads the place list from, on its own address.", "type": "string"},
+        "coverage_path": {"description": "Where the website loads the shape of the supported roads from.", "type": "string"},
+        "bounds_lon_lat": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}},
+        "limits": {
+          "type": "object", "additionalProperties": false,
+          "required": ["min_trip_m", "max_trip_m", "note_road_distance_m", "max_road_distance_m", "stored_town_radius_m", "high_road_m", "return_differs_m", "return_offset_m", "height_difference_m"],
+          "properties": {
+            "min_trip_m": {"$ref": "#/$defs/Metres"},
+            "max_trip_m": {"$ref": "#/$defs/Metres"},
+            "note_road_distance_m": {"$ref": "#/$defs/Metres"},
+            "max_road_distance_m": {"$ref": "#/$defs/Metres"},
+            "stored_town_radius_m": {"$ref": "#/$defs/Metres"},
+            "high_road_m": {"$ref": "#/$defs/Metres"},
+            "return_differs_m": {"$ref": "#/$defs/Metres"},
+            "return_offset_m": {"$ref": "#/$defs/Metres"},
+            "height_difference_m": {"$ref": "#/$defs/Metres"}
+          }
+        },
+        "sources": {"type": "array", "items": {"$ref": "#/$defs/AreaSource"}}
+      }
+    },
     "ErrorResponse": {
       "type": "object",
       "additionalProperties": false,
@@ -1280,7 +1430,12 @@
             "ROUTE_UNAVAILABLE",
             "TERRAIN_UNAVAILABLE",
             "WEATHER_UNAVAILABLE",
-            "REPLAY_UNAVAILABLE"
+            "REPLAY_UNAVAILABLE",
+            "OUTSIDE_AREA",
+            "NO_ROAD_NEARBY",
+            "NO_ROUTE_FOUND",
+            "TRIP_LENGTH_UNSUPPORTED",
+            "AREA_UNAVAILABLE"
           ]
         },
         "message": {"type": "string"},

@@ -13,9 +13,10 @@ import { Warnings } from "./Warnings.tsx";
 import type { Plan } from "./useTrip.ts";
 import { stretchLink, type Page } from "./navigation.ts";
 import { RouteOutline } from "./RouteOutline.tsx";
+import { RoadFacts } from "./RouteSummary.tsx";
 import { Daylight } from "./Daylight.tsx";
 import { drive } from "./drive.ts";
-import { TripSheet, sheetName, useSheet } from "./TripSheet.tsx";
+import { SaveButton, TripSheet, sheetName, useSheet } from "./TripSheet.tsx";
 const RoadMap = lazy(() => import("./RoadMap.tsx"));
 const MAP_LEGS = [
   ["outbound", "Going"],
@@ -237,6 +238,9 @@ export function Journey({
               <StretchWeather context={context} trip={trip} ids={ids} selected={selected} />
             </div>
             <div {...panel("road")}>
+              {context.route_summary && context.capabilities?.any_route && (
+                <RoadFacts facts={context.route_summary.facts} limits={context.capabilities.any_route.limits} />
+              )}
               <Strips
                 context={context}
                 outbound={trip.outbound}
@@ -351,12 +355,7 @@ function RailFoot({ trip: t, onAccess, onSave }: { trip: AssessResponse; onAcces
       </button>
       <div className="railTools">
         <a href="#/data">Data &amp; sources</a>
-        <button type="button" className="text savePdf" onClick={onSave}>
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12" />
-          </svg>
-          Download PDF
-        </button>
+        <SaveButton onSave={onSave} />
       </div>
     </div>
   );

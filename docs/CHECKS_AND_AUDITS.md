@@ -1,6 +1,7 @@
 # WinterWay: checks and audits
 
-For the developers working on WinterWay. Written 19 December 2026 for `main` at `eddef5c`.
+For the developers working on WinterWay. Written 19 December 2026 for `main` at `eddef5c`; section 11 added on 20 December 2026.
+Since 20 December the site is live and its public gate is open (E4, E5), so on AWS check 2.8 answers `REPLAY_UNAVAILABLE`, as locally.
 You can use this file on its own. Links go to the [repository](https://github.com/WinterHacksAWS/WinterWay).
 
 **What WinterWay does.** You pick a day, a departure time and a stay. It shows when you pass each part of the
@@ -35,6 +36,7 @@ Shimla–Narkanda road, going and coming back, and whether an official source sa
 | [7. Security and privacy](#7-security-and-privacy) | Now, and before submitting | Anyone |
 | [8. Fog camera](#8-fog-camera) | Now, and on the public website | Someone with an Android phone and an iPhone |
 | [9. Submission](#9-submission) | Before sending the form | The owner and one more person |
+| [11. Trips between any two places](#11-trips-between-any-two-places-e6) | On the branch `ww/any-route`, before its release | The author, then a reviewer and a person who knows the roads |
 
 ## Set up
 
@@ -308,6 +310,41 @@ No need to report these again.
 | No licence file | L15 |
 | 404, 405 and 500 answers have no `code` | Contract, for the owner |
 | The update alarms notify nobody unless `AlarmTopicArn` is set, and have never fired on AWS | `infra/template.yaml` |
+
+## 11. Trips between any two places (E6)
+
+Only on the branch `ww/any-route` until the owner releases it. What and why: [ANY_ROUTE_PRD](ANY_ROUTE_PRD.md), how: [ANY_ROUTE_PLAN](ANY_ROUTE_PLAN.md).
+The tests below are copied from section 14 of that PRD. Mark each one with its proof, as everywhere else in this file.
+The latest results are in `docs/evidence/any-route-final-report.md`.
+
+| Check | The feature passes when | Pass / Fail / Not run | Proof |
+|---|---|---|---|
+| AT-01 | For fixed inputs, the Shimla–Narkanda answer is identical before and after the change, apart from the new optional fields. It still works with the area data deleted and with the new gate closed | Pass | `tests/test_pilot_unchanged.py` (all three, including without any area data); `tests/test_area_api.py::test_with_the_gate_open_the_stored_trip_only_gains_the_capability`, `::test_damaged_area_data_is_unavailable_and_the_stored_trip_still_works`. The pilot answers were recorded at `de0fdc8` before any change (`docs/evidence/any-route-baseline.md`) |
+| AT-02 | Typing finds Keylong, Keylang, Simla and Narkanda. Two villages with one name are told apart. The browser's network log shows no request while typing | Pass | `tests/test_area_real.py::test_places_are_found_by_their_spellings` (Keylong/Keylang, Simla/Shimla, Narkanda); `tests/test_area_places.py::test_a_repeated_name_carries_its_nearest_town`; `frontend/test/places.test.tsx` search tests; browser `frontend/e2e/any-route.spec.ts` AT-02 (network log empty while typing), desktop and phone |
+| AT-03 | Tapping sets From, then To, on a phone-sized and a desktop screen. Tapping again moves the point | Pass, phone by emulation | Browser `frontend/e2e/any-route.spec.ts` AT-03 on the desktop and phone projects. **A real phone: not run (a person)** |
+| AT-04 | Places 100 m, 900 m and 3 km from a main road are accepted, accepted with a note, and refused with an offer | Pass | `tests/test_area_api.py::test_distance_to_the_road`; browser `frontend/e2e/any-route.spec.ts` AT-04. The made-up test area's places are 89 m, 963 m and 3,317 m from a road: accepted, accepted with a note, refused with the nearest road offered |
+| AT-05 | A place just outside the area is refused. A trip whose road briefly leaves the area is found | Pass | `tests/test_area_api.py::test_outside_the_area_is_refused_but_a_road_may_leave_it`; browser `frontend/e2e/any-route.spec.ts` AT-03 and AT-05 |
+| AT-06 | Every step of 200 random roads exists in the stored OpenStreetMap data, goes in an allowed direction, and avoids roads closed to cars | Pass | `tests/test_road_search.py::test_200_random_roads_follow_the_map_and_take_under_half_a_second` (real area: every step exists, allowed direction, allowed road classes only); `::test_every_step_exists_and_goes_the_allowed_way` |
+| AT-07 | The same request gives the same key and the same road in two separate processes. A key from an old area version gives `CONTEXT_CHANGED` | Pass | `tests/test_road_search.py::test_the_same_request_gives_the_same_road_in_two_processes`, `::test_real_roads_are_the_same_in_two_processes`; `tests/test_area_api.py::test_an_old_route_key_gives_context_changed` |
+| AT-08 | The summary adds up: road lengths to the total, tunnels to the mapped ones, and the highest point to the stored heights | Pass | `tests/test_area_api.py::test_the_road_summary_adds_up`; `tests/test_area_real.py::test_shimla_to_narkanda_climbs_to_the_stored_road_s_highest_point`, `::test_atal_tunnel_stretches_say_they_are_in_a_tunnel` |
+| AT-09 | A road over 3,000 m shows the notice. Where a lower road exists, both are offered and the lower one is selected | Pass | `tests/test_area_api.py::test_a_high_road_is_offered_with_the_lower_one_selected`; `tests/test_area_real.py::test_a_road_to_rohtang_pass_carries_the_notice`, `::test_jalori_pass_has_no_lower_road_within_150_km`; browser `frontend/e2e/any-route.spec.ts` AT-09 |
+| AT-10 | Mandi to Kullu says the way back differs. Shimla to Rampur doesn't | Pass | `tests/test_area_real.py::test_the_way_back_differs_from_mandi_but_not_from_shimla` (Mandi to Kullu differs, Shimla to Rampur doesn't); `frontend/test/places.test.tsx` way-back wording; browser `frontend/e2e/any-route.spec.ts` AT-10 |
+| AT-11 | Trips of 1 km and 200 km are refused. 149 km works. A late trip that runs past the forecast is marked, as today | Pass | `tests/test_area_real.py::test_trip_lengths` (about 1 km and 240 km refused, Mandi to Parwanoo 149.6 km works); `tests/test_area_api.py::test_trip_lengths`, `::test_a_late_trip_past_the_forecast_is_marked_as_today` |
+| AT-12 | For three roads, the times match a calculation by hand at 28 km/h | Pass | `tests/test_area_api.py::test_times_are_worked_out_at_28_kmh` (three roads, within 1 s) |
+| AT-13 | Terrain with a hole gives "not available" there and nowhere else. Stretches in the Atal Tunnel say they are in a tunnel | Pass | `tests/test_area_terrain.py::test_a_missing_neighbour_stays_a_gap`; `tests/test_area_api.py::test_terrain_gap_and_tunnel`; `tests/test_area_real.py::test_atal_tunnel_stretches_say_they_are_in_a_tunnel` |
+| AT-14 | While planning, the server calls no weather, road or search service. A failed fetch leaves the previous forecast in place | Pass, on stand-ins | `tests/test_area_api.py::test_the_server_calls_nothing_while_planning`; `tests/test_area_ingest.py::test_a_failure_leaves_the_old_forecast_in_place`, `::test_nothing_reaches_the_network`. On AWS: not run (AP-22) |
+| AT-15 | An old forecast is treated exactly as on the Shimla–Narkanda trip. A missing hour stays missing. A large height difference is mentioned | Pass | `tests/test_area_api.py::test_an_old_forecast_and_a_missing_hour_are_treated_as_today`; `tests/test_area_ingest.py::test_a_failure_leaves_the_old_forecast_in_place`; the height note: `frontend/test/places.test.tsx` (more than 300 m, pinned to config) |
+| AT-16 | A test notice on a shared stretch blocks both the stored trip and an area trip over it, and no other trip | Pass | `tests/test_area_api.py::test_a_notice_on_a_shared_road_blocks_both_trips_and_no_other`, `::test_a_set_with_notices_but_no_match_for_the_area_is_refused` (made-up notices in tests only) |
+| AT-17 | Every row of section 6 is found on the page for three roads, at both screen sizes | Pass | Browser `frontend/e2e/any-route.spec.ts` AT-17 for Avalon to Cedar, Avalon to Brook and Cedar to Delta, desktop and phone |
+| AT-18 | A trip can be planned with the keyboard only. The automatic accessibility check finds nothing serious. A person has tried a screen reader | Pass, screen reader not run | Browser `frontend/e2e/any-route.spec.ts` AT-18 (keyboard only; axe finds nothing at WCAG 2.2 AA, desktop and phone). **A person with a screen reader: not run** |
+| AT-19 | After 20 trips, a search of every log finds no position, place name or road key | Pass, locally | `tests/test_area_api.py::test_logs_hold_no_position_place_or_route_key` (20 trips); `tests/test_api_lambda.py` (Lambda logs by name only); `tests/test_area_ingest.py::test_no_forecast_value_or_address_is_logged`. AWS logs: not run (AP-22) |
+| AT-20 | Wrong, huge, extra and out-of-range inputs get a 400 with a short message | Pass | `tests/test_area_api.py::test_wrong_huge_extra_and_out_of_range_inputs_get_a_short_400`, `::test_a_wrong_route_key_is_refused` |
+| AT-21 | With the gate closed, the new operations answer `AREA_UNAVAILABLE` and the website shows today's planner | Pass | `tests/test_area_api.py::test_with_the_gate_closed_other_roads_are_unavailable`, `::test_the_local_preview_serves_other_roads_with_the_gate_closed_and_the_public_api_does_not`; `frontend/test/places.test.tsx` (gate closed shows today's planner); browser `frontend/e2e/any-route.spec.ts` AT-21 |
+| AT-22 | Building the area twice from the same files gives the same version. A changed byte is refused. Sources and licences are on the "Data & sources" page | Pass | `tests/test_area_asset.py::test_building_twice_from_the_same_files_gives_the_same_version`, `::test_a_changed_byte_is_refused`; `tests/test_area_build.py::test_building_again_gives_the_same_bytes`, `::test_the_licences_are_named`; `frontend/test/places.test.tsx` (the Data & sources page) |
+
+Results of 20 December 2026 on the uncommitted branch, Windows, Python 3.13.5, Edge for the browser tests. Commands and counts: `docs/evidence/any-route-final-report.md`.
+
+At least 20 well-known trips are also compared with an outside router and checked by someone who knows the roads (AP-08, `docs/evidence/area-himachal-roads.md`).
 
 ## Report form
 

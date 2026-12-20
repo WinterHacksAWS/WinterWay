@@ -1,5 +1,7 @@
 // Calls the API. Every answer is either a ww.v1 response or a Failure.
-import type { AssessRequest, AssessResponse, ContextResponse, ErrorResponse } from "./contract/ww.v1.ts";
+import type {
+  AreaContextRequest, AssessRequest, AssessResponse, ContextResponse, ErrorResponse, RoutesRequest, RoutesResponse,
+} from "./contract/ww.v1.ts";
 
 const BASE: string = import.meta.env.VITE_API_BASE ?? "";
 const TIMEOUT_MS = 20_000;
@@ -9,16 +11,24 @@ export class Failure extends Error {
   readonly code: ErrorResponse["code"] | null;
   readonly reference: string | null;
   readonly title: string | null;
+  /** Which input was refused, for example "origin" (E6). */
+  readonly field: string | null;
+  /** What could be sent instead, for example the nearest point on a main road (E6). */
+  readonly allowed: unknown[] | null;
 
   constructor(message: string, body: Partial<ErrorResponse> = {}, title: string | null = null) {
     super(message);
     this.code = body.code ?? null;
     this.reference = body.correlation_id ?? null;
     this.title = title;
+    this.field = body.field ?? null;
+    this.allowed = body.allowed_values ?? null;
   }
 }
 
-async function call<T extends { schema_version: string }>(path: string, signal: AbortSignal, body?: AssessRequest): Promise<T> {
+type Body = AssessRequest | RoutesRequest | AreaContextRequest;
+
+async function call<T extends { schema_version: string }>(path: string, signal: AbortSignal, body?: Body): Promise<T> {
   let response: Response;
   let answer: unknown;
   try {
@@ -45,3 +55,12 @@ async function call<T extends { schema_version: string }>(path: string, signal: 
 
 export const getContext = (signal: AbortSignal) => call<ContextResponse>("/v1/context?mode=LIVE", signal);
 export const assess = (request: AssessRequest, signal: AbortSignal) => call<AssessResponse>("/v1/assess", signal, request);
+
+// E6. Both are POST, so chosen places never appear in a web address or an access log.
+export const findRoutes = (origin: [number, number], destination: [number, number], signal: AbortSignal) =>
+  call<RoutesResponse>("/v1/routes", signal, {
+    schema_version: "ww.v1", mode: "LIVE",
+    origin: { lon: origin[0], lat: origin[1] }, destination: { lon: destination[0], lat: destination[1] },
+  });
+export const getAreaContext = (routeKey: string, signal: AbortSignal) =>
+  call<ContextResponse>("/v1/context", signal, { schema_version: "ww.v1", mode: "LIVE", route_key: routeKey });

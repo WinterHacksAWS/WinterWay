@@ -70,6 +70,7 @@ def main() -> None:
         for needed in (
             "backend/contracts/ww.v1.schema.json", "backend/config/weather.json",
             "backend/config/c1_ruleset.json", "backend/config/approved_rulesets.json", "backend/config/release_gates.json",
+            "backend/config/areas.json",
         ):
             if needed not in files:
                 raise SystemExit(f"{needed} is not in the package")

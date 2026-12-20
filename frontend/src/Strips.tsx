@@ -22,7 +22,7 @@ interface Props {
 }
 
 export function Strips({ context, outbound, back, selected, onSelect }: Props) {
-  const forward = outbound.direction === "INCREASING_CHAINAGE"; // Shimla is always on the left.
+  const forward = outbound.direction === "INCREASING_CHAINAGE"; // The road's first place is always on the left.
   const low = Math.min(...outbound.traversals.map((t) => t.start_chainage_m));
   const at = (chainage: number) => `${((chainage - low) / outbound.length_m) * 100}%`;
   const towns = context.waypoints.filter((w) => timeAt(outbound, w.chainage_m) && timeAt(back, w.chainage_m));

@@ -4,5 +4,6 @@ import "./layout.css";
 import "./planner.css";
 import "./notices.css";
 import "./sheet.css";
+import "./places.css";
 
 createRoot(document.getElementById("root")!).render(<App />);

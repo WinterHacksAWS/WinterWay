@@ -257,3 +257,30 @@ def test_clients_are_created_lazily_in_the_configured_region(monkeypatch, client
     assert store.s3.meta.config.retries == {"total_max_attempts": 3, "mode": "standard"}  # Bounded SDK retries.
     assert store.s3.meta.config.read_timeout == 10 and store.dynamodb.meta.config.connect_timeout == 5
     assert boto3 is not None
+
+
+def test_an_area_forecast_uses_its_own_items_and_never_moves_the_five_point_pointer(clients, monkeypatch):
+    """E6 (AP-14): the area job, run against moto, writes AREA#tiny#... and objects under areas/tiny/ only."""
+    from backend.io.area_asset import current_area, load_settings
+    from tests.make_tiny_area import FIXTURE
+    from tests.test_area_ingest import FETCHED as AREA_FETCHED
+    from tests.test_area_ingest import SLOT as AREA_SLOT
+    from tests.test_area_ingest import Provider as AreaProvider
+    from backend.jobs.area_ingest import area_ingest
+
+    s3, dynamodb = clients
+    settings = load_settings()
+    area = current_area(FIXTURE, tuple(settings["road"]["classes"]))
+    environ = {"WW_BUCKET": BUCKET, "WW_TABLE": TABLE}
+    store = S3DynamoStore.for_area(area.area_id, environ)
+    store._s3, store._dynamodb = s3, dynamodb
+    result = area_ingest(store, area, settings, scheduled=AREA_SLOT, now=lambda: AREA_FETCHED, fetch=AreaProvider(),
+                         sleep=lambda s: None, attempts=1)
+    assert result.outcome == PUBLISHED
+    assert item(dynamodb, "AREA#tiny#POINTER")["folder"]["S"].startswith(f"{area.version}/")
+    assert item(dynamodb, "AREA#tiny#ATTEMPT")["status"]["S"] == "SUCCEEDED"
+    assert item(dynamodb, POINTER_KEY) is None and item(dynamodb, ATTEMPT_KEY) is None
+    keys = [o["Key"] for o in s3.list_objects_v2(Bucket=BUCKET).get("Contents", [])]
+    assert keys and all(k.startswith("areas/tiny/") for k in keys)
+    with pytest.raises(ValueError):
+        S3DynamoStore.for_area("../live", environ)

@@ -1,10 +1,15 @@
 // The trip on A4, to save as a PDF and read where there is no network: the times, the towns, the light,
 // an outline map of the road and the official notices. The owner's design (WinterWay_Kufri_Theog.pdf),
 // printed by the browser, so the text stays sharp and searchable. Everything on it comes from the plan.
+// A trip on a road found between two places (E6) adds that road's facts. When no trip can be worked out for
+// two chosen places, DraftSheet is the owner's other design (WinterWay_Kullu_Manali_Draft.pdf).
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import type { ContextResponse } from "./contract/ww.v1.ts";
+import type { Failure } from "./api.ts";
+import type { AnyRouteCapability, ContextResponse, RouteOption } from "./contract/ww.v1.ts";
 import type { TripProps } from "./Journey.tsx";
+import { RoadFacts } from "./RouteSummary.tsx";
+import type { Plan } from "./useTrip.ts";
 import type { Drive } from "./drive.ts";
 import { when } from "./Evidence.tsx";
 import { ACCESS, between, day, duration, km, time } from "./format.ts";
@@ -22,6 +27,23 @@ const FULL = new Intl.DateTimeFormat("en-IN", {
 });
 const SAVED = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" });
 const nameOf = (c: ContextResponse, id: string) => c.waypoints.find((w) => w.waypoint_id === id)?.name ?? id;
+const fileName = (...parts: string[]) => ["WinterWay", ...parts].join("_").replace(/\s+/g, "-");
+
+/** The area's own sources, as it lists them: "OpenStreetMap, … (ODbL 1.0). Copernicus DEM GLO-30, … (Copernicus DEM licence)." */
+const areaSources = (area: AnyRouteCapability) =>
+  [...new Set(area.sources.map((s) => `${s.name.split(",")[0]} (${s.licence.split(",")[0]})`))].join(". ") + ".";
+
+/** The download button: the same in the planner's rail and under a trip that couldn't be worked out. */
+export function SaveButton({ onSave }: { onSave: () => void }) {
+  return (
+    <button type="button" className="text savePdf" onClick={onSave}>
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12" />
+      </svg>
+      Download PDF
+    </button>
+  );
+}
 
 /**
  * The sheet joins the page only once printing starts, from the button, the browser's menu or Ctrl+P,
@@ -53,9 +75,7 @@ export function useSheet(name: string) {
 
 /** "WinterWay_Kufri_Theog": the name the browser offers for the PDF. */
 export const sheetName = ({ context: c, trip: t }: TripProps) =>
-  ["WinterWay", nameOf(c, t.normalized_inputs.origin_waypoint_id), nameOf(c, t.normalized_inputs.destination_waypoint_id)]
-    .join("_")
-    .replace(/\s+/g, "-");
+  fileName(nameOf(c, t.normalized_inputs.origin_waypoint_id), nameOf(c, t.normalized_inputs.destination_waypoint_id));
 
 /** 4:00<small> am</small>, with +1 when it is the next day. */
 function Clock({ utc, start }: { utc: string; start: string }) {
@@ -160,6 +180,10 @@ export function TripSheet({ context: c, trip: t, plan }: TripProps & { plan?: Dr
       : "Forecast in date.";
   const saved = new Date(c.reference_time_utc);
   const blocking = t.official_records.filter((r) => t.blocking_record_ids.includes(r.record_id));
+  // A road found between two places (E6): named by its longest mapped road, with its facts and sources.
+  const area = c.capabilities?.any_route;
+  const facts = c.route_summary?.facts;
+  const road = facts ? (facts.roads.find((r) => r.label)?.label ?? area?.area_name ?? "Road found") : "NH 5";
   const at = (ms: number) => new Date(plan!.start + ms).toISOString();
   const events =
     plan?.events.map((e) => {
@@ -173,6 +197,7 @@ export function TripSheet({ context: c, trip: t, plan }: TripProps & { plan?: Dr
       Route ©{" "}
       <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Weather ©{" "}
       <a href="https://open-meteo.com/">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).
+      {facts && area && <> Road found with: {areaSources(area)}</>}
     </>
   );
   return (
@@ -196,7 +221,7 @@ export function TripSheet({ context: c, trip: t, plan }: TripProps & { plan?: Dr
             {to}
           </h2>
           <div className="sheetDate">
-            <span>NH 5</span> {FULL.format(new Date(start)).replace(/,(?= \d{4}$)/, "")}
+            <span>{road}</span> {FULL.format(new Date(start)).replace(/,(?= \d{4}$)/, "")}
           </div>
         </div>
         <div className="sheetBody">
@@ -312,6 +337,7 @@ export function TripSheet({ context: c, trip: t, plan }: TripProps & { plan?: Dr
             An outline of the road from the plan's own map data, for when there is no network. Your trip is in
             gold, the rest of the road in grey. It is not a navigation map.
           </p>
+          {facts && area && <RoadFacts facts={facts} limits={area.limits} />}
           <div className="sheetSection">
             <h3>Official road notices</h3>
             <div>Road access {ACCESS[t.access_summary].toLowerCase()}</div>
@@ -354,7 +380,8 @@ export function TripSheet({ context: c, trip: t, plan }: TripProps & { plan?: Dr
               </p>
               <p>
                 Plan {t.plan_id}, data {c.context_id}, road {c.route_version}, forecast {c.snapshot_id}, {c.provider}{" "}
-                {c.model_id}.
+                {c.model_id}
+                {c.route_summary && `, area ${c.route_summary.area_version}`}.
               </p>
               <p>{credit}</p>
             </div>
@@ -363,5 +390,103 @@ export function TripSheet({ context: c, trip: t, plan }: TripProps & { plan?: Dr
         </div>
       </section>
     </div>
+  );
+}
+
+type Draft = {
+  plan: Plan & { route: NonNullable<Plan["route"]> };
+  /** The road found between the two places, if one was. */
+  option: RouteOption | null;
+  area?: AnyRouteCapability;
+  failure: Failure;
+};
+
+/**
+ * Two places were chosen but no trip could be worked out (no road, or no forecast for it yet): the plan as chosen,
+ * the road if one was found, and why there are no times. Nothing is guessed in their place.
+ */
+function DraftSheet({ plan, option, area, failure }: Draft) {
+  const [stamp, setStamp] = useState(() => new Date().toISOString());
+  useEffect(() => {
+    const update = () => flushSync(() => setStamp(new Date().toISOString()));
+    window.addEventListener("beforeprint", update);
+    return () => window.removeEventListener("beforeprint", update);
+  }, []);
+  const { origin, destination } = plan.route;
+  const leave = `${plan.date}T${plan.time}:00+05:30`;
+  return (
+    <div className="tripSheet">
+      <section className="sheetPage draftPage">
+        <div className="draftLogo">
+          <div className="sheetBrand">
+            <svg viewBox="0 0 44 32" aria-hidden="true">
+              <path fill="currentColor" d="M0 3h7l9 17 5-9 3.7 6.8L16 32zm15 0h7l9 17L40 3h4L31 32z" />
+              <path fill="currentColor" d="m27 3 3 6.3L33.5 3Z" />
+            </svg>
+            WinterWay
+          </div>
+        </div>
+        <div className="draftBody">
+          <div className="draftHead">{area ? `${area.area_name}  /  Trip draft` : "Trip draft"}</div>
+          <h2>
+            {origin.name} <em>to</em> {destination.name}
+          </h2>
+          <div className="draftDate">{FULL.format(new Date(leave)).replace(/,(?= \d{4}$)/, "")}</div>
+          <dl className="draftRows">
+            <div>
+              <dt>From</dt>
+              <dd>{origin.name}</dd>
+            </div>
+            <div>
+              <dt>To</dt>
+              <dd>{destination.name}</dd>
+            </div>
+            <div>
+              <dt>Planned departure</dt>
+              <dd>{time(leave)} IST</dd>
+            </div>
+            <div>
+              <dt>Stay in {destination.name}</dt>
+              <dd>{duration(plan.stay)}</dd>
+            </div>
+          </dl>
+          {option && area && <RoadFacts facts={option} limits={area.limits} />}
+          <h3>{option ? "Trip times unavailable" : "Route data unavailable"}</h3>
+          <p>
+            {option
+              ? `Travel times and forecasts aren’t available for this road. ${failure.message}`
+              : "Travel times, distance, terrain and forecasts aren’t available for this pair."}{" "}
+            Road access is unverified. Check local conditions before both drives.
+          </p>
+          <div className="sheetCredit draftCredit">
+            <div>
+              <p>
+                <b>
+                  Printed {day(stamp)}, {time(stamp)} India time.
+                </b>{" "}
+                This page does not update.
+              </p>
+              {area && <p>Places and roads: {areaSources(area)}</p>}
+            </div>
+            <span>1 / 1</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/** Download PDF under a trip between two places that couldn't be worked out. */
+export function DraftDownload(props: Draft) {
+  const { origin, destination } = props.plan.route;
+  const [on, save] = useSheet(fileName(origin.name, destination.name, "Draft"));
+  return (
+    <>
+      <div className="draftSave">
+        <SaveButton onSave={save} />
+        <p className="fine">Keep what you chose, to check again without a network.</p>
+      </div>
+      {on && <DraftSheet {...props} />}
+    </>
   );
 }

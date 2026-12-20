@@ -158,6 +158,7 @@ function Forecast({ c }: { c: ContextResponse }) {
             ["Contract", c.schema_version],
             ["Engine", c.engine_version],
             ["Road", c.route_version],
+            ...(c.route_summary ? [["Area", c.route_summary.area_version] as [string, string]] : []),
             ["Terrain", c.terrain_version],
             ["Mapping", c.mapping_version],
             ["Rules", c.ruleset_version],
@@ -169,6 +170,27 @@ function Forecast({ c }: { c: ContextResponse }) {
     </>
   );
 }
+/** E6 (AR-20, AT-22): the prepared area's version, sources, dates and licences. */
+function AreaSources({ area }: { area: NonNullable<ContextResponse["capabilities"]["any_route"]> }) {
+  return (
+    <>
+      <h3>Roads between any two places</h3>
+      <p>
+        Roads, places and heights for {area.area_name} were prepared from the sources below. Area version{" "}
+        <code>{area.area_version}</code>.
+      </p>
+      <ul>
+        {area.sources.map((s) => (
+          <li key={s.name}>
+            <a href={s.url}>{s.name}</a>, {s.licence}
+            {s.retrieved && `, retrieved ${s.retrieved}`}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export function Sources({
   context,
   trip,
@@ -213,6 +235,17 @@ export function Sources({
         Forecast by <a href="https://open-meteo.com/">Open-Meteo</a> under{" "}
         <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, using NOAA GFS.
       </p>
+      {/* Shown with the area feature only: today's page stays as it is until the owner opens its gate. */}
+      {context?.capabilities?.any_route && (
+        <>
+          <p>
+            The map's picture tiles come from OpenFreeMap and AWS Open Data. Like any online map, those services can
+            see roughly which part of the map is on your screen, so while you pick a place on the map they can tell
+            roughly where you are looking. The places you choose are not sent to them.
+          </p>
+          <AreaSources area={context.capabilities.any_route} />
+        </>
+      )}
       <details>
         <summary>Licences and acknowledgements</summary>
         <h3>Terrain and light</h3>

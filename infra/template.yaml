@@ -49,10 +49,28 @@ Parameters:
     Default: 10
     MinValue: 0
     Description: Burst size for the HTTP API. 0 blocks every request.
+  # --- Trips between any two places (decision E6) ---
+  AreaId:
+    Type: String
+    Default: himachal
+    AllowedPattern: "[a-z][a-z0-9-]{1,30}"
+    Description: The bundled area (data/areas). Its forecast items are AREA#<AreaId>#POINTER and AREA#<AreaId>#ATTEMPT.
+  AreaScheduleState:
+    Type: String
+    Default: DISABLED
+    AllowedValues: [DISABLED, ENABLED]
+    Description: Every run fetches real weather for every point of the area. ENABLED only with the owner's approval.
+  AnyRouteRateLimit:
+    Type: Number
+    Default: 1
+    MinValue: 0
+    Description: Requests per second for POST /v1/routes and POST /v1/context and their preflights, in bursts of 3 (PRD E6 section 11). 0 switches off only trips on other roads.
 
 Conditions:
   HasAlarmTopic: !Not [!Equals [!Ref AlarmTopicArn, ""]]
   ScheduleEnabled: !Equals [!Ref ScheduleState, ENABLED]
+  AreaScheduleEnabled: !Equals [!Ref AreaScheduleState, ENABLED]
+  AnyRouteOff: !Equals [!Ref AnyRouteRateLimit, 0]
 
 Rules:
   SydneyOnly:
@@ -233,6 +251,85 @@ Resources:
       TreatMissingData: breaching
       AlarmActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
 
+  # --- The area forecast (E6): its own log group, metric and alarms -------------------------
+
+  AreaForecastLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/winterway/${AWS::StackName}/area-forecast"
+      RetentionInDays: !Ref LogRetentionDays
+
+  AreaForecastFailedOutcomeFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref AreaForecastLogGroup
+      FilterPattern: '"\"outcome\": \"FAILED\""'
+      MetricTransformations:
+        - MetricNamespace: WinterWay
+          MetricName: AreaForecastFailures
+          MetricValue: "1"
+          DefaultValue: 0
+
+  AreaForecastRefusedFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref AreaForecastLogGroup
+      FilterPattern: '"\"event\": \"invocation_refused\""'
+      MetricTransformations:
+        - MetricNamespace: WinterWay
+          MetricName: AreaForecastFailures
+          MetricValue: "1"
+          DefaultValue: 0
+
+  AreaForecastFailureAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: An area forecast run failed or was refused.
+      Namespace: WinterWay
+      MetricName: AreaForecastFailures
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+
+  AreaForecastErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: An area forecast run timed out or crashed.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref AreaForecastFn
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+
+  AreaForecastMissingAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: AreaScheduleEnabled
+    Properties:
+      AlarmDescription: No area forecast run started in 4 hours.
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref AreaForecastFn
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 4
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+
   # --- Roles (explicit, so nothing is broader than listed here) -----------------------------
 
   ForecastIngestionRole:
@@ -296,6 +393,75 @@ Resources:
                 Effect: Allow
                 Action: [logs:CreateLogStream, logs:PutLogEvents]
                 Resource: !GetAtt CoreApiLogGroup.Arn
+        # E6: a separate policy, so the policy above stays exactly as it was.
+        - PolicyName: core-api-area-read-only
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ReadAreaForecasts
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "${SnapshotBucket.Arn}/areas/*"
+              - Sid: ReadAreaPointerAndAttempt
+                Effect: Allow
+                Action: dynamodb:GetItem
+                Resource: !GetAtt MetaTable.Arn
+                Condition:
+                  ForAllValues:StringEquals:
+                    dynamodb:LeadingKeys: [!Sub "AREA#${AreaId}#POINTER", !Sub "AREA#${AreaId}#ATTEMPT"]
+
+  AreaForecastRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: area-forecast
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: WriteAndReadAreaForecasts
+                Effect: Allow
+                Action: [s3:PutObject, s3:GetObject]
+                Resource: !Sub "${SnapshotBucket.Arn}/areas/*"
+              - Sid: AreaPointerAndAttemptItems
+                Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem]
+                Resource: !GetAtt MetaTable.Arn
+                Condition:
+                  ForAllValues:StringEquals:
+                    dynamodb:LeadingKeys: [!Sub "AREA#${AreaId}#POINTER", !Sub "AREA#${AreaId}#ATTEMPT"]
+              - Sid: OwnLogGroupOnly
+                Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt AreaForecastLogGroup.Arn
+
+  AreaSchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: scheduler.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: invoke-area-forecast
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt AreaForecastFn.Arn
 
   IngestionSchedulerRole:
     Type: AWS::IAM::Role
@@ -363,7 +529,7 @@ Resources:
   CoreApiFn:
     Type: AWS::Serverless::Function
     Properties:
-      Description: GET /v1/context and POST /v1/assess through backend.api.handler. Read-only.
+      Description: GET and POST /v1/context, POST /v1/assess and POST /v1/routes through backend.api.handler. Read-only.
       Handler: backend.api.lambda_entry.lambda_handler
       Role: !GetAtt CoreApiRole.Arn
       Timeout: 15
@@ -401,6 +567,72 @@ Resources:
             Method: OPTIONS
             Path: /{proxy+}
             PayloadFormatVersion: "2.0"
+        # E6: trips between any two places. POST, so chosen places never appear in an address or access log.
+        PostRoutes:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: POST
+            Path: /v1/routes
+            PayloadFormatVersion: "2.0"
+        PostAreaContext:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: POST
+            Path: /v1/context
+            PayloadFormatVersion: "2.0"
+        PreflightRoutes:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: OPTIONS
+            Path: /v1/routes
+            PayloadFormatVersion: "2.0"
+        PreflightAreaContext:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: OPTIONS
+            Path: /v1/context
+            PayloadFormatVersion: "2.0"
+
+  AreaForecastFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Fetches one forecast slot for every point of the bundled area and publishes it whole (backend.jobs.area_ingest).
+      Handler: backend.jobs.area_handler.lambda_handler
+      Role: !GetAtt AreaForecastRole.Arn
+      Timeout: 900
+      MemorySize: 512
+      LoggingConfig:
+        LogFormat: Text
+        LogGroup: !Ref AreaForecastLogGroup
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0
+        MaximumEventAgeInSeconds: 3600
+      Environment:
+        Variables:
+          WW_BUCKET: !Ref SnapshotBucket
+          WW_TABLE: !Ref MetaTable
+          WW_STATIC_DATA: /var/task/data
+          WW_FETCH_ATTEMPTS: !Ref FetchAttempts
+          WW_LOG_LEVEL: !Ref LogLevel
+      Events:
+        AreaEvery3Hours:
+          Type: ScheduleV2
+          Properties:
+            Description: Area forecast every 3 hours, off until the owner switches it on (AreaScheduleState).
+            ScheduleExpression: rate(3 hours)
+            State: !Ref AreaScheduleState
+            FlexibleTimeWindow:
+              Mode: "OFF"
+            Input: '{"scheduled_time": "<aws.scheduler.scheduled-time>"}'
+            RoleArn: !GetAtt AreaSchedulerRole.Arn
+            RetryPolicy:
+              MaximumRetryAttempts: 0
+              MaximumEventAgeInSeconds: 3600
+            OmitName: true
 
   # --- API ----------------------------------------------------------------------------------
 
@@ -412,6 +644,20 @@ Resources:
       DefaultRouteSettings:
         ThrottlingRateLimit: !Ref ApiRateLimit
         ThrottlingBurstLimit: !Ref ApiBurstLimit
+      # E6: the new routes have their own limit, 1 a second in bursts of 3 (PRD E6 section 11); 0 switches off only them.
+      RouteSettings:
+        "POST /v1/routes":
+          ThrottlingRateLimit: !Ref AnyRouteRateLimit
+          ThrottlingBurstLimit: !If [AnyRouteOff, 0, 3]
+        "POST /v1/context":
+          ThrottlingRateLimit: !Ref AnyRouteRateLimit
+          ThrottlingBurstLimit: !If [AnyRouteOff, 0, 3]
+        "OPTIONS /v1/routes":
+          ThrottlingRateLimit: !Ref AnyRouteRateLimit
+          ThrottlingBurstLimit: !If [AnyRouteOff, 0, 3]
+        "OPTIONS /v1/context":
+          ThrottlingRateLimit: !Ref AnyRouteRateLimit
+          ThrottlingBurstLimit: !If [AnyRouteOff, 0, 3]
       AccessLogSettings:
         DestinationArn: !GetAtt HttpApiAccessLogGroup.Arn
         Format: '{"requestId":"$context.requestId","time":"$context.requestTime","method":"$context.httpMethod","path":"$context.path","status":"$context.status","latencyMs":"$context.responseLatency","integrationStatus":"$context.integrationStatus","integrationError":"$context.integrationErrorMessage"}'
@@ -444,3 +690,15 @@ Outputs:
   IngestionFailureMetric:
     Description: Sum > 0 over 3 h means a failed or refused ingestion run.
     Value: WinterWay/IngestionFailures
+  AreaForecastFunctionName:
+    Value: !Ref AreaForecastFn
+  AreaScheduleName:
+    Description: The schedule SAM makes from the AreaEvery3Hours event on AreaForecastFn.
+    Value: !Ref AreaForecastFnAreaEvery3Hours
+  AreaScheduleState:
+    Value: !Ref AreaScheduleState
+  AreaForecastLogGroupName:
+    Value: !Ref AreaForecastLogGroup
+  AreaForecastFailureMetric:
+    Description: Sum > 0 means a failed or refused area forecast run.
+    Value: WinterWay/AreaForecastFailures

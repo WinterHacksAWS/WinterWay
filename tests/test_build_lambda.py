@@ -84,7 +84,8 @@ def test_the_build_record_matches_the_files(staged):
     for name, digest in record["files"].items():
         assert hashlib.sha256((out / name).read_bytes()).hexdigest() == digest
     assert len(record["git_commit"]) == 40
-    assert record["handlers"] == ["backend.jobs.handler.lambda_handler", "backend.api.lambda_entry.lambda_handler"]
+    assert record["handlers"] == ["backend.jobs.handler.lambda_handler", "backend.api.lambda_entry.lambda_handler",
+                                  "backend.jobs.area_handler.lambda_handler"]  # E6: the area forecast
 
 
 IMPORT_CHECK = r"""
@@ -101,6 +102,11 @@ assert callable(handler.lambda_handler) and callable(lambda_entry.lambda_handler
 points = handler.weather_points(bundle / "data")
 assert [p["weather_point_id"] for p in points] == ["SHIMLA", "KUFRI", "THEOG", "MATIANA", "NARKANDA"], points
 loaded = load_context(bundle / "data", "HISTORICAL_REPLAY", packaged_rules())
+from backend.jobs import area_handler
+from backend.io.area_asset import current_area, load_settings
+assert Path(area_handler.__file__).resolve().is_relative_to(bundle) and callable(area_handler.lambda_handler)
+area = current_area(bundle / "data" / "areas", tuple(load_settings()["road"]["classes"]))
+assert area.area_id == "himachal" and len(area.points) > 500, area.area_version
 print("ok", len(points), loaded.response["route_version"])
 """
 

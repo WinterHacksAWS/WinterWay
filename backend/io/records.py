@@ -9,6 +9,7 @@ says road access is unverified.
 import hashlib
 import json
 import re
+from dataclasses import replace
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -29,6 +30,12 @@ _FIELDS = {
     "end_utc", "provenance", "ingested_utc", "segment_ids", "direction", "vehicle_applicability",
     "vehicle_effects", "superseded_by", "spatial_match", "verification", "time_interpretation",
 }
+
+
+# E6, AP-13: a notice may also name the OpenStreetMap road pieces it covers, so that it applies to every
+# trip over them. It still names the stored road's stretches, so the stored set is read as before.
+_OPTIONAL = {"osm_way_ids"}
+AREA_MATCH_FORMAT = "ww.records-area.v1"
 
 
 class RecordsError(ValueError):
@@ -68,9 +75,12 @@ def parse_records(data: bytes, segment_ids: set[str]) -> tuple[OfficialRecord, .
 
 
 def _record(raw: dict, segment_ids: set[str]) -> OfficialRecord:
-    if set(raw) != _FIELDS:
-        raise RecordsError(f"a notice has missing or unknown fields: {sorted(set(raw) ^ _FIELDS)}")
+    if set(raw) - _OPTIONAL != _FIELDS:
+        raise RecordsError(f"a notice has missing or unknown fields: {sorted((set(raw) - _OPTIONAL) ^ _FIELDS)}")
     record_id = raw["record_id"]
+    ways = raw.get("osm_way_ids", [])
+    if not (isinstance(ways, list) and all(type(w) is int and w > 0 for w in ways) and len(set(ways)) == len(ways)):
+        raise RecordsError(f"{record_id}: osm_way_ids must be distinct OpenStreetMap way numbers")
 
     def need(condition: bool, why: str) -> None:
         if not condition:
@@ -138,3 +148,56 @@ def _instant(text: str) -> datetime:
     if instant.utcoffset() != timedelta(0):
         raise ValueError("times are UTC")
     return instant
+
+
+def area_matches(content: dict, records_data: bytes, area) -> dict:
+    """Match every notice of a set to the road pieces of an area version, by the OSM ways it names.
+
+    Written beside the set when it is published (scripts/publish_records.py), one file per area version.
+    """
+    ways = {}
+    for raw in json.loads(records_data)["records"]:
+        ways[raw["record_id"]] = set(raw.get("osm_way_ids", []))
+    network = area.network
+    cells = {record_id: [c for c in range(network.cells) if network.way[c] in named] for record_id, named in ways.items()}
+    return {
+        "format": AREA_MATCH_FORMAT,
+        "evidence_version": content["evidence_version"],
+        "area_version": area.version,
+        "matches": {record_id: {"osm_way_ids": sorted(ways[record_id]), "cells": found} for record_id, found in sorted(cells.items())},
+    }
+
+
+def area_records(root: Path, evidence_version: str, records: tuple[OfficialRecord, ...], area, path, asset) -> tuple[OfficialRecord, ...]:
+    """The notices that cover an area road, named by the road's own stretches (AR-14).
+
+    A set with notices must carry its match for this area version, or nothing is answered: a notice is
+    never skipped quietly. A notice given for one direction of the stored road applies to both directions
+    of an area road, because the stored road's directions do not carry over (the safer reading).
+    """
+    if not records:
+        return ()
+    file = root / evidence_version / "areas" / f"{area.version}.json"
+    try:
+        content = json.loads(file.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise RecordsError(f"{evidence_version} has no match for {area.version}") from error
+    if (content.get("format"), content.get("evidence_version"), content.get("area_version")) != (
+        AREA_MATCH_FORMAT, evidence_version, area.version,
+    ):
+        raise RecordsError(f"the match beside {evidence_version} is for other data")
+    matches = content.get("matches", {})
+    if set(matches) != {r.record_id for r in records}:
+        raise RecordsError(f"the match beside {evidence_version} does not list every notice")
+    unplaced = sorted(r.record_id for r in records if not matches[r.record_id].get("osm_way_ids"))
+    if unplaced:
+        # A notice that names no OSM way can't be placed on an area road, so no area trip is answered
+        # (AT-16: a notice is never skipped quietly). The stored trip still uses it.
+        raise RecordsError(f"{len(unplaced)} notice(s) of {evidence_version} name no OSM way")
+    stretch_of = {cell: sample.segment_id for cell, sample in zip(path.cells, asset.samples)}
+    found = []
+    for record in records:
+        stretches = frozenset(stretch_of[c] for c in matches[record.record_id]["cells"] if c in stretch_of)
+        if stretches:
+            found.append(replace(record, segment_ids=stretches, direction=None, direction_stated=None))
+    return tuple(found)

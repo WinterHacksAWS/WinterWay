@@ -1,0 +1,241 @@
+/* E6. Choosing any two places: the search boxes, their suggestions, the road found and "Pick on map". */
+.towns.places {
+  align-items: start;
+}
+.placeField {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.placeField > label {
+  font-size: var(--small);
+  color: var(--muted);
+}
+.placeInput {
+  display: grid;
+  gap: 6px;
+}
+.placeInput input {
+  width: 100%;
+  min-width: 0;
+}
+.pickOnMap {
+  justify-self: start;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: var(--small);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.towns.places > button {
+  margin-top: 26px; /* In line with the boxes, under their labels. */
+}
+.suggestions {
+  position: absolute;
+  z-index: 50;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 2px 0 0;
+  padding: 4px 0;
+  list-style: none;
+  max-height: 300px;
+  overflow: auto;
+  border: 1px solid #42536a;
+  border-radius: 7px;
+  background: #0d1d31;
+  box-shadow: 0 12px 30px #0009;
+}
+.suggestions li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+  color: var(--ink);
+}
+.suggestions li[aria-selected="true"],
+.suggestions li:hover {
+  background: #1c3150;
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+.suggestions .kind {
+  font-size: var(--tiny);
+  color: var(--muted);
+}
+.routesFound {
+  grid-column: span 2;
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--soft);
+}
+.placement {
+  margin: 0;
+  font-size: var(--small);
+}
+.placement.far {
+  color: var(--warning);
+}
+.roadChoice {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.roadChoice legend {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.roadChoice label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+}
+.roadFacts h3 {
+  margin: 0 0 6px;
+  font-size: var(--normal);
+}
+.roadFacts dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.roadFacts dl > div {
+  display: grid;
+  grid-template-columns: 8.5em 1fr;
+  gap: 8px;
+}
+.roadFacts dt {
+  color: var(--muted);
+}
+.roadFacts dd {
+  margin: 0;
+}
+.highRoad {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-left: 4px solid var(--warning);
+  background: #ffd21f1a;
+}
+.plannerView .roadFacts {
+  margin-bottom: var(--gap);
+}
+.rowNote td {
+  font-size: var(--small);
+  color: var(--warning);
+}
+
+/* "Pick on map": over the page, where the result map is, full screen on a phone. */
+.pickMap {
+  position: fixed;
+  z-index: 60;
+  inset: calc(var(--bar) + 12px) 12px 12px 12px;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid #34445a;
+  border-radius: 12px;
+  background: #0b1a2c;
+  box-shadow: 0 30px 80px #000a;
+}
+.pickHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  justify-content: space-between;
+}
+.pickHead h2 {
+  margin: 0;
+  font-size: var(--medium);
+}
+.pickEnd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pickEnd label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+}
+.map.pick {
+  position: relative;
+  min-height: 240px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.map.pick .canvasHost {
+  position: absolute;
+  inset: 0;
+}
+.pickActions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.pickActions button {
+  min-height: 44px;
+  padding: 0 18px;
+}
+.pickScrim {
+  z-index: 59;
+}
+/* The credits stay on one short line, so they never cover where people tap. */
+.map.pick .maplibregl-ctrl-attrib {
+  max-width: 100%;
+}
+.map.pick .maplibregl-ctrl-attrib-inner {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.map.pick .maplibregl-ctrl-attrib-inner a {
+  min-height: 24px;
+  white-space: nowrap;
+}
+.pickMarker {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--gold);
+  color: var(--btnText);
+  font-size: var(--tiny);
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px #0007;
+}
+.pickMarker.destination {
+  background: #ffffff;
+}
+@media (max-width: 760px) {
+  .pickMap {
+    inset: 0;
+    border-radius: 0;
+  }
+  .towns.places > button {
+    margin-top: 22px;
+  }
+  .roadFacts dl > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

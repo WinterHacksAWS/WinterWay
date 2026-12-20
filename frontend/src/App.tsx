@@ -2,14 +2,37 @@ import { useState, useEffect, useRef } from "react";
 import { usePage } from "./navigation.ts";
 import { About, Sources } from "./Reading.tsx";
 import { Guard } from "./Guard.tsx";
-import { offeredDays, useTrip } from "./useTrip.ts";
+import { keptRoute, offeredDays, useTrip, type Plan } from "./useTrip.ts";
+import type { Failure } from "./api.ts";
+import type { ContextResponse } from "./contract/ww.v1.ts";
 import { PlanFields } from "./PlanFields.tsx";
 import { Journey, type Tab } from "./Journey.tsx";
 import { Problem } from "./Problem.tsx";
 import { SiteHeader, type Here } from "./SiteHeader.tsx";
 import { NoticesHero } from "./Notices.tsx";
+import { DraftDownload } from "./TripSheet.tsx";
 
 const narrow = () => window.matchMedia?.("(max-width:800px)").matches ?? false;
+
+/** What a refusal offers instead (ANY_ROUTE_PRD section 10), or null. */
+function offerFor(failure: Failure, plan: Plan | null, base: ContextResponse | null, update: (p: Plan) => void) {
+  const route = plan?.route;
+  if (!plan || !route) return null;
+  const nearest = (failure.allowed?.[0] ?? null) as { road_lon_lat?: [number, number] } | null;
+  if (failure.code === "NO_ROAD_NEARBY" && nearest?.road_lon_lat && (failure.field === "origin" || failure.field === "destination")) {
+    const end = failure.field;
+    const [lon, lat] = nearest.road_lon_lat;
+    return {
+      label: end === "origin" ? "Start from there instead" : "End there instead",
+      act: () => update({ ...plan, route: { ...route, [end]: { lon, lat, name: `Main road near ${route[end].name.replace(/^Near /, "")}` }, key: null, choice: null } }),
+    };
+  }
+  if (failure.code === "AREA_UNAVAILABLE" && base) {
+    const { route: _, ...stored } = plan; // from and to still hold the stored towns
+    return { label: `Plan ${base.waypoints[0]!.name}–${base.waypoints.at(-1)!.name}`, act: () => update(stored) };
+  }
+  return null;
+}
 
 export function App() {
   const page = usePage();
@@ -17,21 +40,25 @@ export function App() {
   const linked = page.name === "stretch" ? page.plan : undefined;
   const [started, start] = useState(false);
   const notices = page.name === "notices";
-  const active = home || !!linked || notices;
+  // A stretch of a road found between two places has only its ID in the address; the trip is in this tab (E6).
+  const kept = page.name === "stretch" && !page.plan && keptRoute();
+  const active = home || !!linked || notices || kept;
   useEffect(() => {
     if (active) start(true);
   }, [active]);
   const pause = (!started && !active) || page.name === "invalid";
-  const { context, plan, result, setPlan, load, busy, failure, invalidLink, rechecked } = useTrip(
+  const { context, base, routes, plan, result, setPlan, load, busy, failure, invalidLink, rechecked } = useTrip(
     linked,
     pause,
   );
+  // The fields need a forecast's days: the found road's once it has arrived, else the stored road's.
+  const fields = context ?? base;
   // Every day in the stored forecast has passed: there is nothing to plan, so nothing is asked.
-  const over = context !== null && offeredDays(context).length === 0;
+  const over = fields !== null && offeredDays(fields).length === 0;
   const [editing, edit] = useState(false);
   // On a phone the planner opens on its map, as the design does; on a wider screen, on the itinerary.
   const [tab, setTab] = useState<Tab>(() => (narrow() ? "map" : "time"));
-  const planning = home && !!context && !!plan && !over;
+  const planning = home && !!fields && !!plan && !over;
   const shown = planning && !!result && !busy && !failure && !!plan?.time;
   // Without a trip on screen there is nothing to go back to, so the fields stay open in the page.
   const inline = planning && !busy && !shown;
@@ -70,7 +97,7 @@ export function App() {
                 </button>
               )}
             </div>
-            <PlanFields context={context!} plan={plan!} update={setPlan} />
+            <PlanFields context={fields!} base={base ?? undefined} routes={routes} plan={plan!} update={setPlan} />
             {!inline && (
               <button type="button" className="primary cta" onClick={close}>
                 Show my trip
@@ -103,10 +130,21 @@ export function App() {
           </section>
         ) : busy ? (
           <p className="loading" role="status">
-            {result ? "Updating…" : "Loading…"}
+            {result ? "Updating…" : plan?.route && !context ? "Finding the road…" : "Loading…"}
           </p>
         ) : failure ? (
-          <Problem error={failure} retry={load} />
+          <>
+            <Problem error={failure} retry={load} offer={offerFor(failure, plan, base, setPlan)} />
+            {/* Two places chosen, no trip worked out: the plan can still be kept as a draft (E6). */}
+            {home && plan?.route && (
+              <DraftDownload
+                plan={{ ...plan, route: plan.route }}
+                option={routes?.options.find((o) => o.route_key === plan.route!.key) ?? routes?.options.find((o) => o.selected) ?? null}
+                area={base?.capabilities?.any_route}
+                failure={failure}
+              />
+            )}
+          </>
         ) : over ? (
           <section className="problem">
             <h2>No day left to plan</h2>

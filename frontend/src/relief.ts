@@ -136,7 +136,8 @@ const base: LayerSpecification[] = [
 
 // Attach cartography only once the independent route has loaded. Neither source
 // may change the API geometry or the evidence shown for a passage.
-export function relief(view: MapView, unavailable: () => void) {
+/** The background and terrain, under the layer `before` (the result map's road casing by default). */
+export function relief(view: MapView, unavailable: () => void, before = "casing") {
   let failed = false;
   view.on("error", (event) => {
     const id = "sourceId" in event ? event.sourceId : null;
@@ -154,6 +155,6 @@ export function relief(view: MapView, unavailable: () => void) {
   view.addSource("base", { type: "vector", url: "https://tiles.openfreemap.org/planet" });
   for (const id of ["shade", "height"])
     view.addSource(id, { ...elevation, tiles: [...elevation.tiles] });
-  for (const layer of base) view.addLayer(layer, "casing");
+  for (const layer of base) view.addLayer(layer, before);
   view.setTerrain({ source: "height", exaggeration: 1 });
 }
