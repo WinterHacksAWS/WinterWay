@@ -623,12 +623,14 @@ test("the notices page keeps the exposure notice above every record", async () =
   await shown(); // The notices belong to a trip, so they are reached from it.
   location.hash = "#/notices";
   fireEvent(window, new HashChangeEvent("hashchange"));
-  await screen.findByRole("heading", { name: "Official notices", level: 2 });
+  await screen.findByRole("heading", { name: "Route overview", level: 2 });
+  expect(screen.getByRole("heading", { name: "Road notices", level: 1 })).toBeTruthy();
   expect(screen.queryByText(/Back in Shimla/)).toBeNull();
   const notice = screen.getByRole("heading", { name: "Winter exposure not assessed" });
   const record = screen.getByText("TEST restriction.");
   expect(notice.compareDocumentPosition(record) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(record.closest("li")!.textContent).toContain("Direction not stated, treated as both");
+  expect(record.closest(".rnRecord")!.textContent).toContain("Direction not stated, treated as both");
+  expect(record.closest(".rnRecord")!.textContent).toContain("(simulated, not a real notice)");
 });
 
 test("a stretch link opens that stretch with its evidence, and a broken one is refused", async () => {

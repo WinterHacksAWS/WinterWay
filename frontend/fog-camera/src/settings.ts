@@ -10,17 +10,13 @@ export const SETTINGS = {
   smooth: { label: "Remove grain", min: 0, max: 1, step: 0.01 },
   lines: { label: "Highlight bright lines", min: 0, max: 1, step: 0.01 },
   grey: { label: "Black and white", min: 0, max: 1, step: 0.01 },
-  cartoon: { label: "Cartoon (0 off, 1 on)", min: 0, max: 1, step: 1 },
-  tones: { label: "Cartoon shades", min: 2, max: 10, step: 1 },
-  outline: { label: "Cartoon outlines", min: 0, max: 1, step: 0.01 },
-  flat: { label: "Cartoon smoothing", min: 0, max: 1, step: 0.01 },
 } as const;
 
 export type Name = keyof typeof SETTINGS;
 export type Settings = Record<Name, number>;
 export const NAMES = Object.keys(SETTINGS) as Name[];
 
-const PLAIN: Settings = { fog: 0, contrast: 1, even: 0, exposure: 1, gamma: 1, steady: 0, smooth: 0, lines: 0, grey: 0, cartoon: 0, tones: 5, outline: 0.9, flat: 0.5 };
+const PLAIN: Settings = { fog: 0, contrast: 1, even: 0, exposure: 1, gamma: 1, steady: 0, smooth: 0, lines: 0, grey: 0 };
 
 // Chosen by eye.
 export const PRESETS: Record<string, { label: string; settings: Settings }> = {
@@ -28,7 +24,6 @@ export const PRESETS: Record<string, { label: string; settings: Settings }> = {
   dense: { label: "Dense fog", settings: { ...PLAIN, fog: 0.95, contrast: 3.5, even: 0.35, exposure: 1.1, gamma: 0.9, steady: 0.4, smooth: 0.6 } },
   lines: { label: "Bright lines", settings: { ...PLAIN, fog: 0.95, contrast: 3.5, even: 0.45, gamma: 0.95, steady: 0.45, smooth: 0.7, lines: 0.9, grey: 1 } },
   night: { label: "Night boost", settings: { ...PLAIN, fog: 0.3, contrast: 2.5, even: 0.45, exposure: 1.6, gamma: 0.7, steady: 0.5, smooth: 0.8 } },
-  cartoon: { label: "Cartoon", settings: { ...PLAIN, fog: 0.9, contrast: 3, even: 0.4, exposure: 1.1, gamma: 0.9, steady: 0.6, smooth: 0.6, lines: 0.7, cartoon: 1 } },
   off: { label: "Off", settings: PLAIN },
 };
 

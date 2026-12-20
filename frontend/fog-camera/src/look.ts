@@ -1,4 +1,4 @@
-// Draws the picture the person sees, on the GPU: steadies, clears, adds contrast, then optional lines and cartoon.
+// Draws the picture the person sees, on the GPU: steadies, clears, adds contrast, then optional bright lines.
 // The detector does not use this. It gets the simpler picture from clear.ts, which is the one we measured.
 import type { Picture } from "./clear.ts";
 import type { Fog } from "./fog.ts";
@@ -72,35 +72,10 @@ void main() {
   colour = vec4(pow(clamp(result * exposure, 0.0, 1.0), vec3(gamma)), 1.0);
 }`,
 
-  // Kuwahara filter: each pixel takes the colour of its calmest neighbouring corner, which leaves flat areas with firm edges.
-  flatten: `uniform sampler2D enhanced; uniform float flatness;
-void main() {
-  int r = int(round(1.0 + 5.0 * flatness));
-  float least = 1e9, n = float((r + 1) * (r + 1));
-  for (int corner = 0; corner < 4; corner++) {
-    vec2 side = vec2(corner % 2 * 2 - 1, corner / 2 * 2 - 1);
-    vec3 sum = vec3(0.0); float squares = 0.0;
-    for (int y = 0; y <= r; y++) for (int x = 0; x <= r; x++) {
-      vec3 near = texture(enhanced, at + vec2(x, y) * side * 2.0 * pixel).rgb;
-      sum += near; squares += dot(near, near);
-    }
-    vec3 mean = sum / n; float change = squares / n - dot(mean, mean);
-    if (change < least) { least = change; colour = vec4(mean, 1.0); }
-  }
-}`,
-
-  finish: `uniform sampler2D enhanced, flattened; uniform float lines, cartoon, tones, outline, unit;
-float flatAt(vec2 move) { return bright(texture(flattened, at + move * unit * pixel).rgb); }
+  finish: `uniform sampler2D enhanced; uniform float lines, unit;
 float lineAt(vec2 move) { return bright(texture(enhanced, at + move * unit * pixel).rgb); }
 void main() {
   vec3 result = texture(enhanced, at).rgb;
-  if (cartoon > 0.5) {
-    vec3 paint = texture(flattened, at).rgb;
-    float b = bright(paint), steps = b * tones, shade = (floor(steps) + smoothstep(0.35, 0.65, fract(steps))) / tones;
-    result = paint * shade / max(b, 0.02);
-    float across = flatAt(vec2(2, 0)) - flatAt(vec2(-2, 0)), down = flatAt(vec2(0, 2)) - flatAt(vec2(0, -2));
-    result *= 1.0 - outline * smoothstep(0.08, 0.22, length(vec2(across, down)));
-  }
   if (lines > 0.0) {
     // Paint on a road is brighter than the road on both sides of it, and goes on in one direction.
     float ridge = 0.0;
@@ -130,7 +105,7 @@ export class Look {
   private programs = {} as Record<Pass, WebGLProgram>;
   private picture: WebGLTexture;
   private coefficients: WebGLTexture;
-  private targets: Record<"now" | "before" | "cleared" | "blocks" | "spare" | "enhanced" | "flattened", Target> | null = null;
+  private targets: Record<"now" | "before" | "cleared" | "blocks" | "spare" | "enhanced", Target> | null = null;
   private fresh = true;
 
   constructor(readonly canvas: HTMLCanvasElement) {
@@ -177,10 +152,7 @@ export class Look {
     this.run("blur", t.spare, { blocks: t.blocks.texture }, { pixel: small, along: [1, 0] });
     this.run("blur", t.blocks, { blocks: t.spare.texture }, { pixel: small, along: [0, 1] });
     this.run("enhance", t.enhanced, { cleared: t.cleared.texture, blocks: t.blocks.texture }, { contrast: s.contrast, even: s.even, exposure: s.exposure, gamma: s.gamma, grey: s.grey });
-    if (s.cartoon) this.run("flatten", t.flattened, { enhanced: t.enhanced.texture }, { pixel: full, flatness: s.flat });
-    this.run("finish", null, { enhanced: t.enhanced.texture, flattened: t.flattened.texture }, {
-      pixel: full, unit: Math.max(width, height) / 1280, lines: s.lines, cartoon: s.cartoon, tones: s.tones, outline: s.outline,
-    });
+    this.run("finish", null, { enhanced: t.enhanced.texture }, { pixel: full, unit: Math.max(width, height) / 1280, lines: s.lines });
   }
 
   private run(pass: Pass, to: Target | null, textures: Record<string, WebGLTexture>, numbers: Record<string, number | readonly number[]>) {
@@ -222,7 +194,7 @@ export class Look {
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
       return { texture, frame, width: w, height: h };
     };
-    this.targets = { now: target(1), before: target(1), cleared: target(1), blocks: target(8), spare: target(8), enhanced: target(1), flattened: target(2) };
+    this.targets = { now: target(1), before: target(1), cleared: target(1), blocks: target(8), spare: target(8), enhanced: target(1) };
     this.fresh = true;
   }
 }

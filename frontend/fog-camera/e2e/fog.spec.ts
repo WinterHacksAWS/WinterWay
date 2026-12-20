@@ -113,13 +113,13 @@ test("every look differs, sliders work, and the choice is still there after a re
   await page.setInputFiles("#file", PHOTO);
   await expect(found(page)).toContainText("cars", { timeout: 40_000 });
   const marked = await found(page).textContent(), seen = new Set<number>();
-  for (const name of ["Light fog", "Dense fog", "Bright lines", "Night boost", "Cartoon", "Off"]) {
+  for (const name of ["Light fog", "Dense fog", "Bright lines", "Night boost", "Off"]) {
     const button = page.getByRole("button", { name, exact: true });
     await button.click();
     await expect(button).toHaveAttribute("aria-pressed", "true");
     seen.add((await look(page)).change);
   }
-  expect(seen.size).toBe(6);
+  expect(seen.size).toBe(5);
   await expect(found(page)).toHaveText(marked!); // A look never changes what is recognised.
 
   await page.getByRole("button", { name: "Tune" }).click();

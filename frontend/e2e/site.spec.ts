@@ -278,6 +278,35 @@ test("the planner's header is the fog camera's header", async ({ page }) => {
   expect(planner.pages).toEqual(["Home", "Trip planner", "Fog camera", "Road notices"]);
 });
 
+test("road notices list the trip's own notices, and sample ones only when asked, marked as made up", async ({ page }) => {
+  const { problems } = await open(page, PORTS.closed);
+  let assessed = 0;
+  page.on("request", (r) => { if (r.url().endsWith("/v1/assess")) assessed++; });
+  await page.goto(at(PORTS.closed) + "#/notices");
+  await expect(page.getByRole("heading", { level: 1, name: /Road\s*notices/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Winter exposure not assessed" })).toBeVisible();
+  const records = page.locator(".rnRecord");
+  await expect(records).toHaveCount(2);
+  await expect(records.filter({ hasText: "Shimla – Dhalli" })).toContainText("Closed");
+  await records.filter({ hasText: "Shimla – Dhalli" }).locator("summary").click();
+  await expect(records.filter({ hasText: "Shimla – Dhalli" })).toContainText("Blocks it");
+  await expect(page.getByText("Fictional examples only")).toHaveCount(0);
+  const before = assessed;
+
+  const sample = page.getByRole("switch", { name: "Sample notices" });
+  await expect(sample).toHaveAttribute("aria-checked", "false"); // Off until asked for.
+  await sample.click();
+  await expect(page.getByText("Fictional examples only. Do not use these notices for travel.")).toBeVisible();
+  await expect(records).toHaveCount(3);
+  for (const record of await records.all()) await expect(record).toContainText(/DEMO-0\d/);
+  await page.getByLabel("Road stretch").selectOption({ label: "Kufri – Fagu" });
+  await expect(records).toHaveCount(1);
+  await sample.click();
+  await expect(records).toHaveCount(2);
+  expect(assessed).toBe(before); // Samples never touch the trip.
+  expect(problems).toEqual([]);
+});
+
 /** The site's links are in its header, or in its menu on a narrow screen, on every page. */
 async function siteLink(page: Page, name: string) {
   const header = page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name, exact: true });
@@ -438,7 +467,7 @@ test("stretch links preserve selection and notices keep every record",async({pag
  await page.reload();
  await expect(page.locator(".stretch .fine").first()).toContainText("Stretch 2");
  await page.locator("main a[href='#/notices']").click();
- await expect(page.locator(".notices > li")).toHaveCount(2);
+ await expect(page.locator(".rnRecord")).toHaveCount(2);
  await expect(page.locator(".notice")).toHaveCount(1);
  await page.goBack();
  await expect(page.locator(".evidence")).toBeVisible();

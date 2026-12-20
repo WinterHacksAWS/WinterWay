@@ -1,0 +1,694 @@
+/* The road notices page, in the owner's design (WinterWay_Road_Notices.html). Its photo is public/notices-cover.jpg. */
+.onCover header.site {
+  position: absolute;
+  top: 0;
+  left: var(--gutter);
+  right: var(--gutter);
+  margin: 0;
+}
+.noticesPage {
+  --dim: #aabbcf;
+  --rnRule: #ffffff26;
+  min-height: 100svh;
+  background: var(--navy);
+}
+.noticesPage > .loading,
+.noticesPage > .problem {
+  margin: 24px var(--gutter);
+  padding: 0;
+}
+.rnCover {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(385px, 46svh, 640px);
+  padding: 115px var(--gutter) 40px;
+  background:
+    linear-gradient(90deg, #06101eed, #071423a6 31%, transparent 68%),
+    linear-gradient(#051021dd, #05102170 21%, transparent 38%, transparent 70%, var(--navy) 100%),
+    url("/notices-cover.jpg") center 54% / cover;
+}
+.rnHero .region {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #dee4eb;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.rnHero .shield {
+  padding: 3px 7px;
+  border: 1.3px solid;
+  border-radius: 4px 4px 8px 8px;
+  font: 500 13px Mono, monospace;
+  line-height: 1.12;
+  color: var(--gold);
+}
+.rnHero h1 {
+  margin: 20px 0 22px -0.04em;
+  font-size: clamp(78px, 7.7vw, 135px);
+  font-weight: 555;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+.rnHero p {
+  max-width: 24em;
+  font-size: clamp(16px, 1.38vw, 22px);
+  font-weight: 430;
+  line-height: 1.5;
+  color: #e0e7ef;
+  text-wrap: balance;
+}
+.rnBody {
+  margin: 0 var(--gutter);
+  padding: clamp(20px, 3.7svh, 50px) 0 14px;
+}
+.rnBody > .notice,
+.rnBody > .block,
+.rnBody > .updated {
+  margin-bottom: 22px;
+}
+.rnHead,
+.rnBar,
+.rnFoot,
+.rnFoot a,
+#rnHelp,
+#sampleToggle,
+.rnFilter,
+.rnEmpty,
+.rnTag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rnHead h2 {
+  font-size: clamp(24px, 2.1vw, 35px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+.rnBody button {
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-weight: 450;
+}
+#sampleToggle {
+  min-height: 44px;
+  gap: 14px;
+  font-size: 15px;
+}
+#sampleToggle i {
+  display: flex;
+  align-items: center;
+  width: 41px;
+  height: 23px;
+  padding: 3px;
+  border: 1px solid #52647a;
+  border-radius: 15px;
+  background: #27384b;
+  transition: background 0.2s;
+}
+#sampleToggle i::after {
+  content: "";
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform 0.18s;
+}
+#sampleToggle[aria-checked="true"] i {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+#sampleToggle[aria-checked="true"] i::after {
+  background: var(--navy);
+  transform: translateX(18px);
+}
+#rnFake {
+  margin-top: 6px;
+  color: var(--gold);
+  font-size: 15px;
+}
+
+/* The road as a line of towns; each stretch between two is a button that narrows the list. */
+.rnLine {
+  position: relative;
+  isolation: isolate;
+  height: 92px;
+  margin: clamp(18px, 3.4svh, 50px) 8px 20px;
+}
+.rnTown {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.rnTown b {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border: 2px solid #ccd8e4;
+  border-radius: 50%;
+  background: #102034;
+  box-shadow: 0 0 0 4px var(--navy);
+}
+.rnTown:first-child b,
+.rnTown:last-child b {
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--navy);
+  background: var(--gold);
+  box-shadow: 0 0 0 1.5px var(--gold);
+}
+.rnTown span,
+.rnTown small {
+  position: absolute;
+}
+.rnTown span {
+  bottom: 19px;
+  font-size: 17px;
+  font-weight: 570;
+  letter-spacing: -0.02em;
+}
+.rnTown small {
+  top: 20px;
+  font: 400 13px Mono, monospace;
+  color: var(--dim);
+}
+.rnTown:first-child :is(span, small) {
+  left: -8px;
+}
+.rnTown:last-child :is(span, small) {
+  right: -8px;
+}
+.rnBody .rnLeg {
+  position: absolute;
+  top: calc(50% - 22px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+}
+.rnLeg::before {
+  content: "";
+  width: 100%;
+  border-top: 2px dashed #66788b;
+}
+.rnLeg.quietLeg::before {
+  opacity: 0.38;
+}
+.rnLeg:is(:hover, [aria-pressed="true"])::before {
+  opacity: 1;
+  border-color: var(--gold);
+  border-width: 3px;
+}
+.rnStop {
+  --signal: #ff887c;
+}
+.rnLimited {
+  --signal: #ffc35d;
+}
+.rnReopen {
+  --signal: #6bd6b1;
+}
+.rnLeg:is(.rnStop, .rnLimited, .rnReopen)::before {
+  border-top: 4px solid var(--signal);
+}
+.rnLeg[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: #fff;
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 3px var(--navy);
+}
+.rnBar {
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--rnRule);
+}
+.rnFilter {
+  position: relative;
+}
+.rnFilter select {
+  appearance: none;
+  height: 44px;
+  padding: 0 38px 0 14px;
+  border: 1px solid #415169;
+  border-radius: 6px;
+  background: #0d1b2c;
+  font-size: 14px;
+  field-sizing: content;
+}
+.rnFilter svg {
+  position: absolute;
+  right: 12px;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  pointer-events: none;
+}
+#rnHelp,
+.rnFoot a {
+  min-height: 44px;
+  gap: 9px;
+  font-size: 14px;
+  color: #cad5e2;
+  text-decoration: none;
+}
+#rnHelp svg,
+.rnFoot svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+#rnHelp:hover,
+.rnFoot a:hover,
+#sampleToggle:hover {
+  color: var(--gold);
+}
+#rnTips {
+  max-width: 74ch;
+  padding: 16px 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+#rnTips p + p {
+  margin-top: 8px;
+}
+.rnEmpty {
+  gap: 20px;
+  padding: clamp(25px, 4.2svh, 60px) 0;
+  align-items: flex-start;
+}
+.rnMark {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-top: 3px;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.rnEmpty > div {
+  flex: 1;
+}
+.rnEmpty h3 {
+  font-size: clamp(22px, 1.85vw, 34px);
+  font-weight: 560;
+  letter-spacing: -0.035em;
+}
+.rnEmpty p {
+  max-width: 59ch;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: clamp(15px, 1.15vw, 18px);
+  font-weight: 430;
+  line-height: 1.55;
+}
+.rnBody .cta {
+  flex-shrink: 0;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  height: 52px;
+  padding: 0 22px;
+  border-radius: 8px;
+  background: var(--gold);
+  color: #151308;
+  font-size: 15px;
+  font-weight: 680;
+  text-decoration: none;
+}
+.rnBody .cta:hover {
+  background: #ffca61;
+  color: #151308;
+}
+.rnBody .cta svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.rnFoot {
+  padding-top: 11px;
+  border-top: 1px solid var(--rnRule);
+}
+.rnFoot a {
+  color: var(--ink);
+}
+.rnFoot svg {
+  color: var(--gold);
+}
+.rnFoot span,
+.rnDate,
+.rnIssued {
+  font: 400 13px Mono, monospace;
+  color: var(--dim);
+}
+.rnDate {
+  padding: 16px 0 6px;
+}
+.rnRecord + .rnRecord {
+  border-top: 1px solid var(--rnRule);
+}
+.rnRecord summary {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr 1.42fr 1fr 22px;
+  align-items: center;
+  gap: 15px;
+  min-height: 70px;
+  padding: 0;
+  font-weight: 400;
+  text-decoration: none;
+  list-style: none;
+  cursor: pointer;
+}
+.rnRecord summary::-webkit-details-marker {
+  display: none;
+}
+.rnRecord summary svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  transition: transform 0.2s;
+}
+.rnTag {
+  justify-content: flex-start;
+  gap: 12px;
+  color: var(--signal);
+  font-size: 15px;
+}
+.rnTag::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.rnRecord summary strong {
+  font-size: 19px;
+  font-weight: 560;
+  letter-spacing: -0.025em;
+}
+.rnRecord summary:is(:hover, :focus-visible) strong,
+.rnRecord summary:hover svg {
+  color: var(--gold);
+}
+.rnWay {
+  font-size: 15px;
+  color: #d7e1ec;
+}
+.rnRecord[open] summary svg {
+  transform: rotate(45deg);
+}
+.rnExtra {
+  padding-bottom: 22px;
+  color: #cdd9e6;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.rnExtra > p:last-child {
+  color: var(--dim);
+  font-size: 14px;
+}
+.rnExtra > strong {
+  display: block;
+  color: var(--ink);
+}
+.rnExtra .rows {
+  max-width: 620px;
+}
+
+@media (min-width: 761px) and (max-height: 810px) {
+  .rnCover {
+    min-height: 330px;
+    padding: 98px var(--gutter) 26px;
+  }
+  .rnHero h1 {
+    margin: 14px 0 15px;
+    font-size: 82px;
+  }
+  .rnBody {
+    padding-top: 12px;
+  }
+  .rnLine {
+    margin: 10px 8px;
+  }
+  .rnEmpty {
+    padding: 19px 0;
+  }
+}
+@media (max-width: 920px) {
+  .rnTown span {
+    font-size: 15px;
+  }
+  .rnTown small {
+    font-size: 12px;
+  }
+  .rnRecord summary {
+    grid-template-columns: 1.1fr 1.7fr 1.5fr 1.2fr 18px;
+    gap: 8px;
+  }
+  .rnRecord summary strong {
+    font-size: 16px;
+  }
+  .rnWay,
+  .rnTag {
+    font-size: 14px;
+  }
+  .rnIssued {
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .rnCover {
+    align-items: flex-end;
+    min-height: clamp(300px, 39svh, 395px);
+    padding: 97px var(--gutter) 30px;
+    background:
+      linear-gradient(180deg, #051121a8, transparent 31%, #06122130 43%, var(--navy) 83%),
+      linear-gradient(90deg, #061221c4, transparent 85%),
+      url("/notices-cover.jpg") 66% top / auto 83% no-repeat var(--navy);
+  }
+  .rnHero h1 {
+    margin: 14px 0;
+    font-size: clamp(52px, 14.2vw, 74px);
+  }
+  .rnHero p {
+    max-width: 22em;
+    font-size: 15px;
+    text-wrap: pretty;
+  }
+  .rnHero .region {
+    gap: 11px;
+    font-size: 13px;
+  }
+  .rnHero .shield {
+    font-size: 11px;
+  }
+  .rnBody {
+    padding-top: 10px;
+  }
+  .rnHead h2 {
+    font-size: 21px;
+  }
+  #sampleToggle {
+    gap: 9px;
+    font-size: 13px;
+  }
+  #sampleToggle i {
+    width: 35px;
+    height: 21px;
+    padding: 2px;
+  }
+  #sampleToggle[aria-checked="true"] i::after {
+    transform: translateX(14px);
+  }
+  .rnLine {
+    height: 108px;
+    margin: 5px 8px 6px;
+  }
+  .rnTown span {
+    bottom: 30px;
+    font-size: 13px;
+  }
+  .rnTown small {
+    top: auto;
+    bottom: 16px;
+    font-size: 10px;
+  }
+  /* Every other town below the line, so the names never run into each other. */
+  .rnTown:nth-child(4n + 3) span {
+    bottom: auto;
+    top: 16px;
+  }
+  .rnTown:nth-child(4n + 3) small {
+    bottom: auto;
+    top: 33px;
+  }
+  .rnTown b {
+    width: 10px;
+    height: 10px;
+    box-shadow: 0 0 0 2px var(--navy);
+  }
+  .rnTown:first-child b,
+  .rnTown:last-child b {
+    width: 13px;
+    height: 13px;
+    border-width: 2px;
+  }
+  .rnBar {
+    gap: 4px;
+    padding-bottom: 13px;
+  }
+  .rnFilter select {
+    max-width: 46vw;
+    padding: 0 25px 0 10px;
+    font-size: 13px;
+  }
+  .rnFilter svg {
+    right: 7px;
+    width: 14px;
+  }
+  #rnHelp,
+  .rnFoot a {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .rnEmpty {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 13px;
+    padding: 22px 0 26px;
+  }
+  .rnEmpty h3 {
+    font-size: 21px;
+  }
+  .rnMark {
+    width: 24px;
+    height: 24px;
+  }
+  .rnEmpty p {
+    margin-top: 5px;
+    font-size: 14px;
+  }
+  .rnEmpty .cta {
+    grid-column: 2;
+    justify-self: start;
+    height: 47px;
+    margin: 4px 0 0;
+    font-size: 14px;
+  }
+  .rnFoot {
+    padding-top: 6px;
+  }
+  .rnFoot span,
+  .rnDate {
+    font-size: 11px;
+  }
+  .rnRecord summary {
+    grid-template-columns: 1fr auto 20px;
+    gap: 5px 14px;
+    padding: 14px 0;
+  }
+  .rnTag {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 6px;
+    justify-self: end;
+    font-size: 13px;
+  }
+  .rnTag::before {
+    width: 7px;
+    height: 7px;
+  }
+  .rnRecord summary strong {
+    grid-area: 1 / 1;
+    font-size: 17px;
+  }
+  .rnWay {
+    grid-area: 2 / 1;
+    font-size: 12px;
+  }
+  .rnIssued {
+    grid-area: 2 / 2;
+    justify-self: end;
+    font-size: 11px;
+  }
+  .rnRecord summary svg {
+    grid-area: 1 / 3 / 3 / 4;
+    width: 18px;
+  }
+  #rnFake,
+  .rnExtra,
+  #rnTips {
+    font-size: 14px;
+  }
+}
+@media (min-width: 560px) and (max-width: 760px) {
+  .rnCover {
+    background-position: center, center, 85% center;
+    background-size: cover, cover, cover;
+  }
+}
+@media (max-width: 380px) {
+  .rnHead h2,
+  .rnEmpty h3 {
+    font-size: 18px;
+  }
+  .rnTown span {
+    font-size: 12px;
+  }
+  .rnRecord summary {
+    column-gap: 6px;
+  }
+  .rnRecord summary strong {
+    font-size: 14px;
+  }
+  #sampleToggle {
+    gap: 6px;
+    font-size: 12px;
+  }
+  #rnHelp svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sampleToggle i::after,
+  .rnRecord summary svg {
+    transition: none;
+  }
+}
+@media print {
+  .rnCover {
+    min-height: 0;
+    padding: 0;
+    background: none;
+  }
+  .rnLine,
+  .rnBar,
+  #sampleToggle,
+  .rnFoot {
+    display: none;
+  }
+}

@@ -6,6 +6,7 @@ import { About, DataSummary, Sources } from "./Reading.tsx";
 import { Guard } from "./Guard.tsx";
 import { ACCESS, between, day, duration, time, timeOn, km } from "./format.ts";
 import { Records } from "./Records.tsx";
+import { RoadNotices } from "./Notices.tsx";
 import { Inspector, Stretch, StretchWeather } from "./Stretch.tsx";
 import { AccessKey, Strips, timeAt } from "./Strips.tsx";
 import { Warnings } from "./Warnings.tsx";
@@ -161,13 +162,7 @@ export function Journey({
         <Sources context={context} trip={trip} />
       </>
     );
-  if (page.name === "notices")
-    return (
-      <>
-        {warning}
-        <Records context={context} trip={trip} standalone />
-      </>
-    );
+  if (page.name === "notices") return <RoadNotices context={context} trip={trip} warning={warning} />;
   if (linked)
     return (
       <>

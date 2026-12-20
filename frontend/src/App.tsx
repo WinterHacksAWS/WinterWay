@@ -7,6 +7,7 @@ import { PlanFields } from "./PlanFields.tsx";
 import { Journey, type Tab } from "./Journey.tsx";
 import { Problem } from "./Problem.tsx";
 import { SiteHeader, type Here } from "./SiteHeader.tsx";
+import { NoticesHero } from "./Notices.tsx";
 
 const narrow = () => window.matchMedia?.("(max-width:800px)").matches ?? false;
 
@@ -15,7 +16,8 @@ export function App() {
   const home = page.name === "home"; // The trip planner. The home page is /home.html, outside this app.
   const linked = page.name === "stretch" ? page.plan : undefined;
   const [started, start] = useState(false);
-  const active = home || !!linked;
+  const notices = page.name === "notices";
+  const active = home || !!linked || notices;
   useEffect(() => {
     if (active) start(true);
   }, [active]);
@@ -43,9 +45,10 @@ export function App() {
   }, [editing]);
   const here: Here = home || linked ? "plan" : page.name === "notices" || page.name === "data" || page.name === "about" ? page.name : null;
   return (
-    <div className="app">
+    <div className={notices ? "app onCover" : "app"}>
       <SiteHeader here={here} />
-      <main tabIndex={-1} aria-busy={busy} className={shown ? "workspace" : !home ? "reading" : "standalone"}>
+      <main tabIndex={-1} aria-busy={busy} className={shown ? "workspace" : notices ? "noticesPage" : !home ? "reading" : "standalone"}>
+        {notices && <NoticesHero />}
         {planning && (
           <section
             ref={sheet}
@@ -82,7 +85,7 @@ export function App() {
             <p>Choose towns and a day from the current forecast.</p>
             <a href="#/plan">Choose your trip</a>
           </section>
-        ) : pause && (page.name === "notices" || page.name === "stretch") ? (
+        ) : pause && page.name === "stretch" ? (
           <section className="problem">
             <h2>Choose a trip first</h2>
             <p>This view depends on the towns, day and time you choose.</p>

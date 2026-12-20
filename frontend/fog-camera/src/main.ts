@@ -345,7 +345,7 @@ const sliders = NAMES.map((name) => {
   get("sliders").append(row);
   return () => {
     slider.value = String(chosen.settings[name]);
-    value.textContent = step === 1 ? slider.value : chosen.settings[name].toFixed(2);
+    value.textContent = chosen.settings[name].toFixed(2);
   };
 });
 for (const [key, { label, settings }] of Object.entries(PRESETS)) {

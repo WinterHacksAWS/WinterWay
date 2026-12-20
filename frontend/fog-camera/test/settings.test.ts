@@ -8,7 +8,9 @@ test("every look stays within its sliders, and Off changes nothing", () => {
     expect(settings[name]).toBeGreaterThanOrEqual(SETTINGS[name].min);
     expect(settings[name]).toBeLessThanOrEqual(SETTINGS[name].max);
   }
-  expect(PRESETS.off!.settings).toMatchObject({ fog: 0, contrast: 1, even: 0, exposure: 1, gamma: 1, steady: 0, smooth: 0, lines: 0, grey: 0, cartoon: 0 });
+  expect(PRESETS.off!.settings).toMatchObject({ fog: 0, contrast: 1, even: 0, exposure: 1, gamma: 1, steady: 0, smooth: 0, lines: 0, grey: 0 });
+  expect(Object.keys(PRESETS)).not.toContain("cartoon"); // Not relevant to seeing the road in fog.
+  expect(NAMES.some((name) => /cartoon/i.test(SETTINGS[name].label))).toBe(false);
 });
 
 test("a choice is remembered", () => {
