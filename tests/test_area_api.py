@@ -18,7 +18,7 @@ from backend.api.contract import validator
 from backend.api.handler import handle
 from backend.domain.road_search import distance_m
 from tests.area_testing import FETCHED, area_data, open_area_gate, publish_invented_forecast
-from tests.pilot_cases import CASES, CLOCK, without_e6_fields
+from tests.pilot_cases import CASES, CLOCK, comparable
 
 AVALON, BROOK, CEDAR, DELTA = (76.5005, 32.0008), (76.6003, 32.0006), (76.7004, 31.9995), (76.7002, 32.1003)
 SPEED_KMH = 28
@@ -294,7 +294,7 @@ def test_with_the_gate_open_the_stored_trip_only_gains_the_capability(data, gate
     for name, (status, body) in run(data, handle).items():
         reference = json.loads((__import__("tests.pilot_cases", fromlist=["FIXTURES"]).FIXTURES / f"{name}.json").read_text(encoding="utf-8"))
         kind = "context" if name == "context" else "assess"
-        assert (status, without_e6_fields(kind, body)) == (reference["status"], reference["body"]), name
+        assert (status, comparable(kind, body)) == (reference["status"], comparable(kind, reference["body"])), name
     stored = handle("GET", "/v1/context", {"mode": "LIVE"}, b"", data)[1]
     assert stored["capabilities"]["any_route"]["area_id"] == "tiny"
 

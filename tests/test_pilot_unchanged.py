@@ -10,7 +10,7 @@ import pytest
 
 from backend.api import handler
 from backend.api.contract import validator
-from tests.pilot_cases import CASES, FIXTURES, run, stored_data, without_e6_fields
+from tests.pilot_cases import CASES, FIXTURES, comparable, run, stored_data
 
 
 def reference(name: str) -> tuple[int, dict]:
@@ -38,7 +38,8 @@ def test_the_reference_covers_what_the_plan_asks_for():
 def test_the_answer_is_unchanged(answers, name):
     status, body = answers[name]
     kind = "context" if name == "context" else "assess"
-    assert (status, without_e6_fields(kind, body)) == reference(name)
+    expected_status, expected = reference(name)
+    assert (status, comparable(kind, body)) == (expected_status, comparable(kind, expected))
     validator("ContextResponse" if kind == "context" else "AssessResponse").validate(body)
 
 
@@ -52,4 +53,5 @@ def test_it_works_without_any_area_data(tmp_path):
     assert not (data / "areas").exists()
     for name, (status, body) in run(data, handler.handle).items():
         kind = "context" if name == "context" else "assess"
-        assert (status, without_e6_fields(kind, body)) == reference(name), name
+        expected_status, expected = reference(name)
+        assert (status, comparable(kind, body)) == (expected_status, comparable(kind, expected)), name

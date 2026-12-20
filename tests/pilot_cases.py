@@ -85,6 +85,29 @@ def without_e6_fields(kind: str, answer: dict) -> dict:
     return out
 
 
+def comparable(kind: str, answer: dict) -> dict:
+    """An answer as the reference check compares it: without E6 fields, numbers to 9 decimal places, and
+    each trace ID replaced by its order of appearance, so traversals must still point at the same traces.
+
+    The sun's position comes from the system's maths library, so its last digit differs between
+    computers (Windows here, Linux and Windows Server on CI), and so do the trace IDs, which hash it.
+    """
+    ids: dict[str, str] = {}
+
+    def walk(value, key=None):
+        if isinstance(value, float):
+            return round(value, 9)
+        if isinstance(value, dict):
+            return {k: walk(value[k], k) for k in sorted(value)}
+        if isinstance(value, list):
+            return [walk(v) for v in value]
+        if key == "trace_id":
+            return ids.setdefault(value, f"trace-{len(ids)}")
+        return value
+
+    return walk(without_e6_fields(kind, answer))
+
+
 def run(data: Path, handle) -> dict[str, tuple[int, dict]]:
     """Every answer for the cases, by name, through `handle` (backend.api.handler.handle)."""
     status, context = handle("GET", "/v1/context", {"mode": "LIVE"}, b"", data)

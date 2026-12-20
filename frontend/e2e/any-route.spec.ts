@@ -237,7 +237,7 @@ test("the PDF of a trip on a found road names that road and carries its facts an
   await expect(sheet.locator(".sheetDate span")).toHaveText("TR-1"); // Not NH 5
   await expect(sheet.getByRole("heading", { name: "Winter exposure not assessed" })).toBeVisible();
   await expect(sheet.getByRole("region", { name: "Road found" }).getByText(/km each way/)).toBeVisible();
-  await expect(sheet.getByText(/Road found with: OpenStreetMap/).first()).toBeVisible();
+  await expect(sheet.getByText(/Road found with: MADE-UP test area/).first()).toBeVisible(); // The area's own sources
   await expect(sheet.getByText(/area tiny-r1-6867148135f6\.$/)).toBeVisible(); // AR-20: the area version is on the printed plan
   await expect(page.locator(".plannerView")).toBeHidden();
   expect(pages(await page.pdf({ path: info.outputPath("found-road.pdf"), preferCSSPageSize: true, printBackground: true }))).toBe(2);

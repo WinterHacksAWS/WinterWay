@@ -138,11 +138,11 @@
   color: var(--warning);
 }
 
-/* "Pick on map": over the page, where the result map is, full screen on a phone. */
+/* "Pick on map": over the page and its header (which scrolls away), full screen on a phone. */
 .pickMap {
   position: fixed;
   z-index: 60;
-  inset: calc(var(--bar) + 12px) 12px 12px 12px;
+  inset: 12px;
   display: grid;
   grid-template-rows: auto 1fr auto auto;
   gap: 8px;
