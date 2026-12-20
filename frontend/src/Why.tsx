@@ -45,12 +45,17 @@ export function Why({ context, result, going, coming, open }: Props) {
     ["Official access", (_, v) => `${ACCESS[v.accessibility]}, ${EVIDENCE[v.evidence_quality]}`],
   ];
   const { source_point: point } = out;
-  const town = context.waypoints.find((w) => w.waypoint_id === point.weather_point_id)?.name ?? point.weather_point_id;
+  // A town's own point on the stored road; elsewhere, "near" the place the server names (not a place the forecast is for).
+  const label = (id: string | null) => {
+    const named = context.weather_points.find((p) => p.weather_point_id === id)?.name;
+    return context.waypoints.find((w) => w.waypoint_id === id)?.name ?? (named ? `point near ${named.replace(/^Near /, "")}` : id ?? "unknown point");
+  };
+  const town = label(point.weather_point_id);
   // Points answered from one grid cell are still adjusted to their own heights, so their values can differ.
   const cell = point.grid_lon_lat?.join();
   const shared = context.weather_points
     .filter((p) => cell && p.weather_point_id !== point.weather_point_id && p.returned_lon_lat?.join() === cell)
-    .map((p) => context.waypoints.find((w) => w.waypoint_id === p.weather_point_id)?.name ?? p.weather_point_id);
+    .map((p) => label(p.weather_point_id));
   return (
     <details className="why" open={open}>
       <summary>Why this stretch is not assessed</summary>

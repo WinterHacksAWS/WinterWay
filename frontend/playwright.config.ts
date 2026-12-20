@@ -3,7 +3,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const python = process.env.PYTHON ?? "python";
-export const PORTS = { live: 5181, closed: 5182, public: 5183 };
+export const PORTS = { live: 5181, closed: 5182, public: 5183, area: 5184 };
 
 // Windows already has Edge. Elsewhere, first run: npx playwright install chromium
 const browser = process.platform === "win32" ? { channel: "msedge" } : {};
@@ -18,7 +18,7 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"], ...browser } },
     { name: "phone", use: { viewport: { width: 375, height: 812 }, hasTouch: true } },
   ],
-  // The three sites share one build, so Vite is told that several previews are meant.
+  // The four sites share one build, so Vite is told that several previews are meant.
   webServer: Object.entries(PORTS).flatMap(([scenario, port]) => [
     {
       command: `"${python}" -m tests.e2e_server ${scenario} ${port + 1000}`, cwd: "..",
@@ -27,7 +27,8 @@ export default defineConfig({
       ...(scenario === "public" && { url: undefined, port: port + 1000 }),
     },
     {
-      command: `npx vite preview --host 127.0.0.1 --port ${port} --strictPort --bypass-lock`, env: { WINTERWAY_API: `http://127.0.0.1:${port + 1000}` },
+      command: `npx vite preview --host 127.0.0.1 --port ${port} --strictPort --bypass-lock`,
+      env: { WINTERWAY_API: `http://127.0.0.1:${port + 1000}`, ...(scenario === "area" && { WINTERWAY_AREAS: `http://127.0.0.1:${port + 1000}` }) },
       url: `http://127.0.0.1:${port}/`, reuseExistingServer: false,
     },
   ]),

@@ -1,0 +1,136 @@
+{
+ "area_id": "tiny",
+ "area_version": "tiny-r1-6867148135f6",
+ "bounds_e7": [
+  763800000,
+  318800000,
+  768400000,
+  322800000
+ ],
+ "built_from": {
+  "invented": true,
+  "made_by": "tests/make_tiny_area.py"
+ },
+ "checks": [
+  {
+   "detail": "1 ring(s), 5 points",
+   "name": "outline closed",
+   "passed": true
+  },
+  {
+   "detail": "1 part(s) where every cut point reaches every other and back",
+   "name": "one connected network",
+   "passed": true
+  },
+  {
+   "detail": "5 points",
+   "name": "every road piece has a forecast point",
+   "passed": true
+  },
+  {
+   "detail": "308 records",
+   "name": "every road piece has a terrain record",
+   "passed": true
+  },
+  {
+   "detail": "1 of 308 road pieces have no height",
+   "name": "few terrain gaps",
+   "passed": true
+  },
+  {
+   "detail": "61.4 km in all",
+   "name": "lengths are whole positive millimetres",
+   "passed": true
+  }
+ ],
+ "content_digest": "6867148135f6371c053a36288f15bcff5ff372d25e0974028097169ad1b41b0d",
+ "counts": {
+  "cells": 308,
+  "nodes": 307,
+  "places": 8,
+  "points": 5
+ },
+ "files": {
+  "coverage.json": {
+   "bytes": 612,
+   "content_sha256": "bc7687fc6db298e74551de57d7ba7f238944d20328e53a38590aef08df9c6a9b",
+   "sha256": "bc7687fc6db298e74551de57d7ba7f238944d20328e53a38590aef08df9c6a9b"
+  },
+  "network.json.gz": {
+   "bytes": 4890,
+   "content_sha256": "d9453774cc8c2edeec1745b160d999977de841a5f415890e7b28d59160ee6c1f",
+   "sha256": "68335a482f9ddcd2a8e1c369fb77318054b82759ccb218b430c5070e78fba4b9"
+  },
+  "places.json": {
+   "bytes": 683,
+   "content_sha256": "7f37f2d052f283c2b9c5b2beb9f9cd314f87467fefdd3fb2686afcc53f81c332",
+   "sha256": "7f37f2d052f283c2b9c5b2beb9f9cd314f87467fefdd3fb2686afcc53f81c332"
+  },
+  "points.json": {
+   "bytes": 1319,
+   "content_sha256": "e76bf1c4516032012eb711205e4346f6c1106c25063658fd45e3a6b7513c48f6",
+   "sha256": "e76bf1c4516032012eb711205e4346f6c1106c25063658fd45e3a6b7513c48f6"
+  },
+  "terrain.bin.gz": {
+   "bytes": 1147,
+   "content_sha256": "b120c74ba1b5206400089be6eb8c3b650fbaad34987e8270d371c2cbe9852b92",
+   "sha256": "1e1166450dd4df53d25ef092066721fe6dce28ca21be8155c0c1fabb0c40b7e5"
+  }
+ },
+ "format": "ww.area.v1",
+ "name": "Made-up test area",
+ "revision": 1,
+ "settings": {
+  "forecast": {
+   "batch_points": 50,
+   "grid_deg": 0.1,
+   "max_points_per_minute": 600
+  },
+  "high_road_notice": "This road climbs to {height} m at {place}. High passes can stay closed for months in winter. WinterWay has no official source for this road, so it can't tell you whether it is open. Ask the police or the road authority before you plan this trip.",
+  "limits": {
+   "area_margin_m": 30000,
+   "height_difference_m": 300,
+   "high_road_m": 3000,
+   "max_road_distance_m": 2000,
+   "max_trip_m": 150000,
+   "min_trip_m": 2000,
+   "note_road_distance_m": 500,
+   "return_differs_m": 1000,
+   "return_offset_m": 150,
+   "stored_town_radius_m": 300
+  },
+  "road": {
+   "cell_m": 250,
+   "choice_speeds_kmh": {
+    "primary": 40,
+    "secondary": 33,
+    "tertiary": 25,
+    "trunk": 45
+   },
+   "classes": [
+    "trunk",
+    "primary",
+    "secondary",
+    "tertiary",
+    "trunk_link",
+    "primary_link",
+    "secondary_link",
+    "tertiary_link"
+   ],
+   "label_spacing_m": 3000,
+   "long_tunnel_m": 1000,
+   "max_labels": 8,
+   "nearby_cut_points": 8,
+   "stretch_max_m": 2000,
+   "stretch_min_m": 1000
+  }
+ },
+ "sources": [
+  {
+   "licence": "Invented for tests; no source",
+   "name": "MADE-UP test area for WinterWay's tests. Not a real place, road or height.",
+   "retrieved": null,
+   "url": "https://example.invalid/winterway-tiny-area"
+  }
+ ]
+}

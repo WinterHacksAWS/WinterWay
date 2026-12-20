@@ -14,6 +14,7 @@ import urllib.request
 import uuid
 from dataclasses import replace
 from datetime import timedelta
+from types import SimpleNamespace
 
 import pytest
 
@@ -161,8 +162,9 @@ def test_the_lambda_answers_exactly_as_handle_on_the_same_data(store, tmp_path, 
 @pytest.mark.parametrize("evt, status", [
     (event(path="/v1/health"), 404),
     (event(path="/"), 404),
-    (event("POST", "/v1/context", body={}), 405),
+    (event("PUT", "/v1/context", body={}), 405),
     (event("GET", "/v1/assess"), 405),
+    (event("GET", "/v1/routes"), 405),
 ])
 def test_paths_and_methods_outside_the_contract(env, evt, status):
     code, body = answer(call(evt))
@@ -592,7 +594,8 @@ def test_only_a_successful_live_context_is_given_a_status(store, tmp_path, open_
     assert answer(call(assess_event("not-the-context")))[0] == 409
     assert answer(call(event(query={"mode": "HISTORICAL_REPLAY"})))[1]["code"] == "REPLAY_UNAVAILABLE"
     assert answer(call(event(query={"mode": "SIMULATED"})))[0] == 400
-    assert answer(call(event("POST", "/v1/context", body={})))[0] == 405
+    assert answer(call(event("POST", "/v1/context", body={})))[0] == 400  # E6: a route key is required
+    assert answer(call(event("PUT", "/v1/context", body={})))[0] == 405
     closed = {"exposure_not_assessed_public": {"open": False, "frontend_disclosure_verified": False}}
     monkeypatch.setattr(gates, "load_json", lambda *a: closed)  # The release gate closed again.
     assert answer(call(LIVE_CONTEXT))[1]["code"] == "RULES_NOT_PUBLISHABLE"
@@ -622,3 +625,126 @@ def test_assessment_makes_no_provider_or_network_call(store, tmp_path, open_gate
     status, context = answer(call(LIVE_CONTEXT))
     assert status == 200
     assert answer(call(assess_event(context["context_id"])))[0] == 200
+
+
+# --- Trips on other roads (E6, AP-15) ------------------------------------------------------------------
+
+
+class PointerReads:
+    """Wraps a store and counts pointer reads, to show which requests touch the area forecast."""
+
+    def __init__(self, inner):
+        self.inner, self.reads = inner, 0
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+    def read_pointer(self):
+        self.reads += 1
+        return self.inner.read_pointer()
+
+
+@pytest.fixture
+def area_env(env, tmp_path, monkeypatch):
+    """The tiny MADE-UP area bundled as data/areas, both gates open for this test only, and the area's
+    store in moto with a forecast from the STAND-IN provider of tests/test_area_ingest.py."""
+    from backend.io.area_asset import current_area, load_settings
+    from backend.jobs.area_ingest import area_ingest
+    from tests.area_testing import area_data
+    from tests.test_area_ingest import FETCHED as AREA_FETCHED
+    from tests.test_area_ingest import SLOT as AREA_SLOT
+    from tests.test_area_ingest import Provider as AreaProvider
+
+    static = area_data(tmp_path / "static", forecast=False)
+    monkeypatch.setenv("WW_STATIC_DATA", str(static))
+    opened = OPEN_GATE | {"any_route_public": {"open": True}}
+    monkeypatch.setattr(gates, "load_json", lambda *a: opened)
+    from backend.api import area_context
+    area_context._contexts.clear()
+    area_context._index.cache_clear()
+    settings = load_settings()
+    area = current_area(static / "areas", tuple(settings["road"]["classes"]))
+    area_store = S3DynamoStore.for_area(area.area_id, {"WW_BUCKET": BUCKET, "WW_TABLE": TABLE})
+
+    def publish_area():
+        result = area_ingest(area_store, area, settings, scheduled=AREA_SLOT, now=lambda: AREA_FETCHED,
+                             fetch=AreaProvider(), sleep=lambda s: None, attempts=1)
+        assert result.outcome == job.PUBLISHED
+
+    yield SimpleNamespace(area_store=PointerReads(area_store), now=AREA_FETCHED + timedelta(minutes=10), publish_area=publish_area)
+    area_context._contexts.clear()
+    area_context._index.cache_clear()
+
+
+def area_call(evt, area_env, store):
+    response = lambda_entry.respond(evt, None, now=area_env.now, store=store, area_store=area_env.area_store)
+    return answer(response if not response["isBase64Encoded"] else response | {"body": gzip.decompress(base64.b64decode(response["body"])).decode()})
+
+
+ROUTES_BODY = {"schema_version": "ww.v1", "mode": "LIVE", "origin": {"lon": 76.5005, "lat": 32.0008},
+               "destination": {"lon": 76.7004, "lat": 31.9995}}
+
+
+def test_an_area_trip_through_the_lambda_reports_the_area_s_own_status(area_env, store, tmp_path):
+    publish(store, tmp_path)
+    area_env.publish_area()
+    status, found = area_call(event("POST", "/v1/routes", body=ROUTES_BODY), area_env, store)
+    assert status == 200 and area_env.area_store.reads == 0  # finding a road needs no weather
+    key = found["options"][0]["route_key"]
+    status, ctx = area_call(event("POST", "/v1/context", body={"schema_version": "ww.v1", "mode": "LIVE", "route_key": key}), area_env, store)
+    assert status == 200, ctx
+    validator("ContextResponse").validate(ctx)
+    health = ctx["live_pipeline_health"]
+    assert health["status"] == "OK" and health["snapshot_id"] == ctx["snapshot_id"]
+    assert health["snapshot_id"] != store.read_pointer().snapshot_id  # not the five-point forecast's
+    ends = sorted(ctx["waypoints"], key=lambda w: w["chainage_m"])
+    request = trip(ctx["context_id"]) | {"route_key": key, "origin_waypoint_id": ends[0]["waypoint_id"],
+                                         "destination_waypoint_id": ends[-1]["waypoint_id"], "travel_date_local": "2026-12-19"}
+    status, reply = area_call(event("POST", "/v1/assess", body=request), area_env, store)
+    assert status == 200, reply
+    assert area_env.area_store.reads >= 2  # the context and the assessment each check the area's pointer
+
+
+def test_the_stored_road_never_touches_the_area_forecast(area_env, store, tmp_path):
+    publish(store, tmp_path)
+    area_env.publish_area()
+    def stored(evt):  # at the stored forecast's own time
+        return answer(lambda_entry.respond(evt, None, now=FETCHED, store=store, area_store=area_env.area_store))
+
+    status, ctx = stored(LIVE_CONTEXT)
+    assert status == 200 and ctx["capabilities"]["any_route"]["area_id"] == "tiny"
+    status, _ = stored(assess_event(ctx["context_id"]))
+    assert status == 200 and area_env.area_store.reads == 0
+
+
+def test_without_an_area_forecast_an_area_context_is_weather_unavailable(area_env, store, tmp_path):
+    publish(store, tmp_path)
+    status, found = area_call(event("POST", "/v1/routes", body=ROUTES_BODY), area_env, store)
+    assert status == 200
+    key = found["options"][0]["route_key"]
+    status, reply = area_call(event("POST", "/v1/context", body={"schema_version": "ww.v1", "mode": "LIVE", "route_key": key}), area_env, store)
+    assert (status, reply["code"]) == (503, "WEATHER_UNAVAILABLE")
+
+
+def test_the_new_routes_have_their_preflight_and_are_logged_by_name(area_env, store, tmp_path, caplog):
+    caplog.set_level(logging.INFO, logger="winterway.api")
+    for path in ("/v1/routes", "/v1/context"):
+        response = lambda_entry.respond(event("OPTIONS", path, origin=ORIGIN), None, now=area_env.now)
+        assert response["statusCode"] == 204
+    publish(store, tmp_path)
+    area_call(event("POST", "/v1/routes", body=ROUTES_BODY), area_env, store)
+    lines = [json.loads(r.getMessage()) for r in caplog.records if r.getMessage().startswith("{")]
+    assert any(line.get("path") == "/v1/routes" for line in lines)
+    assert "76.5005" not in caplog.text and "32.0008" not in caplog.text
+
+
+def test_with_the_any_route_gate_closed_the_area_forecast_is_never_read(area_env, store, tmp_path, monkeypatch):
+    """Review AP-21: a closed gate refuses area requests before any S3 or DynamoDB read of the area."""
+    publish(store, tmp_path)
+    area_env.publish_area()
+    monkeypatch.setattr(gates, "load_json", lambda *a: OPEN_GATE)  # the any-route gate missing, so closed
+    for body in ({"schema_version": "ww.v1", "mode": "LIVE", "route_key": "x"}, b"not json"):
+        status, reply = area_call(event("POST", "/v1/context", body=body), area_env, store)
+        assert status in (400, 503) and area_env.area_store.reads == 0
+    status, reply = area_call(event("POST", "/v1/context", body={"schema_version": "ww.v1", "mode": "LIVE", "route_key": "x"}), area_env, store)
+    assert (status, reply["code"]) == (503, "AREA_UNAVAILABLE")

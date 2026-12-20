@@ -23,7 +23,9 @@ function legsOf({ trip, ids, selected }: Pick<Props, "trip" | "ids" | "selected"
 /** The picked stretch: where it is, when you pass it each way, and the buttons to the next one. */
 export function Inspector({ trip, context, selected, ids, onSelect, inputs, detail }: Props & { detail?: boolean }) {
   const { index, out, legs } = legsOf({ trip, ids, selected });
-  const city = context.segments.find((s) => s.segment_id === selected)?.section === "CITY_APPROACH";
+  const segment = context.segments.find((s) => s.segment_id === selected);
+  // The stored road keeps its words. A road found between two places is named by its map labels (E6).
+  const road = segment?.section === "AREA_ROAD" ? segment.road_label ?? "unnamed road" : segment?.section === "CITY_APPROACH" ? "city road" : "NH-5";
   const axis = [...trip.outbound.traversals].sort((a, b) => a.start_chainage_m - b.start_chainage_m);
   const step = (n: number) => {
     const target = ids[index + n];
@@ -46,7 +48,7 @@ export function Inspector({ trip, context, selected, ids, onSelect, inputs, deta
       <div className="legName" aria-live="polite">
         <h2 id="stretch-title">{between(context.waypoints, out.start_chainage_m, out.end_chainage_m)}</h2>
         <p className="fine">
-          Stretch {index + 1} of {ids.length}, {city ? "city road" : "NH-5"}, {km(out.start_chainage_m)}–
+          Stretch {index + 1} of {ids.length}, {road}, {km(out.start_chainage_m)}–
           {km(out.end_chainage_m)} km from {context.waypoints[0]!.name}
         </p>
       </div>
@@ -100,7 +102,7 @@ export function StretchWeather({ trip, context, selected, ids, detail }: Omit<Pr
           <strong>Official access differs between going and coming back here.</strong>
         </p>
       )}
-      <Compare result={trip} going={out} coming={back} />
+      <Compare result={trip} going={out} coming={back} segment={context.segments.find((s) => s.segment_id === selected)} />
       <Why context={context} result={trip} going={out} coming={back} open={detail} />
     </div>
   );

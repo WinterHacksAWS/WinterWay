@@ -14,6 +14,7 @@ the original exception is dropped (`from None`) so it cannot reach a log.
 """
 
 import os
+import re
 from collections.abc import Mapping
 from dataclasses import MISSING
 
@@ -21,6 +22,13 @@ from .store import AttemptStatus, ObjectConflict, Pointer, StoreError
 
 POINTER_KEY = "LIVE#POINTER"
 ATTEMPT_KEY = "LIVE#ATTEMPT"
+AREA_ID = re.compile(r"[a-z][a-z0-9-]{1,30}")
+
+
+def area_keys(area_id: str) -> tuple[str, str]:
+    """An area forecast's pointer and attempt items (E6): kept apart from the five-point forecast's."""
+    return f"AREA#{area_id}#POINTER", f"AREA#{area_id}#ATTEMPT"
+
 MAX_OBJECT_BYTES = 5 * 1024 * 1024  # A forecast payload is about 25 KB; anything near this is wrong.
 _NOT_FOUND = {"NoSuchKey", "404", "NotFound"}
 _POINTER_FIELDS = tuple(Pointer.__dataclass_fields__)
@@ -49,11 +57,15 @@ class S3DynamoStore:
     use when not given; tests pass moto-backed clients.
     """
 
-    def __init__(self, bucket: str, table: str, *, s3=None, dynamodb=None, region: str | None = None):
+    def __init__(
+        self, bucket: str, table: str, *, s3=None, dynamodb=None, region: str | None = None,
+        pointer_key: str = POINTER_KEY, attempt_key: str = ATTEMPT_KEY,
+    ):
         if not bucket or not table:
             raise ValueError("a bucket and a table are required")
         self.bucket, self.table, self._region = bucket, table, region
         self._s3, self._dynamodb = s3, dynamodb
+        self.pointer_key, self.attempt_key = pointer_key, attempt_key
 
     @classmethod
     def from_environment(cls, environ: Mapping[str, str] = os.environ) -> "S3DynamoStore":
@@ -62,6 +74,15 @@ class S3DynamoStore:
             return cls(environ["WW_BUCKET"], environ["WW_TABLE"])
         except KeyError as missing:
             raise ValueError(f"environment variable {missing.args[0]} is not set") from None
+
+    @classmethod
+    def for_area(cls, area_id: str, environ: Mapping[str, str] = os.environ) -> "S3DynamoStore":
+        """The same bucket and table, with an area's own two items (E6, AP-14). Its objects go under areas/."""
+        if not AREA_ID.fullmatch(area_id):
+            raise ValueError("not an area ID")
+        store = cls.from_environment(environ)
+        store.pointer_key, store.attempt_key = area_keys(area_id)
+        return store
 
     # --- Clients ------------------------------------------------------------------
 
@@ -125,7 +146,7 @@ class S3DynamoStore:
     # --- Pointer and status (DynamoDB) -----------------------------------------------
 
     def read_pointer(self) -> Pointer | None:
-        item = self._get(POINTER_KEY)
+        item = self._get(self.pointer_key)
         return None if item is None else _decode(item, Pointer, _POINTER_FIELDS, POINTER_CORRUPT)
 
     def publish_pointer_if_newer(self, pointer: Pointer) -> bool:
@@ -139,15 +160,15 @@ class S3DynamoStore:
                 " OR attribute_type(model_run_started_utc, :null_type) OR model_run_started_utc <= :run))"
             )
             values |= {":run": {"S": pointer.model_run_started_utc}, ":null_type": {"S": "NULL"}}
-        return self._put(POINTER_KEY, pointer.as_item(), condition, values)
+        return self._put(self.pointer_key, pointer.as_item(), condition, values)
 
     def read_status(self) -> AttemptStatus | None:
-        item = self._get(ATTEMPT_KEY)
+        item = self._get(self.attempt_key)
         return None if item is None else _decode(item, AttemptStatus, _ATTEMPT_FIELDS, STATUS_CORRUPT)
 
     def record_attempt(self, status: AttemptStatus) -> bool:
         return self._put(
-            ATTEMPT_KEY, status.as_item(),
+            self.attempt_key, status.as_item(),
             "attribute_not_exists(pk) OR slot_id <= :slot", {":slot": {"S": status.slot_id}},
         )
 

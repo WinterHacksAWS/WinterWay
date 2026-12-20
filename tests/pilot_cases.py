@@ -1,0 +1,84 @@
+"""AP-02: the stored Shimla-Narkanda trip, fixed so that any change to its answers is seen (AT-01).
+
+The cases run the public path on the real stored road, terrain, notices and LIVE forecast in data/,
+with a fixed server clock. tests/update_pilot.py writes their answers to tests/fixtures/pilot/;
+tests/test_pilot_unchanged.py checks that the code still gives them.
+
+Only fields added by exception E6, all optional, may appear in a newer answer. Nothing else may change,
+the context ID included.
+"""
+
+import copy
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "pilot"
+# 21:30 in India on 18 December 2026, 35 minutes after the stored forecast was fetched. The forecast
+# covers 18 December 15:00 UTC to 20 December 15:00 UTC.
+CLOCK = datetime(2026, 12, 18, 16, 0, tzinfo=UTC)
+
+
+def _trip(origin, destination, day, at, stay, delay=0, minimum=None):
+    request = {
+        "schema_version": "ww.v1", "context_id": None, "mode": "LIVE",
+        "origin_waypoint_id": origin, "destination_waypoint_id": destination,
+        "travel_date_local": day, "departure_time_local": at, "timezone": "Asia/Kolkata",
+        "stay_minutes": stay, "vehicle_class": "UNSPECIFIED", "selected_delay_min": delay,
+    }
+    if minimum is not None:
+        request["minimum_stay_minutes"] = minimum
+    return request
+
+
+CASES = {
+    "outbound-full": _trip("SHIMLA", "NARKANDA", "2026-12-19", "09:00", 120),
+    "reverse-direction": _trip("NARKANDA", "SHIMLA", "2026-12-19", "10:00", 120),
+    "part-of-the-road": _trip("KUFRI", "THEOG", "2026-12-19", "08:30", 60),
+    "short-stay": _trip("SHIMLA", "NARKANDA", "2026-12-19", "12:00", 15),
+    "long-stay": _trip("SHIMLA", "MATIANA", "2026-12-19", "07:00", 240, minimum=60),
+    "delayed": _trip("DHALLI", "NARKANDA", "2026-12-19", "09:00", 90, delay=60),
+    "past-the-forecast": _trip("SHIMLA", "NARKANDA", "2026-12-20", "18:00", 120),
+}
+
+# Optional fields that exception E6 adds to existing shapes (ANY_ROUTE_PRD section 9). An older answer
+# lacks them; a newer one may have them. Nothing else is allowed to differ.
+E6_FIELDS = {
+    "context": {"route_summary"},
+    "capabilities": {"any_route"},
+    "segment": {"road_label", "tunnel_m"},
+    "weather_point": {"name"},
+}
+
+
+def without_e6_fields(kind: str, answer: dict) -> dict:
+    """A copy of an answer with only the fields that existed before E6."""
+    out = copy.deepcopy(answer)
+    if kind == "context":
+        for name in E6_FIELDS["context"]:
+            out.pop(name, None)
+        for name in E6_FIELDS["capabilities"]:
+            out.get("capabilities", {}).pop(name, None)
+        for segment in out.get("segments", []):
+            for name in E6_FIELDS["segment"]:
+                segment.pop(name, None)
+        for point in out.get("weather_points", []):
+            for name in E6_FIELDS["weather_point"]:
+                point.pop(name, None)
+    return out
+
+
+def run(data: Path, handle) -> dict[str, tuple[int, dict]]:
+    """Every answer for the cases, by name, through `handle` (backend.api.handler.handle)."""
+    status, context = handle("GET", "/v1/context", {"mode": "LIVE"}, b"", data)
+    answers = {"context": (status, context)}
+    for name, request in CASES.items():
+        body = dict(request, context_id=context["context_id"])
+        answers[name] = handle("POST", "/v1/assess", {}, json.dumps(body).encode(), data, now=CLOCK)
+    return answers
+
+
+def render(answer: tuple[int, dict]) -> str:
+    status, body = answer
+    return json.dumps({"status": status, "body": body}, indent=1, sort_keys=True, ensure_ascii=False) + "\n"

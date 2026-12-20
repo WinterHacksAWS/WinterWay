@@ -73,6 +73,14 @@ def test_exactly_the_expected_resources():
         ("IngestionSchedulerRole", "AWS::IAM::Role"),
         ("ForecastIngestionFn", "AWS::Serverless::Function"), ("CoreApiFn", "AWS::Serverless::Function"),
         ("HttpApi", "AWS::Serverless::HttpApi"),  # The schedule is the ScheduleV2 event of ForecastIngestionFn.
+        # E6: the area forecast, with its own log group, metric filters, alarms and roles.
+        ("AreaForecastLogGroup", "AWS::Logs::LogGroup"),
+        ("AreaForecastFailedOutcomeFilter", "AWS::Logs::MetricFilter"),
+        ("AreaForecastRefusedFilter", "AWS::Logs::MetricFilter"),
+        ("AreaForecastFailureAlarm", "AWS::CloudWatch::Alarm"), ("AreaForecastErrorAlarm", "AWS::CloudWatch::Alarm"),
+        ("AreaForecastMissingAlarm", "AWS::CloudWatch::Alarm"),
+        ("AreaForecastRole", "AWS::IAM::Role"), ("AreaSchedulerRole", "AWS::IAM::Role"),
+        ("AreaForecastFn", "AWS::Serverless::Function"),
     ])
     assert T["Transform"] == "AWS::Serverless-2016-10-31"
 
@@ -199,12 +207,45 @@ def test_ingestion_permissions_are_least_privilege():
 
 def test_the_api_is_read_only():
     assert actions("CoreApiRole") == {"s3:GetObject", "dynamodb:GetItem", "logs:CreateLogStream", "logs:PutLogEvents"}
-    s3, dynamodb, logs = statements("CoreApiRole")
+    first, areas = R["CoreApiRole"]["Properties"]["Policies"]
+    s3, dynamodb, logs = first["PolicyDocument"]["Statement"]
     assert s3["Resource"] == {"Fn::Sub": "${SnapshotBucket.Arn}/live/*"}
     assert dynamodb["Action"] == "dynamodb:GetItem" and dynamodb["Resource"] == {"Fn::GetAtt": ["MetaTable", "Arn"]}
     # The pointer for the forecast, and the last attempt for the update status (T5a). Nothing else.
     assert dynamodb["Condition"] == {"ForAllValues:StringEquals": {"dynamodb:LeadingKeys": ["LIVE#POINTER", "LIVE#ATTEMPT"]}}
     assert logs["Resource"] == {"Fn::GetAtt": ["CoreApiLogGroup", "Arn"]}
+    # E6: a second policy reads the area forecast and its two items, and nothing else.
+    assert areas["PolicyName"] == "core-api-area-read-only"
+    s3, dynamodb = areas["PolicyDocument"]["Statement"]
+    assert (s3["Action"], s3["Resource"]) == ("s3:GetObject", {"Fn::Sub": "${SnapshotBucket.Arn}/areas/*"})
+    assert dynamodb["Action"] == "dynamodb:GetItem" and dynamodb["Condition"] == AREA_ITEMS
+
+
+AREA_ITEMS = {"ForAllValues:StringEquals": {"dynamodb:LeadingKeys": [
+    {"Fn::Sub": "AREA#${AreaId}#POINTER"}, {"Fn::Sub": "AREA#${AreaId}#ATTEMPT"}]}}
+
+
+def test_the_area_forecast_writes_only_its_own_objects_and_items():
+    from backend.io.aws_store import area_keys
+
+    assert actions("AreaForecastRole") == {"s3:PutObject", "s3:GetObject", "dynamodb:GetItem", "dynamodb:PutItem",
+                                           "logs:CreateLogStream", "logs:PutLogEvents"}
+    s3, dynamodb, logs = statements("AreaForecastRole")
+    assert s3["Resource"] == {"Fn::Sub": "${SnapshotBucket.Arn}/areas/*"}
+    assert dynamodb["Resource"] == {"Fn::GetAtt": ["MetaTable", "Arn"]} and dynamodb["Condition"] == AREA_ITEMS
+    assert logs["Resource"] == {"Fn::GetAtt": ["AreaForecastLogGroup", "Arn"]}
+    area_id = T["Parameters"]["AreaId"]["Default"]
+    assert area_keys(area_id) == (f"AREA#{area_id}#POINTER", f"AREA#{area_id}#ATTEMPT")
+    pinned = json.loads((ROOT / "data" / "areas" / "current.json").read_text(encoding="utf-8"))["area_version"]
+    assert pinned.startswith(f"{area_id}-r")  # the default names the bundled area
+
+
+def test_the_area_scheduler_may_only_invoke_the_area_forecast():
+    assert actions("AreaSchedulerRole") == {"lambda:InvokeFunction"}
+    [statement] = statements("AreaSchedulerRole")
+    assert statement["Resource"] == {"Fn::GetAtt": ["AreaForecastFn", "Arn"]}
+    trust = R["AreaSchedulerRole"]["Properties"]["AssumeRolePolicyDocument"]["Statement"][0]
+    assert trust["Condition"] == {"StringEquals": {"aws:SourceAccount": {"Ref": "AWS::AccountId"}}}
 
 
 def test_the_scheduler_may_only_invoke_ingestion():
@@ -216,7 +257,7 @@ def test_the_scheduler_may_only_invoke_ingestion():
     assert trust["Condition"] == {"StringEquals": {"aws:SourceAccount": {"Ref": "AWS::AccountId"}}}
 
 
-@pytest.mark.parametrize("role", ["ForecastIngestionRole", "CoreApiRole", "IngestionSchedulerRole"])
+@pytest.mark.parametrize("role", ["ForecastIngestionRole", "CoreApiRole", "IngestionSchedulerRole", "AreaForecastRole", "AreaSchedulerRole"])
 def test_no_role_has_wildcards_deletes_listing_or_managed_policies(role):
     p = R[role]["Properties"]
     assert "ManagedPolicyArns" not in p and "PermissionsBoundary" not in p
@@ -228,7 +269,7 @@ def test_no_role_has_wildcards_deletes_listing_or_managed_policies(role):
 
 
 def test_functions_use_only_their_explicit_roles():
-    for name in FUNCTIONS:
+    for name in [*FUNCTIONS, "AreaForecastFn"]:
         assert "Policies" not in R[name]["Properties"]  # SAM would add AWSLambdaBasicExecutionRole (logs on "*").
 
 
@@ -238,12 +279,24 @@ def test_functions_use_only_their_explicit_roles():
 def test_api_routes_payload_and_throttling():
     events = R["CoreApiFn"]["Properties"]["Events"]
     routes = sorted((e["Properties"]["Method"], e["Properties"]["Path"]) for e in events.values())
-    assert routes == [("GET", "/v1/context"), ("OPTIONS", "/{proxy+}"), ("POST", "/v1/assess")]
+    assert routes == [("GET", "/v1/context"), ("OPTIONS", "/v1/context"), ("OPTIONS", "/v1/routes"), ("OPTIONS", "/{proxy+}"),
+                      ("POST", "/v1/assess"), ("POST", "/v1/context"), ("POST", "/v1/routes")]
     for event in events.values():
         assert event["Type"] == "HttpApi" and event["Properties"]["PayloadFormatVersion"] == "2.0"
         assert event["Properties"]["ApiId"] == {"Ref": "HttpApi"}
     settings = R["HttpApi"]["Properties"]["DefaultRouteSettings"]
     assert settings == {"ThrottlingRateLimit": {"Ref": "ApiRateLimit"}, "ThrottlingBurstLimit": {"Ref": "ApiBurstLimit"}}
+
+
+def test_the_new_routes_and_their_preflights_have_their_own_limit():
+    """E6 (AP-15): road searches are accepted 1 a second in bursts of 3 (PRD E6 section 11), and
+    AnyRouteRateLimit 0 switches off only trips on other roads (rate and burst both 0)."""
+    own = {"ThrottlingRateLimit": {"Ref": "AnyRouteRateLimit"}, "ThrottlingBurstLimit": {"Fn::If": ["AnyRouteOff", 0, 3]}}
+    assert R["HttpApi"]["Properties"]["RouteSettings"] == {
+        route: own for route in ("POST /v1/routes", "POST /v1/context", "OPTIONS /v1/routes", "OPTIONS /v1/context")}
+    limit = T["Parameters"]["AnyRouteRateLimit"]
+    assert (limit["Type"], limit["Default"], limit["MinValue"]) == ("Number", 1, 0)
+    assert T["Conditions"]["AnyRouteOff"] == {"Fn::Equals": [{"Ref": "AnyRouteRateLimit"}, 0]}
 
 
 def test_throttling_is_a_parameter_with_zero_as_the_kill_switch():
@@ -264,8 +317,11 @@ def test_the_routes_are_exactly_the_handlers_routes():
     from backend.api.handler import ROUTES
 
     events = R["CoreApiFn"]["Properties"]["Events"].values()
-    served = {e["Properties"]["Path"]: e["Properties"]["Method"] for e in events if e["Properties"]["Method"] != "OPTIONS"}
-    assert served == ROUTES
+    served = {}
+    for e in events:
+        if e["Properties"]["Method"] != "OPTIONS":
+            served.setdefault(e["Properties"]["Path"], set()).add(e["Properties"]["Method"])
+    assert served == {path: set(methods) for path, methods in ROUTES.items()}
 
 
 def test_cors_is_owned_by_the_function():
@@ -305,7 +361,8 @@ def test_the_schedule_uses_our_scheduler_role_and_is_not_named():
     p = schedule()
     assert p["RoleArn"] == {"Fn::GetAtt": ["IngestionSchedulerRole", "Arn"]}
     assert p["OmitName"] is True and "Name" not in p
-    assert len(of_type("AWS::IAM::Role")) == 3  # Ingestion, API and scheduler; SAM's would be a fourth.
+    # Ingestion, API, scheduler, and E6's area forecast and its scheduler; SAM's would be a sixth.
+    assert len(of_type("AWS::IAM::Role")) == 5
 
 
 def test_the_schedule_name_output_names_the_resource_sam_makes():
@@ -329,7 +386,7 @@ def test_the_schedule_input_is_what_the_handler_reads():
 
 def test_log_groups_share_the_configurable_retention():
     groups = of_type("AWS::Logs::LogGroup")
-    assert len(groups) == 3
+    assert len(groups) == 4  # E6 added the area forecast's
     assert {g["Properties"]["RetentionInDays"]["Ref"] for g in groups.values()} == {"LogRetentionDays"}
     assert T["Parameters"]["LogRetentionDays"]["Default"] == 14
 
@@ -347,12 +404,16 @@ def lambda_line(record: logging.LogRecord) -> str:
 
 def test_two_failure_filters_feed_one_metric():
     filters = of_type("AWS::Logs::MetricFilter")
-    assert len(filters) == 2
-    for f in filters.values():
-        p = f["Properties"]
-        assert p["LogGroupName"] == {"Ref": "IngestionLogGroup"}
-        assert p["MetricTransformations"] == [{"MetricNamespace": "WinterWay", "MetricName": "IngestionFailures",
-                                               "MetricValue": "1", "DefaultValue": 0}]
+    assert len(filters) == 4  # two for the five-point forecast, two for the area forecast (E6)
+    for name, group, metric in (("Ingestion", "IngestionLogGroup", "IngestionFailures"),
+                                ("AreaForecast", "AreaForecastLogGroup", "AreaForecastFailures")):
+        for kind in ("FailedOutcomeFilter", "RefusedFilter"):
+            p = R[f"{name}{kind}"]["Properties"]
+            assert p["LogGroupName"] == {"Ref": group}
+            assert p["MetricTransformations"] == [{"MetricNamespace": "WinterWay", "MetricName": metric,
+                                                   "MetricValue": "1", "DefaultValue": 0}]
+    assert R["AreaForecastFailedOutcomeFilter"]["Properties"]["FilterPattern"] == R["IngestionFailedOutcomeFilter"]["Properties"]["FilterPattern"]
+    assert R["AreaForecastRefusedFilter"]["Properties"]["FilterPattern"] == R["IngestionRefusedFilter"]["Properties"]["FilterPattern"]
 
 
 def test_one_alarm_watches_the_failure_metric():
@@ -441,5 +502,59 @@ def test_outputs_for_operations():
         "SnapshotBucketName", "MetaTableName", "ApiUrl", "ForecastIngestionFunctionName", "CoreApiFunctionName",
         "IngestionScheduleName", "IngestionScheduleState", "IngestionLogGroupName", "CoreApiLogGroupName",
         "HttpApiAccessLogGroupName", "IngestionFailureMetric", "HttpApiId",
+        "AreaForecastFunctionName", "AreaScheduleName", "AreaScheduleState", "AreaForecastLogGroupName",
+        "AreaForecastFailureMetric",
     }
+    assert T["Outputs"]["AreaScheduleName"]["Value"] == {"Ref": "AreaForecastFnAreaEvery3Hours"}
     assert T["Outputs"]["ApiUrl"]["Value"] == {"Fn::Sub": "https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}"}
+
+
+# --- The area forecast (E6, AP-15) ---------------------------------------------------------------------
+
+
+def test_the_area_forecast_function_and_its_schedule():
+    p = R["AreaForecastFn"]["Properties"]
+    assert (p["Handler"], p["Timeout"], p["MemorySize"]) == ("backend.jobs.area_handler.lambda_handler", 900, 512)
+    assert p["Role"] == {"Fn::GetAtt": ["AreaForecastRole", "Arn"]}
+    assert p["LoggingConfig"] == {"LogFormat": "Text", "LogGroup": {"Ref": "AreaForecastLogGroup"}}
+    assert p["EventInvokeConfig"]["MaximumRetryAttempts"] == 0
+    assert set(p["Environment"]["Variables"]) == {"WW_BUCKET", "WW_TABLE", "WW_STATIC_DATA", "WW_FETCH_ATTEMPTS", "WW_LOG_LEVEL"}
+    assert "ReservedConcurrentExecutions" not in p and "VpcConfig" not in p
+    [(name, event)] = p["Events"].items()
+    assert (name, event["Type"]) == ("AreaEvery3Hours", "ScheduleV2")
+    s = event["Properties"]
+    assert s["State"] == {"Ref": "AreaScheduleState"} and T["Parameters"]["AreaScheduleState"]["Default"] == "DISABLED"
+    assert s["RoleArn"] == {"Fn::GetAtt": ["AreaSchedulerRole", "Arn"]} and s["OmitName"] is True
+    assert s["RetryPolicy"] == {"MaximumRetryAttempts": 0, "MaximumEventAgeInSeconds": 3600}
+    assert s["Input"] == schedule()["Input"]
+    assert R["AreaForecastMissingAlarm"]["Condition"] == "AreaScheduleEnabled"
+    for alarm, metric in (("AreaForecastErrorAlarm", "Errors"), ("AreaForecastMissingAlarm", "Invocations")):
+        assert R[alarm]["Properties"]["Dimensions"] == [{"Name": "FunctionName", "Value": {"Ref": "AreaForecastFn"}}]
+        assert R[alarm]["Properties"]["MetricName"] == metric
+
+
+def test_the_area_forecast_timeout_covers_its_pauses():
+    """11 batches of the Himachal Pradesh area, 5 s apart, read twice at most, with time left for the calls."""
+    from backend.io.area_asset import load_settings
+    from backend.jobs.area_ingest import pause_seconds
+
+    pauses = 2 * 10 * pause_seconds(load_settings())
+    assert pauses == 100 and R["AreaForecastFn"]["Properties"]["Timeout"] >= pauses + 300
+
+
+def test_nothing_existing_changed():
+    """AP-15: the bucket, table, functions, schedule and their settings are as they were before E6."""
+    before = yaml.load((ROOT / "tests" / "fixtures" / "template_before_e6.yaml").read_text(encoding="utf-8"), Loader=_Loader)  # noqa: S506
+    for name in ("SnapshotBucket", "SnapshotBucketPolicy", "MetaTable", "ForecastIngestionFn", "ForecastIngestionRole",
+                 "IngestionSchedulerRole", "IngestionLogGroup", "CoreApiLogGroup", "HttpApiAccessLogGroup",
+                 "IngestionFailedOutcomeFilter", "IngestionRefusedFilter", "IngestionFailureAlarm", "IngestionErrorAlarm",
+                 "IngestionMissingAlarm"):
+        assert R[name] == before["Resources"][name], name
+    old, new = before["Resources"]["CoreApiFn"]["Properties"], R["CoreApiFn"]["Properties"]
+    assert {k: v for k, v in new.items() if k not in ("Events", "Description")} == {k: v for k, v in old.items() if k not in ("Events", "Description")}
+    assert all(new["Events"][k] == v for k, v in old["Events"].items())
+    assert R["CoreApiRole"]["Properties"]["Policies"][0] == before["Resources"]["CoreApiRole"]["Properties"]["Policies"][0]
+    old_api = {k: v for k, v in before["Resources"]["HttpApi"]["Properties"].items()}
+    assert {k: v for k, v in R["HttpApi"]["Properties"].items() if k != "RouteSettings"} == old_api
+    for name, value in before["Parameters"].items():
+        assert T["Parameters"][name] == value, name

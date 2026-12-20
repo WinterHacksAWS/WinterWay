@@ -22,7 +22,15 @@ const fogCameraHeaders: Plugin = {
 export default defineConfig({
   plugins: [react(), fogCameraHeaders],
   // The local API: python -m scripts.local_api
-  server: { port: 5173, strictPort: true, proxy: { "/v1": process.env.WINTERWAY_API ?? "http://127.0.0.1:8000" } },
+  // The browser tests of trips on other roads also forward /areas to their test API, which serves the tiny made-up area.
+  // Without WINTERWAY_AREAS (every real build), /areas/ is the site's own folder public/areas/.
+  server: {
+    port: 5173, strictPort: true,
+    proxy: {
+      "/v1": process.env.WINTERWAY_API ?? "http://127.0.0.1:8000",
+      ...(process.env.WINTERWAY_AREAS && { "/areas": process.env.WINTERWAY_AREAS }),
+    },
+  },
   // Vite can't see that the fog camera's worker needs this. Found late, it would reload the page and lose the first photo.
   optimizeDeps: { include: ["onnxruntime-web/wasm"] },
   // The other tests in test/ run with node --test.

@@ -12,7 +12,7 @@ dev = ["pytest==9.0.3", "hypothesis==6.151.9", "fastapi==0.168.3", "uvicorn==0.5
        # Reads infra/template.yaml in tests/test_infra_template.py.
        "pyyaml==6.0.5"]
 # Offline data preparation only. Never installed in Lambda.
-gis = ["numpy==2.5.5", "pandas==3.1.2", "pvlib==0.16.1", "pyproj==3.8.0", "rasterio==1.5.2"]
+gis = ["numpy==2.5.5", "pandas==3.1.2", "pvlib==0.16.1", "pyproj==3.8.0", "rasterio==1.5.2", "osmium==4.4.0"]
 
 [build-system]
 requires = ["setuptools>=77"]
@@ -30,7 +30,7 @@ include-package-data = false
 
 [tool.setuptools.package-data]
 "backend.contracts" = ["ww.v1.schema.json"]
-"backend.config" = ["weather.json", "c1_ruleset.json", "approved_rulesets.json", "release_gates.json"]
+"backend.config" = ["weather.json", "c1_ruleset.json", "approved_rulesets.json", "release_gates.json", "areas.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

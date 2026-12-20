@@ -1,0 +1,446 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >-
+  WinterWay forecast ingestion and core API (Task 4). One private S3 bucket for immutable
+  snapshots, one DynamoDB table for the active pointer and attempt status, a scheduled
+  ingestion function (disabled by default) and the read-only core API on an HTTP API.
+  Design: docs/AWS_INGESTION_HANDOFF.md. Build first with: python -m scripts.build_lambda
+
+Parameters:
+  TableName:
+    Type: String
+    Default: WinterWayMeta
+    AllowedPattern: "[A-Za-z0-9_.-]{3,255}"
+    Description: DynamoDB table for LIVE#POINTER and LIVE#ATTEMPT. A fixed name allows one stack per account and region.
+  ScheduleState:
+    Type: String
+    Default: DISABLED
+    AllowedValues: [DISABLED, ENABLED]
+    Description: Every run fetches real weather. ENABLED only with the owner's approval of standing live fetches.
+  FetchAttempts:
+    Type: Number
+    Default: 3
+    MinValue: 1
+    MaxValue: 5
+    Description: Calls per provider URL (WW_FETCH_ATTEMPTS). The 360 s timeout covers 3.
+  AllowedOrigins:
+    Type: String
+    Default: ""
+    Description: Comma-separated browser origins the API allows by CORS (WW_ALLOWED_ORIGINS). Empty means none.
+  LogLevel:
+    Type: String
+    Default: INFO
+    AllowedValues: [DEBUG, INFO, WARNING, ERROR]
+  LogRetentionDays:
+    Type: Number
+    Default: 14
+    AllowedValues: [1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365]
+  AlarmTopicArn:
+    Type: String
+    Default: ""
+    Description: ARN of an existing SNS topic to notify when ingestion fails. Empty means the alarm only changes state.
+  ApiRateLimit:
+    Type: Number
+    Default: 5
+    MinValue: 0
+    Description: Requests per second the HTTP API accepts. 0 blocks every request (a kill switch).
+  ApiBurstLimit:
+    Type: Number
+    Default: 10
+    MinValue: 0
+    Description: Burst size for the HTTP API. 0 blocks every request.
+
+Conditions:
+  HasAlarmTopic: !Not [!Equals [!Ref AlarmTopicArn, ""]]
+  ScheduleEnabled: !Equals [!Ref ScheduleState, ENABLED]
+
+Rules:
+  SydneyOnly:
+    Assertions:
+      - Assert: !Equals [!Ref AWS::Region, ap-southeast-2]
+        AssertDescription: WinterWay is deployed only in ap-southeast-2 (owner decision, docs/decisions.md).
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures: [x86_64]
+    CodeUri: ../build/lambda
+    Tags:
+      project: winterway
+
+Resources:
+  # --- Storage ---------------------------------------------------------------------------
+
+  # RetainExceptOnCreate: kept when the stack is deleted or the resource replaced, but a failed first
+  # create is rolled back, so no orphan with a fixed name blocks the retry.
+  SnapshotBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      # No versioning: snapshot keys are immutable (PutObject If-None-Match). No expiry
+      # rule: an age-based rule could delete the snapshot the pointer names.
+      LifecycleConfiguration:
+        Rules:
+          - Id: AbortIncompleteMultipartUploads
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+      Tags:
+        - Key: project
+          Value: winterway
+
+  SnapshotBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SnapshotBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt SnapshotBucket.Arn
+              - !Sub "${SnapshotBucket.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  MetaTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Ref TableName
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      Tags:
+        - Key: project
+          Value: winterway
+
+  # --- Logs ----------------------------------------------------------------------------------
+
+  IngestionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/winterway/${AWS::StackName}/forecast-ingestion"
+      RetentionInDays: !Ref LogRetentionDays
+
+  CoreApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/winterway/${AWS::StackName}/core-api"
+      RetentionInDays: !Ref LogRetentionDays
+
+  HttpApiAccessLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/winterway/${AWS::StackName}/http-api-access"
+      RetentionInDays: !Ref LogRetentionDays
+
+  # Both feed one metric. "finished" lines carry "outcome": "FAILED"; a refused invocation
+  # (bad event or configuration) logs "invocation_refused" and has no outcome field.
+  IngestionFailedOutcomeFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref IngestionLogGroup
+      FilterPattern: '"\"outcome\": \"FAILED\""'
+      MetricTransformations:
+        - MetricNamespace: WinterWay
+          MetricName: IngestionFailures
+          MetricValue: "1"
+          DefaultValue: 0
+
+  IngestionRefusedFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref IngestionLogGroup
+      FilterPattern: '"\"event\": \"invocation_refused\""'
+      MetricTransformations:
+        - MetricNamespace: WinterWay
+          MetricName: IngestionFailures
+          MetricValue: "1"
+          DefaultValue: 0
+
+  IngestionFailureAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: A forecast ingestion run failed or was refused.
+      Namespace: WinterWay
+      MetricName: IngestionFailures
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+
+  # A run that times out or crashes writes no FAILED line, so the filters above miss it.
+  IngestionErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: A forecast ingestion run timed out or crashed.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ForecastIngestionFn
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+
+  # Runs are 3 hours apart, so 4 empty hours in a row means one did not start. Only with the schedule
+  # on: without it, having no runs is normal.
+  IngestionMissingAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: ScheduleEnabled
+    Properties:
+      AlarmDescription: No forecast ingestion run started in 4 hours.
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ForecastIngestionFn
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 4
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+
+  # --- Roles (explicit, so nothing is broader than listed here) -----------------------------
+
+  ForecastIngestionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: forecast-ingestion
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: WriteAndReadLiveSnapshots
+                Effect: Allow
+                Action: [s3:PutObject, s3:GetObject]
+                Resource: !Sub "${SnapshotBucket.Arn}/live/*"
+              - Sid: PointerAndAttemptItems
+                Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem]
+                Resource: !GetAtt MetaTable.Arn
+                Condition:
+                  ForAllValues:StringEquals:
+                    dynamodb:LeadingKeys: ["LIVE#POINTER", "LIVE#ATTEMPT"]
+              - Sid: OwnLogGroupOnly
+                Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt IngestionLogGroup.Arn
+
+  CoreApiRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: core-api-read-only
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ReadLiveSnapshots
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "${SnapshotBucket.Arn}/live/*"
+              - Sid: ReadPointerAndAttempt
+                Effect: Allow
+                Action: dynamodb:GetItem
+                Resource: !GetAtt MetaTable.Arn
+                Condition:
+                  ForAllValues:StringEquals:
+                    dynamodb:LeadingKeys: ["LIVE#POINTER", "LIVE#ATTEMPT"]
+              - Sid: OwnLogGroupOnly
+                Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt CoreApiLogGroup.Arn
+
+  IngestionSchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: scheduler.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: invoke-forecast-ingestion
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt ForecastIngestionFn.Arn
+
+  # --- Functions -------------------------------------------------------------------------
+
+  ForecastIngestionFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Fetches one forecast slot and publishes it (backend.jobs.ingest). Never raises for FAILED.
+      Handler: backend.jobs.handler.lambda_handler
+      Role: !GetAtt ForecastIngestionRole.Arn
+      Timeout: 360
+      MemorySize: 256
+      LoggingConfig:
+        LogFormat: Text
+        LogGroup: !Ref IngestionLogGroup
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0
+        MaximumEventAgeInSeconds: 3600
+      Environment:
+        Variables:
+          WW_BUCKET: !Ref SnapshotBucket
+          WW_TABLE: !Ref MetaTable
+          WW_STATIC_DATA: /var/task/data
+          WW_FETCH_ATTEMPTS: !Ref FetchAttempts
+          WW_LOG_LEVEL: !Ref LogLevel
+      Events:
+        # SAM turns this into an AWS::Scheduler::Schedule named ForecastIngestionFnEvery3Hours (PRD 10: ScheduleV2).
+        # RoleArn is ours, so SAM makes no role. OmitName lets CloudFormation name it, so a second stack can coexist.
+        Every3Hours:
+          Type: ScheduleV2
+          Properties:
+            Description: Forecast ingestion every 3 hours. rate() counts from when the schedule is created; the handler floors each run to its 3-hour slot.
+            ScheduleExpression: rate(3 hours)
+            State: !Ref ScheduleState
+            FlexibleTimeWindow:
+              Mode: "OFF"
+            Input: '{"scheduled_time": "<aws.scheduler.scheduled-time>"}'
+            RoleArn: !GetAtt IngestionSchedulerRole.Arn
+            RetryPolicy:
+              MaximumRetryAttempts: 0
+              MaximumEventAgeInSeconds: 3600
+            OmitName: true
+
+  CoreApiFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: GET /v1/context and POST /v1/assess through backend.api.handler. Read-only.
+      Handler: backend.api.lambda_entry.lambda_handler
+      Role: !GetAtt CoreApiRole.Arn
+      Timeout: 15
+      MemorySize: 1024  # CPU-bound: more memory means more CPU, so a request is faster for about the same cost.
+      LoggingConfig:
+        LogFormat: Text
+        LogGroup: !Ref CoreApiLogGroup
+      Environment:
+        Variables:
+          WW_BUCKET: !Ref SnapshotBucket
+          WW_TABLE: !Ref MetaTable
+          WW_STATIC_DATA: /var/task/data
+          WW_CACHE_DIR: /tmp/winterway
+          WW_ALLOWED_ORIGINS: !Ref AllowedOrigins
+          WW_LOG_LEVEL: !Ref LogLevel
+      Events:
+        GetContext:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: GET
+            Path: /v1/context
+            PayloadFormatVersion: "2.0"
+        PostAssess:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: POST
+            Path: /v1/assess
+            PayloadFormatVersion: "2.0"
+        Preflight:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: OPTIONS
+            Path: /{proxy+}
+            PayloadFormatVersion: "2.0"
+
+  # --- API ----------------------------------------------------------------------------------
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      # No CorsConfiguration: backend/api/lambda_entry.py owns CORS (WW_ALLOWED_ORIGINS).
+      FailOnWarnings: true
+      DefaultRouteSettings:
+        ThrottlingRateLimit: !Ref ApiRateLimit
+        ThrottlingBurstLimit: !Ref ApiBurstLimit
+      AccessLogSettings:
+        DestinationArn: !GetAtt HttpApiAccessLogGroup.Arn
+        Format: '{"requestId":"$context.requestId","time":"$context.requestTime","method":"$context.httpMethod","path":"$context.path","status":"$context.status","latencyMs":"$context.responseLatency","integrationStatus":"$context.integrationStatus","integrationError":"$context.integrationErrorMessage"}'
+
+Outputs:
+  SnapshotBucketName:
+    Value: !Ref SnapshotBucket
+  MetaTableName:
+    Value: !Ref MetaTable
+  ApiUrl:
+    Description: Base URL of the core API ($default stage, no stage prefix).
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}"
+  ForecastIngestionFunctionName:
+    Value: !Ref ForecastIngestionFn
+  CoreApiFunctionName:
+    Value: !Ref CoreApiFn
+  HttpApiId:
+    Value: !Ref HttpApi
+  IngestionScheduleName:
+    Description: The schedule SAM makes from the Every3Hours event on ForecastIngestionFn.
+    Value: !Ref ForecastIngestionFnEvery3Hours
+  IngestionScheduleState:
+    Value: !Ref ScheduleState
+  IngestionLogGroupName:
+    Value: !Ref IngestionLogGroup
+  CoreApiLogGroupName:
+    Value: !Ref CoreApiLogGroup
+  HttpApiAccessLogGroupName:
+    Value: !Ref HttpApiAccessLogGroup
+  IngestionFailureMetric:
+    Description: Sum > 0 over 3 h means a failed or refused ingestion run.
+    Value: WinterWay/IngestionFailures

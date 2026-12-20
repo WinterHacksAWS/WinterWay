@@ -119,6 +119,23 @@ def load_context(data: Path, mode: str, rules: Ruleset, preset: str | None = Non
     # The stored weather must be for exactly the points this road is mapped to.
     if manifest["points"] != list(mapping.points):
         raise ApiError(503, unavailable, "The weather was not fetched for this road's points.")
+    return _assemble(
+        mode=mode, rules=rules, preset=preset, asset=asset, mapping=mapping, terrain=terrain,
+        evidence_version=evidence_version, records=records, manifest=manifest, snapshot=snapshot,
+        snapshot_name=snapshot_name, fetched=fetched, run_started=run_started, start=start, end=end,
+        reference=reference, wanted=wanted, unavailable=unavailable,
+    )
+
+
+def _assemble(
+    *, mode, rules, preset, asset, mapping, terrain, evidence_version, records, manifest, snapshot, snapshot_name,
+    fetched, run_started, start, end, reference, wanted, unavailable, identity_extra=None,
+) -> Loaded:
+    """The shared part: weather hours, the context ID, the engine's Context and the ContextResponse.
+
+    The stored road and an area road differ only in where their road, terrain and weather come from.
+    """
+    live = mode == "LIVE"
 
     weather = series(snapshot)
     hours = tuple(t for t in next(iter(weather.values())).times if start <= t <= end)
@@ -147,6 +164,7 @@ def load_context(data: Path, mode: str, rules: Ruleset, preset: str | None = Non
             "weather_manifest": described,
             "schema": SCHEMA_VERSION, "engine": ENGINE_VERSION, "mode": mode, "preset": preset,
             "reference_time": iso_utc(reference), "versions": versions,
+            **(identity_extra or {}),  # An area road adds its route key; the stored road adds nothing.
         },
         sort_keys=True, separators=(",", ":"),
     )

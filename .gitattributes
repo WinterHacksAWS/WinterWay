@@ -2,3 +2,5 @@
 # Checksummed files. Git must never touch their bytes.
 data/** -text
 *.tif binary
+# Area data (E6): checksummed and copied to the website. Git must never touch their bytes.
+frontend/public/areas/** -text

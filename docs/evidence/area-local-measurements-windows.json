@@ -1,0 +1,79 @@
+{
+  "what": "Trips on other roads (E6), the API called directly on one computer, without HTTP or Lambda. The area forecast was invented for timing only and deleted; no number from it is reported.",
+  "system": "Windows, Python 3.13.5, 12 logical processors",
+  "provider_calls": 0,
+  "trip_lengths_km": {
+    "Shimla to Narkanda": 58.3,
+    "Mandi to Manali": 107.2,
+    "Shimla to Rampur": 124.4,
+    "Kasauli to Narkanda": 132.3,
+    "Mandi to Parwanoo": 149.6,
+    "Solan to Rampur": "TRIP_LENGTH_UNSUPPORTED"
+  },
+  "measured_trip": {
+    "from": "Mandi",
+    "to": "Parwanoo",
+    "km": 149.6
+  },
+  "first_trip_in_a_new_process_ms": {
+    "routes": {
+      "runs": 5,
+      "median_ms": 3907.2,
+      "slowest_ms": 3940.2
+    },
+    "context": {
+      "runs": 5,
+      "median_ms": 352.0,
+      "slowest_ms": 367.9
+    },
+    "assess": {
+      "runs": 5,
+      "median_ms": 414.1,
+      "slowest_ms": 423.1
+    }
+  },
+  "peak_memory_mb_new_process": 325.6,
+  "warm_ms": {
+    "routes": {
+      "runs": 20,
+      "median_ms": 168.3,
+      "slowest_ms": 191.6
+    },
+    "context": {
+      "runs": 20,
+      "median_ms": 350.8,
+      "slowest_ms": 407.9
+    },
+    "assess": {
+      "runs": 20,
+      "median_ms": 423.5,
+      "slowest_ms": 434.5
+    }
+  },
+  "find_a_road_warm_all_trips_ms": {
+    "runs": 5,
+    "median_ms": 81.4,
+    "slowest_ms": 212.7
+  },
+  "answer_sizes": {
+    "routes": {
+      "bytes": 81801,
+      "gzip_bytes": 26686
+    },
+    "context": {
+      "bytes": 112961,
+      "gzip_bytes": 31561
+    },
+    "assess": {
+      "bytes": 425387,
+      "gzip_bytes": 35738
+    }
+  },
+  "peak_memory_mb_after_all": 472.1,
+  "bundle_unpacked_mb": {
+    "build/lambda": 22.3,
+    ".aws-sam/build/CoreApiFn": 2.6,
+    ".aws-sam/build/ForecastIngestionFn": 2.6,
+    ".aws-sam/build/AreaForecastFn": null
+  }
+}

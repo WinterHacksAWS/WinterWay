@@ -159,9 +159,12 @@ def test_missing_weather(data, preview):  # noqa: F811
 def test_unknown_paths_and_methods(preview):
     for answer, status in (
         (preview.get("/v1/outlook"), 404), (preview.get("/"), 404),
-        (preview.get("/v1/assess"), 405), (preview.post("/v1/context"), 405),
+        (preview.get("/v1/assess"), 405), (preview.put("/v1/context"), 405), (preview.get("/v1/routes"), 405),
     ):
         assert answer.status_code == status and set(answer.json()) == {"message", "correlation_id"}
+    # E6 (AP-12): POST /v1/context takes a route key, so an empty body is a contract error, not a 405.
+    empty = preview.post("/v1/context", json={})
+    assert empty.status_code == 400 and empty.json()["code"] == "VALIDATION_ERROR"
 
 
 def test_an_unexpected_error_leaks_nothing_and_can_be_traced(preview, monkeypatch, caplog):

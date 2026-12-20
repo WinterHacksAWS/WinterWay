@@ -12,6 +12,7 @@ Needs the `dev` extra. Makes no network calls.
 import argparse
 from dataclasses import replace
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -19,6 +20,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from backend.api.area_context import light_capability, load_area_public, routes_public
 from backend.api.boundary import PUBLIC_MODES, ApiError, parse_request
 from backend.api.context import Loaded, load_context, packaged_rules
 from backend.api.contract import validator
@@ -47,7 +49,12 @@ def _preview_assess(request: object, context: Context, now: datetime | None = No
     return assess(context, parse_request(request, context, validator("AssessRequest")))
 
 
-PREVIEW = Service(_preview_load, _preview_assess)
+# Trips on other roads (E6) are previewed without the any-route gate, as the stored road is without the
+# exposure gate. The gate in config/release_gates.json stays closed; the public service still checks it.
+PREVIEW = Service(
+    _preview_load, _preview_assess, partial(load_area_public, gated=False), partial(routes_public, gated=False),
+    partial(light_capability, gated=False),
+)
 
 
 def create_app(data: Path = ROOT / "data", preview: bool = False, clock=lambda: datetime.now(UTC)) -> FastAPI:

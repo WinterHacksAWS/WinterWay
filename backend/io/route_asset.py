@@ -18,7 +18,9 @@ from backend.domain.models import Route, RouteError, Segment
 FORMAT = "ww.route.v1"
 MANIFEST_FORMAT = "ww.route-manifest.v1"
 MAPPING_FORMAT = "ww.weather-mapping.v1"
-SECTIONS = ("CITY_APPROACH", "NH5")
+# Every section the contract knows. AREA_ROAD comes only from an area road (E6), never from route.json.
+SECTIONS = ("CITY_APPROACH", "NH5", "AREA_ROAD")
+STORED_SECTIONS = ("CITY_APPROACH", "NH5")
 _E7 = 10_000_000
 
 
@@ -176,7 +178,7 @@ def _parse(content: dict, version: str, manifest: dict) -> RouteAsset:
     segments, sections, geometry = [], {}, {}
     for s in content["segments"]:
         segment_id, first, last = s["segment_id"], s["first_vertex"], s["last_vertex"]
-        if s["section"] not in SECTIONS:
+        if s["section"] not in STORED_SECTIONS:
             raise RouteError(f"unknown section {s['section']}")
         segments.append(Segment(segment_id, chainages[first], chainages[last]))
         sections[segment_id] = s["section"]

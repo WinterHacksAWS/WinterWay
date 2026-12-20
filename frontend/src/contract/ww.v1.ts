@@ -85,12 +85,12 @@ export type LegName = "OUTBOUND" | "RETURN";
  */
 export type Direction = "INCREASING_CHAINAGE" | "DECREASING_CHAINAGE";
 /**
- * CITY_APPROACH is the Shimla city road to Dhalli. It is shown apart from NH-5.
+ * CITY_APPROACH is the Shimla city road to Dhalli. It is shown apart from NH-5. AREA_ROAD is a stretch of a road found between any two places in a supported area (E6); its road names are in road_label.
  *
  * This interface was referenced by `WinterWayContract`'s JSON-Schema
  * via the `definition` "RoadSection".
  */
-export type RoadSection = "CITY_APPROACH" | "NH5";
+export type RoadSection = "CITY_APPROACH" | "NH5" | "AREA_ROAD";
 /**
  * No verified restriction taxonomy exists yet (PRD 4.1), so only UNSPECIFIED is supported.
  *
@@ -368,6 +368,14 @@ export type OfficialRecord = {
    */
   stale_from_utc?: string;
 };
+/**
+ * @minItems 2
+ * @maxItems 2
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "LonLat".
+ */
+export type LonLat = [number, number];
 
 /**
  * Single source of truth for the WinterWay wire contract. Python validates against this file; TypeScript types are generated from it. Wire distances are metres, instants are ISO 8601 with an offset.
@@ -403,6 +411,10 @@ export interface AssessRequest {
    * Which departure-delay case is expanded. Applied exactly once.
    */
   selected_delay_min: 0 | 30 | 60;
+  /**
+   * E6. A road found by POST /v1/routes. Absent or null means the stored Shimla-Narkanda road.
+   */
+  route_key?: Id | null;
 }
 /**
  * This interface was referenced by `WinterWayContract`'s JSON-Schema
@@ -448,6 +460,14 @@ export interface Segment {
   waypoint_boundaries: Id[];
   terrain_ref: string | null;
   weather_point_id: Id;
+  /**
+   * E6. The mapped road names or numbers of an AREA_ROAD stretch, for example NH-3 or MDR-29. Null where the map names none.
+   */
+  road_label?: string | null;
+  /**
+   * E6. Length of mapped tunnel inside this stretch. Weather outside does not apply inside a tunnel.
+   */
+  tunnel_m?: number;
 }
 /**
  * This interface was referenced by `WinterWayContract`'s JSON-Schema
@@ -476,6 +496,10 @@ export interface WeatherPoint {
   returned_lon_lat: [number, number] | null;
   returned_elevation_m: number | null;
   available: boolean;
+  /**
+   * E6. The nearest named place, to tell the point apart. Not a place the forecast is for.
+   */
+  name?: string;
 }
 /**
  * This interface was referenced by `WinterWayContract`'s JSON-Schema
@@ -538,12 +562,118 @@ export interface ContextResponse {
   capabilities: {
     matrix: boolean;
     outlook: boolean;
+    any_route?: AnyRouteCapability;
   };
+  route_summary?: RouteSummary;
   exposure_assessment: ExposureAssessment;
   /**
    * Mandatory disclosure when exposure was not assessed; any client showing journey results must display it prominently.
    */
   exposure_notice: string | null;
+}
+/**
+ * E6. Present only while the any_route_public gate is open: trips between any two places of this area can be planned.
+ */
+export interface AnyRouteCapability {
+  area_id: Id;
+  area_name: string;
+  area_version: Id;
+  /**
+   * Where the website loads the place list from, on its own address.
+   */
+  places_path: string;
+  /**
+   * Where the website loads the shape of the supported roads from.
+   */
+  coverage_path: string;
+  /**
+   * @minItems 4
+   * @maxItems 4
+   */
+  bounds_lon_lat: [number, number, number, number];
+  limits: {
+    min_trip_m: Metres;
+    max_trip_m: Metres;
+    note_road_distance_m: Metres;
+    max_road_distance_m: Metres;
+    stored_town_radius_m: Metres;
+    high_road_m: Metres;
+    return_differs_m: Metres;
+    return_offset_m: Metres;
+    height_difference_m: Metres;
+  };
+  sources: AreaSource[];
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "AreaSource".
+ */
+export interface AreaSource {
+  name: string;
+  licence: string;
+  url: string;
+  retrieved: string | null;
+}
+/**
+ * E6. The road found between two places. Present only in a context made from a route_key.
+ */
+export interface RouteSummary {
+  area_id: Id;
+  area_version: Id;
+  origin_name: string;
+  destination_name: string;
+  facts: RouteFacts;
+}
+/**
+ * E6. What a road is like, worked out from the prepared area data. Says nothing about whether it is open.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "RouteFacts".
+ */
+export interface RouteFacts {
+  route_key: Id;
+  /**
+   * a: quickest by road type. b: quickest that stays under the height limit, offered only when a goes above it.
+   */
+  choice: "a" | "b";
+  length_m: Metres;
+  roads: RoadName[];
+  /**
+   * Highest prepared height outside tunnels. Null when no height is known.
+   */
+  highest_point_m: number | null;
+  highest_point_place: string | null;
+  passes: MountainPass[];
+  tunnel_m: Metres;
+  /**
+   * Length of the legal way back that runs more than 150 m away from the way out (AD-7). Mentioned when over 1 km.
+   */
+  return_differs_m: number;
+  /**
+   * True when the road goes above 3,000 m (AD-6). Not an exposure rule.
+   */
+  high_road: boolean;
+  high_road_notice: string | null;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "RoadName".
+ */
+export interface RoadName {
+  label: string | null;
+  length_m: Metres;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "MountainPass".
+ */
+export interface MountainPass {
+  name: string;
+  /**
+   * From the prepared terrain. Null when it has no usable height there.
+   */
+  height_m: number | null;
+  chainage_m: Metres;
 }
 /**
  * This interface was referenced by `WinterWayContract`'s JSON-Schema
@@ -939,6 +1069,145 @@ export interface AssessResponse {
   withheld_fields: WithheldField[];
 }
 /**
+ * E6. A position chosen by the traveller. The server uses it to answer and then forgets it.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "LonLatPoint".
+ */
+export interface LonLatPoint {
+  lon: number;
+  lat: number;
+}
+/**
+ * E6. POST /v1/routes: two positions in, one or two roads out. POST, so that positions never appear in a web address or an access log.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "RoutesRequest".
+ */
+export interface RoutesRequest {
+  schema_version: SchemaVersion;
+  mode: PublicMode;
+  origin: LonLatPoint;
+  destination: LonLatPoint;
+}
+/**
+ * E6. POST /v1/context: a road key in, the usual context out.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "AreaContextRequest".
+ */
+export interface AreaContextRequest {
+  schema_version: SchemaVersion;
+  mode: PublicMode;
+  route_key: Id;
+}
+/**
+ * E6. Where a chosen position meets the road. The chosen position itself is not repeated.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "RoutePlacement".
+ */
+export interface RoutePlacement {
+  road_lon_lat: LonLat;
+  distance_to_road_m: Metres;
+  /**
+   * A name such as Kasauli or Near Jibhi. Null when no named place is near.
+   */
+  near_place: string | null;
+  /**
+   * True when the distance is over the limit that is pointed out (500 m, AD-5).
+   */
+  far_from_road: boolean;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "RouteOption".
+ */
+export interface RouteOption {
+  route_key: Id;
+  choice: "a" | "b";
+  length_m: Metres;
+  roads: RoadName[];
+  highest_point_m: number | null;
+  highest_point_place: string | null;
+  passes: MountainPass[];
+  tunnel_m: Metres;
+  return_differs_m: Metres;
+  high_road: boolean;
+  high_road_notice: string | null;
+  /**
+   * The option the website selects first: the lower road when one is offered (AR-08).
+   */
+  selected: boolean;
+  /**
+   * @minItems 2
+   */
+  geometry_coordinates_lon_lat: [LonLat, LonLat, ...LonLat[]];
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "RoutesResponse".
+ */
+export interface RoutesResponse {
+  schema_version: SchemaVersion;
+  area_id: Id;
+  area_version: Id;
+  origin: RoutePlacement;
+  destination: RoutePlacement;
+  /**
+   * @minItems 1
+   * @maxItems 2
+   */
+  options: [RouteOption] | [RouteOption, RouteOption];
+}
+/**
+ * E6. The road a context was made for, with the names of its two ends.
+ *
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "RouteSummary".
+ */
+export interface RouteSummary1 {
+  area_id: Id;
+  area_version: Id;
+  origin_name: string;
+  destination_name: string;
+  facts: RouteFacts;
+}
+/**
+ * This interface was referenced by `WinterWayContract`'s JSON-Schema
+ * via the `definition` "AnyRouteCapability".
+ */
+export interface AnyRouteCapability1 {
+  area_id: Id;
+  area_name: string;
+  area_version: Id;
+  /**
+   * Where the website loads the place list from, on its own address.
+   */
+  places_path: string;
+  /**
+   * Where the website loads the shape of the supported roads from.
+   */
+  coverage_path: string;
+  /**
+   * @minItems 4
+   * @maxItems 4
+   */
+  bounds_lon_lat: [number, number, number, number];
+  limits: {
+    min_trip_m: Metres;
+    max_trip_m: Metres;
+    note_road_distance_m: Metres;
+    max_road_distance_m: Metres;
+    stored_town_radius_m: Metres;
+    high_road_m: Metres;
+    return_differs_m: Metres;
+    return_offset_m: Metres;
+    height_difference_m: Metres;
+  };
+  sources: AreaSource[];
+}
+/**
  * This interface was referenced by `WinterWayContract`'s JSON-Schema
  * via the `definition` "ErrorResponse".
  */
@@ -951,7 +1220,12 @@ export interface ErrorResponse {
     | "ROUTE_UNAVAILABLE"
     | "TERRAIN_UNAVAILABLE"
     | "WEATHER_UNAVAILABLE"
-    | "REPLAY_UNAVAILABLE";
+    | "REPLAY_UNAVAILABLE"
+    | "OUTSIDE_AREA"
+    | "NO_ROAD_NEARBY"
+    | "NO_ROUTE_FOUND"
+    | "TRIP_LENGTH_UNSUPPORTED"
+    | "AREA_UNAVAILABLE";
   message: string;
   field: string | null;
   allowed_values: unknown[] | null;

@@ -84,3 +84,34 @@ All no-approval roadmap tasks are done. Waiting on the owner: O0 commit (then T1
 ## 19 Dec 20:00
 S22 done by orchestrator (server logs a missing trace). Pytest 2165 passed, 0 skipped, after rebuild.
 
+
+## Any Route (E6), branch `ww/any-route`, overnight run of 20 December 2026
+
+Plan: `docs/ANY_ROUTE_PLAN.md`. Run rules: `docs/ANY_ROUTE_OVERNIGHT.md`. Decisions: `docs/evidence/any-route-run-log.md`.
+The LLM never commits. Status: todo, active, done, blocked, human (needs a person).
+
+| ID | Role | Needs | Status | Files | Tests / checks | Notes |
+|---|---|---|---|---|---|---|
+| AP-01 | orchestrator | none | done | `docs/decisions.md`, `docs/NEXT_STEPS.md`, `docs/CHECKS_AND_AUDITS.md`, `README.md`, this ledger | 1.1 to 1.4 baseline | E6 pasted word for word |
+| AP-02 | qa | AP-01 | done | `tests/test_pilot_unchanged.py`, `tests/fixtures/pilot/` | AT-01 | |
+| AP-03 | backend | AP-02 | done | `backend/io/area_asset.py`, `config/areas.json`, `pyproject.toml`, `scripts/check_package.py`, `.gitattributes`, tests | AT-22 | |
+| AP-04 | data-ops | AP-03 | done | `scripts/fetch_area.py`, `scripts/area_roads.py`, tests | AT-06, AT-22 | |
+| AP-05 | data-ops | AP-04 | done | `scripts/area_terrain.py`, `scripts/terrain.py`, tests | AT-13 | |
+| AP-06 | data-ops | AP-04 | done | `scripts/area_places.py`, tests | AT-02 | |
+| AP-07 | data-ops | AP-05, AP-06 | done | `scripts/build_area.py`, `data/areas/`, `frontend/public/areas/`, tests | AT-22 | |
+| AP-08 | qa + person | AP-07, AP-09 | done, person's sign-off left | `scripts/crosscheck_area.py`, `docs/evidence/area-himachal-roads.md` | 20 trips | A person must sign |
+| AP-09 | backend | AP-03 | done | `backend/domain/road_search.py`, tests | AT-06, AT-07 | |
+| AP-10 | backend | AP-09 | done | `backend/io/area_route.py`, tests | AT-08 to AT-12 | |
+| AP-11 | backend, frontend | AP-02 | done | `contracts/ww.v1.schema.json`, generated types, tests | AP-02 answers valid | |
+| AP-12 | backend | AP-10, AP-11 | done | `backend/api/*`, `config/release_gates.json`, `scripts/local_api.py`, tests | AT-04, 05, 07, 11, 14, 19, 20, 21 | |
+| AP-13 | backend | AP-10 | done | `backend/io/records.py`, `scripts/publish_records.py`, tests | AT-16 | |
+| AP-14 | data-ops | AP-03 | done | `backend/jobs/area_*.py`, `backend/io/aws_store.py`, tests | AT-14, AT-15 | No real fetch; `tests/test_area_ingest.py` 13 passed |
+| AP-15 | data-ops | AP-12, AP-14 | done | `backend/api/lambda_entry.py`, `infra/`, `scripts/build_lambda.py`, tests | template tests | Deployed nowhere; `sam validate --lint` valid; template, bundle and Lambda tests pass |
+| AP-16 | frontend | AP-11 | done | `frontend/src/api.ts`, `useTrip.ts`, `navigation.ts`, `Problem.tsx`, `App.tsx`, tests | PRD section 10 | Every case shows its message, no old times (`test/places.test.tsx`) |
+| AP-17 | frontend | AP-16 | done | `PlanFields.tsx`, `PlaceField.tsx`, `places.ts`, `PickMap.tsx`, `RouteSummary.tsx`, `places.css`, tests | AT-02 to 05, 09, 18 | Browser tests pass on desktop and phone sizes |
+| AP-18 | frontend | AP-16 | done | `Stretch.tsx`, `Compare.tsx`, `Why.tsx`, `Strips.tsx`, `RoadMap.tsx`, `Reading.tsx`, `Journey.tsx` | AT-17 | Home page text waits for the gate |
+| AP-19 | qa | AP-12, AP-17, AP-18 | done, person's check left | `frontend/e2e/any-route.spec.ts`, `tests/e2e_server.py` | browser tests | 22 passed; a real phone and a screen reader need a person |
+| AP-20 | data-ops | AP-07, AP-15 | done here, container run left | `scripts/measure_api.py`, `docs/evidence/area-performance.md`, `infra/template.yaml` | PRD section 11 | Every target has a number from this computer; the Lambda container run needs Docker and the image download (a person) |
+| AP-21 | architecture-reviewer | all | done | none | review | Two reviews: 13 findings, then 6 more; all fixed or kept with a reason (run log 48 to 67) |
+| AP-22 | owner + data-ops | AP-21 | human | none | plan section 8 | Each step needs the owner's yes |
+| AP-23 | orchestrator | AP-22 | pre-release part done | `README.md`, `docs/API_REFERENCE.md`, `docs/NEXT_STEPS.md`, `docs/CHECKS_AND_AUDITS.md` section 11 | | Says "built, not live"; the after-release part waits for AP-22 |

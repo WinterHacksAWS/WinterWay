@@ -14,6 +14,7 @@ import { Warnings } from "./Warnings.tsx";
 import type { Plan } from "./useTrip.ts";
 import { stretchLink, type Page } from "./navigation.ts";
 import { RouteOutline } from "./RouteOutline.tsx";
+import { RoadFacts } from "./RouteSummary.tsx";
 import { Daylight } from "./Daylight.tsx";
 import { drive } from "./drive.ts";
 const RoadMap = lazy(() => import("./RoadMap.tsx"));
@@ -235,6 +236,9 @@ export function Journey({
               <StretchWeather context={context} trip={trip} ids={ids} selected={selected} />
             </div>
             <div {...panel("road")}>
+              {context.route_summary && context.capabilities?.any_route && (
+                <RoadFacts facts={context.route_summary.facts} limits={context.capabilities.any_route.limits} />
+              )}
               <Strips
                 context={context}
                 outbound={trip.outbound}

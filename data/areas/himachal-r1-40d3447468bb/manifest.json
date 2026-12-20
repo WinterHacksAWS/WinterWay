@@ -1,0 +1,549 @@
+{
+ "area_id": "himachal",
+ "area_version": "himachal-r1-40d3447468bb",
+ "bounds_e7": [
+  755200000,
+  303000000,
+  790800000,
+  333200000
+ ],
+ "built_from": {
+  "osm_extract_sha256": "1cecf12439c789bfce38e47c553230c11dc2bea8980091edb1a1167fec6193b9",
+  "osm_files": [
+   {
+    "bytes": 226026558,
+    "file": "northern-zone-261218.osm.pbf",
+    "md5": "1a0e9f5375c6dcc6ebe43bcff64fe39d"
+   },
+   {
+    "bytes": 353550072,
+    "file": "central-zone-261218.osm.pbf",
+    "md5": "c05717c21d1ebd4d6d2340364c52ef6a"
+   }
+  ],
+  "outline_relation": 364186,
+  "terrain_tiles": [
+   {
+    "files": {
+     "DEM": {
+      "bytes": 39835212,
+      "sha256": "4ca389a4af29554e8ea4afaccb6dc2b0f4ae177994a45adab85f2e9229126a5e",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E075_00_DEM/Copernicus_DSM_COG_10_N30_00_E075_00_DEM.tif"
+     },
+     "EDM": {
+      "bytes": 153869,
+      "sha256": "43c8f08e29326e95b5b5f1b46e7f31837a97bffeb4c8daaa1e2e69a6f48a900f",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E075_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N30_00_E075_00_EDM.tif"
+     },
+     "FLM": {
+      "bytes": 147436,
+      "sha256": "fcc65051863b9991485d39120322b1ba126238100c93aeaf5f35b5a009a43bcb",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E075_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N30_00_E075_00_FLM.tif"
+     },
+     "HEM": {
+      "bytes": 50819081,
+      "sha256": "a789a7e47bdcf48ded8cded3772c24db5c07d8ff38d254787f6841fb18c2beb3",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E075_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N30_00_E075_00_HEM.tif"
+     }
+    },
+    "tile": "Copernicus_DSM_COG_10_N30_00_E075_00"
+   },
+   {
+    "files": {
+     "DEM": {
+      "bytes": 39750096,
+      "sha256": "1f682577320595c6942e045dc4b46e697cbf49874236bc0c62da744f0b9b6142",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E076_00_DEM/Copernicus_DSM_COG_10_N30_00_E076_00_DEM.tif"
+     },
+     "EDM": {
+      "bytes": 197340,
+      "sha256": "cff468753ce69b3737ff00d3bac958f71735231b3dcb01d073d1805dcde4412c",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E076_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N30_00_E076_00_EDM.tif"
+     },
+     "FLM": {
+      "bytes": 188680,
+      "sha256": "7a726340e41deb4ddde00ffd0847150d7f9a973a74ba83f8871c0d7735b6400d",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E076_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N30_00_E076_00_FLM.tif"
+     },
+     "HEM": {
+      "bytes": 51368009,
+      "sha256": "ba6da90f99838202c6e09e9f39a546e79d397c6b24792a9e83f18af8ad3c3966",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E076_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N30_00_E076_00_HEM.tif"
+     }
+    },
+    "tile": "Copernicus_DSM_COG_10_N30_00_E076_00"
+   },
+   {
+    "files": {
+     "DEM": {
+      "bytes": 42840847,
+      "sha256": "bb17a71886c38c910f01d27a6ad7a6e5c3b4976b2500dc663adc9b2cab173a91",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E077_00_DEM/Copernicus_DSM_COG_10_N30_00_E077_00_DEM.tif"
+     },
+     "EDM": {
+      "bytes": 765602,
+      "sha256": "3fa7ff5bcf1d430684313823255540c8500fb047fe48b8cd71141114bfe77396",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E077_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N30_00_E077_00_EDM.tif"
+     },
+     "FLM": {
+      "bytes": 792691,
+      "sha256": "4d01172526ba0ef3e5893728fb89b9555303f4c66ee9ff26be041f9e1a0eb274",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E077_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N30_00_E077_00_FLM.tif"
+     },
+     "HEM": {
+      "bytes": 51587692,
+      "sha256": "0d111b5daf2699cd9c03949b2db6a9cec3046525b9d11bb671328b56c3a3da8b",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E077_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N30_00_E077_00_HEM.tif"
+     }
+    },
+    "tile": "Copernicus_DSM_COG_10_N30_00_E077_00"
+   },
+   {
+    "files": {
+     "DEM": {
+      "bytes": 43323128,
+      "sha256": "1666bc434ca738c188149bc244614491bd0e94e16018cfbeeea789231f8ba0c7",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E078_00_DEM/Copernicus_DSM_COG_10_N30_00_E078_00_DEM.tif"
+     },
+     "EDM": {
+      "bytes": 1497758,
+      "sha256": "293562e6ad59323c877d4d77373f9f58622dc84692c09e3aee7206e523565e4b",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E078_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N30_00_E078_00_EDM.tif"
+     },
+     "FLM": {
+      "bytes": 1526009,
+      "sha256": "01d1d5b209ded71ebdc935e64e092a23d1de8339caf8141af89e0126fd657987",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E078_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N30_00_E078_00_FLM.tif"
+     },
+     "HEM": {
+      "bytes": 48376911,
+      "sha256": "71d90dc356a2cfa821e034e9666cb2146346cdec77007153382e42b5b9440c68",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E078_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N30_00_E078_00_HEM.tif"
+     }
+    },
+    "tile": "Copernicus_DSM_COG_10_N30_00_E078_00"
+   },
+   {
+    "files": {
+     "DEM": {
+      "bytes": 40334125,
+      "sha256": "45cda075829d9752a951d5d4502d38a26b64b688cc2786e56f5b8f4b6bb89fe1",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E075_00_DEM/Copernicus_DSM_COG_10_N31_00_E075_00_DEM.tif"
+     },
+     "EDM": {
+      "bytes": 178651,
+      "sha256": "d52650c7731805b2bde6c85623361a0d1ad5198bdd4ae4d380a626687a2c1204",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E075_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N31_00_E075_00_EDM.tif"
+     },
+     "FLM": {
+      "bytes": 171830,
+      "sha256": "b6b68d7495bda00d6c56ddc061c47139ad76ce85d3b33bb613f12afac1efc245",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E075_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N31_00_E075_00_FLM.tif"
+     },
+     "HEM": {
+      "bytes": 51128117,
+      "sha256": "8383be2fff0ca8d3859da4c4d940cd3b678cd2260cf4a3567c56ec0d2e810e80",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E075_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N31_00_E075_00_HEM.tif"
+     }
+    },
+    "tile": "Copernicus_DSM_COG_10_N31_00_E075_00"
+   },
+   {
+    "files": {
+     "DEM": {
+      "bytes": 43137065,
+      "sha256": "b9d034362a6324aa242d36670576342334e6c5fb3bcb849a9f7a7563641f4826",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E076_00_DEM/Copernicus_DSM_COG_10_N31_00_E076_00_DEM.tif"
+     },
+     "EDM": {
+      "bytes": 564829,
+      "sha256": "d0cddd028909783ea9096fbf59ed14bbe4ec0428ea0d2f59dbabefae632f5f01",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E076_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N31_00_E076_00_EDM.tif"
+     },
+     "FLM": {
+      "bytes": 562709,
+      "sha256": "be21c08ce383054b3381ca91306bca067e06ec80145a1d8547fe6cf4636c49d0",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E076_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N31_00_E076_00_FLM.tif"
+     },
+     "HEM": {
+      "bytes": 51063706,
+      "sha256": "286168ba261c937efd0ea648a500d922e42e816cb8a636d3385b85f7cd4f3848",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E076_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N31_00_E076_00_HEM.tif"
+     }
+    },
+    "tile": "Copernicus_DSM_COG_10_N31_00_E076_00"
+   },
+   {
+    "files": {
+     "DEM": {
+      "bytes": 42484524,
+      "sha256": "6ee70595fcc9d54c96667be743e42252ba5ea68a2d013b3c4edc4a097e8d1605",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E077_00_DEM/Copernicus_DSM_COG_10_N31_00_E077_00_DEM.tif"
+     },
+     "EDM": {
+      "bytes": 1641765,
+      "sha256": "15036c127e35808e16dc88532e190ae41979f3cf00cb7e57aa668c330567c20a",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E077_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N31_00_E077_00_EDM.tif"
+     },
+     "FLM": {
+      "bytes": 1895246,
+      "sha256": "13b7fe38b665050a5eb9ee52e43777c8ae8503de2639bb20031b92987e4bb274",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E077_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N31_00_E077_00_FLM.tif"
+     },
+     "HEM": {
+      "bytes": 40509773,
+      "sha256": "21c2a8afd27cf32060c7c2051522b5d1e46f9f85c89b9e4716fcc4cfadd9c9c4",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E077_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N31_00_E077_00_HEM.tif"
+     }
+    },
+    "tile": "Copernicus_DSM_COG_10_N31_00_E077_00"
+   },
+   {
+    "files": {
+     "DEM": {
+      "bytes": 40645674,
+      "sha256": "82eb7a2d68fe86918cd7b97ea4a734432dcffa308619df2e0392e0a7e0117993",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E078_00_DEM/Copernicus_DSM_COG_10_N31_00_E078_00_DEM.tif"
+     },
+     "EDM": {
+      "bytes": 1477200,
+      "sha256": "d3d3341447d67b883b0771a1d42316624ab0b51a80d9dd7e8cc62015554443be",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E078_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N31_00_E078_00_EDM.tif"
+     },
+     "FLM": {
+      "bytes": 1825915,
+      "sha256": "07ca2be9d2c02c067e7c1261a36fccec6641ee8a50e1cc019a5bd057031a3a30",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E078_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N31_00_E078_00_FLM.tif"
+     },
+     "HEM": {
+      "bytes": 43818844,
+      "sha256": "20264dec2c535fccb9a49eb33ec83a12902e896bd599ebf394c4939ece8dca52",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E078_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N31_00_E078_00_HEM.tif"
+     }
+    },
+    "tile": "Copernicus_DSM_COG_10_N31_00_E078_00"
+   },
+   {
+    "files": {
+     "DEM": {
+      "bytes": 42317433,
+      "sha256": "375d091d2a102adfb98e3d7b9591defb270d977167acf87d3c6ec342ea37c571",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E075_00_DEM/Copernicus_DSM_COG_10_N32_00_E075_00_DEM.tif"
+     },
+     "EDM": {
+      "bytes": 723137,
+      "sha256": "9b8b6c51034fefde708b6533de3561f0e454237c9657b2d3be701561fa94433e",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E075_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N32_00_E075_00_EDM.tif"
+     },
+     "FLM": {
+      "bytes": 736945,
+      "sha256": "0ecf4254c6c314037f64391f8bb1cc3f638ba5db0d915a5e03b21d67e3b424a8",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E075_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N32_00_E075_00_FLM.tif"
+     },
+     "HEM": {
+      "bytes": 48373882,
+      "sha256": "e3c38dce606f9380402c98023864e4c5478849b4521e2470b95d866b23f247bc",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E075_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N32_00_E075_00_HEM.tif"
+     }
+    },
+    "tile": "Copernicus_DSM_COG_10_N32_00_E075_00"
+   },
+   {
+    "files": {
+     "DEM": {
+      "bytes": 41840703,
+      "sha256": "6713f118440ac3760728e25c8f4dbf5953286bea91cfc50fc7a7a6e4939f8389",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E076_00_DEM/Copernicus_DSM_COG_10_N32_00_E076_00_DEM.tif"
+     },
+     "EDM": {
+      "bytes": 1283022,
+      "sha256": "d2b7ab3d2e704acfe798dbded6c73f8effc0e57b1579ee42b6dd2d3a3861832a",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E076_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N32_00_E076_00_EDM.tif"
+     },
+     "FLM": {
+      "bytes": 1800533,
+      "sha256": "c3dc431392044659f40fc57851f1485373d9eebea1183e0899701dfbf1552481",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E076_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N32_00_E076_00_FLM.tif"
+     },
+     "HEM": {
+      "bytes": 31191989,
+      "sha256": "d58e65f3669c73a13e14fcfba3d167ff4c4f71c25f05abeab820a491cb1fe231",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E076_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N32_00_E076_00_HEM.tif"
+     }
+    },
+    "tile": "Copernicus_DSM_COG_10_N32_00_E076_00"
+   },
+   {
+    "files": {
+     "DEM": {
+      "bytes": 40041959,
+      "sha256": "d2861f79c130b6f5fbd619a87f544b8f9abdf2abd21995c01d2614961060c044",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E077_00_DEM/Copernicus_DSM_COG_10_N32_00_E077_00_DEM.tif"
+     },
+     "EDM": {
+      "bytes": 1388263,
+      "sha256": "6f39fb3a589d0f53c6570bc4ae74fe1412b6df79740d64201882fbf008f60a3b",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E077_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N32_00_E077_00_EDM.tif"
+     },
+     "FLM": {
+      "bytes": 1532211,
+      "sha256": "70902f2b981f061bd7ca39efcb497950cb918e03dab3d877536e7c909064645b",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E077_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N32_00_E077_00_FLM.tif"
+     },
+     "HEM": {
+      "bytes": 41907987,
+      "sha256": "e4274a0477eefe5650eaf2e8500418398a70c12deead5451a0ac8527cf9eeb75",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E077_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N32_00_E077_00_HEM.tif"
+     }
+    },
+    "tile": "Copernicus_DSM_COG_10_N32_00_E077_00"
+   },
+   {
+    "files": {
+     "DEM": {
+      "bytes": 38520556,
+      "sha256": "5592a94fb3ea59e81c89ba9134ab5e1993e144c07612e849da86f1cdcbdf3986",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E078_00_DEM/Copernicus_DSM_COG_10_N32_00_E078_00_DEM.tif"
+     },
+     "EDM": {
+      "bytes": 684335,
+      "sha256": "6ea8edfc52555c726ff3b60f0790a9504d55fba09ff273ad0d85df8f75ed9323",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E078_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N32_00_E078_00_EDM.tif"
+     },
+     "FLM": {
+      "bytes": 737982,
+      "sha256": "1040eefa2010ac4fb29de8fc3964238b942b2c7efa51c049a1f3fde0703ad51b",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E078_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N32_00_E078_00_FLM.tif"
+     },
+     "HEM": {
+      "bytes": 49296538,
+      "sha256": "f1039adab148eb960c92ed5f556af0b64c03b3a595cf9d6e90115a4c47a56d48",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E078_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N32_00_E078_00_HEM.tif"
+     }
+    },
+    "tile": "Copernicus_DSM_COG_10_N32_00_E078_00"
+   },
+   {
+    "files": {
+     "DEM": {
+      "bytes": 41695322,
+      "sha256": "98abcae88c38371aac3f7668dadf0a60f4bf313c632bd4938aae6580de4034ee",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E075_00_DEM/Copernicus_DSM_COG_10_N33_00_E075_00_DEM.tif"
+     },
+     "EDM": {
+      "bytes": 1534941,
+      "sha256": "f50381baae5e5ec9126c39e32bb9c9970b85d8ce32f3057369b25e36eabc5750",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E075_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N33_00_E075_00_EDM.tif"
+     },
+     "FLM": {
+      "bytes": 1762118,
+      "sha256": "21b7253708c1eeda540733cb6305cb25088e664db5474403b52aad0a777a058c",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E075_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N33_00_E075_00_FLM.tif"
+     },
+     "HEM": {
+      "bytes": 37931777,
+      "sha256": "1172cf11d877b8bae118a3d126a08260b5164bf02f3b77bfeebf9e20cc465450",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E075_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N33_00_E075_00_HEM.tif"
+     }
+    },
+    "tile": "Copernicus_DSM_COG_10_N33_00_E075_00"
+   },
+   {
+    "files": {
+     "DEM": {
+      "bytes": 40338451,
+      "sha256": "7af00d8c449e3fc725555342335665e07161a755bf9ac1daced16b7d1ed6d03e",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E076_00_DEM/Copernicus_DSM_COG_10_N33_00_E076_00_DEM.tif"
+     },
+     "EDM": {
+      "bytes": 1401317,
+      "sha256": "647e870b462ce6e993943f19cd1b996a477e02162b3d6974ef5cfc5bc9a82f91",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E076_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N33_00_E076_00_EDM.tif"
+     },
+     "FLM": {
+      "bytes": 1665987,
+      "sha256": "85e303d8b397758db817406e2092597aacf9c4c265150538ba091ff22736b512",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E076_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N33_00_E076_00_FLM.tif"
+     },
+     "HEM": {
+      "bytes": 39503054,
+      "sha256": "fef90934dcad137b87220e69e8e5f7af87568613afd5860bf0b8ea3b63a41dc4",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E076_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N33_00_E076_00_HEM.tif"
+     }
+    },
+    "tile": "Copernicus_DSM_COG_10_N33_00_E076_00"
+   },
+   {
+    "files": {
+     "DEM": {
+      "bytes": 39720617,
+      "sha256": "27b314328cba60e7cd427a7388dcc8a7dae7b46db4dfd5c5b04ab176bc1f775e",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E077_00_DEM/Copernicus_DSM_COG_10_N33_00_E077_00_DEM.tif"
+     },
+     "EDM": {
+      "bytes": 1110847,
+      "sha256": "2c1dd389788835b2eb8ce73962b655d9f057110cf4d248d423d214462b04851f",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E077_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N33_00_E077_00_EDM.tif"
+     },
+     "FLM": {
+      "bytes": 1234359,
+      "sha256": "45dfe022dfaeb3dc792da5353b5e5440cbcec6015d4cc95b34e3b374b4011b9b",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E077_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N33_00_E077_00_FLM.tif"
+     },
+     "HEM": {
+      "bytes": 45357931,
+      "sha256": "e3f4c47707e2055ff0727ceef54be49c4c31e679bccd41093efbbca65db3268d",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E077_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N33_00_E077_00_HEM.tif"
+     }
+    },
+    "tile": "Copernicus_DSM_COG_10_N33_00_E077_00"
+   }
+  ],
+  "tools": {
+   "numpy": "2.5.5",
+   "osmium": "4.4.0",
+   "pyproj": "3.8.0",
+   "rasterio": "1.5.2",
+   "scipy": "1.18.1"
+  }
+ },
+ "checks": [
+  {
+   "detail": "1 ring(s), 6472 points",
+   "name": "outline closed",
+   "passed": true
+  },
+  {
+   "detail": "1 part(s) where every cut point reaches every other and back",
+   "name": "one connected network",
+   "passed": true
+  },
+  {
+   "detail": "537 points",
+   "name": "every road piece has a forecast point",
+   "passed": true
+  },
+  {
+   "detail": "112865 records",
+   "name": "every road piece has a terrain record",
+   "passed": true
+  },
+  {
+   "detail": "0 of 112865 road pieces have no height",
+   "name": "few terrain gaps",
+   "passed": true
+  },
+  {
+   "detail": "22155.1 km in all",
+   "name": "lengths are whole positive millimetres",
+   "passed": true
+  },
+  {
+   "detail": "12800.3 km of trunk, primary, secondary and tertiary roads inside, not counting links; about 13300 km expected (-3.8%)",
+   "name": "main roads inside the area as expected",
+   "passed": true
+  }
+ ],
+ "content_digest": "40d3447468bb75c2e9562ce1ef5c9ed08710221e36553b8292494176d7d8621f",
+ "counts": {
+  "cells": 112865,
+  "nodes": 108390,
+  "places": 2137,
+  "points": 537
+ },
+ "files": {
+  "coverage.json": {
+   "bytes": 17628,
+   "content_sha256": "5da86e4811664312a39f4be52ed85676a3eb57322264365a6beeea47433ffed7",
+   "sha256": "5da86e4811664312a39f4be52ed85676a3eb57322264365a6beeea47433ffed7"
+  },
+  "network.json.gz": {
+   "bytes": 8531117,
+   "content_sha256": "2ea532878cb4eef8a1320d4a1fd6aa44d51a434f4286b5c0a36e1be0bb00ef00",
+   "sha256": "3f6370e047322d6f47759da465b01206ca2d1149631a8de270f3c60d005f2e53"
+  },
+  "places.json": {
+   "bytes": 151669,
+   "content_sha256": "677342728a895cf111b7633b41fef7bed5e3e33954b0966308100917e8075a4c",
+   "sha256": "677342728a895cf111b7633b41fef7bed5e3e33954b0966308100917e8075a4c"
+  },
+  "points.json": {
+   "bytes": 483696,
+   "content_sha256": "7f10fde128ef4d8348a2c94df87948a7a31fead7a751d3e7ac5f23e91eb5e730",
+   "sha256": "7f10fde128ef4d8348a2c94df87948a7a31fead7a751d3e7ac5f23e91eb5e730"
+  },
+  "terrain.bin.gz": {
+   "bytes": 13352414,
+   "content_sha256": "1b5110f92f57471f092cce14ed796b12adc0e084dbd62da0e6b6a9325bf18a0d",
+   "sha256": "2b02502161097603115a45e4accf6fe2555a73238be6f70cb151d5838bf7c014"
+  }
+ },
+ "format": "ww.area.v1",
+ "name": "Himachal Pradesh",
+ "revision": 1,
+ "settings": {
+  "forecast": {
+   "batch_points": 50,
+   "grid_deg": 0.1,
+   "max_points_per_minute": 600
+  },
+  "high_road_notice": "This road climbs to {height} m at {place}. High passes can stay closed for months in winter. WinterWay has no official source for this road, so it can't tell you whether it is open. Ask the police or the road authority before you plan this trip.",
+  "limits": {
+   "area_margin_m": 30000,
+   "height_difference_m": 300,
+   "high_road_m": 3000,
+   "max_road_distance_m": 2000,
+   "max_trip_m": 150000,
+   "min_trip_m": 2000,
+   "note_road_distance_m": 500,
+   "return_differs_m": 1000,
+   "return_offset_m": 150,
+   "stored_town_radius_m": 300
+  },
+  "road": {
+   "cell_m": 250,
+   "choice_speeds_kmh": {
+    "primary": 40,
+    "secondary": 33,
+    "tertiary": 25,
+    "trunk": 45
+   },
+   "classes": [
+    "trunk",
+    "primary",
+    "secondary",
+    "tertiary",
+    "trunk_link",
+    "primary_link",
+    "secondary_link",
+    "tertiary_link"
+   ],
+   "label_spacing_m": 3000,
+   "long_tunnel_m": 1000,
+   "max_labels": 8,
+   "nearby_cut_points": 8,
+   "stretch_max_m": 2000,
+   "stretch_min_m": 1000
+  }
+ },
+ "sources": [
+  {
+   "licence": "ODbL 1.0",
+   "name": "OpenStreetMap, Geofabrik extract of India's northern zone",
+   "retrieved": "2026-12-20",
+   "url": "https://download.geofabrik.de/asia/india/northern-zone/northern-zone-261218.osm.pbf"
+  },
+  {
+   "licence": "ODbL 1.0",
+   "name": "OpenStreetMap, Geofabrik extract of India's central zone",
+   "retrieved": "2026-12-20",
+   "url": "https://download.geofabrik.de/asia/india/central-zone/central-zone-261218.osm.pbf"
+  },
+  {
+   "licence": "Copernicus DEM licence, (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA",
+   "name": "Copernicus DEM GLO-30, on the Registry of Open Data on AWS",
+   "retrieved": "2026-12-20",
+   "url": "https://registry.opendata.aws/copernicus-dem/"
+  }
+ ]
+}

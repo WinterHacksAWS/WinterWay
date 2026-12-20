@@ -3,17 +3,54 @@
 Written 19 December 2026 for `main` at `eddef5c`. This is the current plan; older plans are records.
 Update it when a step is finished, and put a link to the proof next to the step.
 
+> **20 December 2026, branch `ww/any-route`.** Some of this page is out of date: the site is live on AWS (E4),
+> the public gate is open (E5) and the forecast runs every 3 hours. See [decisions.md](decisions.md) and
+> [aws-deploy-2026-12-20](evidence/aws-deploy-2026-12-20.md). For trips between any two places (E6), this page is
+> replaced by [ANY_ROUTE_PLAN](ANY_ROUTE_PLAN.md) and [ANY_ROUTE_PRD](ANY_ROUTE_PRD.md).
+
 - New to the project? Read [PROJECT_HANDOFF](PROJECT_HANDOFF.md) first.
 - How to check each step: [CHECKS_AND_AUDITS](CHECKS_AND_AUDITS.md).
+
+## Trips between any two places (E6): what people must do, in order
+
+Built on the branch `ww/any-route` on 20 December 2026, **uncommitted**. Every automatic check is recorded in
+[any-route-final-report](evidence/any-route-final-report.md), and the acceptance tests in
+[CHECKS_AND_AUDITS section 11](CHECKS_AND_AUDITS.md#11-trips-between-any-two-places-e6). Only these steps are left,
+and each needs a person:
+
+1. **Owner: read the change and commit it** on `ww/any-route`, using the grouped commands in the final report,
+   section 6. Nothing goes into `main` or onto AWS before the current version is submitted and the owner says
+   so (AD-2).
+2. **Someone who knows the roads: sign off the 24 known trips** in
+   [area-himachal-roads](evidence/area-himachal-roads.md) (AP-08). The automatic part passes. The Solan to
+   Shimla difference is explained there.
+3. **A person with a real phone, then with a screen reader**, plans a trip on another road with the local
+   preview (AT-03, AT-18; AP-17 and AP-19). The browser tests cover phone-sized screens by emulation only.
+4. **Optional, with the owner's yes to download the Lambda image:** the measurement in the AWS Python 3.13
+   container. The command is in [area-performance](evidence/area-performance.md).
+5. **Owner: approve the text for CLAUDE.md section 8** in
+   [claude-md-section-8-proposal](evidence/claude-md-section-8-proposal.md).
+6. **Release (AP-22), each step with the owner's yes**, as in [ANY_ROUTE_PLAN section 8](ANY_ROUTE_PLAN.md#8-releasing-without-breaking-the-live-site):
+   1. deploy with both gates as they are and `AreaScheduleState=DISABLED`;
+   2. fetch one area forecast;
+   3. measure on AWS (the first road search after a quiet hour is the tightest target);
+   4. turn on the area schedule (AD-11, AD-13);
+   5. deploy the website;
+   6. open `any_route_public`.
+
+   Every deployment passes `ScheduleState=ENABLED`, `AllowedOrigins` and `AlarmTopicArn`. To stop the new part:
+   `AnyRouteRateLimit=0` stops new road searches and new area contexts at once. A trip already open in a browser tab can still be worked out again (`POST /v1/assess` with its `route_key`) until the gate is closed, so close `any_route_public` too.
+7. **After the release (AP-23):** update README, API_REFERENCE and this page to say what is live, with proof,
+   and change the home page and About text, which wait for the gate.
 
 ## Where we are
 
 | Part | State |
 |---|---|
 | Trip engine, API and website | Work on your own computer. Tests pass on GitHub |
-| AWS code and template | Written and tested with stand-ins for AWS. **Never run on AWS** |
-| Public website | **Doesn't exist** |
-| Public release gate | **Closed.** The public API refuses every trip |
+| AWS code and template | Deployed on 20 December: stacks `winterway` and `winterway-web` in `ap-southeast-2` |
+| Public website | Live on a Lambda function URL (E4). It still serves the build of `4fa0345`, before the Daylight design |
+| Public release gate | **Open** since 20 December (E5). Every result shows the exposure notice first |
 | Winter exposure grades | Not possible now. No evidence for any threshold (decision D1). Every result says so |
 | Stored forecast | **Out of date** since about 3:55 am on 19 December, so the website shows trip times but no temperature, rain or snowfall. After 20 December, 20:30 it refuses every departure |
 | Fog camera | Part of the website since 19 December, at `/fog-camera/`. Never tried on a real phone |

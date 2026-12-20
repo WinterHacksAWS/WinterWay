@@ -37,7 +37,10 @@ function readPage() {
 
 export type Page = ReturnType<typeof readPage>;
 export function stretchLink(id: string, plan: Plan) {
-  const params = new URLSearchParams({ ...plan, stay: String(plan.stay) });
+  // E6: a trip on another road is not put in the address, only the stretch. The trip stays in the tab's storage.
+  if (plan.route) return "#/stretch/" + encodeURIComponent(id);
+  const { from, to, date, time, stay } = plan;
+  const params = new URLSearchParams({ from, to, date, time, stay: String(stay) });
   return "#/stretch/" + encodeURIComponent(id) + "?" + params;
 }
 

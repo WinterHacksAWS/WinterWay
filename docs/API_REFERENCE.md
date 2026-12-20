@@ -6,6 +6,11 @@ summarises it and states what is implemented.
 
 ## Implementation status
 
+> **20 December 2026.** Since this page was written the API is deployed and the public gate is open
+> (decisions E4 and E5, proof: [aws-deploy-2026-12-20](evidence/aws-deploy-2026-12-20.md)). The section
+> [Trips on other roads (E6)](#trips-on-other-roads-e6-not-live) describes operations that exist only on the
+> branch `ww/any-route` and are **not live**.
+
 `backend/api/handler.py` answers the HTTP operations without a web framework. Two things use it:
 
 - `scripts/local_api.py` serves it on your computer with FastAPI.
@@ -115,6 +120,59 @@ unexpected failure (500). Those bodies hold only `message` and
 `correlation_id`, so a client must not assume a `code`. The details of a 500
 are logged under its `correlation_id` and never sent. Adding a code is a
 contract change for the owner.
+
+## Trips on other roads (E6, not live)
+
+Built on the branch `ww/any-route`, uncommitted on 20 December 2026. Spec: [ANY_ROUTE_PRD](ANY_ROUTE_PRD.md)
+section 9. Nothing of it is deployed. It has its own gate, `any_route_public` in `config/release_gates.json`,
+which is **closed**: with it closed, both new operations answer `503 AREA_UNAVAILABLE`, `GET /v1/context`
+has no `capabilities.any_route`, and the website shows today's planner. The local preview
+(`python -m scripts.local_api`) skips the gates, as it does for the stored road, and offers the feature
+when `data/areas` holds a built area.
+
+| Operation | Python entry point | Status |
+|---|---|---|
+| `POST /v1/routes` | `backend.api.area_context.routes_public` | Built and tested; not live |
+| `POST /v1/context` | `backend.api.area_context.load_area_public` | Built and tested; not live |
+| `POST /v1/assess` with `route_key` | as above, with the area context | Built and tested; not live |
+
+**`POST /v1/routes`** (`RoutesRequest`): `schema_version`, `mode` (`LIVE` only), `origin` and `destination`,
+each `{"lon": …, "lat": …}`. The answer (`RoutesResponse`) has the area's ID and version, a `RoutePlacement` for
+each end (where it meets the road, how far away, the nearest named place, whether that is over 500 m), and one
+or two `RouteOption`s. Each option has a `route_key`, its length, roads, highest point and where it is,
+passes, tunnel length, how far the way back differs, the high-road notice (over 3,000 m), whether it is
+selected, and its line. When a road climbs over 3,000 m and a lower one exists, both are offered and the lower
+one is selected. The positions sent are used to answer and then forgotten: they are not logged or stored,
+and no error message repeats them.
+
+**`POST /v1/context`** (`AreaContextRequest`): `schema_version`, `mode`, `route_key`. A replay answers
+`503 REPLAY_UNAVAILABLE`: there is no replay for other roads. The answer is a
+`ContextResponse` for that road, with `route_summary` (`RouteSummary`), its stretches, waypoints and weather points.
+Its `context_id` changes with the road, the area version and the area forecast.
+
+**`POST /v1/assess`** takes an optional `route_key`. With it, the trip is worked out on that road by the same
+engine and rules as the stored road, at the same 28 km/h, shown beside the times. Without it, the answer
+for Shimla–Narkanda is exactly as before (`tests/test_pilot_unchanged.py`).
+
+New error codes:
+
+| Code | HTTP | When |
+|---|---|---|
+| `OUTSIDE_AREA` | 422 | A chosen place is outside the area's outline |
+| `NO_ROAD_NEARBY` | 422 | A chosen place is over 2 km from a main road. The message offers the nearest road |
+| `NO_ROUTE_FOUND` | 422 | No road joins the two places within the area |
+| `TRIP_LENGTH_UNSUPPORTED` | 422 | The road is under 2 km or over 150 km one way (AD-4). The message gives its length |
+| `AREA_UNAVAILABLE` | 503 | The gate is closed, or the area data is missing or damaged. The stored trip still works |
+
+A `route_key` from an older area version gives `409 CONTEXT_CHANGED`, and so does a trip whose `context_id`
+is no longer current, as today. The website then finds the road again, once.
+
+Limits (PRD section 11, measured on one computer in [area-performance](evidence/area-performance.md)):
+road searches 1 a second in bursts of 3 (`AnyRouteRateLimit`; 0 switches off only this feature's two new
+operations); a trip
+result for a 150 km road in 3 s and under 100 KB compressed (measured: 0.4 s and 36 KB).
+
+`AnyRouteRateLimit=0` stops new road searches and new area contexts at once. A trip already open in a browser tab can still be worked out again (`POST /v1/assess` with its `route_key`) until the gate is closed, so close `any_route_public` too.
 
 ## Differences on AWS
 

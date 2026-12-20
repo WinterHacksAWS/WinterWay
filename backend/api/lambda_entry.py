@@ -35,6 +35,13 @@ so LIVE answers 503 WEATHER_UNAVAILABLE through the existing code instead of
 serving a forecast the pipeline no longer stands behind. Replay requests are
 unaffected.
 
+Trips on other roads (E6). The bundled data/areas is linked into the data folder, not copied, so a
+cold start for Shimla–Narkanda does no extra work; the area itself is read only by the first request that
+needs it (backend/api/area_context.py). The area forecast is fetched only for a request that needs weather
+on an area road (POST /v1/context, or POST /v1/assess with a route key), from the area's own pointer
+(AREA#<area>#POINTER), checked the same way, into <WW_CACHE_DIR>/data/area-forecasts/<area>/. An area
+context reports the area forecast's update status, not the five-point one.
+
 Environment:
 
     WW_BUCKET, WW_TABLE   as for ingestion (required for LIVE data)
@@ -58,18 +65,24 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 
+from backend.io import area_snapshot
 from backend.io.aws_store import S3DynamoStore
-from backend.io.open_meteo import CONFIG
+from backend.io.open_meteo import CONFIG, WeatherError
 from backend.io.store import IngestionStore, Pointer, StoreError
+from backend.jobs.area_ingest import area_health, read_stored_bytes
 from backend.jobs.ingest import live_health, object_keys
 
+from . import gates
 from .contract import validator
 from .handler import MAX_BODY_BYTES, handle
 
 DEFAULT_STATIC_DATA = "/var/task/data"
 DEFAULT_CACHE_DIR = "/tmp/winterway"
 STATIC_FOLDERS = ("route", "terrain", "evidence", "replay")  # Never "live".
+LINKED_FOLDERS = ("areas",)  # Read-only and large: linked, not copied (E6).
 _FOLDER = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
+_AREA_FOLDER = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
+LOGGED_PATHS = ("/v1/context", "/v1/assess", "/v1/routes")
 _HEADERS = {"Content-Type": "application/json", "Cache-Control": "no-store"}
 _HEALTH = validator("LivePipelineHealth")
 MIN_GZIP_BYTES = 1024  # Smaller replies fit in one packet; compressing them gains nothing.
@@ -84,6 +97,9 @@ class _Container:
         self.root: Path | None = None
         self.active_sha: str | None = None
         self.store: IngestionStore | None = None
+        self.area_store: IngestionStore | None = None
+        self.area_sha: str | None = None
+        self.area: tuple[str, str] | None = None  # (area id, area version), from the pinned manifest
 
 
 _container = _Container()
@@ -106,6 +122,7 @@ def respond(
     environ: Mapping[str, str] = os.environ,
     store: IngestionStore | None = None,
     now: datetime | None = None,
+    area_store: IngestionStore | None = None,
 ) -> dict:
     """The handler with injectable dependencies, for tests. Never raises."""
     logging.getLogger("winterway").setLevel(environ.get("WW_LOG_LEVEL", "INFO").upper())
@@ -121,10 +138,16 @@ def respond(
                                   "field": None, "allowed_values": None, "correlation_id": f"err-{uuid.uuid4().hex}"}
         else:
             root = prepare_data(environ, store)
+            area_weather = _needs_area_weather(method, path, body)
+            if area_weather:
+                prepare_area_forecast(environ, area_store)
             query = event.get("queryStringParameters") or {}
             status, reply = handle(method, path, query if isinstance(query, Mapping) else {}, body, root, now=now)
             if path == "/v1/context" and status == 200 and reply.get("mode") == "LIVE":
-                reply = _with_live_health(reply, _container.store, now or datetime.now(UTC))
+                if area_weather:
+                    reply = _with_area_health(reply, now or datetime.now(UTC))
+                else:
+                    reply = _with_live_health(reply, _container.store, now or datetime.now(UTC))
     except Exception as error:  # Anything unexpected in the adapter itself: same safe shape as handle()'s 500.
         # The type only: an exception's text could carry AWS or request details.
         log.error(json.dumps({"event": "adapter_error", "request_id": request_id, "error": type(error).__name__}))
@@ -155,6 +178,94 @@ def _with_live_health(reply: dict, store: IngestionStore, now: datetime) -> dict
         log.warning(json.dumps({"event": "live_health_unavailable", "code": "SNAPSHOT_MISMATCH"}))
         return reply
     return reply | {"live_pipeline_health": health}
+
+
+def _with_area_health(reply: dict, now: datetime) -> dict:
+    """An area context with the area forecast's own update status, or exactly as it was."""
+    state = _container
+    try:
+        health = area_health(state.area_store, now, state.area[1])
+        _HEALTH.validate(health)
+    except Exception as error:
+        code = error.code if isinstance(error, StoreError) else type(error).__name__
+        log.warning(json.dumps({"event": "area_health_unavailable", "code": code}))
+        return reply
+    if health["snapshot_id"] != reply.get("snapshot_id"):
+        log.warning(json.dumps({"event": "area_health_unavailable", "code": "SNAPSHOT_MISMATCH"}))
+        return reply
+    return reply | {"live_pipeline_health": health}
+
+
+def _needs_area_weather(method: str, path: str, body: bytes) -> bool:
+    """Whether this request will build an area context. Only those fetch the area forecast, and only with
+    the any-route gate open: with it closed the request is refused anyway, so nothing is read (AP-21)."""
+    if method != "POST" or path not in ("/v1/context", "/v1/assess"):
+        return False
+    if not gates.any_route_allowed():
+        return False
+    if path == "/v1/context":
+        return True
+    try:
+        request = json.loads(body)
+    except ValueError:
+        return False
+    return isinstance(request, dict) and isinstance(request.get("route_key"), str)
+
+
+def prepare_area_forecast(environ: Mapping[str, str], area_store: IngestionStore | None = None) -> None:
+    """The area's published forecast in place, or none. Checked like the five-point one; never raises."""
+    state = _container
+    try:
+        area_id, version = state.area or _pinned_area(state.root)
+        state.area = (area_id, version)
+    except (OSError, ValueError, KeyError, TypeError):
+        log.warning(json.dumps({"event": "area_forecast_unavailable", "code": "AREA_UNAVAILABLE"}))
+        return
+    root = state.root / area_snapshot.FOLDER / area_id
+    root.mkdir(parents=True, exist_ok=True)
+    try:
+        store = area_store or state.area_store or S3DynamoStore.for_area(area_id, environ)
+        state.area_store = store
+        pointer = store.read_pointer()
+        if pointer is None:
+            return _withdraw_area(root, "NO_ACTIVE_SNAPSHOT")
+        if (pointer.model_id != CONFIG["live"]["model"] or not isinstance(pointer.folder, str)
+                or not _AREA_FOLDER.match(pointer.folder) or not pointer.folder.startswith(f"{version}/")):
+            return _withdraw_area(root, "POINTER_NOT_FOR_THIS_AREA")
+        if pointer.manifest_sha256 == state.area_sha and (root / "current.json").is_file():
+            return None
+        raw, manifest, payloads = read_stored_bytes(store, area_id, pointer.folder, pointer.manifest_sha256)
+        local = pointer.folder.split("/", 1)[1]  # Without the area version, already checked: keeps paths short
+        folder = root / local
+        folder.mkdir(parents=True, exist_ok=True)
+        for entry, payload in zip(manifest["batches"], payloads):
+            _write_atomically(folder / entry["file"], payload)
+        _write_atomically(folder / "manifest.json", raw)  # Last, and exactly as stored
+    except StoreError as error:
+        return _withdraw_area(root, error.code)
+    except (WeatherError, ValueError, KeyError, TypeError):
+        return _withdraw_area(root, "SNAPSHOT_CORRUPT")
+    _write_atomically(root / "current.json", json.dumps(
+        {"folder": local, "manifest_sha256": pointer.manifest_sha256}, indent=2).encode() + b"\n")
+    state.area_sha = pointer.manifest_sha256
+    _prune(root, keep=local)  # Keep /tmp small: only the active area forecast stays.
+    log.info(json.dumps({"event": "area_snapshot_activated", "snapshot_id": pointer.snapshot_id, "slot_id": pointer.slot_id}))
+    return None
+
+
+def _pinned_area(root: Path) -> tuple[str, str]:
+    pointer = json.loads((root / "areas" / "current.json").read_text(encoding="utf-8"))
+    raw = (root / "areas" / pointer["area_version"] / "manifest.json").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != pointer["manifest_sha256"]:
+        raise ValueError("the bundled area's manifest is not the pinned one")
+    manifest = json.loads(raw)
+    return manifest["area_id"], manifest["area_version"]
+
+
+def _withdraw_area(root: Path, code: str) -> None:
+    (root / "current.json").unlink(missing_ok=True)
+    _container.area_sha = None
+    log.warning(json.dumps({"event": "area_forecast_unavailable", "code": code}))
 
 
 # --- Data bundle ------------------------------------------------------------------
@@ -200,6 +311,12 @@ def _copy_static(source: Path, target: Path) -> Path:
     for name in STATIC_FOLDERS:
         if (source / name).is_dir():  # Missing ones give the existing 503 codes on use.
             shutil.copytree(source / name, target / name, dirs_exist_ok=True)
+    for name in LINKED_FOLDERS:
+        if (source / name).is_dir() and not (target / name).exists():
+            try:
+                os.symlink(source / name, target / name, target_is_directory=True)
+            except OSError:  # Where links are not allowed (some Windows set-ups): a copy, made once.
+                shutil.copytree(source / name, target / name)
     return target
 
 
@@ -244,7 +361,7 @@ def _prune(live: Path, keep: str) -> None:
 
 
 def _write_atomically(path: Path, data: bytes) -> None:
-    temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+    temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex[:12]}.tmp")
     temporary.write_bytes(data)
     os.replace(temporary, path)
 
@@ -328,12 +445,12 @@ def _request_id(event: object, context: object) -> str:
 
 
 def _safe_path(event: object) -> str | None:
-    """Only the two known routes are logged by name; anything else is not echoed into logs."""
+    """Only the known routes are logged by name; anything else is not echoed into logs."""
     try:
         path = _method_and_path(event)[1]
     except (KeyError, TypeError, AttributeError):
         return None
-    return path if path in ("/v1/context", "/v1/assess") else "other"
+    return path if path in LOGGED_PATHS else "other"
 
 
 def _proxy(status: int, headers: dict, reply: dict | None) -> dict:

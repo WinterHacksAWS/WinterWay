@@ -1,0 +1,47 @@
+{
+  "format": "ww.areas.v1",
+  "decided": "Owner decisions AD-1 to AD-12 of docs/ANY_ROUTE_PRD.md, accepted on 20 December 2026 (E6). Only the owner changes a limit.",
+  "limits": {
+    "min_trip_m": 2000,
+    "max_trip_m": 150000,
+    "note_road_distance_m": 500,
+    "max_road_distance_m": 2000,
+    "stored_town_radius_m": 300,
+    "high_road_m": 3000,
+    "return_differs_m": 1000,
+    "return_offset_m": 150,
+    "height_difference_m": 300,
+    "area_margin_m": 30000
+  },
+  "high_road_notice": "This road climbs to {height} m at {place}. High passes can stay closed for months in winter. WinterWay has no official source for this road, so it can't tell you whether it is open. Ask the police or the road authority before you plan this trip.",
+  "road": {
+    "classes": ["trunk", "primary", "secondary", "tertiary", "trunk_link", "primary_link", "secondary_link", "tertiary_link"],
+    "choice_speeds_kmh": {"trunk": 45, "primary": 40, "secondary": 33, "tertiary": 25},
+    "cell_m": 250,
+    "stretch_min_m": 1000,
+    "stretch_max_m": 2000,
+    "long_tunnel_m": 1000,
+    "max_labels": 8,
+    "label_spacing_m": 3000,
+    "nearby_cut_points": 8
+  },
+  "forecast": {
+    "grid_deg": 0.1,
+    "batch_points": 50,
+    "max_points_per_minute": 600
+  },
+  "areas": [
+    {
+      "area_id": "himachal",
+      "name": "Himachal Pradesh",
+      "osm_iso_code": "IN-HP",
+      "revision": 1,
+      "expected_inside_main_road_km": 13300,
+      "sources": [
+        {"name": "OpenStreetMap, Geofabrik extract of India's northern zone", "licence": "ODbL 1.0", "url": "https://download.geofabrik.de/asia/india/northern-zone/northern-zone-261218.osm.pbf", "md5": "1a0e9f5375c6dcc6ebe43bcff64fe39d", "bytes": 226026558},
+        {"name": "OpenStreetMap, Geofabrik extract of India's central zone", "licence": "ODbL 1.0", "url": "https://download.geofabrik.de/asia/india/central-zone/central-zone-261218.osm.pbf", "md5": "c05717c21d1ebd4d6d2340364c52ef6a", "bytes": 353550072},
+        {"name": "Copernicus DEM GLO-30, on the Registry of Open Data on AWS", "licence": "Copernicus DEM licence, (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA", "url": "https://registry.opendata.aws/copernicus-dem/"}
+      ]
+    }
+  ]
+}

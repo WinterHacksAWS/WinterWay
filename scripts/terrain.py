@@ -116,3 +116,57 @@ def horizon(
     best = np.where(np.isnan(angle), -90, angle).argmax(axis=1)
     rows = np.arange(len(azimuths))
     return Horizon(azimuths, np.where(broken, np.nan, angle[rows, best]), reach[best])
+
+
+class Mosaic(Surface):
+    """One tile with a border taken from its neighbours, so that 8 km rays cross tile edges (AP-05).
+
+    Positions are measured from the centre tile's own grid, exactly as Surface does for that tile alone,
+    and only then moved by the border, so a position inside the centre tile gives bit for bit the same
+    height as the single-tile reader.
+    """
+
+    def __init__(self, heights: np.ndarray, west: float, north: float, dx: float, dy: float, pad: int):
+        super().__init__(heights, west, north, dx, dy)
+        self.pad = pad
+
+    @classmethod
+    def join(cls, centre: Path, neighbours: dict[tuple[int, int], Path | None], pad: int, reader=None) -> "Mosaic":
+        """`neighbours` maps (row step, column step), each -1, 0 or 1, to a tile path; None for a missing tile.
+
+        A missing neighbour leaves its border missing (NaN), so a ray into it becomes a gap, as before.
+        """
+        reader = reader or Surface.open
+        middle = reader(centre)
+        rows, columns = middle.heights.shape
+        heights = np.full((rows + 2 * pad, columns + 2 * pad), np.nan)
+        for (dr, dc), path in neighbours.items():
+            if path is None:
+                continue
+            tile = middle if (dr, dc) == (0, 0) else reader(path)
+            if tile.heights.shape != (rows, columns) or tile.dx != middle.dx or tile.dy != middle.dy:
+                raise TerrainError(f"{Path(path).name} does not share the centre tile's grid")
+            r0, c0 = pad + dr * rows, pad + dc * columns
+            top, left = max(r0, 0), max(c0, 0)
+            bottom, right = min(r0 + rows, heights.shape[0]), min(c0 + columns, heights.shape[1])
+            heights[top:bottom, left:right] = tile.heights[top - r0:bottom - r0, left - c0:right - c0]
+        return cls(heights, middle.west, middle.north, middle.dx, middle.dy, pad)
+
+    def at(self, lon, lat) -> np.ndarray:
+        x, y = self._grid(lon, lat)
+        p = self.pad
+        rows, columns = self.heights.shape
+        inside = (x >= -p) & (y >= -p) & (x <= columns - 1 - p) & (y <= rows - 1 - p)
+        x, y = np.where(inside, x, 0), np.where(inside, y, 0)
+        c = np.minimum(np.floor(x).astype(int), columns - 2 - p)
+        r = np.minimum(np.floor(y).astype(int), rows - 2 - p)
+        fx, fy = x - c, y - r
+        h = self.heights
+        value = (h[r + p, c + p] * (1 - fx) + h[r + p, c + p + 1] * fx) * (1 - fy) + (
+            h[r + p + 1, c + p] * (1 - fx) + h[r + p + 1, c + p + 1] * fx
+        ) * fy
+        return np.where(inside, value, np.nan)
+
+    def nearest(self, lon, lat) -> np.ndarray:
+        x, y = self._grid(lon, lat)
+        return self.heights[np.rint(y).astype(int) + self.pad, np.rint(x).astype(int) + self.pad]

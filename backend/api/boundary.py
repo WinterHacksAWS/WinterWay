@@ -56,10 +56,8 @@ def assess_public(request: object, context: Context, now: datetime | None = None
     return assess(context, inputs)
 
 
-def parse_request(
-    request: object, context: Context, schema: Draft202012Validator
-) -> TripInputs:
-    """Turn a wire request into domain inputs, or raise ApiError."""
+def parse_errors(request: object, schema: Draft202012Validator) -> None:
+    """Refuse a request that does not fit its contract shape, with a short message (AT-20)."""
     try:
         error = best_match(schema.iter_errors(request))
     except ValueError:  # Python refuses to print integers of thousands of digits.
@@ -71,6 +69,13 @@ def parse_request(
         if len(message) > _MAX_MESSAGE:  # It quotes the input, which may be huge.
             message = message[:_MAX_MESSAGE] + "..."
         raise ApiError(400, "VALIDATION_ERROR", message, field, allowed)
+
+
+def parse_request(
+    request: object, context: Context, schema: Draft202012Validator
+) -> TripInputs:
+    """Turn a wire request into domain inputs, or raise ApiError."""
+    parse_errors(request, schema)
 
     preset = request.get("replay_preset_id")
     if request["mode"] == "LIVE" and preset is not None:

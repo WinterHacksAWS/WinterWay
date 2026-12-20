@@ -38,10 +38,22 @@ def test_definitions_are_those_in_the_assessment():
     assert {**new, **changed} == {name: PROPOSAL["$defs"][name] for name in PROPOSED}
 
 
+# Decision E6 (docs/decisions.md) later added exactly these error codes, at the end, and changed nothing else
+# in the D11 definitions.
+E6_ERROR_CODES = ["OUTSIDE_AREA", "NO_ROAD_NEARBY", "NO_ROUTE_FOUND", "TRIP_LENGTH_UNSUPPORTED", "AREA_UNAVAILABLE"]
+
+
+def approved(name):
+    definition = json.loads(json.dumps(PROPOSAL["$defs"][name]))
+    if name == "ErrorResponse":
+        definition["properties"]["code"]["enum"] += E6_ERROR_CODES
+    return definition
+
+
 def test_the_contract_now_holds_exactly_the_approved_definitions():
-    """M3 stage 1 put the approved D11 definitions into contracts/ww.v1.schema.json."""
+    """M3 stage 1 put the approved D11 definitions into contracts/ww.v1.schema.json; E6 added its error codes."""
     for name in PROPOSED:
-        assert SCHEMA["$defs"][name] == PROPOSAL["$defs"][name], name
+        assert SCHEMA["$defs"][name] == approved(name), name
 
 def test_shared_types_are_the_contract_ones():
     for name, definition in PROPOSAL["$defs"].items():

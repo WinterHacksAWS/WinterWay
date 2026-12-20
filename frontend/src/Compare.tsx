@@ -1,7 +1,7 @@
 // The same stretch going and coming back (PRD 9.2): what the API recorded for each
 // passage, side by side, with plain subtractions. Nothing is graded or explained away.
 import { Fragment, type ReactNode } from "react";
-import type { AssessResponse, Trace, Traversal } from "./contract/ww.v1.ts";
+import type { AssessResponse, Segment, Trace, Traversal } from "./contract/ww.v1.ts";
 import { duration, time, timeOn } from "./format.ts";
 
 const VALUES: [name: string, label: string, unit: string][] = [
@@ -13,7 +13,23 @@ const VALUES: [name: string, label: string, unit: string][] = [
 /** These are totals for an hour, so each says which hour. */
 const HOURLY = ["precipitation", "snowfall"];
 
-interface Row { label: string; going: ReactNode; coming: ReactNode; difference: string | null }
+interface Row { label: string; going: ReactNode; coming: ReactNode; difference: string | null; note?: string }
+
+/** AR-13: a road this much higher or lower than its forecast point is pointed out. Pinned to config/areas.json by a test. */
+export const HEIGHT_NOTE_M = 300;
+
+/** "The road here is 420 m higher than the forecast point." Nothing is corrected (master PRD: diagnostic only). */
+export function heightNote(going: Trace): string | undefined {
+  const by = going.source_point.height_difference_m;
+  if (typeof by !== "number" || Math.abs(by) <= HEIGHT_NOTE_M) return;
+  return `The road here is ${Math.round(Math.abs(by)).toLocaleString("en-IN")} m ${by > 0 ? "higher" : "lower"} than the point the forecast is for, so the air on the road can be ${by > 0 ? "colder" : "warmer"} than these values.`;
+}
+
+/** AR-12: a stretch partly in a tunnel says so beside sun and shade. */
+export function tunnelNote(segment?: Segment): string | undefined {
+  if (!segment?.tunnel_m) return;
+  return `${Math.round(segment.tunnel_m).toLocaleString("en-IN")} m of this stretch is in a tunnel. The weather outside, and sun and shade, don't apply inside it.`;
+}
 
 /** Subtracts the numbers as shown, to one decimal or to none, so the table always adds up. */
 function change(going: number, coming: number, digits: number, unit: string): string {
@@ -63,7 +79,7 @@ function Sameness({ weather, conditions }: { weather: Row[]; conditions: Row[] }
   );
 }
 
-export function Compare({ result, going, coming }: { result: AssessResponse; going: Traversal; coming: Traversal }) {
+export function Compare({ result, going, coming, segment }: { result: AssessResponse; going: Traversal; coming: Traversal; segment?: Segment }) {
   const find = (t: Traversal) => result.traces.find((trace) => trace.trace_id === t.trace_id);
   const out = find(going), back = find(coming);
   if (!out || !back) return null; // "Why" says the details are unavailable.
@@ -75,7 +91,10 @@ export function Compare({ result, going, coming }: { result: AssessResponse; goi
     difference: `${duration(minute(coming.passage_utc) - minute(going.passage_utc))} later coming back`,
   };
   const weather = VALUES.map(([name, label, unit]) => value(name, label, unit, out, back, start));
-  const conditions = [...weather, sun(out, back)];
+  // Only on a found road: the stored road's page stays as it is until the owner opens the gate (plan section 1).
+  const found = segment?.section === "AREA_ROAD";
+  weather[0]!.note = found ? heightNote(out) : undefined;
+  const conditions = [...weather, { ...sun(out, back), note: found ? tunnelNote(segment) : undefined }];
   return (
     <div className="compare">
       <table>
@@ -86,6 +105,7 @@ export function Compare({ result, going, coming }: { result: AssessResponse; goi
             <Fragment key={row.label}>
               <tr><th scope="row">{row.label}</th><td>{row.going}</td><td>{row.coming}</td></tr>
               {row.difference && <tr className="difference"><td /><td colSpan={2}>{row.difference}</td></tr>}
+              {row.note && <tr className="rowNote"><td /><td colSpan={2}>{row.note}</td></tr>}
             </Fragment>
           ))}
         </tbody>

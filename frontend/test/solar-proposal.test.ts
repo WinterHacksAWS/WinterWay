@@ -67,11 +67,16 @@ test("ThresholdTest input names and reasons are the approved ones (N1 to N4)", (
   }
 });
 
-test("the contract file holds exactly the approved D11 definitions", () => {
+// Decision E6 (docs/decisions.md) later added exactly these error codes, at the end, and nothing else.
+const E6_ERROR_CODES = ["OUTSIDE_AREA", "NO_ROAD_NEARBY", "NO_ROUTE_FOUND", "TRIP_LENGTH_UNSUPPORTED", "AREA_UNAVAILABLE"];
+
+test("the contract file holds exactly the approved D11 definitions, with E6's error codes", () => {
   const { $defs } = JSON.parse(readFileSync(new URL("../../contracts/ww.v1.schema.json", import.meta.url), "utf8")) as {
     $defs: Record<string, unknown>;
   };
   for (const name of ["AbsenceReason", "AbsentValue", "SourcePoint", "ThresholdTest", "SolarTerrain", "EvidenceFreshness", "VehicleApplicability", "OfficialRecord", "Trace", "ErrorResponse"]) {
-    assert.deepEqual($defs[name], proposal.$defs[name], name);
+    const expected = structuredClone(proposal.$defs[name]) as { properties?: { code?: { enum: string[] } } };
+    if (name === "ErrorResponse") expected.properties!.code!.enum.push(...E6_ERROR_CODES);
+    assert.deepEqual($defs[name], expected, name);
   }
 });

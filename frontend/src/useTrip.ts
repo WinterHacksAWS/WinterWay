@@ -1,9 +1,25 @@
 // Holds the plan, asks the API about it, and keeps only the newest answer.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { assess, Failure, getContext } from "./api.ts";
-import type { AssessResponse, ContextResponse } from "./contract/ww.v1.ts";
+import { assess, Failure, findRoutes, getAreaContext, getContext } from "./api.ts";
+import type { AssessResponse, ContextResponse, RoutesResponse } from "./contract/ww.v1.ts";
+import type { Spot } from "./places.ts";
 
-export interface Plan { from: string; to: string; date: string; time: string; stay: number }
+/**
+ * E6. A trip on another road: the two chosen places, and the road found between them. key is null until the road
+ * is found; choice keeps a or b when the road is found again (a new area version, or the trip turned round).
+ */
+export interface RoutePick { origin: Spot; destination: Spot; choice: "a" | "b" | null; key: string | null }
+
+/** from and to are stored towns. With route, the trip is on the road found between two places instead. */
+export interface Plan { from: string; to: string; date: string; time: string; stay: number; route?: RoutePick }
+
+const spotsOf = (r: RoutePick) => [r.origin.lon, r.origin.lat, r.destination.lon, r.destination.lat].join();
+
+/** The two ends of a context's road, in the order it runs. */
+export function endsOf(context: ContextResponse): [string, string] {
+  const sorted = [...context.waypoints].sort((a, b) => a.chainage_m - b.chainage_m);
+  return [sorted[0]!.waypoint_id, sorted.at(-1)!.waypoint_id];
+}
 
 const SETTLE_MS = 200; // Dragging the stay slider sends one request, not fifty.
 const HALF_HOUR = 30 * 60_000;
@@ -45,6 +61,11 @@ export function firstPlan(context: ContextResponse, now = Date.now()): Plan {
 // The trip stays for this tab only, so a visit to the fog camera doesn't lose it.
 const KEPT = "winterway.trip";
 
+/** Whether this tab holds a trip on another road, so a stretch link without the trip in it can still be shown. */
+export function keptRoute(): boolean {
+  return !!recall()?.route;
+}
+
 /** The trip chosen earlier in this tab, unless its departure has passed. */
 function recall(): Plan | null {
   try {
@@ -60,8 +81,15 @@ function keep(plan: Plan) {
 const asFailure = (error: unknown) => (error instanceof Failure ? error : new Failure("Something went wrong. Try again later."));
 
 export function useTrip(linked?: Plan, pause = false) {
-  const [context, setContext] = useState<ContextResponse | null>(null);
+  const [base, setContext] = useState<ContextResponse | null>(null); // The stored road's context
   const [plan, setPlan] = useState<Plan | null>(recall);
+  const [found, setFound] = useState<{ spots: string; answer: RoutesResponse } | null>(null);
+  const [area, setArea] = useState<ContextResponse | null>(null); // The context of the road found, for plan.route.key
+  const route = plan?.route;
+  const areaKey = area?.route_summary?.facts.route_key ?? null;
+  // The context the trip is planned in: the stored road's, or the found road's once it has arrived.
+  const context = route ? (route.key && areaKey === route.key ? area : null) : base;
+  const relinked = useRef(false); // A road key refused as old has been looked up again once.
   const [result, setResult] = useState<AssessResponse | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [busy, setBusy] = useState(true);
@@ -71,15 +99,18 @@ export function useTrip(linked?: Plan, pause = false) {
 
   // A fragment may request a different trip. Check only choices offered by
   // this context. The server still decides time coverage and validity.
-  const invalidLink = !!(linked && context && (
-    !context.local_dates.includes(linked.date) ||
-    ![linked.from, linked.to].every(id => context.waypoints.some(w => w.waypoint_id === id))
+  const invalidLink = !!(linked && base && (
+    !base.local_dates.includes(linked.date) ||
+    ![linked.from, linked.to].every(id => base.waypoints.some(w => w.waypoint_id === id))
   ));
-  const replacement = context && linked && !invalidLink && (!plan || linked.from !== plan.from ||
+  const replacement = base && linked && !invalidLink && (!plan || !!plan.route || linked.from !== plan.from ||
     linked.to !== plan.to || linked.date !== plan.date || linked.time !== plan.time ||
     linked.stay !== plan.stay) ? linked : null;
 
-  const load = useCallback(() => { setFailure(null); setBusy(true); setAttempt((n) => n + 1); }, []);
+  // Everything is asked again: the stored context, then the road and its context, then the trip.
+  const load = useCallback(() => {
+    setFailure(null); setBusy(true); setFound(null); setArea(null); setAttempt((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     const cancel = new AbortController();
@@ -102,21 +133,95 @@ export function useTrip(linked?: Plan, pause = false) {
     return () => cancel.abort();
   }, [attempt]);
 
+  // E6. The road between the two chosen places, asked again only when a place changes or everything is reloaded.
+  const spots = route ? spotsOf(route) : null;
+  const known = !!(route && found?.spots === spots);
   useEffect(() => {
-    if (!context || !plan) return;
+    if (!base || !route || pause) return;
+    if (known) {
+      if (!route.key) choose(found!.answer); // The same places again: the road already found is used.
+      return;
+    }
+    if (!base.capabilities?.any_route) {
+      // A road kept in this tab from before, with other roads not offered now: no position is sent (AT-21).
+      setResult(null); setBusy(false);
+      setFailure(new Failure("Trips on other roads aren't available right now.", { code: "AREA_UNAVAILABLE" }));
+      return;
+    }
+    const cancel = new AbortController();
+    setBusy(true); setResult(null); setFailure(null);
+    findRoutes([route.origin.lon, route.origin.lat], [route.destination.lon, route.destination.lat], cancel.signal).then(
+      (answer) => {
+        if (cancel.signal.aborted) return;
+        setFound({ spots: spots!, answer });
+        choose(answer);
+      },
+      (error: unknown) => {
+        if (cancel.signal.aborted) return;
+        setResult(null); setArea(null); setFailure(asFailure(error)); setBusy(false); // Never leave old times on screen.
+      },
+    );
+    return () => cancel.abort();
+  }, [base, spots, known, route?.key, pause, attempt]); // route.choice is read when the road is asked for; it alone asks nothing
+
+  /** The road to plan on: the one chosen before (a or b) if it is still offered, else the one the server selects. */
+  function choose(answer: RoutesResponse) {
+    setPlan((old) => {
+      if (!old?.route || spotsOf(old.route) !== spots) return old; // The places changed meanwhile.
+      const option = answer.options.find((o) => o.choice === old.route!.choice) ?? answer.options.find((o) => o.selected) ?? answer.options[0];
+      if (old.route.key === option.route_key) return old;
+      const next = { ...old, route: { ...old.route, key: option.route_key, choice: option.choice } };
+      keep(next);
+      return next;
+    });
+  }
+
+  // E6. The context of the road found, when its key changes.
+  const key = route?.key ?? null;
+  useEffect(() => {
+    if (!base || !key || pause || areaKey === key) return;
+    if (!base.capabilities?.any_route) return; // Other roads not offered: no key is sent (AT-21); the road effect says why.
+    const cancel = new AbortController();
+    setBusy(true); setResult(null); setFailure(null);
+    getAreaContext(key, cancel.signal).then(
+      (loaded) => {
+        if (cancel.signal.aborted) return;
+        relinked.current = false;
+        setArea(loaded);
+      },
+      (error: unknown) => {
+        if (cancel.signal.aborted) return;
+        const why = asFailure(error);
+        if (why.code === "CONTEXT_CHANGED" && !relinked.current) {
+          relinked.current = true; // The area was rebuilt since the road was found: find it again, once.
+          setFound(null);
+          setPlan((old) => (old?.route ? { ...old, route: { ...old.route, key: null } } : old));
+          return;
+        }
+        setResult(null); setFailure(why); setBusy(false);
+      },
+    );
+    return () => cancel.abort();
+  }, [base, key, areaKey, pause, attempt]);
+
+  useEffect(() => {
+    if (!base || !plan) return;
     if (pause || invalidLink) { setResult(null); setBusy(false); return; }
     if (replacement) {
       setResult(null); setFailure(null); setBusy(true); setPlan(replacement); return;
     }
+    if (!context) return; // The road or its context is still being found.
     if (!plan.time || offeredDays(context).length === 0) { setResult(null); setFailure(null); setBusy(false); return; }
     const cancel = new AbortController(); // A newer plan cancels this one, so a late answer is never shown.
     setBusy(true);
+    const [first, last] = plan.route ? endsOf(context) : [plan.from, plan.to];
     const timer = setTimeout(() => {
       assess({
         schema_version: "ww.v1", context_id: context.context_id, mode: "LIVE",
-        origin_waypoint_id: plan.from, destination_waypoint_id: plan.to,
+        origin_waypoint_id: first, destination_waypoint_id: last,
         travel_date_local: plan.date, departure_time_local: plan.time, timezone: "Asia/Kolkata",
         stay_minutes: plan.stay, vehicle_class: "UNSPECIFIED", selected_delay_min: 0,
+        ...(plan.route && { route_key: plan.route.key }),
       }, cancel.signal).then(
         (answer) => {
           if (cancel.signal.aborted) return;
@@ -139,9 +244,19 @@ export function useTrip(linked?: Plan, pause = false) {
       );
     }, SETTLE_MS);
     return () => { clearTimeout(timer); cancel.abort(); };
-  }, [context, plan, load, replacement, invalidLink, pause]);
+  }, [base, context, plan, load, replacement, invalidLink, pause]);
 
-  const change = useCallback((next: Plan) => { setRechecked(false); keep(next); setPlan(next); }, []);
+  const change = useCallback((next: Plan) => {
+    setRechecked(false); keep(next); setPlan(next);
+    if (!next.route) setArea(null);
+  }, []);
 
-  return { context, plan, setPlan: change, result, failure, busy: busy || !!replacement, load, invalidLink, rechecked };
+  return {
+    /** The context of the trip on screen: the stored road's, or the found road's. Null while it is being found. */
+    context: context ?? (route ? null : base),
+    base,
+    /** The roads found between the two chosen places (E6). */
+    routes: route && found?.spots === spots ? found.answer : null,
+    plan, setPlan: change, result, failure, busy: busy || !!replacement, load, invalidLink, rechecked,
+  };
 }

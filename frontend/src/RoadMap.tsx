@@ -64,6 +64,7 @@ function geometry({ context, ids, selected, access }: Props) {
 }
 
 function towns(view: MapLibre, c: ContextResponse) {
+  const last = c.waypoints.reduce((a, w) => (w.chainage_m > a.chainage_m ? w : a), c.waypoints[0]!);
   for (const w of c.waypoints) {
     const start = c.segments.find((s) => s.start_chainage_m === w.chainage_m);
     const point =
@@ -72,7 +73,8 @@ function towns(view: MapLibre, c: ContextResponse) {
     const element = document.createElement("span");
     element.className = "town";
     element.textContent = w.name;
-    const end = w.waypoint_id === "NARKANDA",
+    // The road's last place is labelled to its left, so the label stays on the map. Dhalli sits above the stored road.
+    const end = w === last,
       north = w.waypoint_id === "DHALLI";
     new Marker({
       element,

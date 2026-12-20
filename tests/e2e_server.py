@@ -1,10 +1,12 @@
-"""The real local API for the browser tests: python -m tests.e2e_server <live|closed|public> <port>
+"""The real local API for the browser tests: python -m tests.e2e_server <live|closed|public|area> <port>
 
 Uses the stored forecast with the clock fixed half an hour after it was fetched,
 so the tests give the same answer on any day. `closed` adds a made-up closure and
 a made-up restriction to a temporary copy of the data. `public` answers as the public API with the release gate
 closed, whatever config/release_gates.json says: the owner opened it on 20 December 2026 (decision E5), and the
-closed case must stay tested. Never shipped.
+closed case must stay tested. `area` (E6) adds the tiny MADE-UP area of tests/fixtures/tiny_area as data/areas, with
+an INVENTED area forecast fetched at the stored forecast's time, and serves the area's place list and coverage at
+/areas/ as the website's own address does in production (the preview forwards /areas here). Never shipped.
 """
 
 import shutil
@@ -14,6 +16,8 @@ from datetime import timedelta
 from pathlib import Path
 
 import uvicorn
+from starlette.routing import Mount
+from starlette.staticfiles import StaticFiles
 
 from backend.api import gates
 from backend.api.context import load_context, packaged_rules
@@ -40,7 +44,24 @@ def main(scenario: str, port: int) -> None:
             closed = {"exposure_not_assessed_public": {"open": False, "frontend_disclosure_verified": False}}
             gates.load_json = lambda *a: closed
         app = create_app(data, preview=scenario != "public", clock=lambda: fetched + timedelta(minutes=30))
+        if scenario == "area":
+            site = add_area(data, Path(name) / "site", fetched)
+            app.router.routes.insert(0, Mount("/areas", StaticFiles(directory=site)))  # Before the API's catch-all route
         uvicorn.run(app, host="127.0.0.1", port=port, proxy_headers=False, log_level="warning")
+
+
+def add_area(data: Path, site: Path, fetched) -> Path:
+    """The tiny made-up area and an invented forecast for it; returns the folder of its website files."""
+    from backend.io.area_asset import BROWSER_FILES, current_area, load_settings
+    from tests.area_testing import FIXTURE, publish_invented_forecast
+
+    shutil.copytree(FIXTURE, data / "areas")
+    area = current_area(data / "areas", tuple(load_settings()["road"]["classes"]))
+    publish_invented_forecast(data, area, fetched)
+    (site / area.version).mkdir(parents=True)
+    for name in BROWSER_FILES:  # Only what the website loads, as in frontend/public/areas/
+        shutil.copyfile(data / "areas" / area.version / name, site / area.version / name)
+    return site
 
 
 if __name__ == "__main__":
