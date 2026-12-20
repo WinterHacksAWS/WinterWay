@@ -47,6 +47,10 @@ export function App() {
     if (active) start(true);
   }, [active]);
   const pause = (!started && !active) || page.name === "invalid";
+  // The map's code is large, so it is fetched while the trip is worked out, not after it.
+  useEffect(() => {
+    if (home) import("./RoadMap.tsx").catch(() => {}); // Where it is drawn, a failure shows the road's outline instead.
+  }, [home]);
   const { context, base, routes, plan, result, setPlan, load, busy, failure, invalidLink, rechecked } = useTrip(
     linked,
     pause,

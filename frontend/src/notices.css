@@ -75,7 +75,6 @@
 .rnFoot,
 .rnFoot a,
 #rnHelp,
-#sampleToggle,
 .rnFilter,
 .rnEmpty,
 .rnTag {
@@ -96,43 +95,6 @@
   background: none;
   color: inherit;
   font-weight: 450;
-}
-#sampleToggle {
-  min-height: 44px;
-  gap: 14px;
-  font-size: 15px;
-}
-#sampleToggle i {
-  display: flex;
-  align-items: center;
-  width: 41px;
-  height: 23px;
-  padding: 3px;
-  border: 1px solid #52647a;
-  border-radius: 15px;
-  background: #27384b;
-  transition: background 0.2s;
-}
-#sampleToggle i::after {
-  content: "";
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: var(--ink);
-  transition: transform 0.18s;
-}
-#sampleToggle[aria-checked="true"] i {
-  background: var(--gold);
-  border-color: var(--gold);
-}
-#sampleToggle[aria-checked="true"] i::after {
-  background: var(--navy);
-  transform: translateX(18px);
-}
-#rnFake {
-  margin-top: 6px;
-  color: var(--gold);
-  font-size: 15px;
 }
 
 /* The road as a line of towns; each stretch between two is a button that narrows the list. */
@@ -276,8 +238,7 @@
   stroke-width: 1.5;
 }
 #rnHelp:hover,
-.rnFoot a:hover,
-#sampleToggle:hover {
+.rnFoot a:hover {
   color: var(--gold);
 }
 #rnTips {
@@ -512,18 +473,6 @@
   .rnHead h2 {
     font-size: 21px;
   }
-  #sampleToggle {
-    gap: 9px;
-    font-size: 13px;
-  }
-  #sampleToggle i {
-    width: 35px;
-    height: 21px;
-    padding: 2px;
-  }
-  #sampleToggle[aria-checked="true"] i::after {
-    transform: translateX(14px);
-  }
   .rnLine {
     height: 108px;
     margin: 5px 8px 6px;
@@ -639,7 +588,6 @@
     grid-area: 1 / 3 / 3 / 4;
     width: 18px;
   }
-  #rnFake,
   .rnExtra,
   #rnTips {
     font-size: 14px;
@@ -665,16 +613,11 @@
   .rnRecord summary strong {
     font-size: 14px;
   }
-  #sampleToggle {
-    gap: 6px;
-    font-size: 12px;
-  }
   #rnHelp svg {
     display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #sampleToggle i::after,
   .rnRecord summary svg {
     transition: none;
   }
@@ -687,7 +630,6 @@
   }
   .rnLine,
   .rnBar,
-  #sampleToggle,
   .rnFoot {
     display: none;
   }

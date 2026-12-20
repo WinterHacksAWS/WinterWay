@@ -1,32 +1,26 @@
 # WinterWay
 
+**[Open WinterWay](https://j4wjg4iosnitsibmcuhe53rus40asuxl.lambda-url.ap-southeast-2.on.aws/)**
+
 Plans a round trip on the Shimla–Narkanda road: when you pass each stretch going
-out and coming back. It is designed to compare modelled winter exposure too, but
-exposure is not assessed yet. Official road access is reported separately. WinterWay does not detect ice, measure road conditions or
-certify that travel is safe.
+out and coming back, what the forecast says for that hour, and what changes if you leave later or
+stay longer. Official road access is reported separately. WinterWay does not detect ice, measure road
+conditions or certify that travel is safe.
 
-**Status (20 December 2026, commit `de0fdc8`):**
+**Status (20 December 2026):**
 
-- **Live on AWS** in `ap-southeast-2`: the API, the 3-hourly forecast schedule and the
-  website on a Lambda function URL (decision E4). Proof: [aws-deploy-2026-12-20](docs/evidence/aws-deploy-2026-12-20.md).
-- **The public release gate is open** (decision E5), so anyone can plan a trip. Every result
-  starts with the "Winter exposure not assessed" notice.
-- **Winter exposure is not assessed.** No scientifically defensible thresholds
-  exist (decision D1), so every exposure grade is `UNKNOWN`. M3 is closed under an
-  approved exception (E3), not as compliant with the PRD.
-- **Works on your own computer too:** the engine, the API and the website, with the
-  real road, terrain and a stored forecast.
+- **Live on AWS** in `ap-southeast-2`: the API, a forecast fetched every 3 hours and the website, on a
+  Lambda function URL (decision E4). Anyone can plan a trip (E5).
+  Proof: [aws-deploy-2026-12-20](docs/evidence/aws-deploy-2026-12-20.md).
+- **Winter exposure is graded by one prototype rule** (decision E7): a stretch is Moderate when the forecast
+  shows snowfall in the hour you pass it, and Lower otherwise. The rule is the owner's and has not been
+  checked against real road conditions. Ice, frost, snow lying on the road and closures are not assessed, and every result says so.
+- **We found no public feed of official road status**, so road access is shown as unverified, never as open.
 - **The fog camera** is the website's second page, at `/fog-camera/`. It is experimental,
   not in the PRD, and never changes a trip result.
-- **Trips between any two places** in Himachal Pradesh are built on the branch `ww/any-route`
-  (decision E6): [ANY_ROUTE_PRD](docs/ANY_ROUTE_PRD.md), [ANY_ROUTE_PLAN](docs/ANY_ROUTE_PLAN.md).
-  Their automatic tests pass on one computer, with the results in
-  [any-route-final-report](docs/evidence/any-route-final-report.md). **Nothing of it is live, committed or
-  deployed.** It has its own gate, `any_route_public`, which is closed. A person still has to check the
-  roads, try a real phone and a screen reader, and the owner has to approve each release step.
-  On your computer, `python -m scripts.local_api` with `npm run dev` finds roads between any two places.
-  A trip result on those roads needs an area forecast, which only the scheduled function fetches. That
-  function is not switched on, so until then the result is `WEATHER_UNAVAILABLE`.
+- **Trips between any two places** in Himachal Pradesh (decision E6) are in the code and switched off for the public
+  by their own gate, `any_route_public`: [ANY_ROUTE_PRD](docs/ANY_ROUTE_PRD.md), [final report](docs/evidence/any-route-final-report.md).
+- **Next:** [weather levels and more live data](docs/WEATHER_LEVELS_PLAN.md), planned and not built.
 
 New here? Read [PROJECT_HANDOFF](docs/PROJECT_HANDOFF.md), then
 [NEXT_STEPS](docs/NEXT_STEPS.md).
@@ -41,7 +35,8 @@ New here? Read [PROJECT_HANDOFF](docs/PROJECT_HANDOFF.md), then
 | [docs/AWS_INGESTION_HANDOFF.md](docs/AWS_INGESTION_HANDOFF.md) | The detailed AWS design |
 | [frontend/fog-camera/README.md](frontend/fog-camera/README.md) | The fog camera: how to run it, what was measured, its limits |
 | [docs/evidence/project-status-and-prd-gap-audit.md](docs/evidence/project-status-and-prd-gap-audit.md) | Every PRD requirement and its status |
-| [docs/decisions.md](docs/decisions.md) | Decisions and owner exceptions D1, E1 to E6 |
+| [docs/decisions.md](docs/decisions.md) | Decisions and owner exceptions D1, E1 to E7 |
+| [docs/WEATHER_LEVELS_PLAN.md](docs/WEATHER_LEVELS_PLAN.md) and [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) | Planned next: High, Medium and Low weather levels, a date and hour grid, official alerts. Not built |
 | [docs/ANY_ROUTE_PRD.md](docs/ANY_ROUTE_PRD.md) and [docs/ANY_ROUTE_PLAN.md](docs/ANY_ROUTE_PLAN.md) | Trips between any two places (E6): what to build and how. Not live |
 | [docs/SUBMISSION.md](docs/SUBMISSION.md) | Write-up, video script and checklist |
 | [docs/evidence/m6-test-report.md](docs/evidence/m6-test-report.md) | What was tested, and what was not |
@@ -65,7 +60,7 @@ Older plans and audits are kept as records. If one disagrees with the documents 
 | `frontend/` | The website: the trip planner (React, Vite, MapLibre), the TypeScript types generated from the schema, and browser tests |
 | `frontend/fog-camera/` | The website's fog camera page, with its tests |
 | `scripts/` | Offline data preparation, source checks, the local API, the Lambda bundle, research (`scripts/research/`) |
-| `config/` | Corridor, weather source, the approved rule-free rules file, approved hashes, release gates |
+| `config/` | Corridor, weather source, the approved exposure rule, approved hashes, release gates |
 | `data/` | Versioned route, terrain, replay, official notices, the live forecast and the research dataset. Downloads go to `data/raw/`, which is ignored |
 | `tests/` | Tests and the artificial journey, never shipped |
 | `docs/` | Decisions, route versioning and evidence |
@@ -88,8 +83,8 @@ npm test
 To use the website, run `python -m scripts.local_api` in one terminal and
 `npm run dev` (in `frontend/`) in another, then open <http://localhost:5173>. The links at the
 top lead to the trip planner and the fog camera. The first start downloads the camera's two models (24 MB).
-The stored forecast has been out of date since about 3:55 am on 19 December, and covers
-departures only until 20 December, 20:30 India time. The site says so.
+On your own computer the site uses the stored forecast of 20 December, 2:52 pm India time, which covers departures for
+48 hours. After that, store a new one with `python -m scripts.refresh_forecast`.
 
 Without the `gis` extra the route builder and terrain tests are skipped. The
 engine, stored data and everything that will run in Lambda do not need it.

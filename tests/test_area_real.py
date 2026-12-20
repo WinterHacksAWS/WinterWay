@@ -100,13 +100,16 @@ def test_a_road_to_rohtang_pass_carries_the_notice(index):
     assert "can't tell you whether it is open" in option["high_road_notice"]
 
 
-def test_jalori_pass_has_no_lower_road_within_150_km(index):
-    """AT-09: Banjar to Ani crosses Jalori Galu (OSM alt_name "Jalori Pass"); every other road is far longer."""
+def test_jalori_pass_is_offered_beside_the_lower_road_which_is_selected(index):
+    """AT-09, AR-08: Banjar to Ani crosses Jalori Galu (OSM alt_name "Jalori Pass") in 70 km. The lower road is
+    203 km, so it can be offered only since the owner raised the trip limit from 150 to 1,000 km (AD-4, 20 December)."""
     found = find_routes(index, at(index, "Banjar"), at(index, "Ani"))
-    assert [o["choice"] for o in found["options"]] == ["a"]
-    option = found["options"][0]
-    assert option["high_road"] and [p["name"] for p in option["passes"]] == ["Jalori Galu"]
-    assert option["highest_point_place"] == "Jalori Galu"
+    assert [(o["choice"], o["selected"]) for o in found["options"]] == [("b", True), ("a", False)]
+    lower, over = found["options"]
+    assert not lower["high_road"] and lower["high_road_notice"] is None and lower["highest_point_m"] < 3_000
+    assert 195 < lower["length_m"] / 1000 < 210 and 68 < over["length_m"] / 1000 < 72
+    assert over["high_road"] and [p["name"] for p in over["passes"]] == ["Jalori Galu"]
+    assert over["highest_point_place"] == "Jalori Galu" and over["high_road_notice"]
 
 
 def test_the_way_back_differs_from_mandi_but_not_from_shimla(index):

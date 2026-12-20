@@ -49,10 +49,10 @@ and each needs a person:
 |---|---|
 | Trip engine, API and website | Work on your own computer. Tests pass on GitHub |
 | AWS code and template | Deployed on 20 December: stacks `winterway` and `winterway-web` in `ap-southeast-2` |
-| Public website | Live on a Lambda function URL (E4). It still serves the build of `4fa0345`, before the Daylight design |
-| Public release gate | **Open** since 20 December (E5). Every result shows the exposure notice first |
-| Winter exposure grades | Not possible now. No evidence for any threshold (decision D1). Every result says so |
-| Stored forecast | **Out of date** since about 3:55 am on 19 December, so the website shows trip times but no temperature, rain or snowfall. After 20 December, 20:30 it refuses every departure |
+| Public website | [Live](https://j4wjg4iosnitsibmcuhe53rus40asuxl.lambda-url.ap-southeast-2.on.aws/) on a Lambda function URL (E4) |
+| Public release gate | **Open** since 20 December (E5) |
+| Winter exposure grades | One prototype rule, forecast snowfall (E7). High, Medium and Low levels are planned: [WEATHER_LEVELS_PLAN](WEATHER_LEVELS_PLAN.md) |
+| Forecast | The live site fetches a new one every 3 hours. The copy stored for local use is from 20 December, 2:52 pm |
 | Fog camera | Part of the website since 19 December, at `/fog-camera/`. Never tried on a real phone |
 
 ## Deadlines (India time, from the PRD)

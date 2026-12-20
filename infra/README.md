@@ -1,7 +1,7 @@
 # WinterWay infrastructure (AWS SAM)
 
 `template.yaml` defines the whole AWS side of WinterWay: forecast ingestion, storage and the core API.
-**Nothing is deployed.** The template validates and builds locally. Deploying, and every live forecast fetch, need the owner's approval (`docs/decisions.md`).
+**Deployed since 20 December 2026** as the stacks `winterway` and `winterway-web` ([evidence](../docs/evidence/aws-deploy-2026-12-20.md)). Every new deployment needs the owner's approval (`docs/decisions.md`) and must pass `ScheduleState`, `AllowedOrigins` and `AlarmTopicArn`: a parameter left out returns to its default.
 
 Design and decisions: [`docs/AWS_INGESTION_HANDOFF.md`](../docs/AWS_INGESTION_HANDOFF.md), §17 for this template. Team status, continuation plan and open decisions: [`docs/AWS_TEAM_HANDOVER.md`](../docs/AWS_TEAM_HANDOVER.md).
 

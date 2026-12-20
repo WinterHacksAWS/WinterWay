@@ -84,10 +84,8 @@ export function paintSun(map: MapView, solar: ReturnType<typeof sun>) {
   set("footprints", "fill-color", dark ? "#435774" : "#b7b4a8");
   set("footprints", "fill-outline-color", dark ? "#283d55" : "#a39f92");
   set("structures", "fill-extrusion-color", dark ? "#637897" : "#fff9ec");
-  const route = dark ? "#49d5ff" : "#004eff";
-  set("drive", "line-color", route);
-  set("casing", "line-color", dark ? "#07152e" : "#fff");
-  set("via", "circle-stroke-color", route);
+  // Never the road of the trip ("drive"): its colours are the API's grades and official access, day and night alike.
+  set("via", "circle-stroke-color", dark ? "#f2f4f4" : "#07152e");
   set("via", "circle-color", dark ? "#0f1d33" : "#fff");
   const light = [Math.round(bearing), Math.round(Math.max(0, h)), dark].join("/");
   if (previous.get("3d") !== light) {

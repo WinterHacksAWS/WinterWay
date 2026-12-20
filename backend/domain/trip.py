@@ -268,5 +268,4 @@ def exposure_at(
         reason = "WEATHER_NOT_FRESH"
     if reason is None:
         return context.exposure(segment, passage)
-    place = context.place_evidence(segment, passage) if context.place_evidence else {}
-    return Exposure(Tier.UNKNOWN, missing=(reason,), **place)
+    return Exposure(Tier.UNKNOWN, missing=(reason,))

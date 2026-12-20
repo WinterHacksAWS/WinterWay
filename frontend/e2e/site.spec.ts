@@ -230,10 +230,11 @@ test("the fog camera is one click away, and the trip is still there afterwards",
 });
 
 test("the home page is the front door and its buttons open the real features", async ({ page }) => {
-  // The home page is 3.8 MB and is loaded again after each of the five features: on CI that took more than 30 seconds.
+  // The home page draws its road in 3D and is loaded again after each of the five features: slow on CI.
   test.setTimeout(120_000);
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
+  page.on("response", (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
   await page.context().route(/^https:/, (route) => route.abort());
   const assessed: string[] = [];
   page.on("request", (r) => { if (r.url().endsWith("/v1/assess")) assessed.push(r.url()); });
@@ -242,6 +243,9 @@ test("the home page is the front door and its buttons open the real features", a
     await expect(page).toHaveURL(/\/home\.html$/);
   }
   await expect(page.getByRole("heading", { level: 1, name: /Shimla\s*to\s*Narkanda/ })).toBeVisible();
+  // The build gives its pictures and fonts files of their own (home-page.ts), and the scene still draws with them.
+  expect(await page.evaluate(() => document.documentElement.outerHTML.includes(";base64,"))).toBe(false);
+  await expect(page.locator("#world")).toHaveClass(/ready/, { timeout: 30_000 });
   await expect(page.locator("#links [data-open]")).toHaveCount(5);
   await expect(page.locator('#links [data-open="sources"]')).toHaveCount(0); // The owner took Data & sources off the list.
   expect(assessed).toEqual([]); // Nothing is assessed until the planner is opened.
@@ -287,7 +291,7 @@ test("the planner's header is the fog camera's header", async ({ page }) => {
   expect(planner.pages).toEqual(["Home", "Trip planner", "Fog camera", "Road notices"]);
 });
 
-test("road notices list the trip's own notices, and sample ones only when asked, marked as made up", async ({ page }) => {
+test("road notices list the trip's own notices and nothing else", async ({ page }) => {
   const { problems } = await open(page, PORTS.closed);
   let assessed = 0;
   page.on("request", (r) => { if (r.url().endsWith("/v1/assess")) assessed++; });
@@ -299,20 +303,15 @@ test("road notices list the trip's own notices, and sample ones only when asked,
   await expect(records.filter({ hasText: "Shimla – Dhalli" })).toContainText("Closed");
   await records.filter({ hasText: "Shimla – Dhalli" }).locator("summary").click();
   await expect(records.filter({ hasText: "Shimla – Dhalli" })).toContainText("Blocks it");
-  await expect(page.locator("#rnFake")).toHaveCount(0);
   const before = assessed;
 
-  const sample = page.getByRole("switch", { name: "Sample notices" });
-  await expect(sample).toHaveAttribute("aria-checked", "false"); // Off until asked for.
-  await sample.click();
-  await expect(page.getByText("Fictional examples only. Do not use these notices for travel.")).toBeVisible();
-  await expect(records).toHaveCount(3);
-  for (const record of await records.all()) await expect(record).toContainText(/DEMO-0\d/);
   await page.getByLabel("Road stretch").selectOption({ label: "Kufri – Fagu" });
-  await expect(records).toHaveCount(1);
-  await sample.click();
+  await expect(records).toHaveCount(0);
+  await expect(page.getByText("No official notice covers this stretch, so its access is unverified.")).toBeVisible();
+  await page.getByRole("button", { name: "All stretches" }).click();
   await expect(records).toHaveCount(2);
-  expect(assessed).toBe(before); // Samples never touch the trip.
+  await expect(page.getByText(/sample|fictional/i)).toHaveCount(0);
+  expect(assessed).toBe(before); // Reading the notices never asks for the trip again.
   expect(problems).toEqual([]);
 });
 
@@ -457,6 +456,34 @@ test("the trip can be planned and explored with the keyboard alone", async ({ pa
   await page.getByRole("button", { name: "Next stretch" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.locator(".stretch .fine").first()).toContainText("Stretch 2 of 40");
+});
+
+/** How many pixels of the map have this colour, from a picture of it: what a traveller sees, not what the code asked for. */
+async function painted(page: Page, colour: string) {
+  const picture = (await page.locator(".canvasHost").screenshot()).toString("base64");
+  return page.evaluate(async ([data, name]) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+    const canvas = new OffscreenCanvas(image.width, image.height), draw = canvas.getContext("2d")!;
+    draw.drawImage(image, 0, 0);
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name!).trim();
+    const want = [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16));
+    const { data: seen } = draw.getImageData(0, 0, image.width, image.height);
+    let count = 0;
+    for (let i = 0; i < seen.length; i += 4) if (want.every((v, k) => Math.abs(seen[i + k]! - v) <= 12)) count++;
+    return count;
+  }, [picture, colour]);
+}
+
+test("the map draws the road in the colours of its key: grades, and an official closure in its own colour", async ({ page }) => {
+  await open(page, PORTS.closed);
+  await show(page, "Map");
+  await expect(page.locator(".position")).toBeAttached(); // The road and the sun are drawn.
+  // Winter exposure first: no snowfall in the stored forecast, so every stretch is Lower.
+  await expect.poll(() => painted(page, "--tier-low")).toBeGreaterThan(200);
+  expect(await painted(page, "--closed")).toBe(0); // A grade never shows access.
+  await page.getByRole("button", { name: "Road access", exact: true }).click();
+  await expect.poll(() => painted(page, "--closed")).toBeGreaterThan(20);
+  expect(await painted(page, "--tier-low")).toBe(0); // And access never shows a grade.
 });
 
 test("blocked external tiles leave the full road, attribution and flat map available", async ({page})=>{

@@ -181,7 +181,7 @@ for (const [from, to, label, road] of [
     await expect(page.getByRole("heading", { name: OUTCOME }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: new RegExp(`${start} to ${end} and back`) })).toBeVisible();
     await expect(times(page)).toHaveCount(4);
-    await expect(page.getByText(/steady 28 km\/h/)).toBeVisible();
+    await expect(page.getByText(/^Estimated at a steady 28 km\/h/)).toBeVisible();
     // Official access stays unverified without an official source.
     await expect(page.getByText(/unverified/i).first()).toBeVisible();
     // The weather of a stretch, both ways, and why it has its grade.
@@ -194,7 +194,9 @@ for (const [from, to, label, road] of [
     const facts = page.locator(".plannerView").getByRole("region", { name: "Road found" }); // Not the closed sheet's
     await expect(facts.getByText(/km each way/)).toBeVisible();
     await expect(facts.getByText(road).first()).toBeVisible();
-    await expect(page.getByText(new RegExp(`Distance along the road from ${start}`))).toBeVisible();
+    const axes = page.getByText(new RegExp(`Distance along the road from ${start}`));
+    await expect(axes).toHaveCount(2); // Winter exposure and official access each have their own strips.
+    for (const axis of await axes.all()) await expect(axis).toBeVisible();
     await expect(page.locator("#atlas")).toBeAttached();
     // The stretch page: its real road name, not NH-5.
     const stretch = await page.evaluate(() => {
@@ -243,6 +245,14 @@ test("the PDF of a trip on a found road names that road and carries its facts an
   await expect(sheet.getByText(/Road found with: MADE-UP test area/).first()).toBeVisible(); // The area's own sources
   await expect(sheet.getByText(/area tiny-r1-6867148135f6\.$/)).toBeVisible(); // AR-20: the area version is on the printed plan
   await expect(page.locator(".plannerView")).toBeHidden();
+  // Every town's name is inside the map, the last one too.
+  const [map, names] = [(await sheet.locator(".sheetMap").boundingBox())!, await sheet.locator(".sheetMap text").all()];
+  expect(names).toHaveLength(3);
+  for (const name of names) {
+    const box = (await name.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(map.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(map.x + map.width);
+  }
   expect(pages(await page.pdf({ path: info.outputPath("found-road.pdf"), preferCSSPageSize: true, printBackground: true }))).toBe(2);
 });
 

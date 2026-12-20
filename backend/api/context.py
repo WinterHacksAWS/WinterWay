@@ -8,12 +8,12 @@ different data.
 import copy
 import hashlib
 import json
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 
-from backend.domain.c1 import NOT_ASSESSED, Ruleset, evaluate, load_rules, readings_at
+from backend.domain.c1 import NOT_ASSESSED, SHADE_INPUTS, Ruleset, evaluate, load_rules, readings_at
 from backend.domain.models import (
     EXPOSURE_NOT_ASSESSED_NOTICE,
     ENGINE_VERSION,
@@ -187,10 +187,13 @@ def _assemble(
             {"source_point": sources[segment.segment_id], "solar_terrain": sunlight(segment.segment_id, passage)}
         )
 
+    # Shade takes most of an assessment's time, and one answer tests up to about 30 trips. So it is worked out here
+    # only for rules that use it; assess.py adds it to the traces of the chosen trip (PRD 8.6).
+    uses_shade = not set(SHADE_INPUTS).isdisjoint(rules.required_inputs + rules.optional_inputs)
+
     def exposure(segment, passage):
-        found = place_evidence(segment, passage)
-        point = weather[mapping.point_of[segment.segment_id]]
-        return replace(evaluate(rules, readings_at(point, passage, found["solar_terrain"])), **found)
+        light = sunlight(segment.segment_id, passage) if uses_shade else None
+        return evaluate(rules, readings_at(weather[mapping.point_of[segment.segment_id]], passage, light))
 
     cells = len({str(row["returned_lon_lat"]) for row in snapshot["points"]})
     limitations = list(manifest.get("limitations", ()))

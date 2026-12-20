@@ -1,6 +1,5 @@
 // The road notices page, in the owner's design (WinterWay_Road_Notices.html).
-// The real list is the official notices the API returned for your trip. "Sample notices" swaps in three
-// made-up ones, marked as fictional everywhere they appear. They never reach the trip or the planner.
+// The list is the official notices the API returned for your trip, and nothing else.
 import { useState, type ReactNode } from "react";
 import type { ContextResponse, OfficialRecord, RecordKind } from "./contract/ww.v1.ts";
 import type { TripProps } from "./Journey.tsx";
@@ -31,13 +30,6 @@ const SIGNAL: Record<RecordKind, [Signal, string]> = {
 };
 const RANK: Record<RecordKind, number> = { CLOSED: 3, RESTRICTED: 2, OPEN: 1 };
 
-// Fictional, as the design has them. Section 0 is the first town to the second.
-const SAMPLES = [
-  { i: 2, kind: "CLOSED", direction: "Both directions", issued: "8:15 am", when: "8:30 am until further notice", why: "Snow clearance near Fagu. The stretch is closed to all vehicles.", reference: "DEMO-03" },
-  { i: 4, kind: "RESTRICTED", direction: "Towards Narkanda", issued: "7:40 am", when: "8:00 am to 1:00 pm", why: "Only vehicles fitted with snow chains may pass towards Narkanda. Access towards Shimla is unverified.", reference: "DEMO-02" },
-  { i: 0, kind: "OPEN", direction: "Both directions", issued: "6:50 am", when: "7:00 am", why: "The earlier closure has been lifted for all vehicles. This notice gives no information about the road surface.", reference: "DEMO-01" },
-] as const;
-
 /** The stretches between towns a notice covers, by its road segments. */
 function sectionsOf(r: OfficialRecord, c: ContextResponse) {
   const last = c.waypoints.length - 2;
@@ -51,15 +43,11 @@ function sectionsOf(r: OfficialRecord, c: ContextResponse) {
 }
 
 export function RoadNotices({ trip, context: c, warning }: TripProps & { warning: ReactNode }) {
-  const [sample, setSample] = useState(false);
   const [section, setSection] = useState(-1);
   const [tips, setTips] = useState(false);
   const towns = c.waypoints;
   const name = (i: number) => `${towns[i]!.name} – ${towns[i + 1]!.name}`;
-  // One list for both: the API's notices, or the fictional ones.
-  const items = sample
-    ? SAMPLES.map((s) => ({ key: s.reference, sections: [s.i] as number[], kind: s.kind as RecordKind, sample: s, record: undefined }))
-    : trip.official_records.map((r) => ({ key: r.record_id, sections: sectionsOf(r, c), kind: r.kind, sample: undefined, record: r }));
+  const items = trip.official_records.map((r) => ({ key: r.record_id, sections: sectionsOf(r, c), kind: r.kind, record: r }));
   const strongest = (i: number) =>
     items.filter((n) => n.sections.includes(i)).sort((a, b) => RANK[b.kind] - RANK[a.kind])[0];
   const shown = items.filter((n) => section < 0 || n.sections.includes(section));
@@ -70,25 +58,7 @@ export function RoadNotices({ trip, context: c, warning }: TripProps & { warning
       {warning}
       <div className="rnHead">
         <h2>Route overview</h2>
-        <button
-          type="button"
-          id="sampleToggle"
-          role="switch"
-          aria-checked={sample}
-          aria-describedby="rnExplanation"
-          onClick={() => {
-            setSample(!sample);
-            reset();
-          }}
-        >
-          <span>Sample notices</span>
-          <i />
-        </button>
-        <span id="rnExplanation" hidden>
-          Show fictional examples only. Your plan stays the same.
-        </span>
       </div>
-      {sample && <p id="rnFake">Fictional examples only. Do not use these notices for travel.</p>}
       <div className="rnLine" role="group" aria-label="Filter by stretch">
         {towns.map((w, i) => {
           const left = (i / (towns.length - 1)) * 100 + "%";
@@ -144,14 +114,14 @@ export function RoadNotices({ trip, context: c, warning }: TripProps & { warning
         </p>
         <p>
           Dashed lines mean access is unverified. Select a section of the line or use the stretch menu to narrow
-          the list. Sample notices never change your trip plan.
+          the list.
         </p>
       </div>
       <div id="rnResults" aria-live="polite">
         {shown.length > 0 ? (
           <>
             <div className="rnDate">
-              {sample ? "Sample notices, fictional" : `Official notices for your trip on ${day(start)}`}
+              Official notices for your trip on {day(start)}
             </div>
             {shown.map((n) => {
               const [signal, tag] = SIGNAL[n.kind];
@@ -162,24 +132,16 @@ export function RoadNotices({ trip, context: c, warning }: TripProps & { warning
                     <span className="rnTag">{tag}</span>
                     <strong>
                       {n.sections.map(name).join(", ")}
-                      {r && provenanceNote(r)}
+                      {provenanceNote(r)}
                     </strong>
-                    <span className="rnWay">{r ? directionOf(r, c) : n.sample!.direction}</span>
-                    <span className="rnIssued">Issued {r ? timeOn(r.published_utc, start) : n.sample!.issued}</span>
+                    <span className="rnWay">{directionOf(r, c)}</span>
+                    <span className="rnIssued">Issued {timeOn(r.published_utc, start)}</span>
                     <svg viewBox="0 0 20 20" aria-hidden="true">
                       <path d="M3 10h14M10 3v14" />
                     </svg>
                   </summary>
                   <div className="rnExtra">
-                    {r ? (
-                      <RecordDetail r={r} trip={trip} context={c} />
-                    ) : (
-                      <>
-                        <p>{n.sample!.why}</p>
-                        <p>Applies from {n.sample!.when}</p>
-                        <p>Fictional road office (sample {n.sample!.reference})</p>
-                      </>
-                    )}
+                    <RecordDetail r={r} trip={trip} context={c} />
                   </div>
                 </details>
               );
@@ -194,11 +156,9 @@ export function RoadNotices({ trip, context: c, warning }: TripProps & { warning
             <div>
               <h3>Road access unverified</h3>
               <p>
-                {sample
-                  ? "No sample notice covers this stretch. Its status is unknown."
-                  : section >= 0 && items.length
-                    ? "No official notice covers this stretch, so its access is unverified."
-                    : "No official notices were supplied for this trip. Check with local authorities before you leave and again before you head back."}
+                {section >= 0 && items.length
+                  ? "No official notice covers this stretch, so its access is unverified."
+                  : "No official notices were supplied for this trip. Check with local authorities before you leave and again before you head back."}
               </p>
             </div>
             {section >= 0 ? (

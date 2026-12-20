@@ -3,6 +3,9 @@
 The onboarding document for a developer continuing WinterWay. Updated
 19 December 2026 for commit `eddef5c`; where something is not built or not proven, it says so.
 
+> **Out of date in parts.** Since 20 December 2026 WinterWay is live on AWS (E4), open to the public (E5) and grades
+> exposure with one snowfall rule (E7). The [README](../README.md) has the current status, and [decisions](decisions.md) wins.
+
 - **What to do next:** [NEXT_STEPS](NEXT_STEPS.md)
 - **What to check, and how:** [CHECKS_AND_AUDITS](CHECKS_AND_AUDITS.md)
 - **Status of each PRD requirement:** [gap audit](evidence/project-status-and-prd-gap-audit.md)

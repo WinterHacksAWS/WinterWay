@@ -13,6 +13,7 @@ export default defineConfig({
   forbidOnly: true,
   reporter: "list",
   timeout: 30_000,
+  expect: { timeout: 10_000 }, // Four servers and several browsers start together, which is slow on CI.
   use: { ...browser, locale: "en-IN", timezoneId: "America/New_York" }, // Not India, to prove times are.
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], ...browser } },

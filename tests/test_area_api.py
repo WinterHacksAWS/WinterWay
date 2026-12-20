@@ -287,8 +287,12 @@ def test_with_the_gate_closed_other_roads_are_unavailable(data):
     assert "any_route" not in stored["capabilities"]
 
 
-def test_with_the_gate_open_the_stored_trip_only_gains_the_capability(data, gate):
-    """AT-01 with the gate open: the stored answers are the same, apart from capabilities.any_route."""
+def test_with_the_gate_open_the_stored_trip_only_gains_the_capability(data, gate, not_assessed_release):
+    """AT-01 with the gate open: the stored answers are the same, apart from capabilities.any_route.
+
+    The reference answers were recorded under the rule-free release, so they are compared under it (as in
+    tests/test_pilot_unchanged.py): E7 changes the grades on purpose, and E6 must not.
+    """
     from tests.pilot_cases import run
 
     for name, (status, body) in run(data, handle).items():
@@ -337,7 +341,7 @@ def test_no_area_forecast_is_weather_unavailable(tmp_path, gate):
     area_context._index.cache_clear()
 
 
-def test_the_area_context_id_has_the_route_key_and_the_stored_one_is_unchanged(data, gate):
+def test_the_area_context_id_has_the_route_key_and_the_stored_one_is_unchanged(data, gate, not_assessed_release):
     _, found = routes(data, CEDAR, DELTA)
     ids = {context(data, o["route_key"])[1]["context_id"] for o in found["options"]}
     assert len(ids) == 2

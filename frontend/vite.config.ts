@@ -1,6 +1,7 @@
 import react from "@vitejs/plugin-react";
 import type { Connect, Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+import { homePage } from "./home-page.ts";
 
 // The browser gives the fog camera several cores only if its page, its worker and the engine's
 // files all carry these two headers. The trip planner must not get them: they could block its map.
@@ -20,7 +21,7 @@ const fogCameraHeaders: Plugin = {
 
 // This server shows both pages. The fog camera is built by vite.fog.config.ts.
 export default defineConfig({
-  plugins: [react(), fogCameraHeaders],
+  plugins: [react(), fogCameraHeaders, homePage()],
   // The local API: python -m scripts.local_api
   // The browser tests of trips on other roads also forward /areas to their test API, which serves the tiny made-up area.
   // Without WINTERWAY_AREAS (every real build), /areas/ is the site's own folder public/areas/.

@@ -116,3 +116,43 @@ Docker import check, runtime boto3 version check, first scheduled run, release g
 - The Road notices page offers a "Sample notices" switch with invented notices. They are labelled as fictional.
 
 Not checked: a real phone, the PDF download, the fog camera with a camera or photo, Firefox and Safari.
+
+## Third deployment: exposure grades, and fixes (20 December 2026, 18:36–18:38 IST)
+
+- Asked for by the owner in chat: "solve all the bugs and make everything streamlined and then deploy it properly to aws".
+- Source: `main` at `4044fa1` plus the fixes below, committed afterwards. The build marker therefore says "with uncommitted changes".
+- Backend stack `winterway`: 8 resources modified, none added, removed or replaced. Website stack `winterway-web`: only the function's code.
+  `ScheduleState=ENABLED`, `AllowedOrigins`, `AlarmTopicArn` and `AreaScheduleState=DISABLED` passed and kept.
+- New for visitors: winter exposure graded by the snowfall rule (E7). `any_route_public` is still closed.
+
+### Bugs fixed
+
+| Bug | Cause | Fix |
+|---|---|---|
+| The map never showed a grade, a restriction or an official closure in its own colour | The sunlight code repainted the whole road in one blue | It no longer touches the trip's road. A browser test counts the coloured pixels |
+| Each trip took 3.6 times longer once grades were on (0.14 to 0.51 s on one PC) | Hill shade was worked out for all 26 drives compared, though only the chosen trip shows it | Worked out for the chosen trip only. 156 answers, old against new code, are identical |
+| GitHub's checks failed on `main` | Some tests still expected the rule-free release, the 150 km limit and the old page. Slow trips caused the rest | Tests updated; see above |
+| The PDF of a trip on a found road ran to a third page and cut off the last town's name | New text on page 2; the name was always placed to the right | Shorter map there; the name moves to the left at the edge |
+| The home page was 2.4 MB before anything could show | Pictures and fonts were inside the page | The build gives them their own files (`frontend/home-page.ts`). The page is now 234 KB |
+| The home page said it used "archived forecasts" and that exposure isn't assessed | Old text | Corrected |
+| Road notices offered invented sample notices | Part of the design | Removed: only official notices are listed |
+
+### Checks
+
+- Local: 2,318 Python tests passed. One speed test failed only while six ran at once, and passes alone. 32 bundle tests and 66 template and
+  package tests passed, 124 website tests, 94 browser tests and 22 fog camera tests.
+- The new code was run on the forecast stored on AWS before deploying.
+- Live, in a new browser each time, from one connection in India:
+
+| What a visitor waits for | Before | After |
+|---|---|---|
+| Home page title | 2.9 to 3.2 s | 1.3 to 1.7 s |
+| "Plan a trip" from the home page, until the outcome | not measured | 2.4 s |
+| The same, until the road is on the map | not measured | 2.8 s |
+| Planner opened directly, until the road is on the map | 5.7 to 7.8 s | 5.3 to 7.2 s |
+
+- 8 visitors at once: all 32 requests answered, the slowest in 3.1 s, and none refused by Lambda's limit of 10.
+- API: 58 answers, the middle one 81 ms and the slowest 1.1 s, a cold start. All five alarms `OK`.
+- A fifth scheduled forecast run published at 17:29 IST.
+
+Not checked: a real phone, the fog camera with a camera or photo, Firefox and Safari.

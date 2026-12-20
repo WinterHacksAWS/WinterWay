@@ -132,6 +132,9 @@ function RoadOutline({
     const at = townAt(c, t.chainage_m);
     return at ? [{ ...t, xy: place(project(at)), end: t.chainage_m === first || t.chainage_m === last }] : [];
   });
+  // A name goes right of its town, or left of it where it would run past the edge (about 9 px a letter at this size).
+  const beside = (x: number, name: string) =>
+    x + 9 + name.length * 9 > width ? { x: x - 9, textAnchor: "end" as const } : { x: x + 9 };
   return (
     <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
       {lines.map((l, i) => !l.on && <path key={i} d={d(l.points)} className="off" />)}
@@ -140,7 +143,7 @@ function RoadOutline({
         <g key={t.waypoint_id} className={t.end ? "town end" : "town"}>
           <circle cx={t.xy[0]} cy={t.xy[1]} r={t.end ? 5 : 3.2} />
           {labels && (
-            <text x={t.xy[0] + 9} y={t.xy[1] - 7}>
+            <text {...beside(t.xy[0], t.name)} y={t.xy[1] - 7}>
               {t.name}
             </text>
           )}
@@ -349,7 +352,8 @@ export function TripSheet({ context: c, trip: t, plan }: TripProps & { plan?: Dr
             </div>
           </div>
           <div className="sheetMap">
-            <RoadOutline context={c} ids={ids} width={698} height={430} pad={34} labels />
+            {/* Shorter where the found road's facts follow, so that the sheet stays two pages. */}
+            <RoadOutline context={c} ids={ids} width={698} height={facts ? 270 : 430} pad={34} labels />
           </div>
           <p className="sheetNote">
             An outline of the road from the plan's own map data, for when there is no network. Your trip is in

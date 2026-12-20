@@ -6,7 +6,7 @@ plan can never trigger another round of them.
 
 import hashlib
 import json
-from dataclasses import fields
+from dataclasses import fields, replace
 from datetime import datetime, timedelta
 from itertools import groupby
 
@@ -75,6 +75,7 @@ def assess(context: Context, inputs: TripInputs, evaluator: Evaluator | None = N
         adjustment = compare_stays(evaluator, selected, inputs.minimum_stay_min)
         late = overrun(evaluator, selected)
 
+    selected = _with_place(context, selected)
     ids = _Ids(context, inputs)
     plan_id = ids.plan(selected)
     pairs = pair_segments(selected)
@@ -163,6 +164,23 @@ def assess(context: Context, inputs: TripInputs, evaluator: Evaluator | None = N
         "exposure_notice": EXPOSURE_NOT_ASSESSED_NOTICE if not_assessed else None,
         "withheld_fields": list(WITHHELD_WHEN_NOT_ASSESSED) if not_assessed else [],
     }
+
+
+def _with_place(context: Context, trip: Trip) -> Trip:
+    """The chosen trip, with where and in what light each stretch is passed, for its traces.
+
+    The trips it is compared with have no trace, so theirs is never worked out (PRD 8.6).
+    """
+    if context.place_evidence is None:
+        return trip
+
+    def placed(leg: Leg) -> Leg:
+        return replace(leg, traversals=tuple(
+            replace(t, exposure=replace(t.exposure, **context.place_evidence(t.segment, t.passage)))
+            for t in leg.traversals
+        ))
+
+    return replace(trip, outbound=placed(trip.outbound), return_=placed(trip.return_))
 
 
 _OFFICIAL_ISSUES = ("OFFICIAL_BLOCK", "RESTRICTION_UNRESOLVED")

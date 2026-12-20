@@ -165,10 +165,10 @@ export default function RoadMap(props: Props) {
       view.addLayer({
         ...line,
         id: "casing",
-        paint: { "line-width": ["case", ["get", "picked"], 13, 7], "line-color": "#fff" },
+        paint: { "line-width": ["case", ["get", "picked"], 13, 7], "line-color": "#07152e" }, // Dark, so that yellow shows on a pale map
       });
-      // Showing access, a stretch with official evidence takes its access colour and unverified ones keep the
-      // route colour. Showing exposure, every stretch takes the colour of the API's grade for it.
+      // The same colours as the key above the map. Showing access, a stretch with official evidence takes its access
+      // colour and unverified ones keep the route colour. Showing exposure, every stretch takes its grade's colour.
       const colour = (name: string) => getComputedStyle(box).getPropertyValue(name).trim();
       view.addLayer({
         ...line,
