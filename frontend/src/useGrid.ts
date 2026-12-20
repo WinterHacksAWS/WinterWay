@@ -19,15 +19,19 @@ export function useGrid(context: ContextResponse | null, plan: Plan | null, read
   useEffect(() => {
     if (!key || !context || !ready || kept.key === key) return;
     const cancel = new AbortController();
-    Promise.all(
-      offeredDays(context).map(async (date) => ({
-        date,
-        cells: (await matrix({
-          schema_version: "ww.v1", context_id: context.context_id, mode: "LIVE", date_local: date, origin_waypoint_id: from,
-          destination_waypoint_id: to, vehicle_class: "UNSPECIFIED", ...(route && { route_key: route }),
-        }, cancel.signal)).cells as MatrixCell[],
-      })),
-    ).then(
+    // One day after another: the server answers few requests at once, and the trip itself is already on screen.
+    (async () => {
+      const days: DayGrid[] = [];
+      for (const date of offeredDays(context))
+        days.push({
+          date,
+          cells: (await matrix({
+            schema_version: "ww.v1", context_id: context.context_id, mode: "LIVE", date_local: date, origin_waypoint_id: from,
+            destination_waypoint_id: to, vehicle_class: "UNSPECIFIED", ...(route && { route_key: route }),
+          }, cancel.signal)).cells as MatrixCell[],
+        });
+      return days;
+    })().then(
       (days) => { if (!cancel.signal.aborted) keep({ key, grid: { days, failed: false } }); },
       () => { if (!cancel.signal.aborted) keep({ key, grid: { days: null, failed: true } }); },
     );

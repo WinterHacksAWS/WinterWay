@@ -434,6 +434,20 @@ that a pass never looks like a good answer. Grades, statuses and the separate ac
 Approved by the project owner in chat on 20 December 2026: "okey go on with the fix in the fastest manner selecting
 from the highest importance to lowest inportance", after a list that named this message and the missing warning.
 
+### E11. Any two places in Himachal opened to the public (20 December 2026)
+
+**Decision.** `any_route_public` in `config/release_gates.json` is open, the statewide forecast is fetched on AWS, and its
+3-hour schedule is on (`AreaScheduleState=ENABLED`).
+
+**Not met when it was opened.** E6 asked for AT-01 to AT-22 first. The automatic ones pass. Nobody who knows these roads
+has reviewed the routes, and no real phone or screen reader was used.
+
+**To undo.** `AnyRouteRateLimit=0` and `AreaScheduleState=DISABLED` in the stack `winterway` switch off other roads and
+their forecast. Shimla–Narkanda keeps working.
+
+Asked for by the owner in chat on 20 December 2026, after being told that it includes the public switch and the 3-hour
+statewide forecast: "Now time todeploy all of this into AWS".
+
 ## Ownership
 
 Decided by the Project Owner on 17 December 2026.

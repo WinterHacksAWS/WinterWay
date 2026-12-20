@@ -74,10 +74,10 @@ def area_data(tmp_path: Path, forecast: bool = True, fixture: Path = FIXTURE) ->
     return data
 
 
-def open_area_gate(monkeypatch) -> None:
-    """Open the any-route gate for one test only. The file in config/ stays closed."""
+def open_area_gate(monkeypatch, is_open: bool = True) -> None:
+    """Open or close the any-route gate for one test, whatever config/ says (open since E11)."""
     from backend.api import gates
 
     real = gates.load_json("config", "release_gates.json")
-    opened = {**real, "any_route_public": {**real["any_route_public"], "open": True}}
+    opened = {**real, "any_route_public": {**real["any_route_public"], "open": is_open}}
     monkeypatch.setattr(gates, "load_json", lambda *a: opened)

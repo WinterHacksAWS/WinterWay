@@ -276,8 +276,9 @@ def test_a_wrong_route_key_is_refused(data, gate, key):
     assert (code, answer["code"]) == (400, "VALIDATION_ERROR")
 
 
-def test_with_the_gate_closed_other_roads_are_unavailable(data):
-    """AT-21: config/release_gates.json keeps any_route_public closed."""
+def test_with_the_gate_closed_other_roads_are_unavailable(data, monkeypatch):
+    """AT-21: closing any_route_public switches off other roads and only them."""
+    open_area_gate(monkeypatch, False)
     area_context._contexts.clear()
     code, answer = routes(data, AVALON, CEDAR)
     assert code == 503 and answer["code"] == "AREA_UNAVAILABLE"
@@ -475,8 +476,9 @@ def test_a_notice_naming_no_osm_way_is_never_skipped_on_an_area_road(tmp_path, g
     assert code == 503 and answer["code"] == "ROUTE_UNAVAILABLE"
 
 
-def test_the_local_preview_serves_other_roads_with_the_gate_closed_and_the_public_api_does_not(data):
+def test_the_local_preview_serves_other_roads_with_the_gate_closed_and_the_public_api_does_not(data, monkeypatch):
     """scripts/local_api.py, for building the website: the any-route gate in config stays closed."""
+    open_area_gate(monkeypatch, False)
     from fastapi.testclient import TestClient
 
     from scripts.local_api import create_app
