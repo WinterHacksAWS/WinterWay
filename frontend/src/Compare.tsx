@@ -2,7 +2,7 @@
 // passage, side by side, with plain subtractions. Nothing is graded or explained away.
 import { Fragment, type ReactNode } from "react";
 import type { AssessResponse, Trace, Traversal } from "./contract/ww.v1.ts";
-import { duration, time, timeOn } from "./format.ts";
+import { duration, timeOn } from "./format.ts";
 
 const VALUES: [name: string, label: string, unit: string][] = [
   ["temperature_2m", "Air temperature", "°C"],

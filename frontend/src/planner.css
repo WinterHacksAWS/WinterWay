@@ -606,7 +606,9 @@ main.workspace {
 .plannerView .viewport {
   position: absolute;
   inset: 0;
-  height: auto;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--soft);
 }
 
 /* The dock: the light along the drive, and the stretch picked. */
@@ -791,9 +793,6 @@ main.workspace {
   font-weight: 525;
   text-align: right;
   color: #fff;
-}
-.inspector .passes .track {
-  display: none;
 }
 .inspector .arrows {
   flex: none;

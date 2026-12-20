@@ -1,4 +1,3 @@
-import "@fontsource-variable/overpass";
 import "./styles.css";
 import type { Box } from "./boxes.ts";
 import { Clearer, type Picture } from "./clear.ts";
@@ -99,7 +98,7 @@ function mark(now: Box[]) {
   boxes = now;
   pen.clearRect(0, 0, marks.width, marks.height);
   const unit = Math.max(marks.width / (marks.clientWidth || marks.width), 0.5); // One pixel on screen.
-  pen.font = `700 ${15 * unit}px DM, "Overpass Variable", sans-serif`;
+  pen.font = `700 ${15 * unit}px DM, sans-serif`;
   pen.textBaseline = "top";
   for (const { x, y, width, height } of boxes) {
     pen.lineWidth = 5 * unit; pen.strokeStyle = "#071222"; pen.strokeRect(x, y, width, height);

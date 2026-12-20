@@ -19,7 +19,7 @@ Shimla–Narkanda road, going and coming back, and whether an official source sa
 
 **Stop and tell the project owner at once if:**
 
-- any result shows an exposure grade, "safe" or "clear", or a trip appears without the yellow notice;
+- any result shows an exposure grade, "safe" or "clear", or a trip appears without the exposure notice;
 - you find a key, password or token in the repository, a log or a screenshot;
 - AWS shows something you didn't expect to be created, or an unexpected cost;
 - a check needs you to deploy, fetch a new forecast, open the release gate or turn on the schedule. Only the owner approves these.
@@ -124,7 +124,7 @@ notice        Winter exposure has not been assessed. WinterWay has no approved e
 |---|---|---|
 | 2.1 No grades | The output above | 80 times `UNKNOWN`. Never `LOW`, `MODERATE` or `HIGH` |
 | 2.2 Hidden values aren't zero | The `withheld` line | `null` or `[]`. Never `0` |
-| 2.3 The notice comes first | Open the website on a computer and at phone width (375 px) | The yellow "Winter exposure not assessed" box is above the times and visible without scrolling |
+| 2.3 The notice comes first | Open the website on a computer and at phone width (375 px) | The amber "Winter exposure not assessed" card is above the times and visible without scrolling |
 | 2.4 The notice is printed | Press "Print this plan" and look at the preview | The notice and the print time are on the page |
 | 2.5 Road access isn't guessed | Read the road access line | "unverified", and that there is no official confirmation. Never "open" |
 | 2.6 An old forecast is called old | When the forecast is `STALE`, read the line under the times, then open "Why this stretch is not assessed" | "It is out of date", and the weather values say "Not available" |
@@ -266,7 +266,7 @@ computer, forward port 5173, and open `http://localhost:5173/fog-camera/` on the
 
 | Check | How | Pass looks like |
 |---|---|---|
-| 8.1 The warning never goes | Tap the picture to hide the controls, go full screen, switch between camera and photo | The yellow warning stays |
+| 8.1 The warning never goes | Tap the picture to hide the controls, go full screen, switch between camera and photo | The "Never drive by this picture" warning strip stays |
 | 8.2 Nothing found doesn't mean clear | Point it at an empty wall or thick fog | It never says clear, safe or empty road |
 | 8.3 Pictures stay on the device | Open the Network tab, then load a photo and run the camera | No request sends the picture |
 | 8.4 Camera refused | Say no to the camera question | A plain message. Photos still work |

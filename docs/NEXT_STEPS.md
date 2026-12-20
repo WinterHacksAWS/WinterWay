@@ -133,7 +133,7 @@ Needs decision 4. The owner makes this change in a pull request:
 3. Record the decision in [decisions.md](decisions.md).
 4. Build and deploy again. The gate file travels inside the Lambda bundle, so merging alone changes nothing.
 
-**Done when:** the public website shows a trip, with the yellow notice first, for someone who isn't signed in.
+**Done when:** the public website shows a trip, with the exposure notice first, for someone who isn't signed in.
 
 ### Step 5: check the public website
 

@@ -290,7 +290,7 @@ test("road notices list the trip's own notices, and sample ones only when asked,
   await expect(records.filter({ hasText: "Shimla – Dhalli" })).toContainText("Closed");
   await records.filter({ hasText: "Shimla – Dhalli" }).locator("summary").click();
   await expect(records.filter({ hasText: "Shimla – Dhalli" })).toContainText("Blocks it");
-  await expect(page.getByText("Fictional examples only")).toHaveCount(0);
+  await expect(page.locator("#rnFake")).toHaveCount(0);
   const before = assessed;
 
   const sample = page.getByRole("switch", { name: "Sample notices" });
@@ -307,10 +307,9 @@ test("road notices list the trip's own notices, and sample ones only when asked,
   expect(problems).toEqual([]);
 });
 
-/** The site's links are in its header, or in its menu on a narrow screen, on every page. */
+/** The site's links are in its header, or in its menu at 920 px wide or less, on every page. */
 async function siteLink(page: Page, name: string) {
-  const header = page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name, exact: true });
-  if (await header.isVisible()) return header.click();
+  if (page.viewportSize()!.width > 920) return page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name, exact: true }).click();
   await page.locator(".menu summary").click();
   await page.getByRole("navigation", { name: "Menu" }).getByRole("link", { name, exact: true }).click();
 }

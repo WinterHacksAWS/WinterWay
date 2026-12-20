@@ -101,18 +101,11 @@ export function RecordDetail({ r, trip, context }: TripProps & { r: OfficialReco
 export const provenanceNote = (r: OfficialRecord) =>
   r.provenance === "SIMULATED" ? " (simulated, not a real notice)" : r.provenance === "HISTORICAL" ? " (historical)" : "";
 
-export function Records({ trip, context, standalone }: TripProps & { standalone?: boolean }) {
-  if (!trip.official_records.length && !standalone) return null;
+export function Records({ trip, context }: TripProps) {
+  if (!trip.official_records.length) return null;
   return (
     <section className="records">
       <h2>Official notices</h2>
-      {standalone && (
-        <p>
-          Times are in India time.{" "}
-          {trip.official_records.length === 0 &&
-            "No official notices were supplied for this trip. Check the road with local authorities before you leave."}
-        </p>
-      )}
       <ul className="notices">
         {trip.official_records.map((r) => {
           const areas = context.segments

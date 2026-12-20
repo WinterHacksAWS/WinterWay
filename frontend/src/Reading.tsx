@@ -36,7 +36,7 @@ export function About() {
 }
 
 /** What the last forecast update did. It can't tell whether the schedule is on, so it never says so. */
-export function updateStatus({
+function updateStatus({
   status,
   last_successful_ingestion_utc: at,
   last_attempt_utc: tried,

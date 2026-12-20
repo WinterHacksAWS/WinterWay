@@ -28,11 +28,11 @@ A camera works only on `localhost` or over HTTPS.
 ## What it does
 
 - Live camera or photo.
-- Six looks: Light fog, Dense fog, Bright lines, Night boost, Cartoon and Off.
+- Five looks: Light fog, Dense fog, Bright lines, Night boost and Off. (Cartoon was removed: it did nothing for seeing the road.)
 - **Tune:** thirteen sliders, and the choice of object recognition (Automatic, Fast or Careful).
 - **Compare:** drag the line to see the original beside the result.
 - **Mark objects** on or off, full screen, frames a second.
-- Tap the picture to hide the controls. The yellow warning always stays.
+- Tap the picture to hide the controls. The "Never drive by this picture" warning always stays.
 - Remembers the settings, and keeps the screen on while the camera runs, where the browser allows it.
 
 The features and layout follow [Fog Vision](https://fog-vision.netlify.app/), which the

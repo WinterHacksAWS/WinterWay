@@ -69,7 +69,7 @@ while recording, because they change with the forecast.
 | Time | Screen | Say |
 |---|---|---|
 | 0:00–0:15 | First screen | "We want two hours in Narkanda. When will we be on each part of this road on the way home?" |
-| 0:15–0:35 | The yellow notice | "First, what it doesn't know. There are no tested rules for winter exposure, so WinterWay doesn't grade it, and says so before anything else." |
+| 0:15–0:35 | The exposure notice | "First, what it doesn't know. There are no tested rules for winter exposure, so WinterWay doesn't grade it, and says so before anything else." |
 | 0:35–1:00 | Four times, then the two strips | "These are the same stretches going out and coming back, on one road axis, with the time we pass each town." |
 | 1:00–1:20 | Drag the stay slider | "Staying longer moves every return time. The outward trip doesn't change." |
 | 1:20–1:50 | Select a stretch near Matiana, read "Going vs Coming back" | "Same stretch, two times of day. Here is what the model says for each passage and what differs. It describes the air, not the road surface." |

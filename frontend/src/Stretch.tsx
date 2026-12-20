@@ -24,7 +24,6 @@ function legsOf({ trip, ids, selected }: Pick<Props, "trip" | "ids" | "selected"
 export function Inspector({ trip, context, selected, ids, onSelect, inputs, detail }: Props & { detail?: boolean }) {
   const { index, out, legs } = legsOf({ trip, ids, selected });
   const city = context.segments.find((s) => s.segment_id === selected)?.section === "CITY_APPROACH";
-  const axis = [...trip.outbound.traversals].sort((a, b) => a.start_chainage_m - b.start_chainage_m);
   const step = (n: number) => {
     const target = ids[index + n];
     return (
@@ -55,11 +54,6 @@ export function Inspector({ trip, context, selected, ids, onSelect, inputs, deta
           <div key={v.leg}>
             <dt>{i ? "Back" : "Out"}</dt>
             <dd>{timeOn(v.passage_utc, trip.outbound.departure_utc)}</dd>
-            <dd aria-hidden="true" className="track">
-              {axis.map((s) => (
-                <i className={s.segment_id === selected ? "picked" : ""} style={{ flex: s.length_m }} key={s.segment_id} />
-              ))}
-            </dd>
           </div>
         ))}
         <div className="grade">

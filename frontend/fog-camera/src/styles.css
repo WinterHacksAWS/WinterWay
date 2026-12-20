@@ -11,7 +11,7 @@ html {
   --pad: clamp(32px, 7.7vw, 160px);
   background: var(--ink);
   color: var(--paper);
-  font: 500 16px/1.5 DM, "Overpass Variable", Arial, sans-serif;
+  font: 500 16px/1.5 DM, Arial, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
