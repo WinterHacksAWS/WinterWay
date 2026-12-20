@@ -87,10 +87,10 @@ test("Download PDF adds the printed sheet, with the notice and every town, named
 });
 
 test.each([
-  ["missing", { exposure_notice: null }],
-  ["blank", { exposure_notice: " " }],
-  ["absent because exposure was assessed", { exposure_assessment: "ASSESSED", exposure_notice: null }],
-] as const)("no result is shown when the notice is %s", async (_, change) => {
+  ["the notice is missing", { exposure_notice: null }],
+  ["the notice is blank", { exposure_notice: " " }],
+  ["an answer called assessed has no distances or checks", { exposure_assessment: "ASSESSED", exposure_notice: null }],
+] as const)("no result is shown when %s", async (_, change) => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   onAssess = () => json({ ...trip, ...change });
   render(<App />);

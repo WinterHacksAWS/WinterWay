@@ -199,6 +199,8 @@ def _assemble(
     official = tuple(r for r in records if r.provenance is wanted)
     if not official:
         limitations.append("No official road source is connected, so road access is unverified.")
+    # What the rules leave out comes first: it limits every grade shown (PRD 7: LOW shows "source limitations").
+    limitations = list(rules.limitations) + limitations
 
     context = Context(
         context_id=context_id,

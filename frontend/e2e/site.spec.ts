@@ -1,5 +1,5 @@
-// The owner's condition for opening the release gate (E2) is proven here in a real
-// browser: every journey result shows the exposure notice, prominently.
+// Proven here in a real browser: every journey result leads with its winter exposure outcome in PRD 13's words, with
+// road access apart from it, prominently (and, for a release that assesses nothing, the owner's notice: E2).
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import type { AssessResponse, ContextResponse } from "../src/contract/ww.v1.ts";
@@ -38,12 +38,14 @@ async function show(page: Page, name?: "Map" | "Itinerary" | "Weather" | "Road a
   if (await tab.isVisible()) await tab.click();
 }
 
-test("the notice is on screen, large, and above every result", async ({ page }) => {
+test("the exposure outcome is on screen, large, and above every result", async ({ page }) => {
   const { problems } = await open(page, PORTS.live);
-  const notice = page.getByRole("heading", { name: "Winter exposure not assessed" });
+  // The stored forecast has no snowfall on the road, so the owner's snowfall rule finds nothing to warn about.
+  const notice = page.getByRole("heading", { name: "Lower modelled exposure · Road access unverified" });
   await expect(notice).toBeInViewport({ ratio: 1 }); // Without scrolling, on a phone too.
   const text = page.locator(".notice p");
-  await expect(text).toContainText("it says nothing about snow, ice or whether the road is safe");
+  await expect(text).toContainText("Available inputs have no configured warning. Verify official notices before travel.");
+  await expect(text).toContainText("Ice, frost, snow lying on the road and closures are not assessed.");
   await expect(text).toBeInViewport({ ratio: 1 });
 
   // Not faded, and larger than the text around it.
@@ -70,7 +72,7 @@ test("the whole notice is on screen without scrolling on a short phone", async (
   await open(page, PORTS.live);
   const result = await next;
   await expect(times(page)).toHaveCount(4);
-  await expect(page.locator(".notice p")).toHaveText(result.exposure_notice!);
+  await expect(page.locator(".notice p")).toContainText(result.source_limitations[0]!); // What the rule does and doesn't assess.
   await expect(page.locator(".notice")).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => scrollY)).toBe(0);
   const [box, timesBox] = [(await page.locator(".notice").boundingBox())!, (await page.locator(".bigTimes").boundingBox())!];
@@ -79,7 +81,7 @@ test("the whole notice is on screen without scrolling on a short phone", async (
   expect(await page.locator(".notice p").evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(17);
 });
 
-test("the notice stays with the result after every change of plan", async ({ page }) => {
+test("the outcome stays with the result after every change of plan", async ({ page }) => {
   await open(page, PORTS.live);
   await expect(times(page)).toHaveCount(4);
   await editTrip(page);
@@ -91,17 +93,18 @@ test("the notice stays with the result after every change of plan", async ({ pag
     const next = answer(page);
     await change();
     const result = await next;
-    await expect(page.getByText(result.exposure_notice!, { exact: true })).toHaveCount(1);
+    expect(result.exposure_assessment).toBe("ASSESSED");
+    await expect(page.locator(".notice h2")).toHaveText(/^Lower modelled exposure/);
     await expect(times(page)).toHaveText([result.outbound.departure_utc, result.destination_arrival_utc, result.return_departure_utc, result.home_arrival_utc].map(ist));
   }
   await show(page, "Itinerary");
   await expect(page.getByRole("heading", { name: /^Kufri to Narkanda and back/ })).toBeVisible();
 });
 
-test("no trip is shown if the notice is missing from the answer", async ({ page }) => {
+test("no trip is shown if an unassessed answer comes without its notice", async ({ page }) => {
   await page.route("**/v1/assess", async (route) => {
     const response = await route.fetch();
-    await route.fulfill({ response, json: { ...await response.json(), exposure_notice: null } });
+    await route.fulfill({ response, json: { ...await response.json(), exposure_assessment: "EXPOSURE_NOT_ASSESSED", exposure_notice: null } });
   });
   await open(page, PORTS.live);
   await expect(page.getByRole("alert")).toContainText("isn't shown");
@@ -109,12 +112,13 @@ test("no trip is shown if the notice is missing from the answer", async ({ page 
   await expect(page.locator(".map")).toHaveCount(0);
 });
 
-test("exposure is never graded and nothing calls the trip safe", async ({ page }) => {
+test("every stretch carries the API's grade, and nothing calls the trip safe", async ({ page }) => {
   await open(page, PORTS.live);
   await expect(times(page)).toHaveCount(4);
-  await expect(page.locator(".stretch dl")).toContainText("Not assessed");
+  await expect(page.locator(".stretch dl")).toContainText("Lower both ways");
   const words = await page.locator("main").innerText();
-  expect(words).not.toMatch(/\b(low|moderate|elevated|high)\b|safe to|NaN|null|undefined/i);
+  expect(words).not.toMatch(/\bsafe\b|NaN|null|undefined/i);
+  expect(words).not.toMatch(/Winter exposure not assessed/);
 });
 
 test("the road is drawn and can be picked on the map, without the background", async ({ page }) => {
@@ -135,12 +139,17 @@ test("the two journey strips lie side by side on one axis", async ({ page }) => 
   await open(page, PORTS.live);
   await expect(times(page)).toHaveCount(4);
   await show(page, "Road access");
-  const [going, coming] = [page.locator(".strip").first(), page.locator(".strip").last()];
-  const [above, below] = [(await going.boundingBox())!, (await coming.boundingBox())!];
-  expect(above.y + above.height).toBeLessThan(below.y);
-  expect([below.x, below.width]).toEqual([above.x, above.width]);
-  await expect(page.locator(".strip [data-selected]")).toHaveCount(2);
-  const names = await page.locator(".axis span").all();
+  // Winter exposure, then official access: each a pair of strips, going above and coming back below.
+  for (const show of ["exposure", "access"]) {
+    const strips = page.locator(`[aria-labelledby="${show}-strips-title"] .strip`);
+    await expect(strips).toHaveCount(2);
+    const [above, below] = [(await strips.first().boundingBox())!, (await strips.last().boundingBox())!];
+    expect(above.y + above.height).toBeLessThan(below.y);
+    expect([below.x, below.width]).toEqual([above.x, above.width]);
+    await expect(page.locator(`[aria-labelledby="${show}-strips-title"] .strip [data-selected]`)).toHaveCount(2);
+  }
+  const above = (await page.locator('[aria-labelledby="access-strips-title"] .strip').first().boundingBox())!;
+  const names = await page.locator('[aria-labelledby="access-strips-title"] .axis span').all();
   expect(names).toHaveLength(7);
   let right = 0; // No town name runs into the one before it.
   for (const name of names) {
@@ -183,7 +192,7 @@ test("an official closure is shown apart from exposure, with the notice still th
   await expect(page.getByRole("alert")).toContainText("An official notice blocks this trip");
   await show(page, "Itinerary");
   await expect(page.getByText("Official road access: closed.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Winter exposure not assessed" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "Official restriction applies · Official closure applies" })).toBeInViewport();
 });
 
 test("while the gate is closed the public site shows no trip", async ({ page }) => {
@@ -214,7 +223,7 @@ test("the fog camera is one click away, and the trip is still there afterwards",
   await show(page, "Itinerary");
   await expect(page.getByRole("heading", { name: /^Kufri to Narkanda and back/ })).toBeVisible();
   await expect(page.locator("#stay")).toHaveValue("45"); // In the closed Edit trip panel.
-  await expect(page.getByRole("heading", { name: "Winter exposure not assessed" })).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".notice h2")).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".town")).not.toHaveCount(0); // The map is drawn.
   expect(await page.evaluate(() => crossOriginIsolated)).toBe(false);
   expect(problems).toEqual([]);
@@ -248,7 +257,7 @@ test("the home page is the front door and its buttons open the real features", a
 
   await page.goto(at(PORTS.live) + "home.html"); // Back at the top: further down, the page makes its opening buttons inert.
   await page.locator(".cta").click(); // Plan a trip
-  await expect(page.getByRole("heading", { name: "Winter exposure not assessed" })).toBeVisible();
+  await expect(page.locator(".notice h2")).toHaveText(/^Lower modelled exposure/);
   await expect(page.locator('header.site .pages a[href="#/plan"]')).toHaveAttribute("aria-current", "page");
   await siteLink(page, "Fog camera");
   await expect(page.getByRole("heading", { level: 1, name: "Fog camera" })).toBeVisible();
@@ -284,7 +293,7 @@ test("road notices list the trip's own notices, and sample ones only when asked,
   page.on("request", (r) => { if (r.url().endsWith("/v1/assess")) assessed++; });
   await page.goto(at(PORTS.closed) + "#/notices");
   await expect(page.getByRole("heading", { level: 1, name: /Road\s*notices/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Winter exposure not assessed" })).toBeVisible();
+  await expect(page.locator(".notice h2")).toHaveText(/^Official restriction applies/);
   const records = page.locator(".rnRecord");
   await expect(records).toHaveCount(2);
   await expect(records.filter({ hasText: "Shimla – Dhalli" })).toContainText("Closed");
@@ -352,13 +361,14 @@ test("a stretch explains what the model said, without judging it", async ({ page
   await open(page, PORTS.live);
   const result = await next;
   await show(page, "Weather");
-  await page.getByText("Why this stretch is not assessed").click();
+  await page.getByText(/^Why this stretch is /).click();
   const why = page.locator(".why");
   const air = result.traces.find((t) => t.trace_id === result.outbound.traversals[0]!.trace_id)!.inputs.find((i) => i.name === "temperature_2m")!;
   const compared = page.getByRole("table", { name: "Going vs Coming back" });
   await expect(compared).toBeVisible();
   await expect(compared.getByRole("row", { name: /Air temperature/ }).getByRole("cell").first()).toHaveText(`${(air.value as number).toFixed(1)} °C`);
-  await expect(why.getByRole("row", { name: /Exposure rules applied/ })).toContainText("None exist");
+  await expect(why.getByRole("row", { name: /^Grade/ })).toContainText("Lower");
+  await expect(why.getByRole("row", { name: /^Rule checks/ })).toContainText("Snowfall in that hour 0 cm; the rule needs more than 0 cm: not met");
   await expect(why).toContainText("does not mean the road is clear");
 });
 
@@ -368,7 +378,7 @@ test("the comparison is in sight and inside the page", async ({ page }, info) =>
   const compared = page.getByRole("table", { name: "Going vs Coming back" });
   await expect(compared).toBeVisible();
   await expect(page.locator(".why")).not.toHaveAttribute("open");
-  await expect(compared.getByRole("rowheader")).toHaveText(["Estimated passage", "Air temperature", "Dew point", "Precipitation in that hour", "Snowfall in that hour", "Sun and shade"]);
+  await expect(compared.getByRole("rowheader")).toHaveText(["Estimated passage", "Winter exposure", "Air temperature", "Dew point", "Precipitation in that hour", "Snowfall in that hour", "Sun and shade"]);
   const panel = (await page.locator("#panel-wx").boundingBox())!;
   const table = (await compared.boundingBox())!;
   expect(table.x).toBeGreaterThanOrEqual(panel.x);
@@ -377,11 +387,11 @@ test("the comparison is in sight and inside the page", async ({ page }, info) =>
   await page.locator(".compare").screenshot({ path: info.outputPath("compare.png") });
 });
 
-/** What the PDF must carry, whichever way printing started: the notice, the towns, the map, the date and the versions. */
+/** What the PDF must carry, whichever way printing started: the outcome, the towns, the map, the date and the versions. */
 async function checkSheet(page: Page, context: ContextResponse, file: string) {
   await page.emulateMedia({ media: "print" });
   const sheet = page.locator(".tripSheet");
-  await expect(sheet.getByRole("heading", { name: "Winter exposure not assessed" })).toBeVisible();
+  await expect(sheet.getByRole("heading", { name: "Lower modelled exposure" })).toBeVisible();
   await expect(sheet.getByRole("table", { name: "Town timetable" }).locator("tbody tr")).toHaveCount(7);
   await expect(sheet.getByRole("heading", { name: "Route map" })).toBeVisible();
   await expect(page.getByText(/^Printed .* India time\.$/)).toBeVisible();
@@ -417,7 +427,7 @@ for (const scenario of ["live", "closed", "public"] as const) {
     await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible();
     if (scenario !== "public") {
       await show(page, "Weather");
-      await page.getByText("Why this stretch is not assessed").click();
+      await page.getByText(/^Why this stretch is /).click();
     }
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target.join(" "))])).toEqual([]);

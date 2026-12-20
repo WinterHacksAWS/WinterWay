@@ -20,6 +20,12 @@
   --open: #5fd39a;
   --restricted: #ffa45c;
   --closed: #ff7b73;
+  /* Modelled winter exposure, the API's grades. Never the access colours: the two are kept apart (PRD 13). */
+  --tier-low: #7ab8ff;
+  --tier-moderate: #ffe066;
+  --tier-elevated: #ff9a3d;
+  --tier-high: #ff4f6d;
+  --tier-unknown: #8d99a6;
   --control: 8px;
   --surface: 12px;
   --tiny: 12px;

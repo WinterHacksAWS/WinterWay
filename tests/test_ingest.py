@@ -531,8 +531,9 @@ def test_assessment_never_calls_the_weather_provider(monkeypatch):
     context = replace(loaded.context, evaluated_at=now)
     result = assess(context, parse_request(request, context, validator("AssessRequest")))
     validator("AssessResponse").validate(result)
-    # D1 and E2 are untouched: ingestion changes nothing about exposure.
-    assert result["exposure_assessment"] == "EXPOSURE_NOT_ASSESSED" and result["status"] == "INSUFFICIENT_DATA"
+    # The packaged rules graded every stretch from the stored forecast alone.
+    assert result["exposure_assessment"] == "ASSESSED"
+    assert {t["exposure_tier"] for t in result["outbound"]["traversals"]} <= {"LOW", "MODERATE", "UNKNOWN"}
 
 
 def test_a_pointer_is_compatible_with_current_json():

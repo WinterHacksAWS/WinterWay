@@ -25,7 +25,7 @@ test("pictures", async ({ page }, { project }) => {
   await expect.poll(() => asked.size > 0 && [...asked].every((url) => done.has(url)), { timeout: 60_000 }).toBe(true);
   await page.waitForTimeout(4000); // The tiles fade in.
   await page.screenshot({ path: `${FOLDER}/${project.name}-first-screen.png` });
-  await page.getByText("Why this stretch is not assessed").click();
+  await page.getByText(/^Why this stretch is /).click();
   await page.evaluate(() => scrollTo(0, 0));
   // Not fullPage: while capturing that, headless Chromium reports a 1 by 1 window for a
   // moment, and the picture catches the map redrawn small. A window as tall as the page doesn't.

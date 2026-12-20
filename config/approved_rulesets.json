@@ -1,10 +1,18 @@
 {
-  "notes": "SHA-256 of each rules file the owner has approved (PRD 7.1). Owner exceptions E2 and E3.",
-  "approved_sha256": ["1fc9406677325baed0b5258da91138c2e81bd557b0a4dbe473cd79d4a3155869"],
+  "notes": "SHA-256 of each rules file the owner has approved (PRD 7.1). The packaged config/c1_ruleset.json must be one of them. Owner exceptions E2 and E3, then D1 revisited on 20 December 2026.",
+  "approved_sha256": [
+    "1fc9406677325baed0b5258da91138c2e81bd557b0a4dbe473cd79d4a3155869",
+    "cf0719109aacd111459cc2a6c676d9197fadbe0eeb00bf63ee56c3e4d22a5a29"
+  ],
   "records": [
     {"sha256": "1fc9406677325baed0b5258da91138c2e81bd557b0a4dbe473cd79d4a3155869",
-     "file": "config/c1_ruleset.json", "release": "EXPOSURE_NOT_ASSESSED",
+     "file": "tests/fixtures/rules/exposure_not_assessed.json", "release": "EXPOSURE_NOT_ASSESSED",
      "approved_by": "Project Owner", "approved_on": "2026-12-18",
-     "decisions": ["D1", "E2", "E3"], "public": false}
+     "decisions": ["D1", "E2", "E3"], "public": false, "packaged": false,
+     "history": "Packaged as config/c1_ruleset.json from 18 to 20 December 2026; kept as a test fixture so the exception's code path stays tested."},
+    {"sha256": "cf0719109aacd111459cc2a6c676d9197fadbe0eeb00bf63ee56c3e4d22a5a29",
+     "file": "config/c1_ruleset.json", "release": "RULES",
+     "approved_by": "Project Owner", "approved_on": "2026-12-20",
+     "decisions": ["D1 revisited", "P5", "P6 option a"], "public": true, "packaged": true}
   ]
 }

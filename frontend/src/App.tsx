@@ -56,6 +56,17 @@ export function App() {
   // Every day in the stored forecast has passed: there is nothing to plan, so nothing is asked.
   const over = fields !== null && offeredDays(fields).length === 0;
   const [editing, edit] = useState(false);
+  // The stay before "Use this plan" (R16), so the traveller can go back to it (PRD 2.1).
+  const [original, keepOriginal] = useState<number | null>(null);
+  const chooseStay = (minutes: number) => {
+    if (!plan) return;
+    keepOriginal((kept) => kept ?? plan.stay);
+    setPlan({ ...plan, stay: minutes });
+  };
+  const restore =
+    original !== null && plan && plan.stay !== original
+      ? { stay: original, act: () => { setPlan({ ...plan, stay: original }); keepOriginal(null); } }
+      : null;
   // On a phone the planner opens on its map, as the design does; on a wider screen, on the itinerary.
   const [tab, setTab] = useState<Tab>(() => (narrow() ? "map" : "time"));
   const planning = home && !!fields && !!plan && !over;
@@ -166,8 +177,8 @@ export function App() {
                   <h2>This trip isn't shown</h2>
                   <p>We couldn't display the required information.</p>
                   <p>
-                    The trip needs a complete result and its winter exposure notice. Try reloading
-                    before planning your drive.
+                    The trip needs a complete result, with its winter exposure notice where exposure was not
+                    assessed. Try reloading before planning your drive.
                   </p>
                   <button onClick={load}>Try again</button>
                 </section>
@@ -183,6 +194,8 @@ export function App() {
                 tab={tab}
                 setTab={setTab}
                 onEdit={() => edit(true)}
+                onStay={chooseStay}
+                restore={restore}
               />
             </Guard>
           )

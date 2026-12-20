@@ -8,7 +8,7 @@ import {
 } from "maplibre-gl";
 import worker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { Accessibility, ContextResponse } from "./contract/ww.v1.ts";
+import type { Accessibility, ContextResponse, ExposureTier } from "./contract/ww.v1.ts";
 import type { PickProps } from "./Stretch.tsx";
 
 import { demCredit, demSources, demUrl, relief } from "./relief.ts";
@@ -46,8 +46,12 @@ type Props = PickProps & {
   frame?: Frame;
   /** Official access of each stretch, in the direction picked above the map. */
   access?: Record<string, Accessibility>;
+  /** The API's winter exposure grade of each stretch, in the same direction. */
+  tiers?: Record<string, ExposureTier>;
+  /** What the road's colours show. Exposure and official access are never mixed in one colour (PRD 13). */
+  colourBy?: "access" | "exposure";
 };
-function geometry({ context, ids, selected, access }: Props) {
+function geometry({ context, ids, selected, access, tiers, colourBy }: Props) {
   return {
     type: "FeatureCollection" as const,
     features: context.segments.map((s) => ({
@@ -57,6 +61,7 @@ function geometry({ context, ids, selected, access }: Props) {
         used: ids.includes(s.segment_id),
         picked: selected === s.segment_id,
         access: access?.[s.segment_id] ?? "UNKNOWN",
+        shade: colourBy === "exposure" ? `t-${tiers?.[s.segment_id] ?? "UNKNOWN"}` : access?.[s.segment_id] ?? "UNKNOWN",
       },
       geometry: { type: "LineString" as const, coordinates: s.geometry_coordinates_lon_lat },
     })),
@@ -162,7 +167,8 @@ export default function RoadMap(props: Props) {
         id: "casing",
         paint: { "line-width": ["case", ["get", "picked"], 13, 7], "line-color": "#fff" },
       });
-      // A stretch with official evidence takes its access colour. Unverified ones keep the route colour.
+      // Showing access, a stretch with official evidence takes its access colour and unverified ones keep the
+      // route colour. Showing exposure, every stretch takes the colour of the API's grade for it.
       const colour = (name: string) => getComputedStyle(box).getPropertyValue(name).trim();
       view.addLayer({
         ...line,
@@ -175,13 +181,23 @@ export default function RoadMap(props: Props) {
             ink,
             [
               "match",
-              ["get", "access"],
+              ["get", "shade"],
               "OPEN",
               colour("--open"),
               "RESTRICTED",
               colour("--restricted"),
               "CLOSED",
               colour("--closed"),
+              "t-LOW",
+              colour("--tier-low"),
+              "t-MODERATE",
+              colour("--tier-moderate"),
+              "t-ELEVATED",
+              colour("--tier-elevated"),
+              "t-HIGH",
+              colour("--tier-high"),
+              "t-UNKNOWN",
+              colour("--tier-unknown"),
               accent,
             ],
           ],
@@ -249,7 +265,7 @@ export default function RoadMap(props: Props) {
   }, [props.context]);
   useEffect(() => {
     map.current?.getSource<GeoJSONSource>("road")?.setData(geometry(props));
-  }, [props.selected, props.ids, props.access]);
+  }, [props.selected, props.ids, props.access, props.tiers, props.colourBy]);
   useEffect(() => {
     if (!props.frame || !dot.current || !map.current) return;
     dot.current.setLngLat(props.frame.position);

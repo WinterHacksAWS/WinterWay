@@ -8,7 +8,7 @@ that each behaves as its conditions say. It contains no threshold: every value
 comes from the file under review, moved by one step of the provider's
 reporting resolution.
 
-Default file: config/c1_ruleset.json (today a draft with no rules).
+Default file: config/c1_ruleset.json (the owner's snowfall prototype since 20 December 2026).
 """
 
 import argparse

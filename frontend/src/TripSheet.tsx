@@ -17,6 +17,7 @@ import { palette } from "./lighting.ts";
 import { directionOf, provenanceNote } from "./Records.tsx";
 import { project } from "./RouteOutline.tsx";
 import { timeAt } from "./Strips.tsx";
+import { assessed, exposureBasis, headline, jrmText } from "./exposure.ts";
 
 const FULL = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
@@ -180,6 +181,9 @@ export function TripSheet({ context: c, trip: t, plan }: TripProps & { plan?: Dr
       : "Forecast in date.";
   const saved = new Date(c.reference_time_utc);
   const blocking = t.official_records.filter((r) => t.blocking_record_ids.includes(r.record_id));
+  // The same leading outcome as on screen, from the API's own results (PRD 13).
+  const verdict = assessed(t) ? headline(t, c.waypoints) : null;
+  const basis = exposureBasis(t);
   // A road found between two places (E6): named by its longest mapped road, with its facts and sources.
   const area = c.capabilities?.any_route;
   const facts = c.route_summary?.facts;
@@ -243,8 +247,22 @@ export function TripSheet({ context: c, trip: t, plan }: TripProps & { plan?: Dr
             <span>{duration(Math.round((Date.parse(end) - Date.parse(start)) / 60_000))} total</span>
           </div>
           <div className="sheetAccess">
-            <h3>Winter exposure not assessed</h3>
-            <p>{t.exposure_notice}</p>
+            {verdict ? (
+              <>
+                <h3>{verdict.title}</h3>
+                <p>{verdict.detail}</p>
+                {t.jrm && (
+                  <p>
+                    <b>Leaving home later.</b> {jrmText(t.jrm)}
+                  </p>
+                )}
+              </>
+            ) : (
+              <>
+                <h3>Winter exposure not assessed</h3>
+                <p>{t.exposure_notice}</p>
+              </>
+            )}
             <p>
               <b>Road access {ACCESS[t.access_summary].toLowerCase()}.</b> Check official road notices and local
               conditions before you leave and again before you return.
@@ -337,6 +355,11 @@ export function TripSheet({ context: c, trip: t, plan }: TripProps & { plan?: Dr
             An outline of the road from the plan's own map data, for when there is no network. Your trip is in
             gold, the rest of the road in grey. It is not a navigation map.
           </p>
+          {basis && (
+            <p className="sheetNote">
+              <b>How winter exposure is graded.</b> {basis}
+            </p>
+          )}
           {facts && area && <RoadFacts facts={facts} limits={area.limits} />}
           <div className="sheetSection">
             <h3>Official road notices</h3>

@@ -1,9 +1,11 @@
 import { Compare } from "./Compare.tsx";
+import type { ExposureTier } from "./contract/ww.v1.ts";
 import { Evidence } from "./Evidence.tsx";
 import type { Plan } from "./useTrip.ts";
 import { stretchLink } from "./navigation.ts";
 import type { TripProps } from "./Journey.tsx";
 import { between, timeOn, km, ACCESS, EVIDENCE } from "./format.ts";
+import { TIER, assessed } from "./exposure.ts";
 import { Why } from "./Why.tsx";
 
 export type PickProps = {
@@ -23,6 +25,8 @@ function legsOf({ trip, ids, selected }: Pick<Props, "trip" | "ids" | "selected"
 /** The picked stretch: where it is, when you pass it each way, and the buttons to the next one. */
 export function Inspector({ trip, context, selected, ids, onSelect, inputs, detail }: Props & { detail?: boolean }) {
   const { index, out, legs } = legsOf({ trip, ids, selected });
+  const [going, coming] = legs.map((v) => v.exposure_tier) as [ExposureTier, ExposureTier];
+  const chip = (tier: ExposureTier) => <i className={`t-${tier}`} aria-hidden="true" />;
   const segment = context.segments.find((s) => s.segment_id === selected);
   // The stored road keeps its words. A road found between two places is named by its map labels (E6).
   const road = segment?.section === "AREA_ROAD" ? segment.road_label ?? "unnamed road" : segment?.section === "CITY_APPROACH" ? "city road" : "NH-5";
@@ -60,7 +64,22 @@ export function Inspector({ trip, context, selected, ids, onSelect, inputs, deta
         ))}
         <div className="grade">
           <dt>Winter exposure</dt>
-          <dd>Not assessed</dd>
+          <dd>
+            {!assessed(trip) ? (
+              "Not assessed"
+            ) : going === coming ? (
+              <>
+                {chip(going)}
+                {TIER[going]} both ways
+              </>
+            ) : (
+              <>
+                {chip(going)}
+                {TIER[going]} out, {chip(coming)}
+                {TIER[coming].toLowerCase()} back
+              </>
+            )}
+          </dd>
         </div>
       </dl>
       <div className="arrows step">
@@ -113,7 +132,7 @@ export function Stretch(props: Props) {
       <StretchWeather {...props} detail />
       <div className="evidence">
         {legs.map((v, i) => (
-          <Evidence key={v.leg} v={v} t={traces[i]} />
+          <Evidence key={v.leg} v={v} t={traces[i]} graded={assessed(trip)} />
         ))}
       </div>
     </>

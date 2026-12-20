@@ -21,8 +21,9 @@ export function About() {
       <h3>Can I drive this road?</h3>
       <p>
         Check official restrictions first. Missing notices don’t mean the road is open. WinterWay
-        has no approved rules for rating winter exposure. It doesn’t detect ice, measure snow on the
-        road or give a safety verdict.
+        grades winter exposure only with rules its owner has approved, and shows the rule and the
+        forecast values behind every grade. It doesn’t detect ice, measure snow on the road or give a
+        safety verdict.
       </p>
       <h3>What does the light show?</h3>
       <p>

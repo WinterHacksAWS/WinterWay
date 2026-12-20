@@ -48,16 +48,27 @@ def test_context_then_assess(preview):
     assert answer.status_code == 200 and answer.headers["cache-control"] == "no-store"
     context = answer.json()
     validator("ContextResponse").validate(context)
-    assert context["exposure_notice"] == EXPOSURE_NOT_ASSESSED_NOTICE
+    assert context["exposure_notice"] is None  # the packaged snowfall rule assesses exposure
 
     answer = preview.post("/v1/assess", json=trip(context["context_id"]))
     assert answer.status_code == 200
     result = answer.json()
     validator("AssessResponse").validate(result)
+    assert result["exposure_notice"] is None
+    # The made-up weather has no snowfall; with no official source, access stays unverified.
+    assert result["status"] == "MODEL_CHECKS_PASS_ACCESS_UNVERIFIED" and result["model_pass"] is True
+    assert {t["exposure_tier"] for t in result["outbound"]["traversals"]} == {"LOW"}
+    assert result["home_arrival_utc"] > result["return_departure_utc"] > result["destination_arrival_utc"]
+
+
+def test_the_rule_free_release_still_says_so(data, not_assessed_release):  # noqa: F811
+    api = client(data)
+    context = api.get("/v1/context?mode=LIVE").json()
+    assert context["exposure_notice"] == EXPOSURE_NOT_ASSESSED_NOTICE
+    result = api.post("/v1/assess", json=trip(context["context_id"])).json()
     assert result["exposure_notice"] == EXPOSURE_NOT_ASSESSED_NOTICE
     assert result["status"] == "INSUFFICIENT_DATA" and result["model_pass"] is False
     assert {t["exposure_tier"] for t in result["outbound"]["traversals"]} == {"UNKNOWN"}
-    assert result["home_arrival_utc"] > result["return_departure_utc"] > result["destination_arrival_utc"]
 
 
 def test_an_official_closure_is_served(data):  # noqa: F811
@@ -74,14 +85,22 @@ def test_an_official_closure_is_served(data):  # noqa: F811
 # --- The gate -------------------------------------------------------------------
 
 
-def test_the_public_api_is_closed_while_the_gate_is(data, closed_gate):  # noqa: F811
+def test_the_public_api_is_closed_while_the_gate_is(data, closed_gate, not_assessed_release):  # noqa: F811
     known = context_id(client(data))
     public = client(data, preview=False)
     assert refusal(public.get("/v1/context?mode=LIVE")) == (503, "RULES_NOT_PUBLISHABLE")
     assert refusal(public.post("/v1/assess", json=trip(known))) == (503, "RULES_NOT_PUBLISHABLE")
 
 
-def test_the_app_and_the_handler_are_public_unless_told_otherwise(data, closed_gate):  # noqa: F811
+def test_the_gate_holds_back_only_a_release_that_assesses_nothing(data, closed_gate):  # noqa: F811
+    public = client(data, preview=False)
+    known = public.get("/v1/context?mode=LIVE")
+    assert known.status_code == 200
+    answer = public.post("/v1/assess", json=trip(known.json()["context_id"]))
+    assert answer.status_code == 200 and answer.json()["exposure_assessment"] == "ASSESSED"
+
+
+def test_the_app_and_the_handler_are_public_unless_told_otherwise(data, closed_gate, not_assessed_release):  # noqa: F811
     default = TestClient(create_app(data), **LOCAL)
     assert refusal(default.get("/v1/context?mode=LIVE")) == (503, "RULES_NOT_PUBLISHABLE")
     status, body = handler.handle("GET", "/v1/context", {"mode": "LIVE"}, b"", data)

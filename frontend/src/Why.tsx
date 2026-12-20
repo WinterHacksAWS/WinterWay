@@ -1,11 +1,24 @@
 // The decision trace for one stretch (PRD R11, 9.2), in plain words. It repeats
 // what the API recorded and draws no conclusion from it.
 import { useEffect } from "react";
-import type { AssessResponse, ContextResponse, Trace, Traversal } from "./contract/ww.v1.ts";
+import type { AssessResponse, ContextResponse, ExposureTier, ThresholdTest, Trace, Traversal } from "./contract/ww.v1.ts";
 import { ACCESS, EVIDENCE, time } from "./format.ts";
+import { TIER, assessed, exposureBasis } from "./exposure.ts";
 import { reasonText } from "./reasons.ts";
 
 const na = "Not available";
+const OPERATOR: Record<string, string> = { "<": "less than", "<=": "at most", ">": "more than", ">=": "at least" };
+const INPUT: Record<string, string> = {
+  temperature_2m: "Air temperature", dew_point_2m: "Dew point", precipitation: "Precipitation in that hour",
+  snowfall: "Snowfall in that hour", dew_point_depression: "Temperature above dew point",
+  temperature_change_3h: "Temperature change over 3 hours", shade_fraction: "Share in shade", recent_shade_fraction: "Recent shade",
+};
+const phrase = (tier: ExposureTier) => (tier === "UNKNOWN" ? "ungraded" : TIER[tier].toLowerCase());
+/** "Snowfall in that hour 0 cm; the rule needs more than 0 cm: not met". The API ran the test; this reads it out. */
+const check = (x: ThresholdTest) =>
+  `${INPUT[x.input] ?? x.input} ${x.value === null ? "not available" : `${x.value} ${x.unit}`}; the rule needs ${OPERATOR[x.operator] ?? x.operator} ${x.threshold} ${x.unit}: ${
+    x.met === null ? "could not be checked" : x.met ? "met" : "not met"
+  }`;
 
 interface Props {
   context: ContextResponse;
@@ -37,9 +50,16 @@ export function Why({ context, result, going, coming, open }: Props) {
     const absent = trace.inputs.filter((i) => i.value === null && i.absence_reason).map((i) => `${i.absence_reason}:${i.name}`);
     return [...new Set([...trace.missing, ...absent].map(reasonText))].join("; ") || "Nothing listed";
   };
+  const graded = assessed(result);
   const rows: [string, (trace: Trace, passage: Traversal) => string][] = [
+    ...(graded
+      ? ([
+          ["Grade", (_, v) => TIER[v.exposure_tier]],
+          ["Rule checks", (t) => t.threshold_tests.map(check).join(". ") || "None"],
+        ] as [string, (trace: Trace, passage: Traversal) => string][])
+      : []),
     ["Forecast hours used", hours],
-    ["Exposure rules applied", (t) => (t.triggered_rule_ids.length ? t.triggered_rule_ids.join(", ") : "None exist")],
+    ["Exposure rules applied", (t) => (t.triggered_rule_ids.length ? t.triggered_rule_ids.join(", ") : graded ? "None" : "None exist")],
     ["Rules not checked", (t) => t.omitted_rules.join(", ") || "None listed"],
     ["Missing", missing],
     ["Official access", (_, v) => `${ACCESS[v.accessibility]}, ${EVIDENCE[v.evidence_quality]}`],
@@ -58,11 +78,24 @@ export function Why({ context, result, going, coming, open }: Props) {
     .map((p) => label(p.weather_point_id));
   return (
     <details className="why" open={open}>
-      <summary>Why this stretch is not assessed</summary>
-      <p>
-        WinterWay has no approved rules to judge these values. They come from a weather model and describe the air,
-        not the road surface. <strong>Zero snowfall here does not mean the road is clear.</strong>
-      </p>
+      <summary>
+        {!graded
+          ? "Why this stretch is not assessed"
+          : going.exposure_tier === coming.exposure_tier
+            ? `Why this stretch is ${phrase(going.exposure_tier)} both ways`
+            : `Why this stretch is ${phrase(going.exposure_tier)} going and ${phrase(coming.exposure_tier)} coming back`}
+      </summary>
+      {graded ? (
+        <p>
+          {exposureBasis(result)} The values come from a weather model and describe the air, not the road surface.{" "}
+          <strong>Zero snowfall here does not mean the road is clear.</strong>
+        </p>
+      ) : (
+        <p>
+          WinterWay has no approved rules to judge these values. They come from a weather model and describe the air,
+          not the road surface. <strong>Zero snowfall here does not mean the road is clear.</strong>
+        </p>
+      )}
       <table>
         <thead>
           <tr>
